@@ -16,13 +16,15 @@ jobs:
           gradle-version: "8.9"
       - name: Build
         run: |
-          ls -la
           F=$(find . -name settings.gradle.kts -not -path "./.git/*" | head -1)
           if [ -z "$F" ]; then echo "settings.gradle.kts not found"; exit 1; fi
           cd "$(dirname "$F")"
-          echo "Project folder: $(pwd)"
           gradle --no-daemon assembleDebug
+          mkdir -p "$GITHUB_WORKSPACE/apk"
+          find . -name "*.apk" -path "*outputs*" -exec cp {} "$GITHUB_WORKSPACE/apk/Nabistan.apk" \;
+          ls -la "$GITHUB_WORKSPACE/apk"
       - uses: actions/upload-artifact@v4
         with:
           name: Nabistan-APK
-          path: "**/app/build/outputs/apk/debug/app-debug.apk"
+          path: apk/Nabistan.apk
+          if-no-files-found: error
