@@ -1,0 +1,202 @@
+package app.nabistan.bubble
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.media.projection.MediaProjectionManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.text.InputType
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+
+class SetupActivity : Activity() {
+    private val reqProjection = 41
+    private val reqPerms = 42
+    private lateinit var overlayState: TextView
+    private lateinit var micState: TextView
+    private lateinit var keyState: TextView
+    private lateinit var startBtn: Button
+    private var dp = 1f
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        dp = resources.displayMetrics.density
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(px(18), px(22), px(18), px(30))
+        }
+        col.addView(text("نابیستان", 28f, bold = true, color = "#0D5559"))
+        col.addView(text("بڵقی ئاماژە: قسەی ناو ڤیدیۆ و ئەپەکان، ئەڤاتارەکە بە زمانی ئاماژە لە بڵقێکی سەر شاشەکە پیشانی دەدات.", 15f, color = "#5F7374").apply { setPadding(0, px(4), 0, px(14)) })
+
+        // 1. overlay
+        val c1 = card(col, "١. دەرکەوتن لە سەرووی ئەپەکان", "بۆ ئەوەی بڵقەکە لەسەر هەموو ئەپەکان دەربکەوێت.")
+        overlayState = text("", 14f, bold = true); c1.addView(overlayState)
+        c1.addView(button("ڕێگەپێدان", false) {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        })
+
+        // 2. microphone + notifications
+        val c2 = card(col, "٢. مایکرۆفۆن و ئاگادارکردنەوە", "ئەندرۆید بۆ گرتنی دەنگی ئەپەکانیش ئەم مۆڵەتە دەپرسێت.")
+        micState = text("", 14f, bold = true); c2.addView(micState)
+        c2.addView(button("ڕێگەپێدان", false) {
+            val list = mutableListOf(Manifest.permission.RECORD_AUDIO)
+            if (Build.VERSION.SDK_INT >= 33) list.add(Manifest.permission.POST_NOTIFICATIONS)
+            requestPermissions(list.toTypedArray(), reqPerms)
+        })
+
+        // 3. key
+        val c3 = card(col, "٣. کلیلی ElevenLabs", "بۆ کردنی قسەی کوردی بە نووسین. لە elevenlabs.io هەژمار دروست بکە، پاشان لە Developers ← API Keys کلیلێک دروست بکە و لێرە دایبنێ.")
+        keyState = text("", 14f, bold = true); c3.addView(keyState)
+        val keyIn = EditText(this).apply {
+            hint = "کلیلەکە لێرە دابنێ"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setText(Prefs.key(this@SetupActivity))
+            textDirection = View.TEXT_DIRECTION_LTR
+        }
+        c3.addView(keyIn)
+        c3.addView(button("پاشەکەوتکردن", false) {
+            Prefs.setKey(this, keyIn.text.toString().trim()); refresh()
+            Toast.makeText(this, "پاشەکەوت کرا", Toast.LENGTH_SHORT).show()
+        })
+
+        // 4. options
+        val c4 = card(col, "٤. ڕێکخستن", null)
+        c4.addView(text("گوێ لە چی بگرێت؟", 15f, bold = true))
+        c4.addView(radios(listOf("apps" to "دەنگی ڤیدیۆ و ئەپەکان", "mic" to "مایکرۆفۆن (کەسێک لە نزیکت)"), Prefs.source(this)) { Prefs.setSource(this, it) })
+        c4.addView(text("ئەڤاتار", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        c4.addView(radios(listOf("f" to "کچ", "m" to "کوڕ"), Prefs.character(this)) { Prefs.setCharacter(this, it) })
+        c4.addView(text("زمانی قسەکان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        c4.addView(radios(listOf("ckb" to "کوردی (سۆرانی)", "auto" to "خۆکار (هەر زمانێک)"), Prefs.language(this)) { Prefs.setLanguage(this, it) })
+
+        startBtn = button("دەستپێکردنی بڵق", true) { if (BubbleService.running) stopBubble() else startBubble() }
+        col.addView(startBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(56)).apply { topMargin = px(18) })
+        col.addView(button("تاقیکردنەوەی بڵق (بەبێ دەنگ)", false) { startTest() },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(48)).apply { topMargin = px(8) })
+        col.addView(text("تێبینی: هەندێک ئەپ ڕێگە بە گرتنی دەنگەکەیان نادەن. ئەگەر بڵقەکە هیچ نەبیست، «مایکرۆفۆن» هەڵبژێرە. ElevenLabs بەپێی کاتی دەنگەکە پارە وەردەگرێت.", 13f, color = "#5F7374").apply { setPadding(0, px(14), 0, 0) })
+
+        setContentView(ScrollView(this).apply { addView(col) })
+    }
+
+    override fun onResume() { super.onResume(); refresh() }
+
+    private fun refresh() {
+        val ok = "#137A4B"; val no = "#D2452A"
+        val ov = Settings.canDrawOverlays(this)
+        overlayState.text = if (ov) "✓ ڕێگە دراوە" else "✗ هێشتا ڕێگە نەدراوە"
+        overlayState.setTextColor(Color.parseColor(if (ov) ok else no))
+        val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        micState.text = if (mic) "✓ ڕێگە دراوە" else "✗ هێشتا ڕێگە نەدراوە"
+        micState.setTextColor(Color.parseColor(if (mic) ok else no))
+        val key = Prefs.key(this).isNotBlank()
+        keyState.text = if (key) "✓ کلیل دانراوە" else "✗ کلیل دانەنراوە"
+        keyState.setTextColor(Color.parseColor(if (key) ok else no))
+        startBtn.text = if (BubbleService.running) "ڕاگرتنی بڵق" else "دەستپێکردنی بڵق"
+    }
+
+    private fun startBubble() {
+        if (!Settings.canDrawOverlays(this)) { toast("سەرەتا هەنگاوی ١ تەواو بکە"); return }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { toast("سەرەتا هەنگاوی ٢ تەواو بکە"); return }
+        if (Prefs.key(this).isBlank()) { toast("سەرەتا کلیلی ElevenLabs دابنێ"); return }
+        if (Prefs.source(this) == "apps") {
+            val mpm = getSystemService(MediaProjectionManager::class.java)
+            @Suppress("DEPRECATION")
+            startActivityForResult(mpm.createScreenCaptureIntent(), reqProjection)
+        } else {
+            startForegroundService(Intent(this, BubbleService::class.java).putExtra(BubbleService.EXTRA_SOURCE, "mic"))
+            afterStart()
+        }
+    }
+
+    private fun startTest() {
+        if (!Settings.canDrawOverlays(this)) { toast("سەرەتا هەنگاوی ١ تەواو بکە"); return }
+        startService(Intent(this, BubbleService::class.java).putExtra(BubbleService.EXTRA_SOURCE, "test"))
+        afterStart()
+    }
+
+    private fun stopBubble() {
+        stopService(Intent(this, BubbleService::class.java))
+        startBtn.postDelayed({ refresh() }, 300)
+    }
+
+    private fun afterStart() {
+        startBtn.postDelayed({ refresh() }, 600)
+        moveTaskToBack(true)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != reqProjection) return
+        if (resultCode != RESULT_OK || data == null) { toast("بێ ئەم ڕێگەیە دەنگی ئەپەکان ناگیرێت"); return }
+        startForegroundService(Intent(this, BubbleService::class.java)
+            .putExtra(BubbleService.EXTRA_SOURCE, "apps")
+            .putExtra(BubbleService.EXTRA_CODE, resultCode)
+            .putExtra(BubbleService.EXTRA_DATA, data))
+        afterStart()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        refresh()
+    }
+
+    /* ---------- small UI helpers ---------- */
+    private fun px(v: Int) = (v * dp).toInt()
+    private fun toast(m: String) = Toast.makeText(this, m, Toast.LENGTH_LONG).show()
+
+    private fun text(s: String, size: Float, bold: Boolean = false, color: String = "#0F2628") = TextView(this).apply {
+        text = s; textSize = size; setTextColor(Color.parseColor(color))
+        if (bold) setTypeface(typeface, Typeface.BOLD)
+        textDirection = View.TEXT_DIRECTION_RTL
+        setLineSpacing(0f, 1.15f)
+    }
+
+    private fun card(parent: LinearLayout, title: String, sub: String?): LinearLayout {
+        val c = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(16), px(14), px(16), px(14))
+            background = GradientDrawable().apply { cornerRadius = 18 * dp; setColor(Color.WHITE); setStroke(px(1), Color.parseColor("#DBE6E4")) }
+        }
+        c.addView(text(title, 17f, bold = true))
+        if (sub != null) c.addView(text(sub, 13.5f, color = "#5F7374").apply { setPadding(0, px(2), 0, px(8)) })
+        parent.addView(c, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(12) })
+        return c
+    }
+
+    private fun button(label: String, primary: Boolean, onClick: () -> Unit) = Button(this).apply {
+        text = label; isAllCaps = false; textSize = if (primary) 17f else 15f
+        setTextColor(if (primary) Color.WHITE else Color.parseColor("#0D5559"))
+        background = GradientDrawable().apply {
+            cornerRadius = 99 * dp
+            setColor(Color.parseColor(if (primary) "#0D5559" else "#EAF2F1"))
+        }
+        gravity = Gravity.CENTER
+        setOnClickListener { onClick() }
+    }
+
+    private fun radios(items: List<Pair<String, String>>, current: String, onPick: (String) -> Unit): RadioGroup {
+        val g = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        for ((v, label) in items) {
+            val rb = RadioButton(this).apply { text = label; textSize = 15f; id = View.generateViewId(); isChecked = v == current }
+            rb.setOnCheckedChangeListener { _, checked -> if (checked) onPick(v) }
+            g.addView(rb)
+        }
+        return g
+    }
+}
