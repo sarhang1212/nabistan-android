@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,9 +16,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Fetch camera and sound models
+        run: |
+          if [ -f settings.gradle.kts ]; then ROOT=.; else ROOT=$(dirname "$(find . -name settings.gradle.kts -not -path "./.git/*" | head -1)"); fi
+          MP="$GITHUB_WORKSPACE/$ROOT/app/src/main/assets/web/mp"
+          mkdir -p "$MP/audio-wasm" /tmp/npm && cd /tmp/npm
+          npm pack @mediapipe/holistic@0.5.1675471629 @mediapipe/tasks-audio@0.10.14 @apocaliss92/scrypted-yamnet@0.0.3
+          mkdir h a y
+          tar xzf mediapipe-holistic-*.tgz -C h
+          tar xzf mediapipe-tasks-audio-*.tgz -C a
+          tar xzf apocaliss92-scrypted-yamnet-*.tgz -C y
+          cd h/package && cp holistic.js holistic.binarypb holistic_solution_packed_assets.data holistic_solution_packed_assets_loader.js holistic_solution_simd_wasm_bin.js holistic_solution_simd_wasm_bin.wasm holistic_solution_simd_wasm_bin.data holistic_solution_wasm_bin.js holistic_solution_wasm_bin.wasm pose_landmark_lite.tflite "$MP/" && cd /tmp/npm
+          cp a/package/audio_bundle.mjs "$MP/" && cp a/package/wasm/* "$MP/audio-wasm/"
+          cp y/package/src/model/yamnet.tflite "$MP/"
+          ls -la "$MP" "$MP/audio-wasm"
       - name: Build
         run: |
-          F=$(find . -name settings.gradle.kts -not -path "./.git/*" | head -1)
+          if [ -f settings.gradle.kts ]; then F=./settings.gradle.kts; else F=$(find . -name settings.gradle.kts -not -path "./.git/*" | head -1); fi
           if [ -z "$F" ]; then echo "settings.gradle.kts not found"; exit 1; fi
           cd "$(dirname "$F")"
           gradle --no-daemon assembleDebug
@@ -28,3 +44,9 @@ jobs:
           name: Nabistan-APK
           path: apk/Nabistan.apk
           if-no-files-found: error
+      - name: Direct download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
+          gh release create latest apk/Nabistan.apk --repo "$GITHUB_REPOSITORY" --title "Nabistan" --notes "Latest build" --target "$GITHUB_SHA"
