@@ -71,14 +71,18 @@ class BubbleService : Service() {
     /** true = the avatar follows the people around the phone (microphone), focused on the nearest one */
     private var around = false
     private var aroundB: ImageView? = null
+    /** last time the videos/apps were playing something audible (their sound also reaches the microphone) */
+    @Volatile private var lastAppSound = 0L
+    /** after "no", don't ask again about outside voices until this time */
+    private var askMuteUntil = 0L
     private val main = Handler(Looper.getMainLooper())
     private val stt = Executors.newSingleThreadExecutor()
     private val pending = AtomicInteger(0)
     private var webReady = false
     private val waiting = ArrayList<Pair<String, String?>>()
     private var lastStatus: String? = null
-    private var sizeIdx = 1
-    private val sizes = arrayOf(intArrayOf(140, 186), intArrayOf(180, 240), intArrayOf(230, 306))
+    /** bubble width in dp; the height is always 4/3 of it */
+    private var bubW = 180f
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -129,6 +133,7 @@ class BubbleService : Service() {
     private fun showBubble() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val dp = resources.displayMetrics.density
+        bubW = Prefs.bubbleW(this).coerceIn(MIN_W, maxW())
         val r = FrameLayout(this)
         // a see-through layer drawn over the bubble; its edge glows when an outside sound is heard
         val ring = GradientDrawable().apply { cornerRadius = 22 * dp; setColor(Color.TRANSPARENT); setStroke((1 * dp).toInt(), EDGE) }
@@ -160,8 +165,11 @@ class BubbleService : Service() {
             loadUrl("https://appassets.androidplatform.net/assets/web/index.html?bubble=1")
         }
         c.addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        // a clear layer over the page: one finger drags the bubble anywhere, two fingers pinch it bigger or smaller
+        c.addView(View(this).apply { setOnTouchListener(mover()) },
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
-        // small buttons: move, size, hide, close
+        // small buttons: listen around, see-through, hide, close
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding((4 * dp).toInt(), (4 * dp).toInt(), (4 * dp).toInt(), 0) }
         fun btn(label: String): TextView = TextView(this).apply {
             text = label
@@ -171,8 +179,6 @@ class BubbleService : Service() {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#66000000")) }
             layoutParams = LinearLayout.LayoutParams((26 * dp).toInt(), (26 * dp).toInt()).apply { marginEnd = (4 * dp).toInt() }
         }
-        val move = btn("✥")
-        val size = btn("⤢")
         val glassB = btn("◐")
         val aroundBtn = ImageView(this).apply {
             setImageResource(resources.getIdentifier("ic_snd_focus", "drawable", packageName))
@@ -185,7 +191,7 @@ class BubbleService : Service() {
         aroundB = aroundBtn
         val hide = btn("–")
         val close = btn("✕")
-        bar.addView(move); bar.addView(size); bar.addView(aroundBtn); bar.addView(glassB); bar.addView(hide); bar.addView(close)
+        bar.addView(aroundBtn); bar.addView(glassB); bar.addView(hide); bar.addView(close)
         glassB.setOnClickListener {
             // solid → see-through steps
             val steps = intArrayOf(100, 75, 50, 30)
@@ -195,6 +201,16 @@ class BubbleService : Service() {
             Prefs.setGlass(this, next)
             applyGlass()
         }
+        // corner grip: drag it to make the bubble bigger or smaller
+        val grip = TextView(this).apply {
+            text = "⤡"
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#66000000")) }
+            setOnTouchListener(resizer())
+        }
+        c.addView(grip, FrameLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt(), Gravity.BOTTOM or Gravity.RIGHT).apply { setMargins(0, 0, (4 * dp).toInt(), (4 * dp).toInt()) })
         c.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.LEFT))
 
         val ic = ImageView(this).apply {
@@ -208,24 +224,17 @@ class BubbleService : Service() {
         r.addView(ic, FrameLayout.LayoutParams((60 * dp).toInt(), (60 * dp).toInt()))
 
         lp = WindowManager.LayoutParams(
-            (sizes[sizeIdx][0] * dp).toInt(), (sizes[sizeIdx][1] * dp).toInt(),
+            (bubW * dp).toInt(), (bubW * 4 / 3 * dp).toInt(),
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.LEFT
-            x = (resources.displayMetrics.widthPixels - sizes[sizeIdx][0] * dp - 12 * dp).toInt()
+            x = (resources.displayMetrics.widthPixels - bubW * dp - 12 * dp).toInt()
             y = (120 * dp).toInt()
         }
 
-        move.setOnTouchListener(dragger(null))
         ic.setOnTouchListener(dragger { expand(true) })
-        size.setOnClickListener {
-            sizeIdx = (sizeIdx + 1) % sizes.size
-            lp.width = (sizes[sizeIdx][0] * dp).toInt(); lp.height = (sizes[sizeIdx][1] * dp).toInt()
-            wm.updateViewLayout(r, lp)
-            placeAlert()
-        }
         hide.setOnClickListener { expand(false) }
         close.setOnClickListener { stopSelf() }
 
@@ -237,8 +246,8 @@ class BubbleService : Service() {
         val dp = resources.displayMetrics.density
         card?.visibility = if (open) View.VISIBLE else View.GONE
         icon?.visibility = if (open) View.GONE else View.VISIBLE
-        lp.width = if (open) (sizes[sizeIdx][0] * dp).toInt() else (60 * dp).toInt()
-        lp.height = if (open) (sizes[sizeIdx][1] * dp).toInt() else (60 * dp).toInt()
+        lp.width = if (open) (bubW * dp).toInt() else (60 * dp).toInt()
+        lp.height = if (open) (bubW * 4 / 3 * dp).toInt() else (60 * dp).toInt()
         root?.let { wm.updateViewLayout(it, lp) }
         placeAlert()
     }
@@ -255,6 +264,65 @@ class BubbleService : Service() {
                     if (moved) { lp.x = sx + dx.toInt(); lp.y = sy + dy.toInt(); root?.let { wm.updateViewLayout(it, lp) }; placeAlert() }
                 }
                 MotionEvent.ACTION_UP -> if (!moved) onTap?.invoke()
+            }
+            true
+        }
+    }
+
+    private val MIN_W = 165f   // room for the buttons and the corner grip
+    private fun maxW(): Float { val m = resources.displayMetrics; return (m.widthPixels / m.density - 16f).coerceAtLeast(MIN_W) }
+
+    /** Sets the bubble size (dp width), keeping its top-left corner where it is. */
+    private fun setBubbleW(wdp: Float) {
+        val dp = resources.displayMetrics.density
+        bubW = wdp.coerceIn(MIN_W, maxW())
+        lp.width = (bubW * dp).toInt(); lp.height = (bubW * 4 / 3 * dp).toInt()
+        root?.let { wm.updateViewLayout(it, lp) }
+        placeAlert()
+    }
+
+    /** Drag with one finger to move; pinch with two fingers to resize around the middle. */
+    private fun mover(): View.OnTouchListener {
+        var sx = 0; var sy = 0; var tx = 0f; var ty = 0f; var moved = false
+        var pinch = false; var d0 = 1f; var w0 = 180f; var cx = 0f; var cy = 0f
+        val slop = 6 * resources.displayMetrics.density
+        fun dist(e: MotionEvent): Float { val dx = e.getX(0) - e.getX(1); val dy = e.getY(0) - e.getY(1); return Math.sqrt((dx * dx + dy * dy).toDouble()).toFloat() }
+        return View.OnTouchListener { _, e ->
+            val dp = resources.displayMetrics.density
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { sx = lp.x; sy = lp.y; tx = e.rawX; ty = e.rawY; moved = false; pinch = false }
+                MotionEvent.ACTION_POINTER_DOWN -> if (e.pointerCount == 2) {
+                    pinch = true; d0 = dist(e).coerceAtLeast(1f); w0 = bubW
+                    cx = lp.x + lp.width / 2f; cy = lp.y + lp.height / 2f
+                }
+                MotionEvent.ACTION_MOVE -> if (pinch && e.pointerCount >= 2) {
+                    setBubbleW(w0 * dist(e) / d0)
+                    lp.x = (cx - lp.width / 2f).toInt(); lp.y = (cy - lp.height / 2f).toInt()
+                    root?.let { wm.updateViewLayout(it, lp) }
+                    placeAlert()
+                } else if (!pinch) {
+                    val dx = e.rawX - tx; val dy = e.rawY - ty
+                    if (abs(dx) > slop || abs(dy) > slop) moved = true
+                    if (moved) { lp.x = sx + dx.toInt(); lp.y = sy + dy.toInt(); root?.let { wm.updateViewLayout(it, lp) }; placeAlert() }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { if (pinch) Prefs.setBubbleW(this, bubW); pinch = false }
+            }
+            true
+        }
+    }
+
+    /** The corner grip: dragging it right/down makes the bubble bigger, left/up smaller. */
+    private fun resizer(): View.OnTouchListener {
+        var tx = 0f; var ty = 0f; var w0 = 180f
+        return View.OnTouchListener { _, e ->
+            val dp = resources.displayMetrics.density
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { tx = e.rawX; ty = e.rawY; w0 = bubW }
+                MotionEvent.ACTION_MOVE -> {
+                    val d = maxOf(e.rawX - tx, (e.rawY - ty) * 3 / 4)
+                    setBubbleW(w0 + d / dp)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> Prefs.setBubbleW(this, bubW)
             }
             true
         }
@@ -305,7 +373,7 @@ class BubbleService : Service() {
             if (Prefs.sounds(this)) {
                 main.postDelayed({ soundAlert("ambulance") }, 4500)
                 main.postDelayed({ soundAlert("gun") }, 10000)
-                main.postDelayed({ soundAlert("crowd") }, 15500)
+                main.postDelayed({ showQuestionForTest() }, 15500)
                 main.postDelayed({ soundAlert("bird") }, 26000)
             }
             return
@@ -379,6 +447,15 @@ class BubbleService : Service() {
                 if (!fromApps) hook = { s, n -> w.feed(s, n) }
             }
         }
+        if (fromApps) {
+            val feed = hook
+            hook = { s, n ->
+                feed?.invoke(s, n)
+                var sum = 0.0
+                for (i in 0 until n) { val v = s[i].toDouble(); sum += v * v }
+                if (Math.sqrt(sum / n) > 350) lastAppSound = System.currentTimeMillis()
+            }
+        }
         val focus = around
         listener = AudioListener(rec, hook, focus) { pcm -> onSpeech(pcm, apiKey, apiLang, focus) }.also { it.start() }
         status(when {
@@ -386,6 +463,12 @@ class BubbleService : Service() {
             fromApps -> "گوێ لە ڤیدیۆکان دەگرێت..."
             else -> "گوێ لە مایکرۆفۆن دەگرێت..."
         })
+    }
+
+    private fun showQuestionForTest() {
+        if (around) return
+        val info = soundInfo["speech"] ?: return
+        showAlertBadge("speech", info[1], Color.parseColor(info[2]), Color.parseColor(info[3]))
     }
 
     /** Switches the avatar between the phone's videos/apps and the people around, focused on the nearest person. */
@@ -451,6 +534,7 @@ class BubbleService : Service() {
     }
 
     private var watcher: SoundWatcher? = null
+    private var asking = false
     private val EDGE = Color.parseColor("#66FFFFFF")
     private var cardBg: GradientDrawable? = null
     private var alertView: LinearLayout? = null
@@ -483,7 +567,9 @@ class BubbleService : Service() {
         "wind" to arrayOf("", "با", "#6FB6C9", "#2F6F84"), "sea" to arrayOf("", "شەپۆلی دەریا", "#2E9FD8", "#0F5C8C"),
         "water" to arrayOf("", "ئاو", "#35B5E5", "#0E6F9A"), "flame" to arrayOf("", "ئاگر", "#FF7A1F", "#B53A08"),
         "music" to arrayOf("", "مۆسیقا", "#9B6BFF", "#5A2FD0"),
-        "crowd" to arrayOf("", "دەنگی خەڵک لە چواردەورتە", "#14A3A0", "#0B5E6B")
+        "typing" to arrayOf("", "تایپکردن", "#5B7CFA", "#2D3FA8"),
+        "crowd" to arrayOf("", "خەڵک قسە دەکەن", "#14A3A0", "#0B5E6B"),
+        "speech" to arrayOf("", "کەسێک قسە دەکات", "#14A3A0", "#0B5E6B")
     )
 
     /** A sign above (or below) the bubble, outside it, saying which outside sound was heard. */
@@ -508,7 +594,7 @@ class BubbleService : Service() {
             alpha = 0.92f
         })
         head.addView(TextView(this).apply {
-            text = "دەنگی دەرەوە"
+            text = if (emoji == "crowd" || emoji == "speech") "دەنگی دەرەوە ⟵ ئاماژە؟" else "دەنگی دەرەوە"
             setTextColor(Color.parseColor("#EBFFFFFF"))
             textSize = 10.5f
             letterSpacing = 0.02f
@@ -530,19 +616,23 @@ class BubbleService : Service() {
             setPadding((9 * dp).toInt(), 0, (4 * dp).toInt(), 0)
         })
         v.addView(row)
-        val action = emoji == "crowd" && !around
+        val action = (emoji == "crowd" || emoji == "speech") && !around
+        asking = action
         if (action) {
-            v.addView(TextView(this).apply {
-                text = "ئەڤاتار ببەستەرەوە بە چواردەورت"
-                setTextColor(Color.parseColor("#0B5E6B"))
-                textSize = 13f
-                setTypeface(typeface, android.graphics.Typeface.BOLD)
-                gravity = Gravity.CENTER
-                setPadding((12 * dp).toInt(), (7 * dp).toInt(), (12 * dp).toInt(), (7 * dp).toInt())
-                background = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(Color.WHITE) }
-                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * dp).toInt() }
-                setOnClickListener { setAround(true) }
+            // ✓ = show the outside voices as signs, ✗ = stay with the screen
+            val choice = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, (8 * dp).toInt(), 0, 0) }
+            fun choiceBtn(ic: String, fill: String, onTap: () -> Unit) = FrameLayout(this).apply {
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(fill)); setStroke((1 * dp).toInt(), Color.parseColor("#88FFFFFF")) }
+                addView(ImageView(this@BubbleService).apply { setImageResource(iconRes(ic)) }, FrameLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt(), Gravity.CENTER))
+                layoutParams = LinearLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt()).apply { marginStart = (8 * dp).toInt(); marginEnd = (8 * dp).toInt() }
+                setOnClickListener { onTap() }
+            }
+            choice.addView(choiceBtn("ic_snd_no", "#40FFFFFF") {
+                askMuteUntil = System.currentTimeMillis() + 120_000
+                main.removeCallbacks(hideAlert); hideAlert.run()
             })
+            choice.addView(choiceBtn("ic_snd_yes", "#1FBF93") { setAround(true) })
+            v.addView(choice)
         }
         v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         val alp = WindowManager.LayoutParams(
@@ -556,7 +646,8 @@ class BubbleService : Service() {
         v.alpha = 0f; v.scaleX = 0.85f; v.scaleY = 0.85f
         try { wm.addView(v, alp) } catch (_: Exception) { alertView = null; alertLp = null; return }
         v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(260).start()
-        main.postDelayed(hideAlert, if (action) 9000L else 4200L)
+        if (action) askMuteUntil = System.currentTimeMillis() + 10_000 // no answer = ask again later, not at once
+        main.postDelayed(hideAlert, if (action) 10_000L else 4200L)
     }
 
     /** Keeps the sign just above the bubble, or just below it when there is no room above. */
@@ -590,6 +681,13 @@ class BubbleService : Service() {
 
     /** Shows which outside sound was heard: a sign outside the bubble, a glowing edge, and a short buzz for urgent ones. */
     private fun soundAlert(id: String) {
+        if (id == "speech" || id == "crowd") {
+            // ask whether the avatar should follow the voices around the phone
+            val now = System.currentTimeMillis()
+            if (around || now < askMuteUntil) return
+            if (id == "speech" && (projection == null || now - lastAppSound < 1500)) return // probably the video itself
+            if (alertView != null && asking) return
+        }
         val info = soundInfo[id] ?: return
         val c1 = Color.parseColor(info[2])
         val c2 = Color.parseColor(info[3])

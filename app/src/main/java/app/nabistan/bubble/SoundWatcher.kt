@@ -50,7 +50,9 @@ class SoundWatcher(private val ctx: Context, private val onSound: (String) -> Un
         Kind("sea", setOf("Ocean", "Waves, surf"), 0.35f),
         Kind("water", setOf("Stream", "Waterfall", "Water", "Water tap, faucet"), 0.4f),
         Kind("flame", setOf("Fire", "Crackle"), 0.4f),
+        Kind("typing", setOf("Typing", "Computer keyboard", "Typewriter"), 0.3f),
         Kind("crowd", setOf("Crowd", "Chatter", "Hubbub, speech noise, speech babble", "Children playing", "Cheering"), 0.3f),
+        Kind("speech", setOf("Speech", "Conversation", "Narration, monologue", "Male speech, man speaking", "Female speech, woman speaking", "Child speech, kid speaking"), 0.5f),
         Kind("music", setOf("Music", "Singing", "Musical instrument", "Song"), 0.45f)
     )
     private val byLabel = HashMap<String, Kind>().also { m -> for (k in kinds) for (l in k.labels) m.putIfAbsent(l, k) }
@@ -111,6 +113,7 @@ class SoundWatcher(private val ctx: Context, private val onSound: (String) -> Un
             if (found.containsKey("ambulance") || found.containsKey("police") || found.containsKey("fire")) found.remove("siren")
             if (found.containsKey("machinegun")) found.remove("gun")
             if (found.containsKey("thunder")) found.remove("rain")
+            if (found.containsKey("crowd")) found.remove("speech")
             val now = System.currentTimeMillis()
             for (k in kinds) {
                 val s = found[k.id]
