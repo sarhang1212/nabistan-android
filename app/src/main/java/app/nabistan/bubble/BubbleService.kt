@@ -80,7 +80,11 @@ class BubbleService : Service() {
     /** after "no", don't ask again about outside voices until this time */
     private var askMuteUntil = 0L
     private val main = Handler(Looper.getMainLooper())
-    private val stt = Executors.newSingleThreadExecutor()
+    // several pieces of speech are recognised at the same time; the lines still come out in order
+    private val stt = Executors.newFixedThreadPool(3)
+    private val seqIn = java.util.concurrent.atomic.AtomicLong(0)
+    private var seqOut = 0L
+    private val done = java.util.TreeMap<Long, List<Pair<String, String?>>>()
     private val pending = AtomicInteger(0)
     private var webReady = false
     private val waiting = ArrayList<Pair<String, String?>>()
@@ -530,29 +534,41 @@ class BubbleService : Service() {
         return fixed
     }
 
+    /** Hands the lines of piece [seq] to the avatar, keeping the order in which they were said. */
+    private fun deliver(seq: Long, lines: List<Pair<String, String?>>) {
+        val ready = ArrayList<Pair<String, String?>>()
+        synchronized(done) {
+            done[seq] = lines
+            while (done.containsKey(seqOut)) { ready.addAll(done.remove(seqOut)!!); seqOut++ }
+        }
+        main.post {
+            for ((t, a) in ready) say(t, a)
+            if (pending.get() == 0) js("window.NabistanBubble&&NabistanBubble.hearing&&NabistanBubble.hearing(false)")
+        }
+    }
+
     private fun onSpeech(pcm: ByteArray, key: String, lang: String, focus: Boolean = false) {
-        if (pending.get() >= 2) return // already behind: skip this piece
+        // nothing is skipped any more: every piece is recognised, in parallel
+        val seq = seqIn.getAndIncrement()
         pending.incrementAndGet()
+        main.post { js("window.NabistanBubble&&NabistanBubble.hearing&&NabistanBubble.hearing(true)") }
         val split = Prefs.voices(this)
         stt.execute {
+            val out = ArrayList<Pair<String, String?>>()
             try {
                 if (focus) {
                     // many people may be talking: keep only the closest (loudest) person's words
                     val (text, words) = SttClient(key, lang).transcribe(pcm, true)
-                    val line = polish(mainSpeaker(words, pcm) ?: text, lang)
-                    if (line != null) main.post { say(line, null) }
+                    polish(mainSpeaker(words, pcm) ?: text, lang)?.let { out.add(it to null) }
                 } else if (!split) {
                     val (text, _) = SttClient(key, lang).transcribe(pcm, false)
-                    val line = polish(text, lang)
-                    if (line != null) main.post { say(line, null) }
+                    polish(text, lang)?.let { out.add(it to null) }
                 } else {
                     // samples of the voices heard before go with the new speech, so each person keeps their avatar
-                    val plan = voices.plan(pcm)
+                    val plan = synchronized(voices) { voices.plan(pcm) }
                     val (_, words) = SttClient(key, lang).transcribe(plan.audio, true)
-                    for (l in voices.resolve(plan, words, pcm)) {
-                        val line = polish(l.text, lang) ?: continue
-                        main.post { say(line, l.avatar) }
-                    }
+                    val lines = synchronized(voices) { voices.resolve(plan, words, pcm) }
+                    for (l in lines) polish(l.text, lang)?.let { out.add(it to l.avatar) }
                 }
             } catch (e: SttException) {
                 val msg = when (e.code) {
@@ -565,6 +581,7 @@ class BubbleService : Service() {
                 main.post { status("ئینتەرنێت نییە") }
             } finally {
                 pending.decrementAndGet()
+                deliver(seq, out)
             }
         }
     }

@@ -75,9 +75,10 @@ class AudioListener(
                 seg.write(bytes)
                 speechMs += 20
                 if (loud) silentMs = 0 else silentMs += 20
-                if (silentMs >= 900 || speechMs >= 10000) {
+                // a short pause ends a piece quickly; the AI joins the pieces back into sentences
+                if (silentMs >= 650 || speechMs >= 6000) {
                     inSpeech = false
-                    if (speechMs - silentMs >= 400) onSegment(seg.toByteArray())
+                    if (speechMs - silentMs >= 300) onSegment(seg.toByteArray())
                     seg.reset()
                 }
             }
