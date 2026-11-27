@@ -1,7 +1,10 @@
 package app.nabistan.bubble
 
 import android.content.Context
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.media.AudioRecord
+import android.media.audiofx.AcousticEchoCanceler
 import org.tensorflow.lite.support.audio.TensorAudio
 import org.tensorflow.lite.task.audio.classifier.AudioClassifier
 
@@ -77,6 +80,39 @@ class SoundWatcher(
     private val pitches = ArrayDeque<Pair<Long, Double>>()
     private var quiet = 0
 
+    /* The phone's own sound (a video playing on the speaker) also reaches the microphone.
+       When the bubble listens to the apps, the same YAMNet model also checks that app sound:
+       whatever is heard there at the same moment is the phone, not the world outside. */
+    private var ref: TensorAudio? = null
+    @Volatile private var refFed = 0L
+    /** last time the captured app sound was actually audible */
+    @Volatile private var refLoudAt = 0L
+    private val refSeen = HashMap<String, Long>()
+    private var refTalkAt = 0L
+    private val am = ctx.getSystemService(AudioManager::class.java)
+
+    /** Sound of the videos/apps (16 kHz), used to tell the phone's own sounds apart from outside ones. */
+    fun feedRef(samples: ShortArray, n: Int) {
+        if (!running) return
+        synchronized(lock) {
+            try {
+                if (ref == null) ref = classifier?.createInputTensorAudio()
+                ref?.load(samples, 0, n)
+                refFed = System.currentTimeMillis()
+                var sum = 0.0
+                for (i in 0 until n) { val v = samples[i].toDouble(); sum += v * v }
+                if (n > 0 && Math.sqrt(sum / n) > 200) refLoudAt = refFed
+            } catch (_: Throwable) {}
+        }
+    }
+
+    /** Headphones or a Bluetooth speaker/headset: the phone's sound does not come out of its own speaker. */
+    private fun headphones(): Boolean = try {
+        val types = setOf(AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_USB_HEADSET, 26 /* BLE headset */)
+        am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.any { it.type in types } == true
+    } catch (_: Throwable) { false }
+
     /** [ownMic]: open the microphone ourselves; otherwise samples arrive through [feed]. */
     fun start(ownMic: Boolean): Boolean {
         try {
@@ -86,6 +122,8 @@ class SoundWatcher(
             tensor = c.createInputTensorAudio()
             if (ownMic) {
                 val r = c.createAudioRecord()
+                // let the phone remove its own speaker sound from the microphone where it can
+                try { if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(r.audioSessionId)?.enabled = true } catch (_: Throwable) {}
                 r.startRecording()
                 record = r
             }
@@ -121,6 +159,17 @@ class SoundWatcher(
                         if (cat.label in talkLabels) talk = maxOf(talk, cat.score)
                         if (cat.label in crowdLabels) crowd = maxOf(crowd, cat.score)
                     }
+                    // what the videos/apps are playing right now
+                    val rt = ref
+                    if (rt != null && now0 - refFed < 1000) {
+                        val rr = c.classify(rt)
+                        if (rr.isNotEmpty()) for (cat in rr[0].categories) {
+                            val k = byLabel[cat.label]
+                            if (k != null && cat.score >= k.min * 0.6f) refSeen[k.id] = now0
+                            if ((cat.label in talkLabels || cat.label in crowdLabels) && cat.score >= 0.2f) refTalkAt = now0
+                        }
+                    }
+                    if (now0 - refTalkAt < 2500) { talk = 0f; crowd = 0f }
                     if (onVoices != null && (talk >= 0.3f || crowd >= 0.3f)) addPitches(t.tensorBuffer.floatArray, now0)
                     if (res.isNotEmpty()) for (cat in res[0].categories) {
                         val k = byLabel[cat.label] ?: continue
@@ -128,6 +177,12 @@ class SoundWatcher(
                     }
                 }
             } catch (_: Throwable) { continue }
+            // drop what the phone itself is playing
+            found.keys.removeAll { now0 - (refSeen[it] ?: 0L) < 2500 }
+            // no copy of the phone's sound to compare with, but something plays on its speaker: don't trust the mic
+            // (also when an app refuses to share its sound, so its copy stays silent while the speaker plays)
+            val leak = now0 - refLoudAt > 2000 && am?.isMusicActive == true && !headphones()
+            if (leak) { found.clear(); talk = 0f; crowd = 0f }
             if (onVoices != null) {
                 val people = when {
                     crowd >= 0.3f -> 4

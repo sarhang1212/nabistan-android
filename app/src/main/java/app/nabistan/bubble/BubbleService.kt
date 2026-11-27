@@ -19,6 +19,7 @@ import android.media.AudioFormat
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.NoiseSuppressor
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
@@ -442,7 +443,11 @@ class BubbleService : Service() {
             return
         }
         if (rec.state != AudioRecord.STATE_INITIALIZED) { status("دەنگ ناگیرێت"); rec.release(); return }
-        if (around) try { if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(rec.audioSessionId)?.enabled = true } catch (_: Exception) {}
+        if (!fromApps) try {
+            // remove the phone's own speaker sound from the microphone where the phone supports it
+            if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(rec.audioSessionId)?.enabled = true
+            if (around && NoiseSuppressor.isAvailable()) NoiseSuppressor.create(rec.audioSessionId)?.enabled = true
+        } catch (_: Exception) {}
         // sounds around the phone: from the same microphone, or a second one when listening to apps
         var hook: ((ShortArray, Int) -> Unit)? = null
         if (Prefs.sounds(this)) {
@@ -456,8 +461,10 @@ class BubbleService : Service() {
         }
         if (fromApps) {
             val feed = hook
+            val ws = watcher
             hook = { s, n ->
                 feed?.invoke(s, n)
+                ws?.feedRef(s, n)
                 var sum = 0.0
                 for (i in 0 until n) { val v = s[i].toDouble(); sum += v * v }
                 if (Math.sqrt(sum / n) > 350) lastAppSound = System.currentTimeMillis()
