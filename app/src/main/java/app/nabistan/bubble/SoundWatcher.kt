@@ -7,23 +7,50 @@ import org.tensorflow.lite.task.audio.classifier.AudioClassifier
 
 /**
  * Listens to the sounds around the phone (through the microphone) and reports
- * important ones: animals, car horns, bangs, music and sirens.
+ * important ones: gunfire and bangs, sirens and alarms, animals, nature, vehicles and music.
  */
 class SoundWatcher(private val ctx: Context, private val onSound: (String) -> Unit) {
     private class Kind(val id: String, val labels: Set<String>, val min: Float)
 
+    // order = priority: the first kind heard in a check is the one shown
     private val kinds = listOf(
+        // weapons and bangs
+        Kind("machinegun", setOf("Machine gun"), 0.25f),
+        Kind("gun", setOf("Gunshot, gunfire", "Cap gun"), 0.25f),
+        Kind("explosion", setOf("Explosion", "Artillery fire", "Boom"), 0.25f),
+        Kind("fireworks", setOf("Fireworks", "Firecracker"), 0.28f),
+        // emergencies
         Kind("ambulance", setOf("Ambulance (siren)"), 0.22f),
         Kind("police", setOf("Police car (siren)"), 0.22f),
         Kind("fire", setOf("Fire engine, fire truck (siren)"), 0.22f),
         Kind("siren", setOf("Siren", "Civil defense siren", "Emergency vehicle"), 0.25f),
-        Kind("bang", setOf("Gunshot, gunfire", "Machine gun", "Explosion", "Fireworks", "Firecracker", "Artillery fire", "Cap gun", "Boom"), 0.25f),
         Kind("alarm", setOf("Smoke detector, smoke alarm", "Fire alarm", "Alarm", "Alarm clock", "Buzzer"), 0.3f),
-        Kind("horn", setOf("Vehicle horn, car horn, honking", "Air horn, truck horn", "Car alarm", "Toot", "Bicycle bell"), 0.25f),
+        Kind("shatter", setOf("Shatter", "Glass", "Smash, crash", "Breaking"), 0.3f),
+        Kind("scream", setOf("Screaming", "Yell", "Children shouting", "Shout"), 0.35f),
         Kind("baby", setOf("Baby cry, infant cry"), 0.3f),
+        // home and street
         Kind("door", setOf("Doorbell", "Ding-dong", "Knock"), 0.3f),
+        Kind("phone", setOf("Telephone bell ringing", "Ringtone", "Telephone"), 0.3f),
+        Kind("horn", setOf("Vehicle horn, car horn, honking", "Air horn, truck horn", "Car alarm", "Toot", "Bicycle bell", "Honk"), 0.25f),
+        Kind("motorcycle", setOf("Motorcycle"), 0.35f),
+        Kind("plane", setOf("Aircraft", "Helicopter", "Jet engine", "Fixed-wing aircraft, airplane", "Aircraft engine"), 0.35f),
+        Kind("train", setOf("Train", "Train horn", "Train whistle", "Rail transport", "Railroad car, train wagon"), 0.35f),
+        // animals
         Kind("dog", setOf("Dog", "Bark", "Bow-wow", "Yip", "Howl", "Growling", "Whimper (dog)"), 0.3f),
-        Kind("cat", setOf("Cat", "Meow", "Purr", "Caterwaul", "Hiss"), 0.3f),
+        Kind("cat", setOf("Cat", "Meow", "Purr", "Caterwaul"), 0.3f),
+        Kind("rooster", setOf("Chicken, rooster", "Crowing, cock-a-doodle-doo", "Cluck", "Fowl", "Duck", "Quack", "Goose"), 0.3f),
+        Kind("farm", setOf("Livestock, farm animals, working animals", "Cattle, bovinae", "Moo", "Sheep", "Goat", "Bleat", "Horse", "Neigh, whinny"), 0.3f),
+        Kind("bird", setOf("Bird", "Bird vocalization, bird call, bird song", "Chirp, tweet", "Pigeon, dove", "Coo", "Crow", "Caw", "Owl", "Hoot", "Squawk"), 0.3f),
+        Kind("insect", setOf("Insect", "Cricket", "Mosquito", "Bee, wasp, etc.", "Buzz", "Fly, housefly"), 0.35f),
+        Kind("frog", setOf("Frog", "Croak"), 0.35f),
+        // nature
+        Kind("thunder", setOf("Thunder", "Thunderstorm"), 0.3f),
+        Kind("rain", setOf("Rain", "Raindrop", "Rain on surface"), 0.35f),
+        Kind("wind", setOf("Wind", "Rustling leaves"), 0.4f),
+        Kind("sea", setOf("Ocean", "Waves, surf"), 0.35f),
+        Kind("water", setOf("Stream", "Waterfall", "Water", "Water tap, faucet"), 0.4f),
+        Kind("flame", setOf("Fire", "Crackle"), 0.4f),
+        Kind("crowd", setOf("Crowd", "Chatter", "Hubbub, speech noise, speech babble", "Children playing", "Cheering"), 0.3f),
         Kind("music", setOf("Music", "Singing", "Musical instrument", "Song"), 0.45f)
     )
     private val byLabel = HashMap<String, Kind>().also { m -> for (k in kinds) for (l in k.labels) m.putIfAbsent(l, k) }
@@ -82,6 +109,8 @@ class SoundWatcher(private val ctx: Context, private val onSound: (String) -> Un
             } catch (_: Throwable) { continue }
             // a specific siren wins over the general one
             if (found.containsKey("ambulance") || found.containsKey("police") || found.containsKey("fire")) found.remove("siren")
+            if (found.containsKey("machinegun")) found.remove("gun")
+            if (found.containsKey("thunder")) found.remove("rain")
             val now = System.currentTimeMillis()
             for (k in kinds) {
                 val s = found[k.id]

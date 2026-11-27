@@ -19,6 +19,7 @@ import android.media.AudioFormat
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.audiofx.NoiseSuppressor
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
@@ -64,6 +65,12 @@ class BubbleService : Service() {
     private var web: WebView? = null
     private var projection: MediaProjection? = null
     private var listener: AudioListener? = null
+    private var source = "test"
+    private var apiKey = ""
+    private var apiLang = "ckb"
+    /** true = the avatar follows the people around the phone (microphone), focused on the nearest one */
+    private var around = false
+    private var aroundB: ImageView? = null
     private val main = Handler(Looper.getMainLooper())
     private val stt = Executors.newSingleThreadExecutor()
     private val pending = AtomicInteger(0)
@@ -167,9 +174,18 @@ class BubbleService : Service() {
         val move = btn("✥")
         val size = btn("⤢")
         val glassB = btn("◐")
+        val aroundBtn = ImageView(this).apply {
+            setImageResource(resources.getIdentifier("ic_snd_focus", "drawable", packageName))
+            setPadding((5 * dp).toInt(), (5 * dp).toInt(), (5 * dp).toInt(), (5 * dp).toInt())
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#66000000")) }
+            layoutParams = LinearLayout.LayoutParams((26 * dp).toInt(), (26 * dp).toInt()).apply { marginEnd = (4 * dp).toInt() }
+            contentDescription = "گوێگرتن لە چواردەور"
+            setOnClickListener { setAround(!around) }
+        }
+        aroundB = aroundBtn
         val hide = btn("–")
         val close = btn("✕")
-        bar.addView(move); bar.addView(size); bar.addView(glassB); bar.addView(hide); bar.addView(close)
+        bar.addView(move); bar.addView(size); bar.addView(aroundBtn); bar.addView(glassB); bar.addView(hide); bar.addView(close)
         glassB.setOnClickListener {
             // solid → see-through steps
             val steps = intArrayOf(100, 75, 50, 30)
@@ -278,6 +294,7 @@ class BubbleService : Service() {
 
     /* ---------------- listening ---------------- */
     private fun startAudio(source: String, code: Int, data: Intent?) {
+        this.source = source
         if (source == "test") {
             status("تاقیکردنەوە: بەبێ دەنگ")
             main.postDelayed({
@@ -287,15 +304,36 @@ class BubbleService : Service() {
             }, 2500)
             if (Prefs.sounds(this)) {
                 main.postDelayed({ soundAlert("ambulance") }, 4500)
-                main.postDelayed({ soundAlert("dog") }, 12000)
+                main.postDelayed({ soundAlert("gun") }, 10000)
+                main.postDelayed({ soundAlert("crowd") }, 15500)
+                main.postDelayed({ soundAlert("bird") }, 26000)
             }
             return
         }
-        val key = Prefs.key(this)
-        if (key.isBlank()) { status("کلیلی ElevenLabs دانەنراوە"); return }
+        apiKey = Prefs.key(this)
+        if (apiKey.isBlank()) { status("کلیلی ElevenLabs دانەنراوە"); return }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             status("مۆڵەتی مایکرۆفۆن نەدراوە"); return
         }
+        apiLang = Prefs.language(this)
+        if (source == "apps" && data != null) {
+            try {
+                val mpm = getSystemService(MediaProjectionManager::class.java)
+                val p = mpm.getMediaProjection(code, data) ?: throw IllegalStateException("projection")
+                p.registerCallback(object : MediaProjection.Callback() {
+                    override fun onStop() { main.post { if (projection === p) stopSelf() } }
+                }, main)
+                projection = p
+            } catch (e: Exception) { status("دەنگ ناگیرێت"); return }
+        }
+        startListening()
+    }
+
+    /** (Re)starts listening: to the videos/apps, or to the people around the phone when [around] is on. */
+    private fun startListening() {
+        watcher?.stop(); watcher = null
+        listener?.stop(); listener = null
+        val fromApps = projection != null && !around
         val fmt = AudioFormat.Builder()
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
             .setSampleRate(16000)
@@ -303,14 +341,8 @@ class BubbleService : Service() {
             .build()
         val minBuf = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val rec: AudioRecord = try {
-            if (source == "apps" && data != null) {
-                val mpm = getSystemService(MediaProjectionManager::class.java)
-                val p = mpm.getMediaProjection(code, data) ?: throw IllegalStateException("projection")
-                p.registerCallback(object : MediaProjection.Callback() {
-                    override fun onStop() { main.post { if (projection === p) stopSelf() } }
-                }, main)
-                projection = p
-                val cfg = AudioPlaybackCaptureConfiguration.Builder(p)
+            if (fromApps) {
+                val cfg = AudioPlaybackCaptureConfiguration.Builder(projection!!)
                     .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
                     .addMatchingUsage(AudioAttributes.USAGE_GAME)
                     .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
@@ -323,9 +355,10 @@ class BubbleService : Service() {
                     .build()
                 ar
             } else {
+                // around mode: the "call" microphone setting, which most phones tune for the closest voice
                 @SuppressLint("MissingPermission")
                 val ar = AudioRecord.Builder()
-                    .setAudioSource(MediaRecorder.AudioSource.VOICE_RECOGNITION)
+                    .setAudioSource(if (around) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.VOICE_RECOGNITION)
                     .setAudioFormat(fmt)
                     .setBufferSizeInBytes(minBuf * 4)
                     .build()
@@ -336,30 +369,48 @@ class BubbleService : Service() {
             return
         }
         if (rec.state != AudioRecord.STATE_INITIALIZED) { status("دەنگ ناگیرێت"); rec.release(); return }
-        val lang = Prefs.language(this)
+        if (around) try { if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(rec.audioSessionId)?.enabled = true } catch (_: Exception) {}
         // sounds around the phone: from the same microphone, or a second one when listening to apps
         var hook: ((ShortArray, Int) -> Unit)? = null
         if (Prefs.sounds(this)) {
             val w = SoundWatcher(this) { id -> main.post { soundAlert(id) } }
-            val ownMic = !(source == "mic")
-            if (w.start(ownMic)) {
+            if (w.start(fromApps)) {
                 watcher = w
-                if (!ownMic) hook = { s, n -> w.feed(s, n) }
+                if (!fromApps) hook = { s, n -> w.feed(s, n) }
             }
         }
-        listener = AudioListener(rec, hook) { pcm -> onSpeech(pcm, key, lang) }.also { it.start() }
-        status(if (source == "apps") "گوێ لە ڤیدیۆکان دەگرێت..." else "گوێ لە مایکرۆفۆن دەگرێت...")
+        val focus = around
+        listener = AudioListener(rec, hook, focus) { pcm -> onSpeech(pcm, apiKey, apiLang, focus) }.also { it.start() }
+        status(when {
+            around -> "گوێ لە کەسی نزیکت دەگرێت..."
+            fromApps -> "گوێ لە ڤیدیۆکان دەگرێت..."
+            else -> "گوێ لە مایکرۆفۆن دەگرێت..."
+        })
+    }
+
+    /** Switches the avatar between the phone's videos/apps and the people around, focused on the nearest person. */
+    private fun setAround(on: Boolean) {
+        around = on
+        aroundB?.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(if (on) "#1FBF93" else "#66000000")) }
+        alertView?.let { main.removeCallbacks(hideAlert); hideAlert.run() }
+        if (source == "test") { status(if (on) "گوێ لە کەسی نزیکت دەگرێت..." else "تاقیکردنەوە: بەبێ دەنگ"); return }
+        if (apiKey.isNotBlank()) startListening()
     }
 
     private val voices = VoiceTracker()
 
-    private fun onSpeech(pcm: ByteArray, key: String, lang: String) {
+    private fun onSpeech(pcm: ByteArray, key: String, lang: String, focus: Boolean = false) {
         if (pending.get() >= 2) return // already behind: skip this piece
         pending.incrementAndGet()
         val split = Prefs.voices(this)
         stt.execute {
             try {
-                if (!split) {
+                if (focus) {
+                    // many people may be talking: keep only the closest (loudest) person's words
+                    val (text, words) = SttClient(key, lang).transcribe(pcm, true)
+                    val line = mainSpeaker(words, pcm) ?: text
+                    if (line.isNotBlank()) main.post { say(line, null) }
+                } else if (!split) {
                     val (text, _) = SttClient(key, lang).transcribe(pcm, false)
                     if (text.isNotBlank()) main.post { say(text, null) }
                 } else {
@@ -383,6 +434,22 @@ class BubbleService : Service() {
         }
     }
 
+    /** The words of the person who is loudest (closest to the phone), or null when there are no speaker labels. */
+    private fun mainSpeaker(words: List<Word>, pcm: ByteArray): String? {
+        val ws = words.filter { it.isWord && it.text.isNotBlank() }
+        if (ws.isEmpty() || ws.map { it.speaker }.distinct().size < 2) return null
+        val n = pcm.size / 2
+        fun level(w: Word): Double {
+            val a = (w.start * 16000).toInt().coerceIn(0, n); val e = (w.end * 16000).toInt().coerceIn(a, n)
+            if (e - a < 80) return 0.0
+            var s = 0.0
+            for (i in a until e) { val v = ((pcm[2 * i + 1].toInt() shl 8) or (pcm[2 * i].toInt() and 0xff)).toShort().toDouble(); s += v * v }
+            return Math.sqrt(s / (e - a))
+        }
+        val best = ws.groupBy { it.speaker }.maxByOrNull { (_, g) -> g.sumOf { level(it) * (it.end - it.start) } / g.sumOf { it.end - it.start }.coerceAtLeast(0.01) }?.key
+        return ws.filter { it.speaker == best }.joinToString(" ") { it.text.trim() }
+    }
+
     private var watcher: SoundWatcher? = null
     private val EDGE = Color.parseColor("#66FFFFFF")
     private var cardBg: GradientDrawable? = null
@@ -397,13 +464,26 @@ class BubbleService : Service() {
     }
 
     /** emoji, name, main colour, dark colour */
+    // id → [unused, name, colour 1, colour 2]; the icon is res/drawable ic_snd_<id>
     private val soundInfo = mapOf(
-        "ambulance" to arrayOf("🚑", "ئامبولانس", "#FF3B4E", "#B5162F"), "police" to arrayOf("🚓", "پۆلیس", "#3B6CFF", "#1D2FA8"),
-        "fire" to arrayOf("🚒", "ئاگرکوژێنەوە", "#FF5A2A", "#B8260E"), "siren" to arrayOf("🚨", "سایرێن", "#FF3B4E", "#B5162F"),
-        "bang" to arrayOf("💥", "تەقە", "#FF2E63", "#8F0B35"), "alarm" to arrayOf("⏰", "ئاگادارکەرەوە", "#FF4D4D", "#B01E1E"),
-        "horn" to arrayOf("🚗", "هۆڕن", "#FFB21F", "#E06A00"), "baby" to arrayOf("👶", "گریانی منداڵ", "#FF7AA8", "#C93B72"),
-        "door" to arrayOf("🔔", "زەنگی دەرگا", "#2FB7FF", "#126FC4"), "dog" to arrayOf("🐕", "سەگ", "#1FBF93", "#0B7A62"),
-        "cat" to arrayOf("🐈", "پشیلە", "#20B8B0", "#0B6F80"), "music" to arrayOf("🎵", "مۆسیقا", "#9B6BFF", "#5A2FD0")
+        "gun" to arrayOf("", "تەقەی دەمانچە", "#E0243A", "#6E0A1A"), "machinegun" to arrayOf("", "تەقەی چەکی ئۆتۆماتیک", "#E0243A", "#6E0A1A"),
+        "explosion" to arrayOf("", "تەقینەوە", "#FF2E63", "#8F0B35"), "fireworks" to arrayOf("", "یاری ئاگرین / فیشەکی ئاهەنگ", "#B44DFF", "#5B1BB0"),
+        "ambulance" to arrayOf("", "ئامبولانس", "#FF3B4E", "#B5162F"), "police" to arrayOf("", "پۆلیس", "#3B6CFF", "#1D2FA8"),
+        "fire" to arrayOf("", "ئاگرکوژێنەوە", "#FF5A2A", "#B8260E"), "siren" to arrayOf("", "سایرێن", "#FF3B4E", "#B5162F"),
+        "alarm" to arrayOf("", "ئاگادارکەرەوە", "#FF4D4D", "#B01E1E"), "shatter" to arrayOf("", "شکانی شووشە", "#FF6B3D", "#B23A12"),
+        "scream" to arrayOf("", "هاوار", "#FF5470", "#A8193A"), "baby" to arrayOf("", "گریانی منداڵ", "#FF7AA8", "#C93B72"),
+        "door" to arrayOf("", "زەنگی دەرگا", "#2FB7FF", "#126FC4"), "phone" to arrayOf("", "زەنگی تەلەفۆن", "#2FB7FF", "#126FC4"),
+        "horn" to arrayOf("", "هۆڕنی ئۆتۆمبێل", "#FFB21F", "#E06A00"), "motorcycle" to arrayOf("", "ماتۆڕ", "#FFB21F", "#E06A00"),
+        "plane" to arrayOf("", "فڕۆکە / هەلیکۆپتەر", "#5A8DEE", "#2C4FA8"), "train" to arrayOf("", "شەمەندەفەر", "#5A8DEE", "#2C4FA8"),
+        "dog" to arrayOf("", "سەگ", "#1FBF93", "#0B7A62"), "cat" to arrayOf("", "پشیلە", "#20B8B0", "#0B6F80"),
+        "rooster" to arrayOf("", "کەڵەشێر و مریشک", "#E8A13A", "#A35D12"), "farm" to arrayOf("", "ئاژەڵی ماڵی", "#B0834F", "#6E4A22"),
+        "bird" to arrayOf("", "باڵندە", "#3CC1E0", "#137A9E"), "insect" to arrayOf("", "مێش و مێروو", "#9DBA2E", "#5A7414"),
+        "frog" to arrayOf("", "بۆق", "#4CC46A", "#1E7A38"),
+        "thunder" to arrayOf("", "هەورەتریشقە", "#6B6FD6", "#2E2F82"), "rain" to arrayOf("", "باران", "#4A9BE0", "#1D5A9E"),
+        "wind" to arrayOf("", "با", "#6FB6C9", "#2F6F84"), "sea" to arrayOf("", "شەپۆلی دەریا", "#2E9FD8", "#0F5C8C"),
+        "water" to arrayOf("", "ئاو", "#35B5E5", "#0E6F9A"), "flame" to arrayOf("", "ئاگر", "#FF7A1F", "#B53A08"),
+        "music" to arrayOf("", "مۆسیقا", "#9B6BFF", "#5A2FD0"),
+        "crowd" to arrayOf("", "دەنگی خەڵک لە چواردەورتە", "#14A3A0", "#0B5E6B")
     )
 
     /** A sign above (or below) the bubble, outside it, saying which outside sound was heard. */
@@ -450,11 +530,25 @@ class BubbleService : Service() {
             setPadding((9 * dp).toInt(), 0, (4 * dp).toInt(), 0)
         })
         v.addView(row)
+        val action = emoji == "crowd" && !around
+        if (action) {
+            v.addView(TextView(this).apply {
+                text = "ئەڤاتار ببەستەرەوە بە چواردەورت"
+                setTextColor(Color.parseColor("#0B5E6B"))
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                gravity = Gravity.CENTER
+                setPadding((12 * dp).toInt(), (7 * dp).toInt(), (12 * dp).toInt(), (7 * dp).toInt())
+                background = GradientDrawable().apply { cornerRadius = 14 * dp; setColor(Color.WHITE) }
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * dp).toInt() }
+                setOnClickListener { setAround(true) }
+            })
+        }
         v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         val alp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or (if (action) 0 else WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
             PixelFormat.TRANSLUCENT
         ).apply { gravity = Gravity.TOP or Gravity.LEFT }
         alertView = v; alertLp = alp
@@ -462,7 +556,7 @@ class BubbleService : Service() {
         v.alpha = 0f; v.scaleX = 0.85f; v.scaleY = 0.85f
         try { wm.addView(v, alp) } catch (_: Exception) { alertView = null; alertLp = null; return }
         v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(260).start()
-        main.postDelayed(hideAlert, 4200)
+        main.postDelayed(hideAlert, if (action) 9000L else 4200L)
     }
 
     /** Keeps the sign just above the bubble, or just below it when there is no room above. */
@@ -500,7 +594,7 @@ class BubbleService : Service() {
         val c1 = Color.parseColor(info[2])
         val c2 = Color.parseColor(info[3])
         showAlertBadge(id, info[1], c1, c2)
-        val urgent = id in setOf("ambulance", "police", "fire", "siren", "bang", "alarm")
+        val urgent = id in setOf("gun", "machinegun", "explosion", "ambulance", "police", "fire", "siren", "alarm", "shatter", "scream", "baby")
         if (urgent) {
             try {
                 val v = getSystemService(Vibrator::class.java)
