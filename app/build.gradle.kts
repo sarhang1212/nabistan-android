@@ -11,8 +11,8 @@ android {
         applicationId = "app.nabistan.bubble"
         minSdk = 29
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 5
+        versionName = "1.4"
     }
 
     // one fixed key, so each new build installs as an update over the old one
@@ -40,10 +40,13 @@ android {
     androidResources {
         // keep the avatar's motion files uncompressed-friendly and include every asset
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
+        // the sound model is read straight from the app, so it must not be compressed
+        noCompress += listOf("tflite")
     }
 }
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.webkit:webkit:1.11.0")
+    implementation("org.tensorflow:tensorflow-lite-task-audio:0.4.4")
 }

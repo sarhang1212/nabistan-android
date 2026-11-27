@@ -10,6 +10,13 @@ object Prefs {
     fun setSource(c: Context, v: String) = p(c).edit().putString("source", v).apply()
     fun character(c: Context): String = p(c).getString("character", "f") ?: "f"
     fun setCharacter(c: Context, v: String) = p(c).edit().putString("character", v).apply()
+    fun voices(c: Context): Boolean = p(c).getBoolean("voices", true)
+    fun setVoices(c: Context, v: Boolean) = p(c).edit().putBoolean("voices", v).apply()
+    fun sounds(c: Context): Boolean = p(c).getBoolean("sounds", true)
+    fun setSounds(c: Context, v: Boolean) = p(c).edit().putBoolean("sounds", v).apply()
+    /** How solid the bubble's background is, 15..100 (lower = more see-through, like glass). */
+    fun glass(c: Context): Int = p(c).getInt("glass", 100)
+    fun setGlass(c: Context, v: Int) = p(c).edit().putInt("glass", v.coerceIn(15, 100)).apply()
     fun language(c: Context): String = p(c).getString("language", "ckb") ?: "ckb"
     fun setLanguage(c: Context, v: String) = p(c).edit().putString("language", v).apply()
 }

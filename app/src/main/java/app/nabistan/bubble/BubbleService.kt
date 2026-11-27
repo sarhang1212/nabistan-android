@@ -22,6 +22,8 @@ import android.media.MediaRecorder
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -66,7 +68,7 @@ class BubbleService : Service() {
     private val stt = Executors.newSingleThreadExecutor()
     private val pending = AtomicInteger(0)
     private var webReady = false
-    private val waiting = ArrayList<String>()
+    private val waiting = ArrayList<Pair<String, String?>>()
     private var lastStatus: String? = null
     private var sizeIdx = 1
     private val sizes = arrayOf(intArrayOf(140, 186), intArrayOf(180, 240), intArrayOf(230, 306))
@@ -106,7 +108,12 @@ class BubbleService : Service() {
             .addAction(Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_stat), "ڕاگرتن", stop).build())
             .setOngoing(true)
             .build()
-        val type = if (projectionType) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        // the microphone is also used to notice sounds around the phone
+        val mic = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        val type = if (projectionType) {
+            if (mic) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            else ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+        } else ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
         return try { startForeground(7, n, type); true } catch (e: Exception) { false }
     }
 
@@ -116,14 +123,19 @@ class BubbleService : Service() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         val dp = resources.displayMetrics.density
         val r = FrameLayout(this)
+        // a see-through layer drawn over the bubble; its edge glows when an outside sound is heard
+        val ring = GradientDrawable().apply { cornerRadius = 22 * dp; setColor(Color.TRANSPARENT); setStroke((1 * dp).toInt(), EDGE) }
+        cardBg = ring
         val c = FrameLayout(this).apply {
-            background = GradientDrawable().apply { cornerRadius = 22 * dp; setColor(Color.parseColor("#0A4245")) }
+            foreground = ring
+            // the page inside draws the (possibly see-through) background itself
+            background = GradientDrawable().apply { cornerRadius = 22 * dp; setColor(Color.TRANSPARENT) }
             clipToOutline = true
             elevation = 10 * dp
         }
         val loader = AssetServer.loader(this)
         val w = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#0A4245"))
+            setBackgroundColor(Color.TRANSPARENT)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
@@ -154,9 +166,19 @@ class BubbleService : Service() {
         }
         val move = btn("✥")
         val size = btn("⤢")
+        val glassB = btn("◐")
         val hide = btn("–")
         val close = btn("✕")
-        bar.addView(move); bar.addView(size); bar.addView(hide); bar.addView(close)
+        bar.addView(move); bar.addView(size); bar.addView(glassB); bar.addView(hide); bar.addView(close)
+        glassB.setOnClickListener {
+            // solid → see-through steps
+            val steps = intArrayOf(100, 75, 50, 30)
+            val cur = Prefs.glass(this)
+            val i = steps.indexOfFirst { it <= cur }.let { if (it < 0) 0 else it }
+            val next = steps[(i + 1) % steps.size]
+            Prefs.setGlass(this, next)
+            applyGlass()
+        }
         c.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.LEFT))
 
         val ic = ImageView(this).apply {
@@ -186,6 +208,7 @@ class BubbleService : Service() {
             sizeIdx = (sizeIdx + 1) % sizes.size
             lp.width = (sizes[sizeIdx][0] * dp).toInt(); lp.height = (sizes[sizeIdx][1] * dp).toInt()
             wm.updateViewLayout(r, lp)
+            placeAlert()
         }
         hide.setOnClickListener { expand(false) }
         close.setOnClickListener { stopSelf() }
@@ -201,6 +224,7 @@ class BubbleService : Service() {
         lp.width = if (open) (sizes[sizeIdx][0] * dp).toInt() else (60 * dp).toInt()
         lp.height = if (open) (sizes[sizeIdx][1] * dp).toInt() else (60 * dp).toInt()
         root?.let { wm.updateViewLayout(it, lp) }
+        placeAlert()
     }
 
     private fun dragger(onTap: (() -> Unit)?): View.OnTouchListener {
@@ -212,7 +236,7 @@ class BubbleService : Service() {
                 MotionEvent.ACTION_MOVE -> {
                     val dx = e.rawX - tx; val dy = e.rawY - ty
                     if (abs(dx) > slop || abs(dy) > slop) moved = true
-                    if (moved) { lp.x = sx + dx.toInt(); lp.y = sy + dy.toInt(); root?.let { wm.updateViewLayout(it, lp) } }
+                    if (moved) { lp.x = sx + dx.toInt(); lp.y = sy + dy.toInt(); root?.let { wm.updateViewLayout(it, lp) }; placeAlert() }
                 }
                 MotionEvent.ACTION_UP -> if (!moved) onTap?.invoke()
             }
@@ -225,20 +249,26 @@ class BubbleService : Service() {
         fun ready() { main.post { onWebReady() } }
     }
 
+    private fun applyGlass() {
+        if (webReady) js("window.NabistanBubble&&NabistanBubble.setGlass&&NabistanBubble.setGlass(${Prefs.glass(this)})")
+    }
+
     private fun onWebReady() {
         if (webReady) return
         webReady = true
+        applyGlass()
         js("window.NabistanBubble&&NabistanBubble.setCharacter(${JSONObject.quote(Prefs.character(this))})")
         lastStatus?.let { status(it) }
-        for (t in waiting) say(t)
+        for ((t, a) in waiting) say(t, a)
         waiting.clear()
     }
 
     private fun js(code: String) { web?.evaluateJavascript(code, null) }
 
-    private fun say(text: String) {
-        if (!webReady) { waiting.add(text); if (waiting.size > 3) waiting.removeAt(0); return }
-        js("window.NabistanBubble&&NabistanBubble.say(${JSONObject.quote(text)})")
+    private fun say(text: String, avatar: String? = null) {
+        if (!webReady) { waiting.add(Pair(text, avatar)); if (waiting.size > 3) waiting.removeAt(0); return }
+        val who = if (avatar == null) "null" else JSONObject.quote(avatar)
+        js("window.NabistanBubble&&NabistanBubble.say(${JSONObject.quote(text)},$who)")
     }
 
     private fun status(msg: String) {
@@ -250,7 +280,15 @@ class BubbleService : Service() {
     private fun startAudio(source: String, code: Int, data: Intent?) {
         if (source == "test") {
             status("تاقیکردنەوە: بەبێ دەنگ")
-            main.postDelayed({ say("سڵاو چۆنی، من نابیستانم") }, 2500)
+            main.postDelayed({
+                val two = Prefs.voices(this)
+                say("سڵاو چۆنی", if (two) "m" else null)
+                say("باشم، سوپاس", if (two) "f" else null)
+            }, 2500)
+            if (Prefs.sounds(this)) {
+                main.postDelayed({ soundAlert("ambulance") }, 4500)
+                main.postDelayed({ soundAlert("dog") }, 12000)
+            }
             return
         }
         val key = Prefs.key(this)
@@ -299,17 +337,37 @@ class BubbleService : Service() {
         }
         if (rec.state != AudioRecord.STATE_INITIALIZED) { status("دەنگ ناگیرێت"); rec.release(); return }
         val lang = Prefs.language(this)
-        listener = AudioListener(rec) { pcm -> onSpeech(pcm, key, lang) }.also { it.start() }
+        // sounds around the phone: from the same microphone, or a second one when listening to apps
+        var hook: ((ShortArray, Int) -> Unit)? = null
+        if (Prefs.sounds(this)) {
+            val w = SoundWatcher(this) { id -> main.post { soundAlert(id) } }
+            val ownMic = !(source == "mic")
+            if (w.start(ownMic)) {
+                watcher = w
+                if (!ownMic) hook = { s, n -> w.feed(s, n) }
+            }
+        }
+        listener = AudioListener(rec, hook) { pcm -> onSpeech(pcm, key, lang) }.also { it.start() }
         status(if (source == "apps") "گوێ لە ڤیدیۆکان دەگرێت..." else "گوێ لە مایکرۆفۆن دەگرێت...")
     }
+
+    private val voices = VoiceTracker()
 
     private fun onSpeech(pcm: ByteArray, key: String, lang: String) {
         if (pending.get() >= 2) return // already behind: skip this piece
         pending.incrementAndGet()
+        val split = Prefs.voices(this)
         stt.execute {
             try {
-                val text = SttClient(key, lang).transcribe(pcm)
-                if (text.isNotBlank()) main.post { say(text) }
+                if (!split) {
+                    val (text, _) = SttClient(key, lang).transcribe(pcm, false)
+                    if (text.isNotBlank()) main.post { say(text, null) }
+                } else {
+                    // samples of the voices heard before go with the new speech, so each person keeps their avatar
+                    val plan = voices.plan(pcm)
+                    val (_, words) = SttClient(key, lang).transcribe(plan.audio, true)
+                    for (line in voices.resolve(plan, words, pcm)) main.post { say(line.text, line.avatar) }
+                }
             } catch (e: SttException) {
                 val msg = when (e.code) {
                     401, 403 -> "کلیلی ElevenLabs هەڵەیە"
@@ -325,7 +383,140 @@ class BubbleService : Service() {
         }
     }
 
+    private var watcher: SoundWatcher? = null
+    private val EDGE = Color.parseColor("#66FFFFFF")
+    private var cardBg: GradientDrawable? = null
+    private var alertView: LinearLayout? = null
+    private var alertLp: WindowManager.LayoutParams? = null
+    private val hideAlert = Runnable {
+        val v = alertView ?: return@Runnable
+        v.animate().alpha(0f).translationY(-6 * resources.displayMetrics.density).setDuration(220).withEndAction {
+            try { wm.removeView(v) } catch (_: Exception) {}
+            if (alertView === v) { alertView = null; alertLp = null }
+        }.start()
+    }
+
+    /** emoji, name, main colour, dark colour */
+    private val soundInfo = mapOf(
+        "ambulance" to arrayOf("🚑", "ئامبولانس", "#FF3B4E", "#B5162F"), "police" to arrayOf("🚓", "پۆلیس", "#3B6CFF", "#1D2FA8"),
+        "fire" to arrayOf("🚒", "ئاگرکوژێنەوە", "#FF5A2A", "#B8260E"), "siren" to arrayOf("🚨", "سایرێن", "#FF3B4E", "#B5162F"),
+        "bang" to arrayOf("💥", "تەقە", "#FF2E63", "#8F0B35"), "alarm" to arrayOf("⏰", "ئاگادارکەرەوە", "#FF4D4D", "#B01E1E"),
+        "horn" to arrayOf("🚗", "هۆڕن", "#FFB21F", "#E06A00"), "baby" to arrayOf("👶", "گریانی منداڵ", "#FF7AA8", "#C93B72"),
+        "door" to arrayOf("🔔", "زەنگی دەرگا", "#2FB7FF", "#126FC4"), "dog" to arrayOf("🐕", "سەگ", "#1FBF93", "#0B7A62"),
+        "cat" to arrayOf("🐈", "پشیلە", "#20B8B0", "#0B6F80"), "music" to arrayOf("🎵", "مۆسیقا", "#9B6BFF", "#5A2FD0")
+    )
+
+    /** A sign above (or below) the bubble, outside it, saying which outside sound was heard. */
+    private fun showAlertBadge(emoji: String, name: String, c1: Int, c2: Int) {   // emoji = sound id, picks ic_snd_<id>
+        alertView?.let { old -> main.removeCallbacks(hideAlert); try { wm.removeView(old) } catch (_: Exception) {} }
+        val dp = resources.displayMetrics.density
+        val v = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding((14 * dp).toInt(), (7 * dp).toInt(), (14 * dp).toInt(), (9 * dp).toInt())
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(c1, c2)).apply {
+                cornerRadius = 18 * dp
+                setStroke((1 * dp).toInt(), Color.parseColor("#55FFFFFF"))
+            }
+            elevation = 12 * dp
+        }
+        fun iconRes(name: String): Int = resources.getIdentifier(name, "drawable", packageName)
+        val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        head.addView(ImageView(this).apply {
+            setImageResource(iconRes("ic_snd_outside"))
+            layoutParams = LinearLayout.LayoutParams((13 * dp).toInt(), (13 * dp).toInt()).apply { marginEnd = (4 * dp).toInt() }
+            alpha = 0.92f
+        })
+        head.addView(TextView(this).apply {
+            text = "دەنگی دەرەوە"
+            setTextColor(Color.parseColor("#EBFFFFFF"))
+            textSize = 10.5f
+            letterSpacing = 0.02f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        v.addView(head)
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, (5 * dp).toInt(), 0, 0) }
+        val disc = FrameLayout(this).apply {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#33FFFFFF")); setStroke((1 * dp).toInt(), Color.parseColor("#55FFFFFF")) }
+            layoutParams = LinearLayout.LayoutParams((38 * dp).toInt(), (38 * dp).toInt())
+        }
+        disc.addView(ImageView(this).apply { setImageResource(iconRes("ic_snd_$emoji")) }, FrameLayout.LayoutParams((24 * dp).toInt(), (24 * dp).toInt(), Gravity.CENTER))
+        row.addView(disc)
+        row.addView(TextView(this).apply {
+            text = name
+            setTextColor(Color.WHITE)
+            textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding((9 * dp).toInt(), 0, (4 * dp).toInt(), 0)
+        })
+        v.addView(row)
+        v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val alp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+            PixelFormat.TRANSLUCENT
+        ).apply { gravity = Gravity.TOP or Gravity.LEFT }
+        alertView = v; alertLp = alp
+        placeAlert()
+        v.alpha = 0f; v.scaleX = 0.85f; v.scaleY = 0.85f
+        try { wm.addView(v, alp) } catch (_: Exception) { alertView = null; alertLp = null; return }
+        v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(260).start()
+        main.postDelayed(hideAlert, 4200)
+    }
+
+    /** Keeps the sign just above the bubble, or just below it when there is no room above. */
+    private fun placeAlert() {
+        val v = alertView ?: return
+        val alp = alertLp ?: return
+        val dp = resources.displayMetrics.density
+        val sw = resources.displayMetrics.widthPixels
+        val w = v.measuredWidth
+        val h = v.measuredHeight
+        val gap = (8 * dp).toInt()
+        alp.x = (lp.x + lp.width / 2 - w / 2).coerceIn(4, maxOf(4, sw - w - 4))
+        val above = lp.y - h - gap
+        alp.y = if (above > (28 * dp).toInt()) above else lp.y + lp.height + gap
+        if (v.isAttachedToWindow) try { wm.updateViewLayout(v, alp) } catch (_: Exception) {}
+    }
+
+    /** Makes a drawable's edge pulse in the given colour for a few seconds. */
+    private fun glow(d: GradientDrawable, color: Int) {
+        val dp = resources.displayMetrics.density
+        var k = 0
+        val blink = object : Runnable {
+            override fun run() {
+                d.setStroke((if (k % 2 == 0) 4 * dp else 1.5f * dp).toInt(), color)
+                k++
+                if (k < 12) main.postDelayed(this, 350) else d.setStroke(if (d === cardBg) (1 * dp).toInt() else 0, if (d === cardBg) EDGE else color)
+            }
+        }
+        main.post(blink)
+    }
+
+    /** Shows which outside sound was heard: a sign outside the bubble, a glowing edge, and a short buzz for urgent ones. */
+    private fun soundAlert(id: String) {
+        val info = soundInfo[id] ?: return
+        val c1 = Color.parseColor(info[2])
+        val c2 = Color.parseColor(info[3])
+        showAlertBadge(id, info[1], c1, c2)
+        val urgent = id in setOf("ambulance", "police", "fire", "siren", "bang", "alarm")
+        if (urgent) {
+            try {
+                val v = getSystemService(Vibrator::class.java)
+                v?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 250, 120, 250, 120, 400), -1))
+            } catch (_: Exception) {}
+        }
+        val ic = icon
+        if (ic != null && ic.visibility == View.VISIBLE) {
+            val bg = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#0D5559")) }
+            ic.background = bg
+            glow(bg, c1)
+        } else cardBg?.let { glow(it, c1) }
+    }
+
     private fun stopAudio() {
+        watcher?.stop(); watcher = null
         listener?.stop(); listener = null
         val p = projection
         projection = null
@@ -336,6 +527,9 @@ class BubbleService : Service() {
         running = false
         stopAudio()
         stt.shutdownNow()
+        main.removeCallbacks(hideAlert)
+        alertView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        alertView = null
         root?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         web?.destroy()
         root = null; web = null

@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 
@@ -81,6 +82,26 @@ class SetupActivity : Activity() {
         c4.addView(radios(listOf("apps" to "دەنگی ڤیدیۆ و ئەپەکان", "mic" to "مایکرۆفۆن (کەسێک لە نزیکت)"), Prefs.source(this)) { Prefs.setSource(this, it) })
         c4.addView(text("ئەڤاتار", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(radios(listOf("f" to "کچ", "m" to "کوڕ"), Prefs.character(this)) { Prefs.setCharacter(this, it) })
+        c4.addView(text("ئەڤاتار بە پێی دەنگ", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        c4.addView(text("ئەگەر چەند کەسێک قسە بکەن، هەر دەنگێک ئەڤاتاری خۆی دەبێت.", 13f, color = "#5F7374"))
+        c4.addView(radios(listOf("on" to "بەڵێ، هەر دەنگێک ئەڤاتاری خۆی", "off" to "نەخێر، هەمیشە هەمان ئەڤاتار"), if (Prefs.voices(this)) "on" else "off") { Prefs.setVoices(this, it == "on") })
+        c4.addView(text("دەنگەکانی دەوروبەر", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        c4.addView(text("لە ڕێگەی مایکرۆفۆنەوە: سایرێن، تەقە، هۆڕن، سەگ، پشیلە، مۆسیقا...", 13f, color = "#5F7374"))
+        c4.addView(radios(listOf("on" to "بەڵێ، ئاگادارم بکەرەوە", "off" to "نەخێر"), if (Prefs.sounds(this)) "on" else "off") { Prefs.setSounds(this, it == "on") })
+        c4.addView(text("ڕوونیی بڵق", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        val glassVal = text("", 13f, color = "#5F7374")
+        fun glassLabel(v: Int) { glassVal.text = if (v >= 100) "تەواو ڕەنگدار" else "%d٪ ڕەنگدار، شاشەکە لە پشتییەوە دیارە".format(v) }
+        glassLabel(Prefs.glass(this))
+        c4.addView(glassVal)
+        c4.addView(SeekBar(this).apply {
+            max = 85
+            progress = Prefs.glass(this@SetupActivity) - 15
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: SeekBar, p: Int, fromUser: Boolean) { glassLabel(p + 15); if (fromUser) Prefs.setGlass(this@SetupActivity, p + 15) }
+                override fun onStartTrackingTouch(sb: SeekBar) {}
+                override fun onStopTrackingTouch(sb: SeekBar) {}
+            })
+        })
         c4.addView(text("زمانی قسەکان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(radios(listOf("ckb" to "کوردی (سۆرانی)", "auto" to "خۆکار (هەر زمانێک)"), Prefs.language(this)) { Prefs.setLanguage(this, it) })
 

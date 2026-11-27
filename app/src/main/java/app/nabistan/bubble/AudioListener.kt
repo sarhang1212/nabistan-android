@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream
  */
 class AudioListener(
     private val record: AudioRecord,
+    private val onFrame: ((ShortArray, Int) -> Unit)? = null,
     private val onSegment: (ByteArray) -> Unit,
 ) {
     @Volatile private var running = false
@@ -38,6 +39,7 @@ class AudioListener(
         while (running) {
             val n = record.read(frame, 0, frame.size)
             if (n <= 0) { if (n < 0) Thread.sleep(20); continue }
+            onFrame?.invoke(frame, n)
             var sum = 0.0
             for (i in 0 until n) { val v = frame[i].toDouble(); sum += v * v }
             val rms = Math.sqrt(sum / n)
