@@ -363,6 +363,24 @@ html.bubble .card small{display:none}
 .hbub .hdtxt b{font-size:16.5px}
 .hbub .hdtxt small{color:#ffe7df}
 .hbubgo{font-size:26px;line-height:1;opacity:.9}
+
+/* avatar picker */
+.charrow{display:flex;align-items:center;gap:10px}
+.charthumb{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;display:block;background:var(--soft)}
+.charthumb svg,.charcard svg{width:100%;height:100%;display:block}
+.charfilter{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.charfilter::-webkit-scrollbar{display:none}
+.charfilter button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 13px;font:inherit;font-size:14px;font-weight:600}
+.charfilter button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chargrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:8px}
+.charcard{display:flex;flex-direction:column;align-items:center;gap:5px;border:2px solid transparent;background:var(--card);border-radius:18px;padding:8px 4px 7px;font:inherit;color:var(--ink);box-shadow:var(--shadow)}
+.charcard .ph{width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;display:block}
+.charcard b{font-size:12.5px;line-height:1.25;text-align:center}
+.charcard[aria-pressed=true]{border-color:var(--coral)}
+.charcard:active{transform:scale(.96)}
+.modebtn.who{padding:0;width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid #ffffffb0}
+.modebtn.who svg{width:100%;height:100%;display:block}
+@media(min-width:700px){.chargrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -588,6 +606,19 @@ html.bubble .card small{display:none}
   <a href="#sound" id="t-sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0 1 10 0c0 3-2.5 4-3.2 6.2-.5 1.7-1.4 3.3-3.3 3.3A2.5 2.5 0 0 1 8 16"/><path d="M10 9.5a2 2 0 1 1 4 0"/></svg><span>دەنگەکان</span></a>
   <a href="#sign" id="t-sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12V4a1.5 1.5 0 0 1 3 0v8V5.5a1.5 1.5 0 0 1 3 0V14l1-1.5a1.5 1.5 0 0 1 2.5 1.6L18 19a5 5 0 0 1-4.3 2.5H12A5 5 0 0 1 7 16.5V9.5a1.5 1.5 0 0 1 3 0"/></svg><span>ئاماژە ← قسە</span></a>
 </nav>
+<div class="sheet" id="charSheet" hidden role="dialog" aria-modal="true" aria-labelledby="charT">
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2 id="charT">ئەڤاتارێک هەڵبژێرە</h2>
+      <button class="icon" data-close aria-label="داخستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="charfilter" id="charFilter" role="group" aria-label="پاڵاوتن">
+      <button data-f="all" aria-pressed="true">هەموو</button><button data-f="f">ئافرەت</button><button data-f="m">پیاو</button><button data-f="child">منداڵ</button><button data-f="elder">بەتەمەن</button>
+    </div>
+    <div class="chargrid" id="charGrid"></div>
+  </div>
+</div>
 <div class="sheet" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setT">
   <div class="sheet-bg" data-close></div>
   <div class="sheet-card">
@@ -597,7 +628,7 @@ html.bubble .card small{display:none}
     </div>
     <h3>ئەڤاتار</h3>
     <div class="sgroup">
-<div class="srow"><div><b>کەسایەتی</b></div><span class="seg" role="group" data-set="char"><button data-v="f">کچ</button><button data-v="m">کوڕ</button></span></div><div class="srow"><div><b>شێواز</b><small>2D بۆ مۆبایلی کۆن خێراترە</small></div><span class="seg" role="group" data-set="mode"><button data-v="3d">3D</button><button data-v="2d">2D</button></span></div><div class="srow"><div><b>کامێرای زیرەک</b><small>لە کاتی ئاماژەکردن زووم دەکات</small></div><button class="switch" role="switch" aria-checked="true" data-sw="zoom"><i></i></button></div><div class="srow"><div><b>دەربڕینی ڕوخسار</b><small>برۆ و جووڵەی سەر</small></div><button class="switch" role="switch" aria-checked="true" data-sw="face"><i></i></button></div>
+<div class="srow"><div class="charrow"><span class="charthumb" id="setCharThumb"></span><div><b>ئەڤاتار</b><small id="setCharName"></small></div></div><button class="sm" id="pickChar">گۆڕین</button></div><div class="srow"><div><b>شێواز</b><small>2D بۆ مۆبایلی کۆن خێراترە</small></div><span class="seg" role="group" data-set="mode"><button data-v="3d">3D</button><button data-v="2d">2D</button></span></div><div class="srow"><div><b>کامێرای زیرەک</b><small>لە کاتی ئاماژەکردن زووم دەکات</small></div><button class="switch" role="switch" aria-checked="true" data-sw="zoom"><i></i></button></div><div class="srow"><div><b>دەربڕینی ڕوخسار</b><small>برۆ و جووڵەی سەر</small></div><button class="switch" role="switch" aria-checked="true" data-sw="face"><i></i></button></div>
     </div>
     <h3>ئاماژە</h3>
     <div class="sgroup">
@@ -996,13 +1027,41 @@ const Avatar3D = (() => {
     return v.lengthSq() ? v.normalize() : v;
   }
 
+  /* ---------- characters: 25 people of different gender, age, skin tone and style ---------- */
+  const SK = { porcelain: "#f6d5c0", light: "#efc4a4", warm: "#e8b192", medium: "#d49c74", olive: "#c48d62", tan: "#b07a52", brown: "#93603f", dark: "#74482e", deep: "#553220" };
+  const CHARS = [
+    { id: "f", name: "ئاڤا", g: "f", age: "adult", face: "soft", skin: SK.warm, hair: "#17161b", hs: "braids", top: "sweater", c1: "#e23f7d", c2: "#d7336f", legs: "#3a5f9a", iris: "#1a0f0d", freckles: 1 },
+    { id: "m", name: "ئاراس", g: "m", age: "adult", face: "firm", skin: SK.medium, hair: "#1c1410", hs: "short", top: "suit", c1: "#1d3550", c2: "#13a296", c3: "#f3f5f6", legs: "#22303d", iris: "#4a2c1a" },
+    { id: "hevi", name: "هێڤی", g: "f", age: "adult", face: "soft", skin: SK.medium, hair: "#2a1a12", hs: "hijab", scarf: "#2f8f8a", top: "tshirt", c1: "#f1e6d2", c2: "#e4d4b8", legs: "#4a4f6a", iris: "#3a2214", blush: 0.3 },
+    { id: "sherko", name: "شێرکۆ", g: "m", age: "adult", face: "firm", skin: SK.tan, hair: "#141010", hs: "short", beard: "mustache", top: "kurdM", c1: "#6b5a48", c2: "#3b2c22", legs: "#6b5a48", iris: "#2d1a10" },
+    { id: "zhila", name: "ژیلا", g: "f", age: "adult", face: "soft", skin: SK.light, hair: "#1a1214", hs: "long", top: "kurdF", c1: "#7d3aa8", c2: "#2b1d3a", legs: "#7d3aa8", iris: "#2a1810" },
+    { id: "dana", name: "دانا", g: "m", age: "child", face: "soft", skin: SK.light, hair: "#3a2416", hs: "short", top: "hoodie", c1: "#e0443a", c2: "#f3f5f6", legs: "#33405a", iris: "#4a2c1a", blush: 0.35 },
+    { id: "nazdar", name: "نازدار", g: "f", age: "child", face: "soft", skin: SK.warm, hair: "#24160f", hs: "ponytail", top: "tshirt", c1: "#f6c33b", c2: "#e8a81e", legs: "#4b6cb7", iris: "#2a1810", freckles: 1 },
+    { id: "bapir", name: "باپیر", g: "m", age: "elder", face: "firm", skin: SK.olive, hair: "#e8e6e1", hs: "bald", beard: "full", glasses: "#6b5a48", top: "kurdM", c1: "#4c4f52", c2: "#8a7a5c", legs: "#4c4f52", iris: "#3a2a1e" },
+    { id: "nana", name: "نەنە", g: "f", age: "elder", face: "soft", skin: SK.light, hair: "#d9d6d0", hs: "bun", glasses: "#8a5a3a", top: "cardigan", c1: "#8b5e83", c2: "#efe4d6", legs: "#4a4258", iris: "#4a3a2a", blush: 0.25 },
+    { id: "rebin", name: "ڕێبین", g: "m", age: "teen", face: "firm", skin: SK.brown, hair: "#120d0a", hs: "buzz", top: "hoodie", c1: "#2f6fd0", c2: "#e8eef7", legs: "#262b33", iris: "#2a160d" },
+    { id: "shilan", name: "شیلان", g: "f", age: "teen", face: "soft", skin: SK.olive, hair: "#3b2416", hs: "long", top: "tshirt", c1: "#2fa86b", c2: "#23885a", legs: "#3a5f9a", iris: "#3a2214", blush: 0.3 },
+    { id: "karwan", name: "کاروان", g: "m", age: "adult", face: "firm", skin: SK.dark, hair: "#0d0a08", hs: "short", beard: "full", top: "shirt", c1: "#2a8f8c", c2: "#1f6f6d", legs: "#2b2b30", iris: "#1e110a" },
+    { id: "rozhan", name: "ڕۆژان", g: "f", age: "adult", face: "soft", skin: SK.porcelain, hair: "#b4874f", hs: "bob", top: "blazer", c1: "#22355e", c2: "#f4ede4", legs: "#22355e", iris: "#4a6a3a" },
+    { id: "zana", name: "زانا", g: "m", age: "adult", face: "firm", skin: SK.deep, hair: "#0b0807", hs: "curly", beard: "stubble", top: "tshirt", c1: "#f2b53a", c2: "#d99a1e", legs: "#3a3f4a", iris: "#1a0e08" },
+    { id: "befrin", name: "بەفرین", g: "f", age: "adult", face: "soft", skin: SK.dark, hair: "#120c09", hs: "curly", top: "sweater", c1: "#ef7d32", c2: "#d4651f", legs: "#3a3550", iris: "#1e110a", blush: 0.2 },
+    { id: "hawzhin", name: "د. هاوژین", g: "f", age: "adult", face: "soft", skin: SK.warm, hair: "#2b1a12", hs: "ponytail", top: "coat", c1: "#fbfbfb", c2: "#3aa3a0", legs: "#2f4b5c", iris: "#3a2214", steth: 1 },
+    { id: "serdar", name: "سەردار", g: "m", age: "adult", face: "firm", skin: SK.medium, hair: "#1c1410", hs: "bald", beard: "stubble", top: "sweater", c1: "#6f7780", c2: "#5a626b", legs: "#2b3036", iris: "#3a2214" },
+    { id: "vian", name: "ڤیان", g: "f", age: "adult", face: "soft", skin: SK.porcelain, hair: "#a8401c", hs: "long", top: "sweater", c1: "#2f8a52", c2: "#256f42", legs: "#3a5f9a", iris: "#3d6e9c", freckles: 1 },
+    { id: "hazhar", name: "مامۆستا هەژار", g: "m", age: "elder", face: "firm", skin: SK.warm, hair: "#8f8a84", hs: "short", beard: "mustache", glasses: "#1a1a1a", top: "cardigan", c1: "#8a5a32", c2: "#e9e2d4", legs: "#3b342e", iris: "#3a2a1e" },
+    { id: "peyman", name: "پەیمان", g: "f", age: "adult", face: "soft", skin: SK.tan, hair: "#100c0b", hs: "bun", top: "shirt", c1: "#c9303a", c2: "#a5232c", legs: "#22252c", iris: "#24150c", blush: 0.3 },
+    { id: "azad", name: "ئازاد", g: "m", age: "adult", face: "firm", skin: SK.light, hair: "#4a3020", hs: "ponytail", beard: "goatee", top: "blazer", c1: "#556b3a", c2: "#e8e0cf", legs: "#2e2a24", iris: "#4a6a3a" },
+    { id: "sozan", name: "سۆزان", g: "f", age: "adult", face: "soft", skin: SK.deep, hair: "#0b0807", hs: "hijab", scarf: "#d4487e", glasses: "#2a2a2a", top: "blazer", c1: "#3b3550", c2: "#f0e6f0", legs: "#2a2638", iris: "#1a0e08", blush: 0.15 },
+    { id: "ari", name: "ئاری", g: "m", age: "child", face: "soft", skin: SK.brown, hair: "#0f0b09", hs: "curly", top: "tshirt", c1: "#3cae5c", c2: "#2c8a48", legs: "#2f3f66", iris: "#1e110a", blush: 0.2 },
+    { id: "behroz", name: "بەهرۆز", g: "m", age: "teen", face: "firm", skin: SK.porcelain, hair: "#2a1d14", hs: "undercut", beard: "stubble", top: "jacket", c1: "#1f1f22", c2: "#d8d8d8", legs: "#3a4f7a", iris: "#3d6e9c" },
+    { id: "shno", name: "شنۆ", g: "f", age: "child", face: "soft", skin: SK.deep, hair: "#0d0907", hs: "twobuns", top: "hoodie", c1: "#8a54d6", c2: "#f1eaff", legs: "#2b2a44", iris: "#1a0e08", blush: 0.2 }
+  ];
+  const CH = {}; for (const c of CHARS) CH[c.id] = c;
+
   /* ---------- materials ---------- */
   const col = h => new T.Color(h).convertSRGBToLinear();
   const mat = (h, r = 0.6, side = T.FrontSide) => new T.MeshStandardMaterial({ color: col(h), roughness: r, metalness: 0, side });
-  const PAL = {
-    m: { skin: "#d49c74", lip: "#b2645a", hair: "#1c1410", iris: "#4a2c1a", nail: "#e6b8a6", sleeve: "#1d3550", cuff: "#f3f5f6", sleeveR: 0.62 },
-    f: { skin: "#e8b192", lip: "#cf7a70", hair: "#17161b", iris: "#1a0f0d", nail: "#f2c0b2", sleeve: "#e23f7d", cuff: "#c9306a", sleeveR: 0.85 }
-  };
+  const mixHex = (a, b, t) => { const A = new T.Color(a), B = new T.Color(b); return "#" + A.lerp(B, t).getHexString(); };
   let RIB = null;
   function ribTex() {
     if (RIB) return RIB;
@@ -1021,21 +1080,36 @@ const Avatar3D = (() => {
   function skinMat(hex) {
     return new T.MeshStandardMaterial({ color: col(hex), roughness: 0.58, metalness: 0, emissive: col("#7a2a14"), emissiveIntensity: 0.1 });
   }
-  function makeMats(st) {
-    const p = PAL[st];
-    return {
-      skin: skinMat(p.skin), lip: mat(p.lip, 0.5), hair: mat(p.hair, 0.75), brow: mat(p.hair, 0.8),
-      white: mat("#f7f7f5", 0.4), iris: mat(p.iris, 0.3), pupil: mat("#0c0806", 0.3), shine: mat("#ffffff", 0.1),
-      shirt: mat("#f3f5f6", 0.7, T.DoubleSide), jacket: mat("#1d3550", 0.62, T.DoubleSide), lapel: mat("#172b42", 0.55, T.DoubleSide),
-      tie: mat("#13a296", 0.45), trouser: mat("#22303d", 0.7), belt: mat("#1a1a1a", 0.4), buckle: mat("#c9b27c", 0.3),
-      button: mat("#0f1f30", 0.4), nail: mat(p.nail, 0.35),
-      sleeve: st === "f" ? knit(p.sleeve, 10) : mat(p.sleeve, p.sleeveR, T.DoubleSide), cuff: st === "f" ? knit(p.cuff, 8, 1) : mat(p.cuff, 0.75),
-      sweater: knit("#e23f7d", 26), neck2: knit("#d7336f", 12, 1), jeans: mat("#3a5f9a", 0.8),
-      band: mat("#8ea6ea", 0.45), nose: skinMat("#eba48c"), crease: mat("#c98a70", 0.7), freckle: mat("#b8775c", 0.8), inner: mat("#e0a58c", 0.6),
-      blush: new T.MeshStandardMaterial({ color: col("#ee6a7b"), roughness: 0.9, transparent: true, opacity: 0.4, depthWrite: false })
+  const KNIT_TOPS = { sweater: 1, hoodie: 1, cardigan: 1 };
+  function makeMats(c) {
+    const sk = c.skin, k = !!KNIT_TOPS[c.top];
+    const M = {
+      skin: skinMat(sk), lip: mat(c.lip || mixHex(sk, c.g === "f" ? "#b8384a" : "#8a3a34", c.g === "f" ? 0.5 : 0.35), 0.5),
+      hair: mat(c.hair, 0.75), brow: mat(mixHex(c.hair, "#000000", c.age === "elder" ? 0.15 : 0.1), 0.8),
+      white: mat("#f7f7f5", 0.4), iris: mat(c.iris || "#2a160d", 0.3), pupil: mat("#0c0806", 0.3), shine: mat("#ffffff", 0.1),
+      nail: mat(mixHex(sk, "#ffffff", 0.3), 0.35), nose: skinMat(mixHex(sk, "#e0705e", 0.12)),
+      crease: mat(mixHex(sk, "#5a2e20", 0.28), 0.7), freckle: mat(mixHex(sk, "#6a3020", 0.38), 0.8), inner: mat(mixHex(sk, "#7a3a2a", 0.15), 0.6),
+      blush: new T.MeshStandardMaterial({ color: col("#ee6a7b"), roughness: 0.9, transparent: true, opacity: c.blush ?? 0.4, depthWrite: false }),
+      stubble: new T.MeshStandardMaterial({ color: col(c.hair), roughness: 1, transparent: true, opacity: 0.42, depthWrite: false }),
+      band: mat("#8ea6ea", 0.45), gold: new T.MeshStandardMaterial({ color: col("#d8b04a"), roughness: 0.3, metalness: 0.7 }),
+      legs: mat(c.legs || "#2b3036", 0.8), belt: mat("#1a1a1a", 0.4), buckle: mat("#c9b27c", 0.3),
+      scarf: mat(c.scarf || "#555", 0.85, T.DoubleSide), rim: mat(c.glasses || "#222", 0.35), lens: new T.MeshStandardMaterial({ color: col("#ffffff"), roughness: 0.05, transparent: true, opacity: 0.12, depthWrite: false }),
+      top: k ? knit(c.c1, 26) : mat(c.c1, c.top === "kurdF" ? 0.4 : 0.66, T.DoubleSide),
+      top2: k ? knit(c.c2, 12, 1) : mat(c.c2, 0.6, T.DoubleSide),
+      inner: mat(c.c3 || c.c2 || "#f3f5f6", 0.7, T.DoubleSide), lapel: mat(mixHex(c.c1, "#000000", 0.18), 0.55, T.DoubleSide),
+      button: mat(mixHex(c.c1, "#000000", 0.45), 0.4), tie: mat(c.c2 || "#13a296", 0.45), steel: new T.MeshStandardMaterial({ color: col("#9aa3ab"), roughness: 0.3, metalness: 0.6 })
     };
+    M.thick = k;
+    if (c.top === "tshirt") { M.armU = M.top; M.armF = M.skin; M.armE = M.skin; M.cuff = M.skin; }
+    else if (k) { M.armU = M.armF = M.armE = knit(c.c1, 10); M.cuff = knit(c.top === "cardigan" ? c.c1 : c.c2, 8, 1); }
+    else {
+      M.armU = M.armF = M.armE = mat(c.c1, 0.62, T.DoubleSide);
+      M.cuff = c.top === "suit" || c.top === "blazer" || c.top === "jacket" || c.top === "coat" ? mat(c.c3 || "#f3f5f6", 0.75)
+        : c.top === "kurdF" ? M.gold : mat(mixHex(c.c1, "#000000", 0.15), 0.7);
+    }
+    return M;
   }
-  let style = "f", M = makeMats(style);
+  let style = "f", CUR = CH.f, M = makeMats(CUR);
 
   /* ---------- scene ---------- */
   let renderer, scene, camera, root, wrap, runId = 0, hands = [], arms = [];
@@ -1044,47 +1118,40 @@ const Avatar3D = (() => {
   function ell(r, m, x, y, z, sx, sy, sz, seg = 20) { const o = mesh(new T.SphereGeometry(r, seg, Math.max(8, seg * 0.7 | 0)), m, x, y, z); o.scale.set(sx, sy, sz); return o; }
   function unitCyl(rt, rb, m, seg = 18) { const g = new T.CylinderGeometry(rt, rb, 1, seg); g.translate(0, 0.5, 0); return new T.Mesh(g, m); }
   const lathe = (pts, m, seg = 48, ps = 0, pl = Math.PI * 2) => new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), seg, ps, pl), m);
+  function rod(a, b, r, m, seg = 8) {   // a thin cylinder from point a to point b
+    const d = new T.Vector3().subVectors(b, a), o = mesh(new T.CylinderGeometry(r, r, d.length(), seg), m);
+    o.position.copy(a).addScaledVector(d, 0.5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); return o;
+  }
 
-  function buildBody() { return style === "f" ? buildGirl() : buildMan(); }
-  function buildMan() {
-    const body = new T.Group();
-    // trousers + belt
-    const legs = lathe([[0, -48], [16.5, -48], [17.6, -30], [17.8, -27.5], [0, -27.5]], M.trouser);
-    legs.scale.z = 0.6; body.add(legs);
-    const belt = mesh(new T.CylinderGeometry(17.9, 17.9, 2.6, 48), M.belt, 0, -27, 0); belt.scale.z = 0.61; body.add(belt);
-    body.add(ell(1, M.buckle, 0, -27, 10.9, 1.6, 1.1, 0.4));
-    // torso (breathes)
+  /* face geometry for the two face types */
+  const FACE = {
+    soft: { eye: [4.05, 68.6, 9.25], eyeR: 2.25, mouth: [61.3, 8.95], cap: [11.55, 70.2, -0.7, -0.62, 0.53], neck: [4.0, 4.5] },
+    firm: { eye: [3.6, 69.4, 8.5], eyeR: 1.6, mouth: [61.8, 8.95], cap: [10.7, 69.6, -0.6, -0.5, 0.5], neck: [4.2, 4.7] }
+  };
+
+  function buildBody() {
+    const c = CUR, body = new T.Group();
+    buildLegs(body, c);
     torsoG = new T.Group(); body.add(torsoG);
-    const shirtP = [[0, -28], [17.6, -28], [18.2, 0], [17.8, 22], [16.8, 38], [15.3, 45], [11, 50], [4.7, 52.5], [0, 52.5]];
-    const shirt = lathe(shirtP, M.shirt); shirt.scale.z = 0.58; torsoG.add(shirt);
-    const jl = shirtP.slice(1, 7).map(([r, y]) => [r + 0.9, y]);
-    const jLow = lathe([[0, -28.5], [18.5, -28.5], ...jl.filter(p => p[1] <= 22), [0, 22]], M.jacket);
-    jLow.scale.z = 0.6; torsoG.add(jLow);
-    const jHigh = lathe([[18.7, 21.5], ...jl.filter(p => p[1] > 22), [12, 50.2], [6, 51]], M.jacket, 48, 0.36, Math.PI * 2 - 0.72);
-    jHigh.scale.z = 0.6; torsoG.add(jHigh);
-    for (const s of [-1, 1]) {
-      const lap = mesh(new T.BoxGeometry(4.6, 28, 0.7), M.lapel, s * 5.2, 36.5, 10.6);
-      lap.rotation.z = s * 0.3; lap.rotation.y = s * 0.28; torsoG.add(lap);
-      const collar = mesh(new T.BoxGeometry(3.2, 4.2, 0.6), M.shirt, s * 2.6, 51, 5.2);
-      collar.rotation.z = s * 0.95; collar.rotation.x = -0.35; torsoG.add(collar);
-      torsoG.add(ell(5.6, M.jacket, s * 16.9, 48.6, 0, 1, 1, 1, 24));
-    }
-    // tie
-    torsoG.add(ell(1, M.tie, 0, 48.2, 7.6, 1.7, 1.5, 1.1));
-    const tie = mesh(new T.BoxGeometry(3.0, 19, 0.55), M.tie, 0, 37.5, 9.9); tie.rotation.x = -0.06; torsoG.add(tie);
-    const tip = mesh(new T.BoxGeometry(2.2, 2.2, 0.55), M.tie, 0, 28.1, 10.45); tip.rotation.z = Math.PI / 4; torsoG.add(tip);
-    for (const y of [17, 7]) torsoG.add(ell(0.7, M.button, 0, y, 11.25, 1, 1, 0.5, 12));
-    // neck
-    body.add(mesh(new T.CylinderGeometry(4.2, 4.7, 9, 24), M.skin, 0, 54.5, 0));
-    // head
+    buildTop(torsoG, body, c);
+    const fz = FACE[c.face];
+    if (c.top !== "sweater") body.add(mesh(new T.CylinderGeometry(fz.neck[0], fz.neck[1], 9, 24), M.skin, 0, 54.5, 0));
     headG = new T.Group(); headG.position.set(0, 57.5, 0); body.add(headG);
     const h = new T.Group(); h.position.y = -57.5; headG.add(h);
+    if (c.face === "soft") softFace(h, c); else firmFace(h, c);
+    if (c.age === "elder") wrinkles(h, c);
+    if (c.beard) buildBeard(h, c);
+    if (c.glasses) buildGlasses(h, c);
+    buildHair(h, body, c);
+    if (c.age === "child") headG.scale.setScalar(1.07);
+    return body;
+  }
+
+  /* ---------- faces ---------- */
+  function firmFace(h, c) {
     const skull = lathe([[0, -12.2], [3.6, -11.9], [6.6, -10], [8.7, -6.8], [9.9, -2.5], [10.3, 1.5], [10.2, 5], [9.3, 8.6], [7.4, 11.4], [4.4, 13.3], [0, 14]], M.skin, 48);
     skull.position.y = 67; skull.scale.set(0.95, 1, 1.03); h.add(skull);
-    for (const s of [-1, 1]) {
-      h.add(ell(2.4, M.skin, s * 9.7, 67, -0.6, 0.42, 1, 0.72));            // ears
-    }
-    // eyes
+    for (const s of [-1, 1]) h.add(ell(2.4, M.skin, s * 9.7, 67, -0.6, 0.42, 1, 0.72));
     F.lids = []; F.brows = [];
     for (const s of [-1, 1]) {
       const ex = s * 3.6, ey = 69.4, ez = 8.5;
@@ -1101,51 +1168,30 @@ const Avatar3D = (() => {
       const brow = mesh(new T.CylinderGeometry(0.42, 0.34, 3.9, 10), M.brow); brow.rotation.z = Math.PI / 2; brow.scale.z = 0.55;
       bg.add(brow); bg.rotation.z = s * -0.1; bg.userData = { s, y: 72.6, x: s * 3.9 }; F.brows.push(bg);
     }
-    // nose
     const bridge = unitCyl(0.75, 1.05, M.skin, 12); bridge.position.set(0, 64.9, 9.9); bridge.scale.y = 5; bridge.rotation.x = -0.32; h.add(bridge);
     h.add(ell(1.25, M.skin, 0, 65.1, 10.8, 1, 0.85, 0.95, 14));
     for (const s of [-1, 1]) h.add(ell(0.62, M.skin, s * 1.05, 64.95, 10.0, 1, 0.8, 0.85, 10));
-    // mouth
     F.mouth = new T.Group(); F.mouth.position.set(0, 61.8, 8.95); h.add(F.mouth);
     F.mouth.add(ell(1, M.lip, 0, 0.45, 0.15, 2.2, 0.5, 0.75, 16));
     F.mouth.add(ell(1, M.lip, 0, -0.5, 0.05, 1.95, 0.6, 0.8, 16));
     F.mouth.add(mesh(new T.BoxGeometry(3.9, 0.18, 0.4), M.pupil, 0, 0, 0.62));
-    // hair
-    const cap = mesh(new T.SphereGeometry(10.7, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.5), M.hair, 0, 69.6, -0.6);
-    cap.scale.set(0.99, 1.0, 1.05); cap.rotation.x = -0.5; h.add(cap);
-    h.add(ell(5.4, M.hair, 1.0, 78.6, 3.0, 1.5, 0.5, 1.0, 22));
-    h.add(ell(9.2, M.hair, 0, 67, -4.6, 1.02, 1.0, 0.7, 24));
-    for (const s of [-1, 1]) {
-      h.add(ell(3.6, M.hair, s * 9.35, 71.6, -1.2, 0.33, 0.72, 0.95, 14));
-      h.add(ell(1, M.hair, s * 9.55, 66.8, 1.2, 0.4, 2.2, 0.75, 10));
-    }
-    return body;
   }
-
-  function buildGirl() {
-    const body = new T.Group();
-    const legs = lathe([[0, -48], [16, -48], [17, -30], [17.2, -27.5], [0, -27.5]], M.jeans);
-    legs.scale.z = 0.6; body.add(legs);
-    torsoG = new T.Group(); body.add(torsoG);
-    const sw = lathe([[0, -28.5], [17.6, -28.5], [18.3, -10], [18.4, 8], [18.0, 24], [17.0, 38], [15.4, 45], [11.2, 50.2], [6.4, 52.6], [0, 52.6]], M.sweater, 64);
-    sw.scale.z = 0.6; torsoG.add(sw);
-    const hem = mesh(new T.CylinderGeometry(17.4, 17.3, 3, 48), M.neck2, 0, -27, 0); hem.scale.z = 0.61; torsoG.add(hem);
-    for (const s of [-1, 1]) torsoG.add(ell(6.0, M.sweater, s * 16.4, 48.2, 0, 1, 1, 1, 28));
-    // turtleneck
-    torsoG.add(mesh(new T.CylinderGeometry(5.5, 6.6, 8.4, 36, 1, true), M.neck2, 0, 55.2, 0));
-    const fold = mesh(new T.TorusGeometry(5.35, 1.0, 12, 36), M.neck2, 0, 59.1, 0); fold.rotation.x = Math.PI / 2; torsoG.add(fold);
-    // head
-    headG = new T.Group(); headG.position.set(0, 57.5, 0); body.add(headG);
-    const h = new T.Group(); h.position.y = -57.5; headG.add(h);
+  const FIRM_R = [[-12.2, 0], [-11.9, 3.6], [-10, 6.6], [-6.8, 8.7], [-2.5, 9.9], [1.5, 10.3], [5, 10.2], [8.6, 9.3], [11.4, 7.4], [13.3, 4.4], [14, 0]];
+  function firmZ(x, y) {
+    const ly = y - 67; let r = 0;
+    for (let i = 1; i < FIRM_R.length; i++) if (ly <= FIRM_R[i][0]) { const [y0, r0] = FIRM_R[i - 1], [y1, r1] = FIRM_R[i]; r = r0 + (r1 - r0) * (ly - y0) / (y1 - y0); break; }
+    return Math.sqrt(Math.max(0, r * r - (x / 0.95) ** 2)) * 1.03;
+  }
+  const faceZ = (x, y) => Math.sqrt(Math.max(0, 10.9 * 10.9 - (x / 0.98) ** 2 - Math.max(0, 66 - y) ** 2 * 0.35));
+  function softFace(h, c) {
     const skull = lathe([[0, -11.8], [4.4, -11.4], [7.8, -9.4], [9.9, -6.0], [10.8, -2.0], [11.0, 2.0], [10.7, 5.6], [9.7, 9.0], [7.7, 11.7], [4.6, 13.5], [0, 14.1]], M.skin, 64);
     skull.position.y = 67; skull.scale.set(0.98, 1, 1.0); h.add(skull);
     for (const s of [-1, 1]) {
       h.add(ell(3.0, M.skin, s * 9.9, 66.4, -0.4, 0.46, 1, 0.74, 16));
       h.add(ell(1.6, M.inner, s * 10.9, 66.4, 0.1, 0.25, 1, 0.6, 12));
     }
-    const faceZ = (x, y) => Math.sqrt(Math.max(0, 10.9 * 10.9 - (x / 0.98) ** 2 - Math.max(0, 66 - y) ** 2 * 0.35));
-    // eyes: big and dark
     F.lids = []; F.brows = [];
+    const lashW = c.g === "f" ? 0.3 : 0.18, browW = c.g === "f" ? 0.62 : 0.72;
     for (const s of [-1, 1]) {
       const ex = s * 4.05, ey = 68.6, ez = 9.25;
       h.add(ell(2.25, M.white, ex, ey, ez, 1.1, 0.95, 0.8, 24));
@@ -1155,61 +1201,280 @@ const Avatar3D = (() => {
       const lid = new T.Group(); lid.position.set(ex, ey, ez); h.add(lid);
       const lidM = mesh(new T.SphereGeometry(2.4, 24, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), M.skin);
       lidM.scale.set(1.1, 0.95, 0.84); lid.add(lidM); lid.rotation.x = -1.05; F.lids.push(lid);
-      const lash = mesh(new T.TorusGeometry(2.3, 0.3, 8, 24, Math.PI), M.brow); lash.scale.set(1.1, 0.95, 0.95);
+      const lash = mesh(new T.TorusGeometry(2.3, lashW, 8, 24, Math.PI), M.brow); lash.scale.set(1.1, 0.95, 0.95);
       lash.rotation.x = Math.PI / 2 + 0.12; lidM.add(lash);
       const crease = mesh(new T.TorusGeometry(2.55, 0.1, 6, 24, Math.PI * 0.8), M.crease, ex, ey + 0.55, ez + 0.35);
       crease.rotation.z = Math.PI * 0.1; crease.scale.set(1.05, 0.62, 1); h.add(crease);
       const bg = new T.Group(); bg.position.set(s * 4.35, 72.9, faceZ(4.35, 72.9) - 0.35); h.add(bg);
       const bc = new T.CatmullRomCurve3([V(-2.7, -0.35, -0.35), V(-1.1, 0.3, 0.1), V(0.8, 0.35, 0.15), V(2.6, -0.2, -0.45)]);
-      const brow = mesh(new T.TubeGeometry(bc, 20, 0.62, 10, false), M.brow); brow.scale.set(s, 1, 0.6);
+      const brow = mesh(new T.TubeGeometry(bc, 20, browW, 10, false), M.brow); brow.scale.set(s, 1, 0.6);
       bg.add(brow); bg.rotation.z = s * -0.04; bg.userData = { s, y: 72.9, x: s * 4.35 }; F.brows.push(bg);
-      // blush + freckles
-      const bl = ell(1, M.blush, s * 6.0, 64.2, faceZ(6.0, 64.2) - 0.25, 2.7, 1.9, 0.35, 18); bl.rotation.y = s * 0.55; h.add(bl);
-      for (const [fx, fy] of [[4.4, 65.7], [5.6, 65.0], [6.7, 65.9], [5.1, 63.7], [7.0, 64.1], [6.2, 62.9], [2.2, 66.1]]) {
+      if ((c.blush ?? 0.4) > 0) { const bl = ell(1, M.blush, s * 6.0, 64.2, faceZ(6.0, 64.2) - 0.25, 2.7, 1.9, 0.35, 18); bl.rotation.y = s * 0.55; h.add(bl); }
+      if (c.freckles) for (const [fx, fy] of [[4.4, 65.7], [5.6, 65.0], [6.7, 65.9], [5.1, 63.7], [7.0, 64.1], [6.2, 62.9], [2.2, 66.1]]) {
         h.add(ell(0.13, M.freckle, s * fx, fy, faceZ(fx, fy) + 0.02, 1, 1, 0.5, 6));
       }
     }
-    // nose
     const bridge = unitCyl(0.6, 0.95, M.skin, 12); bridge.position.set(0, 64.6, 9.6); bridge.scale.y = 4.4; bridge.rotation.x = -0.3; h.add(bridge);
     h.add(ell(1.5, M.nose, 0, 64.7, 10.55, 1, 0.85, 0.95, 16));
     for (const s of [-1, 1]) h.add(ell(0.7, M.nose, s * 1.15, 64.45, 9.95, 1, 0.8, 0.85, 10));
-    // soft smile
     F.mouth = new T.Group(); F.mouth.position.set(0, 61.3, 8.95); h.add(F.mouth);
     const smile = mesh(new T.TorusGeometry(2.5, 0.3, 8, 24, Math.PI * 0.7), M.lip); smile.rotation.z = Math.PI * 1.15; smile.position.y = 1.7; F.mouth.add(smile);
     F.mouth.add(ell(1, M.lip, 0, -0.95, 0.05, 1.55, 0.42, 0.55, 14));
-    // hair: cap, back, sides
-    const cap = mesh(new T.SphereGeometry(11.55, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.53), M.hair, 0, 70.2, -0.7);
-    cap.scale.set(1.0, 1.0, 1.03); cap.rotation.x = -0.62; h.add(cap);
-    h.add(ell(10.2, M.hair, 0, 66.8, -4.0, 1.06, 1.05, 0.76, 28));
-    for (const s of [-1, 1]) {
-      h.add(ell(3.9, M.hair, s * 9.9, 70.4, -1.6, 0.38, 0.86, 1.0, 14));
-      h.add(ell(3.5, M.hair, s * 9.6, 70.6, 2.2, 0.32, 0.92, 0.6, 14));
+  }
+  function wrinkles(h, c) {
+    const soft = c.face === "soft", fz = (x, y) => (soft ? faceZ(x, y) : firmZ(x, y)) + 0.03;
+    for (const y of [74.8, 76.2]) {
+      const pts = [-3.2, -1.1, 1.1, 3.2].map(x => V(x, y + (Math.abs(x) < 2 ? 0.15 : -0.1), fz(x, y)));
+      h.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 12, 0.1, 5, false), M.crease));
     }
-    // crown braids from the hairline over the top, one each side of a centre part
-    const C = V(0, 70.2, -0.7), R = 12.2;
     for (const s of [-1, 1]) {
-      const x0 = s * 3.4, Rr = Math.sqrt(R * R - x0 * x0);
-      for (let k = 0; k < 13; k++) {
-        const phi = 1.0 - k * 0.19, alt = k % 2 ? 1 : -1;
-        const lobe = ell(2.45, M.hair, x0 + alt * 0.7, C.y + Rr * Math.cos(phi), C.z + Rr * Math.sin(phi), 1.15, 0.62, 1.0, 16);
-        lobe.rotation.set(phi, 0, alt * 0.55); h.add(lobe);
+      const x0 = s * (soft ? 2.4 : 2.0), x1 = s * (soft ? 3.6 : 3.2), y0 = soft ? 64.2 : 64.5, y1 = soft ? 60.6 : 61.0;
+      const pts = [V(x0, y0, fz(x0, y0) + 0.2), V(x1, (y0 + y1) / 2, fz(x1, (y0 + y1) / 2)), V(x1 - s * 0.3, y1, fz(x1, y1) - 0.2)];
+      h.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 10, 0.1, 5, false), M.crease));
+    }
+  }
+  function buildBeard(h, c) {
+    const soft = c.face === "soft", my = soft ? 61.3 : 61.8, beard = mat(c.hair, 0.95);
+    const must = () => { for (const s of [-1, 1]) { const m = ell(1, beard, s * 1.25, my + 1.25, 9.75, 1.55, 0.5, 0.6, 12); m.rotation.z = s * -0.25; h.add(m); } };
+    if (c.beard === "mustache") must();
+    else if (c.beard === "goatee") { must(); h.add(ell(1, beard, 0, my - 3.3, 8.9, 1.9, 1.9, 1.3, 14)); }
+    else if (c.beard === "full") {
+      must();
+      h.add(ell(9.2, beard, 0, 56.6, 1.2, 1.0, 0.6, 1.0, 28));
+      for (const s of [-1, 1]) { const sb = ell(1, beard, s * 8.4, 62.5, 2.6, 1.6, 4.4, 3.2, 14); sb.rotation.y = s * 0.35; h.add(sb); }
+      h.add(ell(1, beard, 0, my - 2.6, 9.0, 2.6, 1.3, 0.9, 14));
+    } else if (c.beard === "stubble") {
+      h.add(ell(1, M.stubble, 0, 57.6, 8.55, 4.6, 2.3, 1.5, 16));
+      for (const s of [-1, 1]) { const j = ell(1, M.stubble, s * 6.6, 60.2, 6.4, 2.4, 3.8, 2.4, 14); j.rotation.y = s * 0.5; h.add(j); }
+      h.add(ell(1, M.stubble, 0, my + 1.3, 9.75, 2.6, 0.55, 0.5, 12));
+    }
+  }
+  function buildGlasses(h, c) {
+    const fz = FACE[c.face], [ex, ey, ez] = fz.eye, r = c.face === "soft" ? 2.95 : 2.3, z = ez + (c.face === "soft" ? 2.35 : 1.95);
+    for (const s of [-1, 1]) {
+      const rim = mesh(new T.TorusGeometry(r, 0.2, 8, 28), M.rim, s * ex, ey, z); rim.scale.y = 0.82; h.add(rim);
+      const ln = mesh(new T.CircleGeometry(r, 24), M.lens, s * ex, ey, z - 0.05); ln.scale.y = 0.82; h.add(ln);
+      h.add(rod(V(s * (ex + r), ey + 0.3, z), V(s * 10.2, ey + 0.6, -0.5), 0.16, M.rim));
+    }
+    h.add(rod(V(-(ex - r), ey + 0.4, z), V(ex - r, ey + 0.4, z), 0.17, M.rim));
+  }
+
+  /* ---------- hair ---------- */
+  function hairBase(h, c, opt = {}) {
+    const [R, cy, cz, rx, th] = FACE[c.face].cap, k = opt.k || 1;
+    const cap = mesh(new T.SphereGeometry(R * k, 48, 24, 0, Math.PI * 2, 0, Math.PI * (opt.th || th)), M.hair, 0, cy, cz);
+    cap.rotation.x = rx; h.add(cap);
+    if (opt.noBack) return;
+    if (c.face === "soft" && !opt.noFringe) {   // hairline over the forehead
+      const fr = ell(1, M.hair, -1.2, 77.0, 6.2, 8.9, 3.1, 4.4, 22); fr.rotation.z = 0.1; h.add(fr);
+      h.add(ell(1, M.hair, 5.6, 75.4, 5.8, 3.8, 3.9, 4.1, 16));
+      h.add(ell(1, M.hair, -6.4, 75.0, 5.0, 3.0, 4.0, 4.0, 16));
+    }
+    if (c.face === "soft") {
+      h.add(ell(10.2, M.hair, 0, 66.8, -4.0, 1.06, 1.05, 0.76, 28));
+      for (const s of [-1, 1]) { h.add(ell(3.9, M.hair, s * 9.9, 70.4, -1.6, 0.38, 0.86, 1.0, 14)); h.add(ell(3.5, M.hair, s * 9.6, 70.6, 2.2, 0.32, 0.92, 0.6, 14)); }
+    } else {
+      h.add(ell(9.2, M.hair, 0, 67, -4.6, 1.02, 1.0, 0.7, 24));
+      for (const s of [-1, 1]) { h.add(ell(3.6, M.hair, s * 9.35, 71.6, -1.2, 0.33, 0.72, 0.95, 14)); h.add(ell(1, M.hair, s * 9.55, 66.8, 1.2, 0.4, 2.2, 0.75, 10)); }
+    }
+  }
+  function buildHair(h, body, c) {
+    const soft = c.face === "soft", [R, cy, cz] = FACE[c.face].cap;
+    switch (c.hs) {
+      case "braids": {
+        hairBase(h, c, { noFringe: true });
+        const C = V(0, 70.2, -0.7), RR = 12.2;
+        for (const s of [-1, 1]) {
+          const x0 = s * 3.4, Rr = Math.sqrt(RR * RR - x0 * x0);
+          for (let k = 0; k < 13; k++) {
+            const phi = 1.0 - k * 0.19, alt = k % 2 ? 1 : -1;
+            const lobe = ell(2.45, M.hair, x0 + alt * 0.7, C.y + Rr * Math.cos(phi), C.z + Rr * Math.sin(phi), 1.15, 0.62, 1.0, 16);
+            lobe.rotation.set(phi, 0, alt * 0.55); h.add(lobe);
+          }
+        }
+        for (const s of [-1, 1]) {
+          const curve = new T.CatmullRomCurve3([V(s * 8.6, 62, -3), V(s * 10.3, 53.5, 1.6), V(s * 11.3, 45, 6.6), V(s * 11.8, 37, 8.7), V(s * 11.8, 30, 9.3)]);
+          const N = 13;
+          for (let k = 0; k <= N; k++) {
+            const t = k / N, p = curve.getPoint(t), alt = k % 2 ? 1 : -1;
+            if (t > 0.8 && t < 0.86) continue;
+            const r = t > 0.86 ? 1.55 - (t - 0.86) * 4 : 1.95;
+            const lobe = ell(r, M.hair, p.x + alt * 0.5, p.y, p.z, 1.05, 1.3, 0.85, 12);
+            lobe.rotation.z = alt * 0.42; body.add(lobe);
+          }
+          const bp = curve.getPoint(0.83); body.add(mesh(new T.CylinderGeometry(1.75, 1.75, 1.5, 18), M.band, bp.x, bp.y, bp.z));
+        }
+        break;
+      }
+      case "short":
+        hairBase(h, c);
+        h.add(ell(soft ? 5.6 : 5.4, M.hair, 1.0, soft ? 79.8 : 78.6, 3.0, 1.5, 0.5, 1.0, 22));
+        break;
+      case "buzz": hairBase(h, c, { k: 0.99 }); break;
+      case "undercut":
+        hairBase(h, c, { k: 0.985 });
+        h.add(ell(6.6, M.hair, 0, 79.0, 1.4, 1.25, 0.62, 1.35, 24));
+        break;
+      case "bald":
+        h.add(ell(9.4, M.hair, 0, 65.5, -5.0, 1.02, 0.55, 0.68, 24));
+        for (const s of [-1, 1]) h.add(ell(1, M.hair, s * 9.4, 67.6, -1.6, 0.85, 2.6, 2.6, 12));
+        break;
+      case "long":
+        hairBase(h, c);
+        h.add(ell(10.6, M.hair, 0, 57, -5.6, 1.12, 1.9, 0.55, 28));
+        for (const s of [-1, 1]) { const lk = ell(1, M.hair, s * 10.6, 57.5, 1.8, 2.0, 11.5, 2.8, 16); lk.rotation.z = s * 0.06; body.add(lk); }
+        break;
+      case "bob":
+        hairBase(h, c, { k: 1.02 });
+        h.add(ell(11.2, M.hair, 0, 63.5, -3.6, 1.08, 0.95, 0.85, 28));
+        for (const s of [-1, 1]) h.add(ell(1, M.hair, s * 10.2, 63.8, 2.4, 2.2, 6.0, 3.2, 16));
+        h.add(ell(1, M.hair, -2.5, 76.8, 8.6, 5.2, 1.6, 1.6, 16));
+        break;
+      case "bun":
+        hairBase(h, c);
+        h.add(ell(4.6, M.hair, 0, cy + 7.5, cz - 8.5, 1, 0.9, 1, 22));
+        break;
+      case "twobuns":
+        hairBase(h, c);
+        for (const s of [-1, 1]) h.add(ell(4.0, M.hair, s * 7.0, cy + 9.0, cz - 1.5, 1, 1, 1, 22));
+        break;
+      case "ponytail": {
+        hairBase(h, c);
+        const tie = V(0, cy + 3.5, cz - 10.6);
+        { const bd = mesh(new T.CylinderGeometry(1.5, 1.5, 1.4, 14), M.band, tie.x, tie.y, tie.z - 0.6); bd.rotation.x = Math.PI / 2; h.add(bd); }
+        const curve = new T.CatmullRomCurve3([V(0, tie.y, tie.z - 1.2), V(0, tie.y - 5, tie.z - 3.2), V(0, tie.y - 13, tie.z - 2.5), V(0, tie.y - 21, tie.z - 0.5)]);
+        for (let k = 0; k <= 10; k++) { const t = k / 10, p = curve.getPoint(t); h.add(ell(2.6 - t * 1.4, M.hair, p.x, p.y, p.z, 1, 1.5, 0.9, 12)); }
+        break;
+      }
+      case "curly": {
+        hairBase(h, c, { k: 1.02, noFringe: true });
+        const C = V(0, cy, cz), RR = R * 1.12;
+        for (let k = 0; k < 70; k++) {
+          const yy = 1 - (k + 0.5) / 70 * 1.25, phi = k * 2.39996;
+          if (yy < -0.25) continue;
+          const rr = Math.sqrt(Math.max(0, 1 - yy * yy)), x = Math.cos(phi) * rr, z = Math.sin(phi) * rr;
+          if (z > 0.55 && yy < 0.45) continue;   // keep the face clear
+          h.add(ell(c.age === "child" ? 2.7 : 3.0, M.hair, C.x + x * RR, C.y + yy * RR, C.z + z * RR - 0.8, 1, 1, 1, 10));
+        }
+        break;
+      }
+      case "hijab": {
+        const C = V(0, 69.0, -0.8), r = soft ? 13.3 : 12.4;
+        const top = mesh(new T.SphereGeometry(r, 40, 16, 0, Math.PI * 2, 0, 0.62), M.scarf, C.x, C.y, C.z); top.scale.set(1, 1.05, 1.02); h.add(top);
+        const wrapG = new T.SphereGeometry(r, 40, 24, Math.PI / 2 + 0.95, Math.PI * 2 - 1.9, 0.55, Math.PI * 0.82 - 0.55);
+        const wr = mesh(wrapG, M.scarf, C.x, C.y, C.z); wr.scale.set(1, 1.05, 1.02); h.add(wr);
+        const edge = mesh(new T.TorusGeometry(r * 0.83, 0.75, 8, 30, Math.PI * 1.25), M.scarf, 0, C.y - 1.2, C.z + 5.2);
+        edge.rotation.z = -Math.PI * 0.125 + Math.PI; edge.rotation.x = -0.25; edge.scale.set(0.78, 1.0, 1); h.add(edge);
+        const drape = lathe([[7.2, 61], [8.6, 57], [11.5, 52], [16.5, 47], [19.0, 43.5], [19.2, 41.5], [0, 41.5]], M.scarf, 48);
+        drape.scale.z = 0.66; body.add(drape);
+        break;
       }
     }
-    // hanging braids with hair ties, resting in front of the shoulders
-    for (const s of [-1, 1]) {
-      const curve = new T.CatmullRomCurve3([V(s * 8.6, 62, -3), V(s * 10.3, 53.5, 1.6), V(s * 11.3, 45, 6.6), V(s * 11.8, 37, 8.7), V(s * 11.8, 30, 9.3)]);
-      const N = 13;
-      for (let k = 0; k <= N; k++) {
-        const t = k / N, p = curve.getPoint(t), alt = k % 2 ? 1 : -1;
-        if (t > 0.8 && t < 0.86) continue;
-        const r = t > 0.86 ? 1.55 - (t - 0.86) * 4 : 1.95;
-        const lobe = ell(r, M.hair, p.x + alt * 0.5, p.y, p.z, 1.05, 1.3, 0.85, 12);
-        lobe.rotation.z = alt * 0.42; body.add(lobe);
+  }
+
+  /* ---------- clothes ---------- */
+  const SHIRT_P = [[0, -28], [17.6, -28], [18.2, 0], [17.8, 22], [16.8, 38], [15.3, 45], [11, 50], [4.7, 52.5], [0, 52.5]];
+  const SOFT_P = [[0, -28.5], [17.6, -28.5], [18.3, -10], [18.4, 8], [18.0, 24], [17.0, 38], [15.4, 45], [11.2, 50.2], [6.4, 52.6], [0, 52.6]];
+  function buildLegs(body, c) {
+    if (c.top === "kurdF") { const sk = lathe([[0, -48], [21, -48], [19, -30], [17.6, -26], [0, -26]], M.top); sk.scale.z = 0.62; body.add(sk); return; }
+    const wide = c.top === "kurdM" ? 18.6 : 16.5;
+    const legs = lathe([[0, -48], [wide, -48], [17.6, -30], [17.8, -27.5], [0, -27.5]], M.legs); legs.scale.z = 0.6; body.add(legs);
+  }
+  function shoulders(t, m, r = 6.0) { for (const s of [-1, 1]) t.add(ell(r, m, s * 16.6, 48.4, 0, 1, 1, 1, 26)); }
+  function jacketParts(t, m, profile, opt = {}) {
+    const jl = profile.slice(1, 7).map(([r, y]) => [r + 0.9, y]);
+    const low = lathe([[0, -28.5], [18.5, -28.5], ...jl.filter(p => p[1] <= 22), [0, 22]], m); low.scale.z = 0.6; t.add(low);
+    const gap = opt.gap ?? 0.36;
+    const hi = lathe([[18.7, 21.5], ...jl.filter(p => p[1] > 22), [12, 50.2], [6, 51]], m, 48, gap, Math.PI * 2 - gap * 2); hi.scale.z = 0.6; t.add(hi);
+  }
+  function buildTop(t, body, c) {
+    const P = c.g === "f" || c.age === "child" ? SOFT_P : SHIRT_P;
+    const torso = (m, prof = P) => { const o = lathe(prof, m, 64); o.scale.z = 0.58; t.add(o); return o; };
+    switch (c.top) {
+      case "sweater":
+        torso(M.top); shoulders(t, M.top);
+        { const hem = mesh(new T.CylinderGeometry(17.4, 17.3, 3, 48), M.top2, 0, -27, 0); hem.scale.z = 0.61; t.add(hem); }
+        t.add(mesh(new T.CylinderGeometry(5.5, 6.6, 8.4, 36, 1, true), M.top2, 0, 55.2, 0));
+        { const fold = mesh(new T.TorusGeometry(5.35, 1.0, 12, 36), M.top2, 0, 59.1, 0); fold.rotation.x = Math.PI / 2; t.add(fold); }
+        break;
+      case "tshirt": case "hoodie": {
+        torso(M.top); shoulders(t, M.top, 6.1);
+        const neck = mesh(new T.TorusGeometry(5.9, 0.75, 10, 36), M.top2, 0, 52.1, 0.4); neck.rotation.x = Math.PI / 2 - 0.12; neck.scale.y = 0.72; t.add(neck);
+        if (c.top === "hoodie") {
+          const hood = mesh(new T.TorusGeometry(7.4, 2.9, 14, 32, Math.PI * 1.35), M.top, 0, 52.6, -2.6); hood.rotation.x = Math.PI / 2 + 0.25; hood.rotation.z = -Math.PI * 0.175 + Math.PI; t.add(hood);
+          t.add(mesh(new T.BoxGeometry(17, 9, 1.2), M.top, 0, 2, 10.6));
+          t.add(mesh(new T.BoxGeometry(16.6, 8.6, 0.4), M.lapel, 0, 2, 11.3));
+          for (const s of [-1, 1]) t.add(rod(V(s * 2.2, 50, 9.6), V(s * 2.5, 40.5, 10.5), 0.32, M.inner));
+          const hem = mesh(new T.CylinderGeometry(17.5, 17.4, 3.2, 48), M.top2, 0, -27, 0); hem.scale.z = 0.61; t.add(hem);
+        }
+        break;
       }
-      const bp = curve.getPoint(0.83), band = mesh(new T.CylinderGeometry(1.75, 1.75, 1.5, 18), M.band, bp.x, bp.y, bp.z);
-      body.add(band);
+      case "shirt": {
+        torso(M.top); shoulders(t, M.top, 5.8);
+        for (const s of [-1, 1]) { const cl = mesh(new T.BoxGeometry(3.8, 4.6, 0.6), M.top, s * 3.0, 51.2, 5.6); cl.rotation.z = s * 0.9; cl.rotation.x = -0.35; t.add(cl); }
+        t.add(mesh(new T.BoxGeometry(1.8, 52, 0.4), M.top2, 0, 23, 10.55));
+        for (const y of [44, 36, 28, 20, 12, 4]) t.add(ell(0.5, M.button, 0, y, 10.85, 1, 1, 0.5, 10));
+        { const bl = mesh(new T.CylinderGeometry(17.9, 17.9, 2.6, 48), M.belt, 0, -27, 0); bl.scale.z = 0.61; t.add(bl); }
+        break;
+      }
+      case "suit": case "blazer": case "coat": case "jacket": {
+        torso(M.inner, SHIRT_P);
+        if (c.top === "coat") { const long = lathe([[0, -48], [19.5, -48], [18.8, -28], [0, -28]], M.top); long.scale.z = 0.62; t.add(long); }
+        jacketParts(t, M.top, SHIRT_P, { gap: c.top === "suit" ? 0.36 : 0.42 });
+        shoulders(t, M.top, 5.6);
+        if (c.top !== "jacket" && c.hs !== "hijab") for (const s of [-1, 1]) {
+          const lap = mesh(new T.BoxGeometry(4.6, 28, 0.7), M.lapel, s * 5.2, 36.5, 10.6); lap.rotation.z = s * 0.3; lap.rotation.y = s * 0.28; t.add(lap);
+        }
+        if (c.top === "suit") {
+          for (const s of [-1, 1]) { const cl = mesh(new T.BoxGeometry(3.2, 4.2, 0.6), M.inner, s * 2.6, 51, 5.2); cl.rotation.z = s * 0.95; cl.rotation.x = -0.35; t.add(cl); }
+          t.add(ell(1, M.tie, 0, 48.2, 7.6, 1.7, 1.5, 1.1));
+          const tie = mesh(new T.BoxGeometry(3.0, 19, 0.55), M.tie, 0, 37.5, 9.9); tie.rotation.x = -0.06; t.add(tie);
+          const tip = mesh(new T.BoxGeometry(2.2, 2.2, 0.55), M.tie, 0, 28.1, 10.45); tip.rotation.z = Math.PI / 4; t.add(tip);
+        } else {
+          const nk = mesh(new T.TorusGeometry(5.6, 0.6, 8, 30), M.inner, 0, 52.0, 0.5); nk.rotation.x = Math.PI / 2 - 0.12; nk.scale.y = 0.72; t.add(nk);
+        }
+        if (c.top === "jacket") { t.add(rod(V(1.4, 49, 10.2), V(1.4, -26, 11.2), 0.35, M.steel)); for (const s of [-1, 1]) { const cl = mesh(new T.BoxGeometry(5.2, 7, 0.8), M.top, s * 6.2, 49.5, 7.6); cl.rotation.z = s * 0.55; cl.rotation.x = -0.25; t.add(cl); } }
+        for (const y of [17, 7]) t.add(ell(0.7, M.button, 0, y, 11.25, 1, 1, 0.5, 12));
+        if (c.steth) {
+          const tb = new T.CatmullRomCurve3([V(-6.5, 52, 4), V(-7.6, 44, 9.4), V(-4.4, 36, 11.0), V(-1.2, 31, 11.4), V(1.5, 34, 11.3), V(5, 40, 10.4), V(7.2, 50, 6.0)]);
+          t.add(mesh(new T.TubeGeometry(tb, 40, 0.35, 8, false), M.button));
+          const bell = mesh(new T.CylinderGeometry(1.4, 1.4, 0.7, 18), M.steel, -1.2, 30.4, 11.8); bell.rotation.x = Math.PI / 2; t.add(bell);
+        }
+        break;
+      }
+      case "cardigan": {
+        torso(knit(c.c2, 22));
+        const nk = mesh(new T.TorusGeometry(5.6, 0.7, 8, 30), M.top2, 0, 52.0, 0.5); nk.rotation.x = Math.PI / 2 - 0.12; nk.scale.y = 0.72; t.add(nk);
+        jacketParts(t, M.top, P, { gap: 0.3 });
+        shoulders(t, M.top, 6.2);
+        for (const s of [-1, 1]) t.add(rod(V(s * 4.6, 50, 9.6), V(s * 2.2, -27, 11.3), 0.75, M.top));
+        for (const y of [30, 18, 6, -6]) t.add(ell(0.62, M.button, -2.6, y, 11.4, 1, 1, 0.5, 10));
+        break;
+      }
+      case "kurdM": {
+        torso(M.top, SHIRT_P); shoulders(t, M.top, 5.9);
+        for (const s of [-1, 1]) { const cl = mesh(new T.BoxGeometry(3.4, 4.4, 0.6), M.inner, s * 2.6, 51, 5.3); cl.rotation.z = s * 0.95; cl.rotation.x = -0.35; t.add(cl); }
+        t.add(mesh(new T.BoxGeometry(5.0, 12, 0.5), M.inner, 0, 45.5, 9.4));
+        // the wide wrapped sash (pishtên)
+        for (let k = 0; k < 6; k++) { const b = mesh(new T.CylinderGeometry(18.9 - (k % 2) * 0.25, 18.9 - ((k + 1) % 2) * 0.25, 2.6, 48), M.top2, 0, -24 + k * 2.55, 0); b.scale.z = 0.62; t.add(b); }
+        for (const x of [-4, -2.6]) t.add(rod(V(x, -12, 11.9), V(x - 0.6, -21, 12.1), 0.55, M.top2));
+        break;
+      }
+      case "kurdF": {
+        const shine = new T.MeshStandardMaterial({ color: col(c.c1), roughness: 0.28, metalness: 0.15, side: T.DoubleSide });
+        torso(shine, SOFT_P); shoulders(t, shine, 5.9);
+        jacketParts(t, M.top2, SOFT_P, { gap: 0.55 });
+        // gold trims along the vest edges and a coin necklace
+        for (const s of [-1, 1]) t.add(rod(V(s * 7.4, 49.5, 8.6), V(s * 5.6, -27.5, 11.3), 0.32, M.gold));
+        for (let k = 0; k <= 10; k++) {
+          const a = -0.9 + k * 0.18, x = Math.sin(a) * 6.8, y = 49.2 - Math.cos(a) * 5.2;
+          const coin = mesh(new T.CylinderGeometry(0.75, 0.75, 0.2, 14), M.gold, x, y, 9.6 + (1 - Math.abs(a)) * 0.8); coin.rotation.x = Math.PI / 2 - 0.25; t.add(coin);
+        }
+        const nk = mesh(new T.TorusGeometry(5.5, 0.55, 8, 30), M.gold, 0, 52.0, 0.4); nk.rotation.x = Math.PI / 2 - 0.12; nk.scale.y = 0.72; t.add(nk);
+        { const gb = mesh(new T.CylinderGeometry(17.6, 17.6, 2.4, 48), M.gold, 0, -20, 0); gb.scale.z = 0.62; t.add(gb); }
+        break;
+      }
     }
-    return body;
   }
 
   function buildHand(side) {
@@ -1254,10 +1519,12 @@ const Avatar3D = (() => {
   }
 
   function buildArm() {
-    const f = style === "f";
+    const f = M.thick, slim = CUR.g === "f" || CUR.age === "child";
+    const u = f ? [4.7, 5.2] : slim ? [3.7, 4.15] : [4.0, 4.4], e = f ? 4.7 : slim ? 3.6 : 3.85, fo = f ? [4.0, 4.6] : slim ? [2.95, 3.5] : [3.15, 3.75];
+    const cu = CUR.top === "tshirt" ? [2.6, 2.75] : f ? [3.0, 3.3] : [2.75, 2.95];
     return {
-      upper: unitCyl(f ? 4.7 : 4.0, f ? 5.2 : 4.4, M.sleeve, 24), elbow: mesh(new T.SphereGeometry(f ? 4.7 : 3.85, 20, 14), M.sleeve),
-      fore: unitCyl(f ? 4.0 : 3.15, f ? 4.6 : 3.75, M.sleeve, 24), cuff: unitCyl(f ? 3.0 : 2.75, f ? 3.3 : 2.95, M.cuff, 20)
+      upper: unitCyl(u[0], u[1], M.armU, 24), elbow: mesh(new T.SphereGeometry(e, 20, 14), M.armE),
+      fore: unitCyl(fo[0], fo[1], M.armF, 24), cuff: unitCyl(cu[0], cu[1], M.cuff, 20)
     };
   }
 
@@ -1526,9 +1793,9 @@ const Avatar3D = (() => {
     root.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });
   }
   function setCharacter(st) {
-    st = st === "m" ? "m" : "f";
+    st = CH[st] ? st : "f";
     if (st === style && root && root.children.length) return;
-    style = st; M = makeMats(style);
+    style = st; CUR = CH[st]; M = makeMats(CUR);
     if (root) build();
   }
 
@@ -1787,7 +2054,7 @@ const Avatar3D = (() => {
     updateCamera(1e9);
     renderer.render(scene, camera);
   }
-  return { mount, sign, spell, rest, pose, setFace, setCharacter, character: () => style, playMocap, poseMocap, live, liveFrame,
+  return { mount, sign, spell, rest, pose, setFace, setCharacter, character: () => style, characters: () => CHARS, playMocap, poseMocap, live, liveFrame,
     setAutoZoom(v) { autoZoom = !!v; }, setBottomPad(f) { bottomPad = Math.max(0, Math.min(0.4, +f || 0)); }, setFaceEnabled(v) { faceOn = !!v; }, is3D: true };
 })();
 
@@ -2029,20 +2296,107 @@ function setMode(m) {
 setMode(has3D ? "3d" : "2d");
 modeBtn.hidden = !has3D;
 const whoBtn = $("#who");
+/* small drawn portrait of each avatar, for the picker */
+function charSVG(c) {
+  const sk = c.skin, hr = c.hair, k = c.age === "child", soft = c.face === "soft";
+  const hy = k ? 44 : 42, rx = k ? 18 : soft ? 16.5 : 16, ry = k ? 19 : 19.5;
+  let back = "", front = "", top = "", extra = "";
+  const cap = `<path d="M${50 - rx - 1} ${hy - 2} C${50 - rx - 1} ${hy - ry - 8} ${50 + rx + 1} ${hy - ry - 8} ${50 + rx + 1} ${hy - 2} C${50 + rx - 4} ${hy - 12} ${50 - rx + 4} ${hy - 12} ${50 - rx - 1} ${hy - 2}Z" fill="${hr}"/>`;
+  switch (c.hs) {
+    case "braids": back = `<rect x="${50 - rx - 3}" y="${hy}" width="7" height="38" rx="3.5" fill="${hr}"/><rect x="${50 + rx - 4}" y="${hy}" width="7" height="38" rx="3.5" fill="${hr}"/>`; top = cap; break;
+    case "long": back = `<path d="M${50 - rx - 4} ${hy - 6} Q50 ${hy - ry - 14} ${50 + rx + 4} ${hy - 6} L${50 + rx + 6} 86 L${50 - rx - 6} 86Z" fill="${hr}"/>`; top = cap; break;
+    case "bob": back = `<path d="M${50 - rx - 4} ${hy - 6} Q50 ${hy - ry - 14} ${50 + rx + 4} ${hy - 6} L${50 + rx + 4} ${hy + 12} L${50 - rx - 4} ${hy + 12}Z" fill="${hr}"/>`; top = cap; break;
+    case "ponytail": back = `<ellipse cx="${50 + rx + 2}" cy="${hy + 6}" rx="4.5" ry="13" fill="${hr}"/>`; top = cap; break;
+    case "bun": back = `<circle cx="50" cy="${hy - ry - 4}" r="8" fill="${hr}"/>`; top = cap; break;
+    case "twobuns": back = `<circle cx="${50 - rx + 2}" cy="${hy - ry + 1}" r="7" fill="${hr}"/><circle cx="${50 + rx - 2}" cy="${hy - ry + 1}" r="7" fill="${hr}"/>`; top = cap; break;
+    case "curly": back = `<circle cx="50" cy="${hy - 6}" r="${rx + 9}" fill="${hr}"/>`; top = `<path d="M${50 - rx} ${hy - 4} Q50 ${hy - 16} ${50 + rx} ${hy - 4} L${50 + rx} ${hy - 14} L${50 - rx} ${hy - 14}Z" fill="${hr}"/>`; break;
+    case "short": top = cap + `<ellipse cx="53" cy="${hy - ry + 1}" rx="10" ry="4" fill="${hr}"/>`; break;
+    case "buzz": top = cap; break;
+    case "undercut": top = cap + `<ellipse cx="50" cy="${hy - ry}" rx="13" ry="6" fill="${hr}"/>`; break;
+    case "bald": top = `<path d="M${50 - rx} ${hy + 2} Q${50 - rx - 1} ${hy - 6} ${50 - rx + 3} ${hy - 9}" stroke="${hr}" stroke-width="4" fill="none"/><path d="M${50 + rx} ${hy + 2} Q${50 + rx + 1} ${hy - 6} ${50 + rx - 3} ${hy - 9}" stroke="${hr}" stroke-width="4" fill="none"/>`; break;
+  }
+  let shoulders = `<path d="M6 104 C8 76 28 68 50 68 C72 68 92 76 94 104Z" fill="${c.c1}"/>`;
+  if (c.top === "suit" || c.top === "blazer" || c.top === "coat") shoulders += `<path d="M42 68 L50 88 L58 68Z" fill="${c.c3 || c.c2}"/>` + (c.top === "suit" ? `<path d="M48 70 L52 70 L53 92 L50 96 L47 92Z" fill="${c.c2}"/>` : "");
+  if (c.top === "kurdF") shoulders += `<path d="M14 104 C16 80 30 72 40 70 L46 104Z M86 104 C84 80 70 72 60 70 L54 104Z" fill="${c.c2}"/><path d="M40 72 Q50 82 60 72" stroke="#d8b04a" stroke-width="2.5" fill="none"/>`;
+  if (c.top === "kurdM") shoulders += `<path d="M44 68 L50 78 L56 68Z" fill="#f3f5f6"/>`;
+  if (c.top === "cardigan") shoulders += `<path d="M42 68 L50 104 L58 68Z" fill="${c.c2}"/>`;
+  if (c.top === "sweater") shoulders += `<rect x="40" y="60" width="20" height="11" rx="5" fill="${c.c2}"/>`;
+  if (c.top === "hoodie") shoulders += `<path d="M30 70 Q50 60 70 70 Q50 78 30 70Z" fill="${c.c2}" opacity=".5"/>`;
+  let head = `<rect x="43" y="${hy + 12}" width="14" height="14" rx="4" fill="${sk}"/><ellipse cx="50" cy="${hy}" rx="${rx}" ry="${ry}" fill="${sk}"/>`;
+  if (c.hs === "hijab") head = `<path d="M${50 - rx - 6} 80 Q${50 - rx - 9} ${hy - ry - 10} 50 ${hy - ry - 7} Q${50 + rx + 9} ${hy - ry - 10} ${50 + rx + 6} 80Z" fill="${c.scarf}"/><ellipse cx="50" cy="${hy + 2}" rx="${rx - 3}" ry="${ry - 3}" fill="${sk}"/>`, top = "", back = "";
+  const ey = hy + 1, er = soft ? 2.6 : 1.9;
+  const eyes = `<circle cx="${50 - 6.5}" cy="${ey}" r="${er}" fill="#1b1210"/><circle cx="${50 + 6.5}" cy="${ey}" r="${er}" fill="#1b1210"/><path d="M45 ${hy + 9.5} Q50 ${hy + 12.5} 55 ${hy + 9.5}" stroke="${c.g === "f" ? "#b8384a" : "#6a3a30"}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  if (c.beard === "full") extra += `<path d="M${50 - rx + 1} ${hy + 1} Q${50 - rx + 2} ${hy + ry + 8} 50 ${hy + ry + 7} Q${50 + rx - 2} ${hy + ry + 8} ${50 + rx - 1} ${hy + 1} Q50 ${hy + 16} ${50 - rx + 1} ${hy + 1}Z" fill="${hr}"/>`;
+  if (c.beard === "mustache" || c.beard === "full" || c.beard === "goatee") extra += `<path d="M44 ${hy + 8} Q50 ${hy + 5.5} 56 ${hy + 8} Q50 ${hy + 9.5} 44 ${hy + 8}Z" fill="${hr}"/>`;
+  if (c.beard === "goatee") extra += `<ellipse cx="50" cy="${hy + ry - 2}" rx="4" ry="3.5" fill="${hr}"/>`;
+  if (c.beard === "stubble") extra += `<path d="M${50 - rx + 2} ${hy + 4} Q50 ${hy + ry + 6} ${50 + rx - 2} ${hy + 4}" stroke="${hr}" stroke-width="5" opacity=".28" fill="none"/>`;
+  if (c.glasses) extra += `<g fill="none" stroke="${c.glasses}" stroke-width="1.5"><circle cx="${50 - 6.5}" cy="${ey}" r="4.6"/><circle cx="${50 + 6.5}" cy="${ey}" r="4.6"/><path d="M47.6 ${ey} H52.4"/></g>`;
+  if (c.freckles) extra += `<g fill="${mixColor(sk)}" opacity=".7"><circle cx="40" cy="${hy + 5}" r=".8"/><circle cx="42.5" cy="${hy + 6.5}" r=".8"/><circle cx="60" cy="${hy + 5}" r=".8"/><circle cx="57.5" cy="${hy + 6.5}" r=".8"/></g>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${c.bg || "#cfe8e4"}"/>${back}${shoulders}${head}${top}${eyes}${extra}</svg>`;
+}
+function mixColor(hex) { return "#" + [1, 3, 5].map(i => Math.max(0, parseInt(hex.substr(i, 2), 16) - 70).toString(16).padStart(2, "0")).join(""); }
+const CHAR_BG = ["#cfe8e4", "#f6dfd2", "#dfe3f6", "#f3ecd0", "#e4f0d6", "#f1dcea"];
+function charList() { return has3D ? Avatar3D.characters() : []; }
+function charById(id) { return charList().find(c => c.id === id) || charList()[0]; }
 function setWho(c) {
   if (!has3D) return;
+  if (!charList().some(x => x.id === c)) c = "f";
   Avatar3D.setCharacter(c);
-  whoBtn.textContent = c === "m" ? "کچ" : "کوڕ";
-  whoBtn.setAttribute("aria-label", c === "m" ? "گۆڕین بۆ کچ" : "گۆڕین بۆ کوڕ");
+  const ch = charById(c), i = charList().indexOf(ch);
+  const svg = charSVG({ ...ch, bg: CHAR_BG[i % CHAR_BG.length] });
+  whoBtn.innerHTML = svg;
+  whoBtn.setAttribute("aria-label", "گۆڕینی ئەڤاتار، ئێستا: " + ch.name);
+  const st = $("#setCharThumb"); if (st) st.innerHTML = svg;
+  const sn = $("#setCharName"); if (sn) sn.textContent = ch.name;
+  for (const b of document.querySelectorAll("#charGrid .charcard")) b.setAttribute("aria-pressed", String(b.dataset.id === c));
 }
 let savedWho = "f";
 try { savedWho = localStorage.getItem("nabistan-char") || "f"; } catch (e) {}
 setWho(savedWho);
-whoBtn.addEventListener("click", () => {
-  const c = Avatar3D.character() === "m" ? "f" : "m";
-  setWho(c);
-  if (typeof setSetting === "function") setSetting("char", c);
+/* the picker */
+const charSheet = $("#charSheet");
+let charFilter = "all", charLast = null;
+const AGE_TAG = { child: "منداڵ", teen: "هەرزەکار", adult: "", elder: "بەتەمەن" };
+function renderChars() {
+  const g = $("#charGrid"); g.textContent = "";
+  charList().forEach((c, i) => {
+    if (charFilter === "f" && (c.g !== "f" || c.age === "child")) return;
+    if (charFilter === "m" && (c.g !== "m" || c.age === "child")) return;
+    if (charFilter === "child" && c.age !== "child") return;
+    if (charFilter === "elder" && c.age !== "elder") return;
+    const b = document.createElement("button");
+    b.className = "charcard"; b.dataset.id = c.id;
+    b.setAttribute("aria-pressed", String(c.id === Avatar3D.character()));
+    b.innerHTML = '<span class="ph">' + charSVG({ ...c, bg: CHAR_BG[i % CHAR_BG.length] }) + '</span><b></b>';
+    b.querySelector("b").textContent = c.name + (AGE_TAG[c.age] ? " · " + AGE_TAG[c.age] : "");
+    b.setAttribute("aria-label", c.name);
+    b.addEventListener("click", () => {
+      setWho(c.id);
+      if (typeof setSetting === "function") setSetting("char", c.id);
+      setTimeout(closeChars, 180);
+    });
+    g.appendChild(b);
+  });
+}
+function openChars() {
+  if (!has3D) return;
+  charLast = document.activeElement;
+  const ss = $("#settings"); if (ss) ss.hidden = true;
+  renderChars(); charSheet.hidden = false;
+  const cur = charSheet.querySelector('.charcard[aria-pressed="true"]');
+  (cur || charSheet.querySelector(".sheet-head .icon")).focus();
+}
+function closeChars() { charSheet.hidden = true; if (charLast && charLast.isConnected) charLast.focus(); }
+charSheet.addEventListener("click", e => { if (e.target.closest("[data-close]")) closeChars(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !charSheet.hidden) closeChars(); });
+$("#charFilter").addEventListener("click", e => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  charFilter = b.dataset.f;
+  for (const x of $("#charFilter").children) x.setAttribute("aria-pressed", String(x === b));
+  renderChars();
 });
+whoBtn.addEventListener("click", openChars);
+$("#pickChar").addEventListener("click", openChars);
 modeBtn.addEventListener("click", () => {
   Avatar.rest(); if (has3D) Avatar3D.rest();
   setMode(AV === Avatar3D ? "2d" : "3d");
@@ -3057,7 +3411,8 @@ if (BUBBLE) {
       if (!busyB) nextB();
     },
     status(msg) { capEl.textContent = msg || ""; capEl.hidden = !msg; },
-    setCharacter(c) { try { setWho(c === "m" ? "m" : "f"); } catch (e) {} },
+    // the avatar chosen inside the app wins over the bubble settings page
+    setCharacter(c) { try { if (localStorage.getItem("nabistan-settings")) return; setWho(String(c || "f")); } catch (e) {} },
   };
   input.value = "";
   showAvatar("", "");
