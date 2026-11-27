@@ -30,6 +30,9 @@ object Prefs {
     /** people talking around: "ask" = ask once + small sign, "chip" = small sign only, "off" */
     fun people(c: Context): String = p(c).getString("people", "ask") ?: "ask"
     fun setPeople(c: Context, v: String) = p(c).edit().putString("people", v).apply()
+    /** what happens to the phone's own video while the avatar listens around: "duck" (quieter), "pause", "none" */
+    fun videoAround(c: Context): String = p(c).getString("videoAround", "duck") ?: "duck"
+    fun setVideoAround(c: Context, v: String) = p(c).edit().putString("videoAround", v).apply()
     fun language(c: Context): String = p(c).getString("language", "ckb") ?: "ckb"
     fun setLanguage(c: Context, v: String) = p(c).edit().putString("language", v).apply()
 }

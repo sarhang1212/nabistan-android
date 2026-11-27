@@ -103,6 +103,9 @@ class SetupActivity : Activity() {
         c4.addView(text("قسەکەری دەوروبەر", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(text("نیشانەیەکی بچووک لە تەنیشت بڵقەکە کە چەند کەس قسە دەکەن (تا ٤).", 13f, color = "#5F7374"))
         c4.addView(radios(listOf("ask" to "یەکجار بپرسە + نیشانەی بچووک", "chip" to "تەنها نیشانەی بچووک", "off" to "هیچ"), Prefs.people(this)) { Prefs.setPeople(this, it) })
+        c4.addView(text("ڤیدیۆ لە کاتی گوێگرتن لە چواردەور", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        c4.addView(text("بۆ ئەوەی دەنگی کەسی نزیکت ڕوون بگیرێت.", 13f, color = "#5F7374"))
+        c4.addView(radios(listOf("duck" to "دەنگی ڤیدیۆکە نزم بکەرەوە", "pause" to "ڤیدیۆکە ڕابگرە", "none" to "دەستی لێ مەدە"), Prefs.videoAround(this)) { Prefs.setVideoAround(this, it) })
         c4.addView(text("ڕوونیی بڵق", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         val glassVal = text("", 13f, color = "#5F7374")
         fun glassLabel(v: Int) { glassVal.text = if (v >= 100) "تەواو ڕەنگدار" else "%d٪ ڕەنگدار، شاشەکە لە پشتییەوە دیارە".format(v) }

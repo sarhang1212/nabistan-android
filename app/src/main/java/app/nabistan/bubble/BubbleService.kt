@@ -15,6 +15,8 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Icon
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.AudioFormat
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
@@ -407,6 +409,8 @@ class BubbleService : Service() {
     private fun startListening() {
         watcher?.stop(); watcher = null
         listener?.stop(); listener = null
+        stopRef()
+        quietVideo(around)
         val fromApps = projection != null && !around
         val fmt = AudioFormat.Builder()
             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -472,6 +476,8 @@ class BubbleService : Service() {
         }
         val focus = around
         listener = AudioListener(rec, hook, focus) { pcm -> onSpeech(pcm, apiKey, apiLang, focus) }.also { it.start() }
+        // listening around while a video plays: keep a copy of the video's sound so it can be told apart
+        if (around && projection != null) startRef(fmt, minBuf)
         status(when {
             around -> "گوێ لە کەسی نزیکت دەگرێت..."
             fromApps -> "گوێ لە ڤیدیۆکان دەگرێت..."
@@ -491,7 +497,7 @@ class BubbleService : Service() {
         aroundB?.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(if (on) "#1FBF93" else "#66000000")) }
         alertView?.let { main.removeCallbacks(hideAlert); hideAlert.run() }
         if (voicesN > 0) { val n = voicesN; voicesN = -1; showVoices(n) }
-        if (source == "test") { status(if (on) "گوێ لە کەسی نزیکت دەگرێت..." else "تاقیکردنەوە: بەبێ دەنگ"); return }
+        if (source == "test") { quietVideo(on); status(if (on) "گوێ لە کەسی نزیکت دەگرێت..." else "تاقیکردنەوە: بەبێ دەنگ"); return }
         if (apiKey.isNotBlank()) startListening()
     }
 
@@ -806,7 +812,69 @@ class BubbleService : Service() {
         } else cardBg?.let { glow(it, c1) }
     }
 
+    /* ---- the phone's own video while listening around ---- */
+    private var focusReq: AudioFocusRequest? = null
+    private var refRec: AudioRecord? = null
+    @Volatile private var refRun = false
+
+    /** Makes the playing video quieter (or pauses it) so the person near the phone is heard clearly. */
+    private fun quietVideo(on: Boolean) {
+        val am = getSystemService(AudioManager::class.java) ?: return
+        focusReq?.let { try { am.abandonAudioFocusRequest(it) } catch (_: Exception) {} }
+        focusReq = null
+        val mode = Prefs.videoAround(this)
+        if (!on || mode == "none") return
+        val req = AudioFocusRequest.Builder(
+            if (mode == "pause") AudioManager.AUDIOFOCUS_GAIN_TRANSIENT else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            .setOnAudioFocusChangeListener { }
+            .build()
+        try { if (am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) focusReq = req } catch (_: Exception) {}
+    }
+
+    /** Captures the apps' sound beside the microphone, only as a reference (never sent anywhere). */
+    @SuppressLint("MissingPermission")
+    private fun startRef(fmt: AudioFormat, minBuf: Int) {
+        val p = projection ?: return
+        val r = try {
+            val cfg = AudioPlaybackCaptureConfiguration.Builder(p)
+                .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+                .addMatchingUsage(AudioAttributes.USAGE_GAME)
+                .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+                .build()
+            AudioRecord.Builder().setAudioFormat(fmt).setBufferSizeInBytes(minBuf * 4).setAudioPlaybackCaptureConfig(cfg).build()
+        } catch (_: Exception) { return }
+        if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); return }
+        refRec = r
+        refRun = true
+        val w = watcher
+        Thread({
+            val buf = ShortArray(320)
+            try { r.startRecording() } catch (_: Exception) { return@Thread }
+            while (refRun) {
+                val n = try { r.read(buf, 0, buf.size) } catch (_: Exception) { -1 }
+                if (n <= 0) { if (n < 0) break; continue }
+                w?.feedRef(buf, n)
+                var sum = 0.0
+                for (i in 0 until n) { val v = buf[i].toDouble(); sum += v * v }
+                if (Math.sqrt(sum / n) > 350) lastAppSound = System.currentTimeMillis()
+            }
+        }, "nabistan-ref").start()
+    }
+
+    private fun stopRef() {
+        refRun = false
+        val r = refRec ?: return
+        refRec = null
+        try { r.stop() } catch (_: Exception) {}
+        try { r.release() } catch (_: Exception) {}
+    }
+
     private fun stopAudio() {
+        stopRef()
+        quietVideo(false)
         watcher?.stop(); watcher = null
         listener?.stop(); listener = null
         val p = projection
