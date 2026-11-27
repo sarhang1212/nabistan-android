@@ -75,7 +75,7 @@ class AudioListener(
                 seg.write(bytes)
                 speechMs += 20
                 if (loud) silentMs = 0 else silentMs += 20
-                if (silentMs >= 700 || speechMs >= 7000) {
+                if (silentMs >= 900 || speechMs >= 10000) {
                     inSpeech = false
                     if (speechMs - silentMs >= 400) onSegment(seg.toByteArray())
                     seg.reset()

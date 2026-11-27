@@ -77,6 +77,21 @@ class SetupActivity : Activity() {
             Toast.makeText(this, "پاشەکەوت کرا", Toast.LENGTH_SHORT).show()
         })
 
+        // AI correction (optional)
+        val cAi = card(col, "زیرەکی دەستکرد (Claude)", "قسەکان دوای ناسینەوە ڕاست دەکاتەوە: وشەی هەڵە یان پچڕاو دەکاتە ڕستەیەکی دروست. لە console.anthropic.com هەژمار دروست بکە، لە API Keys کلیلێک دروست بکە و لێرە دایبنێ.")
+        val aiIn = EditText(this).apply {
+            hint = "کلیلی Claude لێرە دابنێ"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setText(Prefs.aiKey(this@SetupActivity))
+            textDirection = View.TEXT_DIRECTION_LTR
+        }
+        cAi.addView(aiIn)
+        cAi.addView(button("پاشەکەوتکردن", false) {
+            Prefs.setAiKey(this, aiIn.text.toString().trim())
+            Toast.makeText(this, "پاشەکەوت کرا", Toast.LENGTH_SHORT).show()
+        })
+        cAi.addView(radios(listOf("on" to "قسەکان ڕاست بکەرەوە", "off" to "وەک خۆی پیشانی بدە"), if (Prefs.aiFix(this)) "on" else "off") { Prefs.setAiFix(this, it == "on") })
+
         // 4. options
         val c4 = card(col, "٤. ڕێکخستن", null)
         c4.addView(text("گوێ لە چی بگرێت؟", 15f, bold = true))
@@ -103,6 +118,9 @@ class SetupActivity : Activity() {
         c4.addView(text("قسەکەری دەوروبەر", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(text("نیشانەیەکی بچووک لە تەنیشت بڵقەکە کە چەند کەس قسە دەکەن (تا ٤).", 13f, color = "#5F7374"))
         c4.addView(radios(listOf("ask" to "یەکجار بپرسە + نیشانەی بچووک", "chip" to "تەنها نیشانەی بچووک", "off" to "هیچ"), Prefs.people(this)) { Prefs.setPeople(this, it) })
+        c4.addView(text("بڵندگۆی مۆبایل", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        c4.addView(text("ڤیدیۆکان هەر دەکرێنە ئاماژە، بەڵام دەنگیان لە بڵندگۆوە نایەت، بۆیە مایکرۆفۆن تەنها دەنگی دەرەوە دەبیستێت.", 13f, color = "#5F7374"))
+        c4.addView(radios(listOf("on" to "کپی بکە کاتێک بڵقەکە کار دەکات", "off" to "کپی مەکە"), if (Prefs.silentSpeaker(this)) "on" else "off") { Prefs.setSilentSpeaker(this, it == "on") })
         c4.addView(text("ڤیدیۆ لە کاتی گوێگرتن لە چواردەور", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(text("بۆ ئەوەی دەنگی کەسی نزیکت ڕوون بگیرێت.", 13f, color = "#5F7374"))
         c4.addView(radios(listOf("duck" to "دەنگی ڤیدیۆکە نزم بکەرەوە", "pause" to "ڤیدیۆکە ڕابگرە", "none" to "دەستی لێ مەدە"), Prefs.videoAround(this)) { Prefs.setVideoAround(this, it) })

@@ -33,6 +33,14 @@ object Prefs {
     /** what happens to the phone's own video while the avatar listens around: "duck" (quieter), "pause", "none" */
     fun videoAround(c: Context): String = p(c).getString("videoAround", "duck") ?: "duck"
     fun setVideoAround(c: Context, v: String) = p(c).edit().putString("videoAround", v).apply()
+    /** mute the phone's speaker while the bubble shows the videos as signs (the sound is still captured) */
+    fun silentSpeaker(c: Context): Boolean = p(c).getBoolean("silentSpeaker", true)
+    fun setSilentSpeaker(c: Context, v: Boolean) = p(c).edit().putBoolean("silentSpeaker", v).apply()
+    /** Claude (Anthropic) key, used to correct what speech recognition heard */
+    fun aiKey(c: Context): String = p(c).getString("aiKey", "") ?: ""
+    fun setAiKey(c: Context, v: String) = p(c).edit().putString("aiKey", v.trim()).apply()
+    fun aiFix(c: Context): Boolean = p(c).getBoolean("aiFix", true)
+    fun setAiFix(c: Context, v: Boolean) = p(c).edit().putBoolean("aiFix", v).apply()
     fun language(c: Context): String = p(c).getString("language", "ckb") ?: "ckb"
     fun setLanguage(c: Context, v: String) = p(c).edit().putString("language", v).apply()
 }

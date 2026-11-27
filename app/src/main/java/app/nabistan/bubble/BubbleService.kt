@@ -15,6 +15,7 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Icon
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.AudioFormat
@@ -471,13 +472,17 @@ class BubbleService : Service() {
                 ws?.feedRef(s, n)
                 var sum = 0.0
                 for (i in 0 until n) { val v = s[i].toDouble(); sum += v * v }
-                if (Math.sqrt(sum / n) > 350) lastAppSound = System.currentTimeMillis()
+                val lvl = Math.sqrt(sum / n)
+                if (lvl > 350) lastAppSound = System.currentTimeMillis()
+                if (lvl > 20) lastAppAny = System.currentTimeMillis()
             }
         }
         val focus = around
         listener = AudioListener(rec, hook, focus) { pcm -> onSpeech(pcm, apiKey, apiLang, focus) }.also { it.start() }
         // listening around while a video plays: keep a copy of the video's sound so it can be told apart
         if (around && projection != null) startRef(fmt, minBuf)
+        // a deaf user doesn't need the speaker: muting it keeps the microphone clean for outside sounds
+        muteSpeaker(projection != null)
         status(when {
             around -> "گوێ لە کەسی نزیکت دەگرێت..."
             fromApps -> "گوێ لە ڤیدیۆکان دەگرێت..."
@@ -503,6 +508,28 @@ class BubbleService : Service() {
 
     private val voices = VoiceTracker()
 
+    /** the last few lines shown, given to the AI as context */
+    private val recent = ArrayDeque<String>()
+    private var aiWarned = false
+
+    /** Lets the AI correct a recognised line; returns null when it was only noise. */
+    private fun polish(text: String, lang: String): String? {
+        val t = text.trim()
+        if (t.isEmpty()) return null
+        val key = Prefs.aiKey(this)
+        if (!Prefs.aiFix(this) || key.isBlank()) return t
+        val before = synchronized(recent) { recent.toList() }
+        val fixed = try {
+            AiFixer(key, lang).fix(t, before)
+        } catch (e: AiFixer.AiException) {
+            if (!aiWarned && (e.code == 401 || e.code == 403)) { aiWarned = true; main.post { status("کلیلی زیرەکی دەستکرد هەڵەیە") } }
+            t
+        } catch (e: Exception) { t }
+        if (fixed.isBlank()) return null
+        synchronized(recent) { recent.addLast(fixed); while (recent.size > 5) recent.removeFirst() }
+        return fixed
+    }
+
     private fun onSpeech(pcm: ByteArray, key: String, lang: String, focus: Boolean = false) {
         if (pending.get() >= 2) return // already behind: skip this piece
         pending.incrementAndGet()
@@ -512,16 +539,20 @@ class BubbleService : Service() {
                 if (focus) {
                     // many people may be talking: keep only the closest (loudest) person's words
                     val (text, words) = SttClient(key, lang).transcribe(pcm, true)
-                    val line = mainSpeaker(words, pcm) ?: text
-                    if (line.isNotBlank()) main.post { say(line, null) }
+                    val line = polish(mainSpeaker(words, pcm) ?: text, lang)
+                    if (line != null) main.post { say(line, null) }
                 } else if (!split) {
                     val (text, _) = SttClient(key, lang).transcribe(pcm, false)
-                    if (text.isNotBlank()) main.post { say(text, null) }
+                    val line = polish(text, lang)
+                    if (line != null) main.post { say(line, null) }
                 } else {
                     // samples of the voices heard before go with the new speech, so each person keeps their avatar
                     val plan = voices.plan(pcm)
                     val (_, words) = SttClient(key, lang).transcribe(plan.audio, true)
-                    for (line in voices.resolve(plan, words, pcm)) main.post { say(line.text, line.avatar) }
+                    for (l in voices.resolve(plan, words, pcm)) {
+                        val line = polish(l.text, lang) ?: continue
+                        main.post { say(line, l.avatar) }
+                    }
                 }
             } catch (e: SttException) {
                 val msg = when (e.code) {
@@ -859,7 +890,9 @@ class BubbleService : Service() {
                 w?.feedRef(buf, n)
                 var sum = 0.0
                 for (i in 0 until n) { val v = buf[i].toDouble(); sum += v * v }
-                if (Math.sqrt(sum / n) > 350) lastAppSound = System.currentTimeMillis()
+                val lvl = Math.sqrt(sum / n)
+                if (lvl > 350) lastAppSound = System.currentTimeMillis()
+                if (lvl > 20) lastAppAny = System.currentTimeMillis()
             }
         }, "nabistan-ref").start()
     }
@@ -872,7 +905,49 @@ class BubbleService : Service() {
         try { r.release() } catch (_: Exception) {}
     }
 
+    /* ---- silent speaker: the video still plays and is captured, but not out loud ---- */
+    private var mutedByUs = false
+    private var muteBroken = false
+    @Volatile private var lastAppAny = 0L
+
+    private fun headphonesOn(): Boolean = try {
+        val types = setOf(AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_USB_HEADSET, 26)
+        getSystemService(AudioManager::class.java)?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.any { it.type in types } == true
+    } catch (_: Exception) { false }
+
+    private fun muteSpeaker(on: Boolean) {
+        val am = getSystemService(AudioManager::class.java) ?: return
+        if (on) {
+            if (mutedByUs || muteBroken || !Prefs.silentSpeaker(this) || headphonesOn()) return
+            try {
+                am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0)
+                mutedByUs = true
+                lastAppAny = System.currentTimeMillis()
+                main.postDelayed(muteCheck, 5000)
+            } catch (_: Exception) {}
+        } else if (mutedByUs) {
+            main.removeCallbacks(muteCheck)
+            try { am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {}
+            mutedByUs = false
+        }
+    }
+
+    /** On some phones muting also silences the captured copy: then give the sound back, so signs keep working. */
+    private val muteCheck = object : Runnable {
+        override fun run() {
+            if (!mutedByUs) return
+            val am = getSystemService(AudioManager::class.java)
+            if (am?.isMusicActive == true && System.currentTimeMillis() - lastAppAny > 3500) {
+                muteSpeaker(false)
+                muteBroken = true
+                status("لەم مۆبایلەدا بڵندگۆ کپ ناکرێت")
+            } else main.postDelayed(this, 5000)
+        }
+    }
+
     private fun stopAudio() {
+        muteSpeaker(false)
         stopRef()
         quietVideo(false)
         watcher?.stop(); watcher = null
