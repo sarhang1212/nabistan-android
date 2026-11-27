@@ -20,6 +20,16 @@ object Prefs {
     /** Width of the floating bubble in dp (height follows at 3:4). */
     fun bubbleW(c: Context): Float = p(c).getFloat("bubbleW", 180f)
     fun setBubbleW(c: Context, v: Float) = p(c).edit().putFloat("bubbleW", v).apply()
+    /** "small" = compact sound signs, "normal" = full signs */
+    fun alertSize(c: Context): String = p(c).getString("alertSize", "normal") ?: "normal"
+    fun setAlertSize(c: Context, v: String) = p(c).edit().putString("alertSize", v).apply()
+    /** which groups of outside sounds are shown */
+    val GROUPS = listOf("weapons", "emergency", "home", "animals", "nature", "music")
+    fun groupOn(c: Context, g: String): Boolean = p(c).getBoolean("grp_$g", true)
+    fun setGroup(c: Context, g: String, on: Boolean) = p(c).edit().putBoolean("grp_$g", on).apply()
+    /** people talking around: "ask" = ask once + small sign, "chip" = small sign only, "off" */
+    fun people(c: Context): String = p(c).getString("people", "ask") ?: "ask"
+    fun setPeople(c: Context, v: String) = p(c).edit().putString("people", v).apply()
     fun language(c: Context): String = p(c).getString("language", "ckb") ?: "ckb"
     fun setLanguage(c: Context, v: String) = p(c).edit().putString("language", v).apply()
 }

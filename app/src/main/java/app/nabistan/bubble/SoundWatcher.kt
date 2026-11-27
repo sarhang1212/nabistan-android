@@ -9,7 +9,12 @@ import org.tensorflow.lite.task.audio.classifier.AudioClassifier
  * Listens to the sounds around the phone (through the microphone) and reports
  * important ones: gunfire and bangs, sirens and alarms, animals, nature, vehicles and music.
  */
-class SoundWatcher(private val ctx: Context, private val onSound: (String) -> Unit) {
+class SoundWatcher(
+    private val ctx: Context,
+    private val onSound: (String) -> Unit,
+    /** about how many different people are talking right now (0 = nobody, up to 4) */
+    private val onVoices: ((Int) -> Unit)? = null,
+) {
     private class Kind(val id: String, val labels: Set<String>, val min: Float)
 
     // order = priority: the first kind heard in a check is the one shown
@@ -65,6 +70,12 @@ class SoundWatcher(private val ctx: Context, private val onSound: (String) -> Un
     @Volatile private var running = false
     private val lastShown = HashMap<String, Long>()
     private val streak = HashMap<String, Int>()
+    private val talkLabels = setOf("Speech", "Conversation", "Narration, monologue", "Male speech, man speaking",
+        "Female speech, woman speaking", "Child speech, kid speaking")
+    private val crowdLabels = setOf("Crowd", "Chatter", "Hubbub, speech noise, speech babble")
+    /** recent voice pitches (time, octave) from the last few seconds */
+    private val pitches = ArrayDeque<Pair<Long, Double>>()
+    private var quiet = 0
 
     /** [ownMic]: open the microphone ourselves; otherwise samples arrive through [feed]. */
     fun start(ownMic: Boolean): Boolean {
@@ -99,16 +110,34 @@ class SoundWatcher(private val ctx: Context, private val onSound: (String) -> Un
             val c = classifier ?: return
             val t = tensor ?: return
             val found = HashMap<String, Float>()
+            var talk = 0f
+            var crowd = 0f
+            val now0 = System.currentTimeMillis()
             try {
                 synchronized(lock) {
                     record?.let { t.load(it) }
                     val res = c.classify(t)
+                    if (res.isNotEmpty()) for (cat in res[0].categories) {
+                        if (cat.label in talkLabels) talk = maxOf(talk, cat.score)
+                        if (cat.label in crowdLabels) crowd = maxOf(crowd, cat.score)
+                    }
+                    if (onVoices != null && (talk >= 0.3f || crowd >= 0.3f)) addPitches(t.tensorBuffer.floatArray, now0)
                     if (res.isNotEmpty()) for (cat in res[0].categories) {
                         val k = byLabel[cat.label] ?: continue
                         if (cat.score >= k.min) found[k.id] = maxOf(found[k.id] ?: 0f, cat.score)
                     }
                 }
             } catch (_: Throwable) { continue }
+            if (onVoices != null) {
+                val people = when {
+                    crowd >= 0.3f -> 4
+                    talk >= 0.3f -> countVoices()
+                    else -> 0
+                }
+                // keep the sign for a moment through short pauses
+                if (people == 0) { quiet++; if (quiet >= 3) { pitches.clear(); onVoices.invoke(0) } }
+                else { quiet = 0; onVoices.invoke(people) }
+            }
             // a specific siren wins over the general one
             if (found.containsKey("ambulance") || found.containsKey("police") || found.containsKey("fire")) found.remove("siren")
             if (found.containsKey("machinegun")) found.remove("gun")
@@ -128,6 +157,42 @@ class SoundWatcher(private val ctx: Context, private val onSound: (String) -> Un
                 }
             }
         }
+    }
+
+    /** Finds the voice pitch in short pieces of the newest half second. */
+    private fun addPitches(buf: FloatArray, now: Long) {
+        val n = 640 // 40 ms
+        var i = maxOf(0, buf.size - 8000)
+        while (i + n <= buf.size) {
+            var e = 0.0
+            for (k in i until i + n) e += buf[k] * buf[k]
+            if (Math.sqrt(e / n) > 0.012) {
+                var best = 0.0
+                var lag = 0
+                for (l in 40..213) { // 75–400 Hz
+                    var sum = 0.0
+                    for (k in i until i + n - l) sum += buf[k] * buf[k + l]
+                    val r = sum / e
+                    if (r > best) { best = r; lag = l }
+                }
+                if (best > 0.45 && lag > 0) pitches.addLast(now to Math.log(16000.0 / lag) / Math.log(2.0))
+            }
+            i += n
+        }
+        while (pitches.isNotEmpty() && now - pitches.first().first > 6000) pitches.removeFirst()
+    }
+
+    /** Groups the recent pitches: clearly separate groups are probably different people (1..4). */
+    private fun countVoices(): Int {
+        if (pitches.size < 8) return 1
+        val v = pitches.map { it.second }.sorted()
+        var groups = 0
+        var size = 1
+        for (k in 1 until v.size) {
+            if (v[k] - v[k - 1] > 0.22) { if (size >= 5) groups++; size = 1 } else size++
+        }
+        if (size >= 5) groups++
+        return groups.coerceIn(1, 4)
     }
 
     fun stop() {

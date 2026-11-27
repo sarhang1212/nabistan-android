@@ -375,6 +375,11 @@ class BubbleService : Service() {
                 main.postDelayed({ soundAlert("gun") }, 10000)
                 main.postDelayed({ showQuestionForTest() }, 15500)
                 main.postDelayed({ soundAlert("bird") }, 26000)
+                // the small "people talking" sign: 1, then 2, then 3 voices, then quiet
+                main.postDelayed({ showVoices(1) }, 31000)
+                main.postDelayed({ showVoices(2) }, 34000)
+                main.postDelayed({ showVoices(3) }, 37000)
+                main.postDelayed({ showVoices(0) }, 41000)
             }
             return
         }
@@ -441,7 +446,9 @@ class BubbleService : Service() {
         // sounds around the phone: from the same microphone, or a second one when listening to apps
         var hook: ((ShortArray, Int) -> Unit)? = null
         if (Prefs.sounds(this)) {
-            val w = SoundWatcher(this) { id -> main.post { soundAlert(id) } }
+            val people = Prefs.people(this) != "off"
+            val w = SoundWatcher(this, { id -> main.post { soundAlert(id) } },
+                if (people) { n -> main.post { showVoices(n) } } else null)
             if (w.start(fromApps)) {
                 watcher = w
                 if (!fromApps) hook = { s, n -> w.feed(s, n) }
@@ -476,6 +483,7 @@ class BubbleService : Service() {
         around = on
         aroundB?.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(if (on) "#1FBF93" else "#66000000")) }
         alertView?.let { main.removeCallbacks(hideAlert); hideAlert.run() }
+        if (voicesN > 0) { val n = voicesN; voicesN = -1; showVoices(n) }
         if (source == "test") { status(if (on) "گوێ لە کەسی نزیکت دەگرێت..." else "تاقیکردنەوە: بەبێ دەنگ"); return }
         if (apiKey.isNotBlank()) startListening()
     }
@@ -535,6 +543,86 @@ class BubbleService : Service() {
 
     private var watcher: SoundWatcher? = null
     private var asking = false
+    private var askedOnce = false
+
+    private fun groupOf(id: String) = when (id) {
+        "gun", "machinegun", "explosion", "fireworks" -> "weapons"
+        "ambulance", "police", "fire", "siren", "alarm", "shatter", "scream", "baby" -> "emergency"
+        "dog", "cat", "rooster", "farm", "bird", "insect", "frog" -> "animals"
+        "thunder", "rain", "wind", "sea", "water", "flame" -> "nature"
+        "music" -> "music"
+        else -> "home"
+    }
+
+    /* ---- small "people are talking" sign beside the bubble (1–4 little heads) ---- */
+    private var voicesView: LinearLayout? = null
+    private var voicesLp: WindowManager.LayoutParams? = null
+    private var voicesN = 0
+
+    private fun showVoices(n0: Int) {
+        var n = n0
+        // while the video itself is talking, its voice reaches the microphone too: don't count it
+        if (n > 0 && projection != null && !around && System.currentTimeMillis() - lastAppSound < 1500) n = 0
+        if (n == voicesN) return
+        voicesN = n
+        val dp = resources.displayMetrics.density
+        if (n == 0) {
+            val v = voicesView ?: return
+            voicesView = null; voicesLp = null
+            v.animate().alpha(0f).setDuration(250).withEndAction { try { wm.removeView(v) } catch (_: Exception) {} }.start()
+            return
+        }
+        var v = voicesView
+        if (v == null) {
+            v = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding((7 * dp).toInt(), (4 * dp).toInt(), (7 * dp).toInt(), (4 * dp).toInt())
+                elevation = 6 * dp
+                setOnClickListener { setAround(!around) }
+                contentDescription = "قسەکەر"
+            }
+            val vlp = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                PixelFormat.TRANSLUCENT
+            ).apply { gravity = Gravity.TOP or Gravity.LEFT }
+            voicesView = v; voicesLp = vlp
+            v.alpha = 0f
+            try { wm.addView(v, vlp) } catch (_: Exception) { voicesView = null; voicesLp = null; return }
+            v.animate().alpha(1f).setDuration(200).start()
+        }
+        v.background = GradientDrawable().apply {
+            cornerRadius = 12 * dp
+            setColor(Color.parseColor(if (around) "#E61FBF93" else "#D90B5E6B"))
+            setStroke((1 * dp).toInt(), Color.parseColor("#66FFFFFF"))
+        }
+        v.removeAllViews()
+        fun img(name: String, size: Float, a: Float) = ImageView(this).apply {
+            setImageResource(resources.getIdentifier(name, "drawable", packageName))
+            alpha = a
+            layoutParams = LinearLayout.LayoutParams((size * dp).toInt(), (size * dp).toInt()).apply { marginStart = (1 * dp).toInt(); marginEnd = (1 * dp).toInt() }
+        }
+        v.addView(img("ic_snd_speech", 14f, 1f))
+        v.addView(View(this), LinearLayout.LayoutParams((3 * dp).toInt(), 1))
+        for (k in 0 until n) v.addView(img("ic_snd_person", 11f, 0.95f))
+        v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        placeVoices()
+    }
+
+    /** Keeps the small sign at the bubble's side (left, or right when there is no room), near the top. */
+    private fun placeVoices() {
+        val v = voicesView ?: return
+        val vlp = voicesLp ?: return
+        val dp = resources.displayMetrics.density
+        val w = v.measuredWidth
+        val gap = (5 * dp).toInt()
+        val left = lp.x - w - gap
+        vlp.x = if (left >= 2) left else minOf(lp.x + lp.width + gap, resources.displayMetrics.widthPixels - w - 2)
+        vlp.y = lp.y + (10 * dp).toInt()
+        if (v.isAttachedToWindow) try { wm.updateViewLayout(v, vlp) } catch (_: Exception) {}
+    }
     private val EDGE = Color.parseColor("#66FFFFFF")
     private var cardBg: GradientDrawable? = null
     private var alertView: LinearLayout? = null
@@ -576,12 +664,14 @@ class BubbleService : Service() {
     private fun showAlertBadge(emoji: String, name: String, c1: Int, c2: Int) {   // emoji = sound id, picks ic_snd_<id>
         alertView?.let { old -> main.removeCallbacks(hideAlert); try { wm.removeView(old) } catch (_: Exception) {} }
         val dp = resources.displayMetrics.density
+        val small = Prefs.alertSize(this) == "small"
+        val k = if (small) 0.72f else 1f
         val v = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding((14 * dp).toInt(), (7 * dp).toInt(), (14 * dp).toInt(), (9 * dp).toInt())
+            setPadding((14 * k * dp).toInt(), (7 * k * dp).toInt(), (14 * k * dp).toInt(), (9 * k * dp).toInt())
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(c1, c2)).apply {
-                cornerRadius = 18 * dp
+                cornerRadius = 18 * k * dp
                 setStroke((1 * dp).toInt(), Color.parseColor("#55FFFFFF"))
             }
             elevation = 12 * dp
@@ -590,7 +680,7 @@ class BubbleService : Service() {
         val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
         head.addView(ImageView(this).apply {
             setImageResource(iconRes("ic_snd_outside"))
-            layoutParams = LinearLayout.LayoutParams((13 * dp).toInt(), (13 * dp).toInt()).apply { marginEnd = (4 * dp).toInt() }
+            layoutParams = LinearLayout.LayoutParams((13 * k * dp).toInt(), (13 * k * dp).toInt()).apply { marginEnd = (4 * k * dp).toInt() }
             alpha = 0.92f
         })
         head.addView(TextView(this).apply {
@@ -600,31 +690,31 @@ class BubbleService : Service() {
             letterSpacing = 0.02f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
-        v.addView(head)
-        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, (5 * dp).toInt(), 0, 0) }
+        if (!small || emoji == "crowd" || emoji == "speech") v.addView(head)
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(0, (5 * k * dp).toInt(), 0, 0) }
         val disc = FrameLayout(this).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#33FFFFFF")); setStroke((1 * dp).toInt(), Color.parseColor("#55FFFFFF")) }
-            layoutParams = LinearLayout.LayoutParams((38 * dp).toInt(), (38 * dp).toInt())
+            layoutParams = LinearLayout.LayoutParams((38 * k * dp).toInt(), (38 * k * dp).toInt())
         }
-        disc.addView(ImageView(this).apply { setImageResource(iconRes("ic_snd_$emoji")) }, FrameLayout.LayoutParams((24 * dp).toInt(), (24 * dp).toInt(), Gravity.CENTER))
+        disc.addView(ImageView(this).apply { setImageResource(iconRes("ic_snd_$emoji")) }, FrameLayout.LayoutParams((24 * k * dp).toInt(), (24 * k * dp).toInt(), Gravity.CENTER))
         row.addView(disc)
         row.addView(TextView(this).apply {
             text = name
             setTextColor(Color.WHITE)
-            textSize = 17f
+            textSize = 17f * (if (small) 0.82f else 1f)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding((9 * dp).toInt(), 0, (4 * dp).toInt(), 0)
+            setPadding((9 * k * dp).toInt(), 0, (4 * k * dp).toInt(), 0)
         })
         v.addView(row)
         val action = (emoji == "crowd" || emoji == "speech") && !around
         asking = action
         if (action) {
             // ✓ = show the outside voices as signs, ✗ = stay with the screen
-            val choice = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, (8 * dp).toInt(), 0, 0) }
+            val choice = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, (8 * k * dp).toInt(), 0, 0) }
             fun choiceBtn(ic: String, fill: String, onTap: () -> Unit) = FrameLayout(this).apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(fill)); setStroke((1 * dp).toInt(), Color.parseColor("#88FFFFFF")) }
-                addView(ImageView(this@BubbleService).apply { setImageResource(iconRes(ic)) }, FrameLayout.LayoutParams((20 * dp).toInt(), (20 * dp).toInt(), Gravity.CENTER))
-                layoutParams = LinearLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt()).apply { marginStart = (8 * dp).toInt(); marginEnd = (8 * dp).toInt() }
+                addView(ImageView(this@BubbleService).apply { setImageResource(iconRes(ic)) }, FrameLayout.LayoutParams((20 * k * dp).toInt(), (20 * k * dp).toInt(), Gravity.CENTER))
+                layoutParams = LinearLayout.LayoutParams((40 * k * dp).toInt(), (40 * k * dp).toInt()).apply { marginStart = (8 * k * dp).toInt(); marginEnd = (8 * k * dp).toInt() }
                 setOnClickListener { onTap() }
             }
             choice.addView(choiceBtn("ic_snd_no", "#40FFFFFF") {
@@ -652,6 +742,7 @@ class BubbleService : Service() {
 
     /** Keeps the sign just above the bubble, or just below it when there is no room above. */
     private fun placeAlert() {
+        placeVoices()
         val v = alertView ?: return
         val alp = alertLp ?: return
         val dp = resources.displayMetrics.density
@@ -682,12 +773,13 @@ class BubbleService : Service() {
     /** Shows which outside sound was heard: a sign outside the bubble, a glowing edge, and a short buzz for urgent ones. */
     private fun soundAlert(id: String) {
         if (id == "speech" || id == "crowd") {
-            // ask whether the avatar should follow the voices around the phone
+            // ask only once whether the avatar should follow the voices around; after that the small sign is enough
             val now = System.currentTimeMillis()
-            if (around || now < askMuteUntil) return
+            if (askedOnce || around || Prefs.people(this) != "ask" || now < askMuteUntil) return
             if (id == "speech" && (projection == null || now - lastAppSound < 1500)) return // probably the video itself
             if (alertView != null && asking) return
-        }
+            askedOnce = true
+        } else if (!Prefs.groupOn(this, groupOf(id))) return
         val info = soundInfo[id] ?: return
         val c1 = Color.parseColor(info[2])
         val c2 = Color.parseColor(info[3])
@@ -722,6 +814,8 @@ class BubbleService : Service() {
         main.removeCallbacks(hideAlert)
         alertView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         alertView = null
+        voicesView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        voicesView = null
         root?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         web?.destroy()
         root = null; web = null
