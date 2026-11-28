@@ -98,6 +98,7 @@ class MainActivity : Activity() {
     /* ---- live Kurdish speech for the app itself: the phone records, ElevenLabs turns it into text ----
        (the browser's own speech recognition is not available inside an Android WebView, and has no Sorani) */
     private var sttListener: AudioListener? = null
+    private var sttRealtime: RealtimeStt? = null
     private val sttPool = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val sttRecent = ArrayDeque<String>()
     private val reqMic = 7
@@ -123,6 +124,27 @@ class MainActivity : Activity() {
         } catch (e: Exception) { return "nomic" }
         if (rec.state != android.media.AudioRecord.STATE_INITIALIZED) { rec.release(); return "nomic" }
         try { if (android.media.audiofx.NoiseSuppressor.isAvailable()) android.media.audiofx.NoiseSuppressor.create(rec.audioSessionId)?.enabled = true } catch (_: Exception) {}
+        sttRealtime?.stop(); sttRealtime = null
+        if (Prefs.fast(this)) {
+            // fast mode: streamed while spoken; each finished sentence is signed almost at once
+            val rt = RealtimeStt(key, lang,
+                onText = { t ->
+                    sttPool.execute {
+                        var line = t.trim()
+                        val ai = Prefs.aiKey(this)
+                        if (Prefs.translate(this) && ai.isNotBlank() && !Regex("[ێۆڕڵەڤ]").containsMatchIn(line)) {
+                            line = try { AiFixer(ai, "auto", true).fix(line, sttRecent.toList()) } catch (_: Exception) { line }
+                        }
+                        if (line.isNotBlank()) { sttRecent.addLast(line); while (sttRecent.size > 5) sttRecent.removeFirst(); sttJs("final", line) }
+                    }
+                },
+                onPartial = { p -> if (p.isNotBlank()) sttJs("busy") },
+                onError = { e -> sttJs("error", RealtimeStt.errorText(e)) })
+            rt.start(); sttRealtime = rt
+            sttListener = AudioListener(rec, { s, n -> rt.feed(s, n) }, false) { }.also { it.start() }
+            sttJs("listening")
+            return "ok"
+        }
         sttListener = AudioListener(rec, null, false) { pcm ->
             sttJs("busy")
             sttPool.execute {
@@ -208,6 +230,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun sttStop() {
             sttListener?.stop(); sttListener = null
+            sttRealtime?.stop(); sttRealtime = null
             sttJs("idle")
         }
 
@@ -233,11 +256,12 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
-        if (sttListener != null) { sttListener?.stop(); sttListener = null; sttJs("idle") }
+        if (sttListener != null) { sttListener?.stop(); sttListener = null; sttRealtime?.stop(); sttRealtime = null; sttJs("idle") }
     }
 
     override fun onDestroy() {
         sttListener?.stop(); sttListener = null
+        sttRealtime?.stop(); sttRealtime = null
         sttPool.shutdownNow()
         web.destroy()
         super.onDestroy()

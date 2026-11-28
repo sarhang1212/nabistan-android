@@ -141,6 +141,9 @@ class SetupActivity : Activity() {
                 override fun onStopTrackingTouch(sb: SeekBar) {}
             })
         })
+        c4.addView(text("خێرایی وەرگێڕان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        c4.addView(text("خێرا: وشەکان لە کاتی قسەکردندا دەنێردرێن و ڕستە یەکسەر دەگەڕێتەوە. ورد: هەر دەنگێک ئەڤاتاری خۆی هەیە، بەڵام خاوترە.", 13f, color = "#5F7374"))
+        c4.addView(radios(listOf("fast" to "خێرا (ڕاستەوخۆ)", "careful" to "ورد (ئەڤاتار بە پێی دەنگ)"), if (Prefs.fast(this)) "fast" else "careful") { Prefs.setFast(this, it == "fast") })
         c4.addView(text("زمانی قسەکان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(radios(listOf("ckb" to "کوردی (سۆرانی)", "auto" to "خۆکار (هەر زمانێک)"), Prefs.language(this)) { Prefs.setLanguage(this, it) })
 

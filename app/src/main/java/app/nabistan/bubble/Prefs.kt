@@ -47,6 +47,9 @@ object Prefs {
     /** any spoken or written language is turned into Kurdish (and then into signs) by the AI */
     fun translate(c: Context): Boolean = p(c).getBoolean("translate", true)
     fun setTranslate(c: Context, v: Boolean) = p(c).edit().putBoolean("translate", v).apply()
+    /** fast mode: words are streamed while spoken (Scribe Realtime); off = careful mode with an avatar per voice */
+    fun fast(c: Context): Boolean = p(c).getBoolean("fast", true)
+    fun setFast(c: Context, v: Boolean) = p(c).edit().putBoolean("fast", v).apply()
     fun language(c: Context): String = p(c).getString("language", "ckb") ?: "ckb"
     fun setLanguage(c: Context, v: String) = p(c).edit().putString("language", v).apply()
 }

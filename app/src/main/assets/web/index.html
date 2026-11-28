@@ -64,6 +64,21 @@ section[hidden]{display:none}
 #avwrap{position:absolute;inset:0}#avwrap[hidden]{display:none}
 #avatar{width:100%;height:100%;display:block}
 #av3d{position:absolute;inset:0}#av3d[hidden]{display:none}
+/* playful background: soft colour clouds drifting and slowly changing colour behind the avatar */
+.stagebg{display:none;position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;animation:bghue 36s linear infinite}
+html.playbg .stagebg{display:block}
+html.playbg .stage{background:radial-gradient(130% 100% at 50% 0%,#17506a 0%,#0d2f45 75%)}
+.stagebg i{position:absolute;width:62%;aspect-ratio:1;border-radius:50%;filter:blur(38px);opacity:.6;will-change:transform}
+.stagebg i:nth-child(1){background:#1fbf93;left:-12%;top:-8%;animation:blob1 19s ease-in-out infinite}
+.stagebg i:nth-child(2){background:#7b6cf6;right:-16%;top:18%;animation:blob2 23s ease-in-out infinite}
+.stagebg i:nth-child(3){background:#ff8a5b;left:8%;bottom:-18%;animation:blob3 27s ease-in-out infinite;opacity:.45}
+.stagebg i:nth-child(4){background:#33b8ff;right:4%;bottom:-6%;width:44%;animation:blob1 31s ease-in-out infinite reverse;opacity:.45}
+@keyframes bghue{to{filter:hue-rotate(360deg)}}
+@keyframes blob1{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(28%,18%) scale(1.15)}66%{transform:translate(-8%,30%) scale(.9)}}
+@keyframes blob2{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-30%,-14%) scale(1.2)}75%{transform:translate(-10%,22%) scale(.92)}}
+@keyframes blob3{0%,100%{transform:translate(0,0) scale(1)}30%{transform:translate(24%,-26%) scale(1.1)}70%{transform:translate(-14%,-10%) scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.stagebg,.stagebg i{animation:none}}
+html.bubble .stagebg{display:none!important}
 .modebtn{position:absolute;top:10px;right:10px;z-index:2;border:0;border-radius:99px;min-width:44px;min-height:32px;padding:0 10px;background:#ffffff26;color:#fff;font-weight:700;font-size:13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .modebtn[hidden]{display:none}
 .modebtn.who{top:50px}
@@ -528,6 +543,7 @@ html.bubble .bubsnd b{font-size:15px;line-height:1.2;text-align:center;white-spa
 
 <section id="talk">
   <div class="stage" id="stage">
+    <div class="stagebg" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <video id="vid" muted playsinline hidden></video>
     <div id="avwrap" hidden><div id="av3d"></div><svg id="avatar" aria-hidden="true"></svg></div>
     <button class="modebtn" id="mode" hidden aria-label="گۆڕینی 2D و 3D">2D</button>
@@ -728,7 +744,7 @@ html.bubble .bubsnd b{font-size:15px;line-height:1.2;text-align:center;white-spa
     </div>
     <h3>پیشاندان</h3>
     <div class="sgroup">
-<div class="srow"><div><b>ڕووکار</b></div><span class="seg" role="group" data-set="theme"><button data-v="auto">سیستەم</button><button data-v="light">ڕووناک</button><button data-v="dark">تاریک</button></span></div><div class="srow"><div><b>قەبارەی نووسین</b></div><span class="seg" role="group" data-set="size"><button data-v="1">ئاسایی</button><button data-v="1.12">گەورە</button><button data-v="1.25">زۆر گەورە</button></span></div><div class="srow"><div><b>ڕەنگی شاشەی ئاماژە</b></div><span class="swatches" data-set="stage"><button data-v="teal" style="--c:#0f5a5d" aria-label="فیرۆزەیی"></button><button data-v="night" style="--c:#1b2547" aria-label="شینی شەو"></button><button data-v="graphite" style="--c:#2b2f35" aria-label="خۆڵەمێشی"></button><button data-v="light" style="--c:#dfe7ea" aria-label="ڕووناک"></button></span></div>
+<div class="srow"><div><b>ڕووکار</b></div><span class="seg" role="group" data-set="theme"><button data-v="auto">سیستەم</button><button data-v="light">ڕووناک</button><button data-v="dark">تاریک</button></span></div><div class="srow"><div><b>قەبارەی نووسین</b></div><span class="seg" role="group" data-set="size"><button data-v="1">ئاسایی</button><button data-v="1.12">گەورە</button><button data-v="1.25">زۆر گەورە</button></span></div><div class="srow"><div><b>ڕەنگی شاشەی ئاماژە</b></div><span class="swatches" data-set="stage"><button data-v="play" style="--c:conic-gradient(#1fbf93,#7b6cf6,#ff8a5b,#33b8ff,#1fbf93)" aria-label="ڕەنگاوڕەنگی جووڵاو"></button><button data-v="teal" style="--c:#0f5a5d" aria-label="فیرۆزەیی"></button><button data-v="night" style="--c:#1b2547" aria-label="شینی شەو"></button><button data-v="graphite" style="--c:#2b2f35" aria-label="خۆڵەمێشی"></button><button data-v="light" style="--c:#dfe7ea" aria-label="ڕووناک"></button></span></div>
     </div>
     <h3>داتا</h3>
     <div class="sgroup">
@@ -3793,7 +3809,7 @@ const Sounds = (() => {
   return { start, stop, get on() { return on; } };
 })();
 /* ---------- settings ---------- */
-const DEF = { char: "f", mode: "3d", zoom: true, face: true, lang: "kusl", rate: "1", real: true, pics: true, spell: true, theme: "auto", size: "1", stage: "teal", autotr: true };
+const DEF = { char: "f", mode: "3d", zoom: true, face: true, lang: "kusl", rate: "1", real: true, pics: true, spell: true, theme: "auto", size: "1", stage: "play", autotr: true };
 const STAGES = { teal: ["#14706f", "#0a4245"], night: ["#2a3a6e", "#121a36"], graphite: ["#474d55", "#1d2024"], light: ["#f4f8f9", "#cdd9dc"] };
 let S = { ...DEF };
 try {
@@ -3806,6 +3822,7 @@ try {
     if (localStorage.getItem("nabistan-spell") === "0") S.spell = false;
   }
 } catch (e) {}
+try { if (!localStorage.getItem("nabistan-playbg") && S.stage === "teal") { S.stage = "play"; localStorage.setItem("nabistan-playbg", "1"); } } catch (e) {}
 function saveSettings() { try { localStorage.setItem("nabistan-settings", JSON.stringify(S)); } catch (e) {} }
 function applySetting(k) {
   const v = S[k];
@@ -3820,7 +3837,7 @@ function applySetting(k) {
   else if (k === "autotr") { try { if (window.NabistanApp && NabistanApp.setTranslate) NabistanApp.setTranslate(!!v); } catch (e) {} }
   else if (k === "theme") { if (v === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", v); }
   else if (k === "size") document.querySelector("main").style.zoom = v;
-  else if (k === "stage") { const c = STAGES[v] || STAGES.teal; document.documentElement.style.setProperty("--st1", c[0]); document.documentElement.style.setProperty("--st2", c[1]); }
+  else if (k === "stage") { document.documentElement.classList.toggle("playbg", v === "play"); const c = STAGES[v] || STAGES.teal; document.documentElement.style.setProperty("--st1", c[0]); document.documentElement.style.setProperty("--st2", c[1]); }
 }
 function refreshSettingsUI() {
   for (const g of document.querySelectorAll("#settings [data-set]"))

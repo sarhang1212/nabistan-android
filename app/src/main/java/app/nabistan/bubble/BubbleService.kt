@@ -69,6 +69,7 @@ class BubbleService : Service() {
     private var web: WebView? = null
     private var projection: MediaProjection? = null
     private var listener: AudioListener? = null
+    private var realtime: RealtimeStt? = null
     private var source = "test"
     private var apiKey = ""
     private var apiLang = "ckb"
@@ -494,7 +495,19 @@ class BubbleService : Service() {
             }
         }
         val focus = around
-        listener = AudioListener(rec, hook, focus) { pcm -> onSpeech(pcm, apiKey, apiLang, focus) }.also { it.start() }
+        // fast mode: stream the sound while it is spoken; each finished sentence comes back almost at once
+        realtime?.stop(); realtime = null
+        val fast = Prefs.fast(this) && !focus
+        if (fast) {
+            val rt = RealtimeStt(apiKey, if (Prefs.translate(this)) "auto" else Prefs.language(this),
+                onText = { t -> fastText(t) },
+                onPartial = { p -> if (p.isNotBlank()) main.post { js("window.NabistanBubble&&NabistanBubble.hearing&&NabistanBubble.hearing(true)") } },
+                onError = { e -> main.post { status(RealtimeStt.errorText(e)) } })
+            rt.start(); realtime = rt
+            val prev = hook
+            hook = { s, n -> prev?.invoke(s, n); rt.feed(s, n) }
+        }
+        listener = AudioListener(rec, hook, focus) { pcm -> if (!fast) onSpeech(pcm, apiKey, apiLang, focus) }.also { it.start() }
         // listening around while a video plays: keep a copy of the video's sound so it can be told apart
         if (around && projection != null) startRef(fmt, minBuf)
         // a deaf user doesn't need the speaker: muting it keeps the microphone clean for outside sounds
@@ -1086,7 +1099,26 @@ class BubbleService : Service() {
         }
     }
 
+    /** A sentence from fast mode: only text in another language goes through the AI (to become Kurdish). */
+    private fun fastText(t: String) {
+        val seq = seqIn.getAndIncrement()
+        pending.incrementAndGet()
+        stt.execute {
+            val out = ArrayList<Pair<String, String?>>()
+            try {
+                val kurdish = Regex("[ێۆڕڵەڤ]").containsMatchIn(t)
+                val line = if (Prefs.translate(this) && !kurdish) polish(t, "auto") else t.trim()
+                if (!line.isNullOrBlank()) out.add(line to null)
+            } catch (_: Exception) {
+            } finally {
+                pending.decrementAndGet()
+                deliver(seq, out)
+            }
+        }
+    }
+
     private fun stopAudio() {
+        realtime?.stop(); realtime = null
         muteSpeaker(false)
         stopRef()
         quietVideo(false)

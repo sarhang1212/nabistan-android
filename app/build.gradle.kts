@@ -11,8 +11,8 @@ android {
         applicationId = "app.nabistan.bubble"
         minSdk = 29
         targetSdk = 34
-        versionCode = 26
-        versionName = "3.5"
+        versionCode = 28
+        versionName = "3.7"
     }
 
     // one fixed key, so each new build installs as an update over the old one
@@ -49,4 +49,5 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.webkit:webkit:1.11.0")
     implementation("org.tensorflow:tensorflow-lite-task-audio:0.4.4")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }
