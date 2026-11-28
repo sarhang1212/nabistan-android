@@ -194,7 +194,7 @@ class BubbleService : Service() {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#66000000")) }
             layoutParams = LinearLayout.LayoutParams((26 * dp).toInt(), (26 * dp).toInt()).apply { marginEnd = (4 * dp).toInt() }
             contentDescription = "گوێگرتن لە چواردەور"
-            setOnClickListener { setAround(!around) }
+            setOnClickListener { autoOn = false; setAround(!around) }
         }
         aroundB = aroundBtn
         val hide = btn("–")
@@ -341,6 +341,10 @@ class BubbleService : Service() {
         fun ready() { main.post { onWebReady() } }
     }
 
+    private fun applySpeed() {
+        if (webReady) js("window.NabistanBubble&&NabistanBubble.setSpeed&&NabistanBubble.setSpeed(${Prefs.signSpeed(this)})")
+    }
+
     private fun applyGlass() {
         if (webReady) js("window.NabistanBubble&&NabistanBubble.setGlass&&NabistanBubble.setGlass(${Prefs.glass(this)})")
     }
@@ -349,6 +353,7 @@ class BubbleService : Service() {
         if (webReady) return
         webReady = true
         applyGlass()
+        applySpeed()
         js("window.NabistanBubble&&NabistanBubble.setCharacter(${JSONObject.quote(Prefs.character(this))})")
         lastStatus?.let { status(it) }
         for ((t, a) in waiting) say(t, a)
@@ -358,7 +363,8 @@ class BubbleService : Service() {
     private fun js(code: String) { web?.evaluateJavascript(code, null) }
 
     private fun say(text: String, avatar: String? = null) {
-        if (!webReady) { waiting.add(Pair(text, avatar)); if (waiting.size > 3) waiting.removeAt(0); return }
+        if (!webReady) { waiting.add(Pair(text, avatar)); if (waiting.size > 30) waiting.removeAt(0); return }
+        applySpeed() // a speed changed in the settings takes effect at once
         val who = if (avatar == null) "null" else JSONObject.quote(avatar)
         js("window.NabistanBubble&&NabistanBubble.say(${JSONObject.quote(text)},$who)")
     }
@@ -487,6 +493,7 @@ class BubbleService : Service() {
         if (around && projection != null) startRef(fmt, minBuf)
         // a deaf user doesn't need the speaker: muting it keeps the microphone clean for outside sounds
         muteSpeaker(projection != null)
+        watcher?.phoneSilent = phoneSilent()
         status(when {
             around -> "گوێ لە کەسی نزیکت دەگرێت..."
             fromApps -> "گوێ لە ڤیدیۆکان دەگرێت..."
@@ -548,6 +555,7 @@ class BubbleService : Service() {
     }
 
     private fun onSpeech(pcm: ByteArray, key: String, lang: String, focus: Boolean = false) {
+        if (focus) lastNear = System.currentTimeMillis()
         // nothing is skipped any more: every piece is recognised, in parallel
         val seq = seqIn.getAndIncrement()
         pending.incrementAndGet()
@@ -612,6 +620,8 @@ class BubbleService : Service() {
         "dog", "cat", "rooster", "farm", "bird", "insect", "frog" -> "animals"
         "thunder", "rain", "wind", "sea", "water", "flame" -> "nature"
         "music" -> "music"
+        "knock", "doorclose", "cupboard", "keys", "microwave", "kettle", "blender", "vacuum", "hairdryer",
+        "tap", "toilet", "kitchen", "sewing", "shaver", "fan", "steps", "clock" -> "house"
         else -> "home"
     }
 
@@ -620,10 +630,33 @@ class BubbleService : Service() {
     private var voicesLp: WindowManager.LayoutParams? = null
     private var voicesN = 0
 
+    /** The mic can't hear the phone itself: its speaker is muted by us, or headphones are on. */
+    private fun phoneSilent() = mutedByUs || headphonesOn()
+
+    /* ---- automatic: follow a person who talks near the phone, then go back to the screen ---- */
+    @Volatile private var lastNear = 0L
+    private var autoOn = false
+    private fun autoFollow() {
+        if (Prefs.people(this) != "auto" || around || source == "test") return
+        autoOn = true
+        setAround(true)
+        main.removeCallbacks(autoBack)
+        main.postDelayed(autoBack, 5000)
+    }
+    private val autoBack = object : Runnable {
+        override fun run() {
+            if (!autoOn || !around) return
+            // nobody near has talked for a while: back to the videos
+            if (System.currentTimeMillis() - lastNear > 15000) { autoOn = false; setAround(false) }
+            else main.postDelayed(this, 3000)
+        }
+    }
+
     private fun showVoices(n0: Int) {
         var n = n0
         // while the video itself is talking, its voice reaches the microphone too: don't count it
-        if (n > 0 && projection != null && !around && System.currentTimeMillis() - lastAppSound < 1500) n = 0
+        if (n > 0 && projection != null && !around && !phoneSilent() && System.currentTimeMillis() - lastAppSound < 1500) n = 0
+        if (n > 0) { lastNear = System.currentTimeMillis(); if (!around) autoFollow() }
         if (n == voicesN) return
         voicesN = n
         val dp = resources.displayMetrics.density
@@ -717,6 +750,15 @@ class BubbleService : Service() {
         "water" to arrayOf("", "ئاو", "#35B5E5", "#0E6F9A"), "flame" to arrayOf("", "ئاگر", "#FF7A1F", "#B53A08"),
         "music" to arrayOf("", "مۆسیقا", "#9B6BFF", "#5A2FD0"),
         "typing" to arrayOf("", "تایپکردن", "#5B7CFA", "#2D3FA8"),
+        "knock" to arrayOf("", "لە دەرگا دەدرێت", "#2FB7FF", "#126FC4"), "doorclose" to arrayOf("", "دەرگا کرایەوە یان داخرا", "#3AA6D9", "#1B5F8C"),
+        "cupboard" to arrayOf("", "دۆلاب یان چەکمەجە", "#C48A4A", "#7A4E1E"), "keys" to arrayOf("", "کلیل", "#E8B23A", "#9A6A0C"),
+        "microwave" to arrayOf("", "مایکرۆوەیڤ", "#F08A3C", "#A44A12"), "kettle" to arrayOf("", "کەتڵی / ئاوی کوڵاو", "#F06A3C", "#A43412"),
+        "blender" to arrayOf("", "تێکەڵکەر (بلێندەر)", "#E06A9A", "#8E2A56"), "vacuum" to arrayOf("", "گسکی کارەبایی", "#8A7CF0", "#4A3CA8"),
+        "hairdryer" to arrayOf("", "سێشوار", "#E07AD0", "#8E2A80"), "tap" to arrayOf("", "شیری ئاو کراوەتەوە", "#35B5E5", "#0E6F9A"),
+        "toilet" to arrayOf("", "ئاوی تەوالێت", "#4AA8C9", "#1D5F7A"), "kitchen" to arrayOf("", "ئاشپەزخانە (قاپ و مەنجەڵ)", "#E8903A", "#9A520C"),
+        "sewing" to arrayOf("", "مەکینەی دروومان", "#C07AE0", "#6E2A8E"), "shaver" to arrayOf("", "مەکینەی ڕیش تاشین", "#7A9AB0", "#3A5A70"),
+        "fan" to arrayOf("", "پانکە / سپلیت", "#5AC0C9", "#1E6E7A"), "steps" to arrayOf("", "پێی کەسێک", "#9A8A7A", "#5A4A3A"),
+        "clock" to arrayOf("", "کاتژمێر", "#8A9AA8", "#4A5A68"),
         "crowd" to arrayOf("", "خەڵک قسە دەکەن", "#14A3A0", "#0B5E6B"),
         "speech" to arrayOf("", "کەسێک قسە دەکات", "#14A3A0", "#0B5E6B")
     )
@@ -836,8 +878,10 @@ class BubbleService : Service() {
         if (id == "speech" || id == "crowd") {
             // ask only once whether the avatar should follow the voices around; after that the small sign is enough
             val now = System.currentTimeMillis()
+            if (id == "speech" && projection != null && !phoneSilent() && now - lastAppSound < 1500) return // probably the video itself
+            lastNear = now
+            if (!around) autoFollow()
             if (askedOnce || around || Prefs.people(this) != "ask" || now < askMuteUntil) return
-            if (id == "speech" && (projection == null || now - lastAppSound < 1500)) return // probably the video itself
             if (alertView != null && asking) return
             askedOnce = true
         } else if (!Prefs.groupOn(this, groupOf(id))) return

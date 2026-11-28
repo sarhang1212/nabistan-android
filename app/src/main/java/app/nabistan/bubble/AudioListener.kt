@@ -58,7 +58,7 @@ class AudioListener(
             val loud = if (focus) {
                 val m = minOf(hn, hist.size)
                 val floor = if (m < 25) 400.0 else hist.copyOf(m).also { it.sort() }[(m * 0.3).toInt()]
-                rms > maxOf(floor * 2.4, 700.0)
+                rms > maxOf(floor * 2.0, 380.0)
             } else rms > maxOf(noise * 2.5, 300.0)
             if (!inSpeech && !loud) noise = noise * 0.97 + rms * 0.03
             if (!inSpeech) {

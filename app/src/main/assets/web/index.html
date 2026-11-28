@@ -2848,7 +2848,20 @@ const Sounds = (() => {
     { id: "speech", em: "🗣️", name: "کەسێک قسە دەکات", m: ["Speech", "Conversation", "Narration, monologue", "Child speech, kid speaking", "Shout", "Yell", "Whispering", "Babbling"], on: true },
     { id: "name", em: "📣", name: "هاوار", m: ["Shout", "Yell", "Screaming", "Children shouting"], urgent: true, on: true },
     { id: "door", em: "🔔", name: "زەنگی دەرگا", m: ["Doorbell", "Ding-dong"], urgent: true, on: true },
-    { id: "knock", em: "🚪", name: "لە دەرگا دەدرێت", m: ["Knock", "Door", "Sliding door", "Slam"], urgent: true, on: true },
+    { id: "knock", em: "🚪", name: "لە دەرگا دەدرێت", m: ["Knock", "Tap"], urgent: true, on: true },
+    { id: "doorclose", em: "🚪", name: "دەرگا کرایەوە یان داخرا", m: ["Door", "Sliding door", "Slam", "Creak", "Squeak"], on: true },
+    { id: "cupboard", em: "🗄️", name: "دۆلاب یان چەکمەجە", m: ["Cupboard open or close", "Drawer open or close"], on: false },
+    { id: "keys", em: "🔑", name: "کلیل", m: ["Keys jangling"], on: true },
+    { id: "microwave", em: "📟", name: "مایکرۆوەیڤ", m: ["Microwave oven"], on: true },
+    { id: "blender", em: "🥤", name: "تێکەڵکەر (بلێندەر)", m: ["Blender"], on: false },
+    { id: "vacuum", em: "🧹", name: "گسکی کارەبایی", m: ["Vacuum cleaner"], on: false },
+    { id: "hairdryer", em: "💨", name: "سێشوار", m: ["Hair dryer"], on: false },
+    { id: "toilet", em: "🚽", name: "ئاوی تەوالێت", m: ["Toilet flush"], on: false },
+    { id: "kitchen", em: "🍳", name: "ئاشپەزخانە (قاپ و مەنجەڵ)", m: ["Dishes, pots, and pans", "Cutlery, silverware", "Chopping (food)", "Frying (food)", "Chop"], on: false },
+    { id: "sewing", em: "🧵", name: "مەکینەی دروومان", m: ["Sewing machine"], on: false },
+    { id: "shaver", em: "🪒", name: "مەکینەی ڕیش تاشین", m: ["Electric shaver, electric razor", "Electric toothbrush"], on: false },
+    { id: "fan", em: "🌀", name: "پانکە / سپلیت", m: ["Mechanical fan", "Air conditioning"], on: false },
+    { id: "clock", em: "🕰️", name: "کاتژمێر", m: ["Clock", "Tick", "Tick-tock"], on: false },
     { id: "alarm", em: "🚨", name: "ئاگادارکەرەوە", m: ["Alarm", "Smoke detector, smoke alarm", "Fire alarm", "Alarm clock", "Buzzer", "Beep, bleep"], urgent: true, on: true },
     { id: "siren", em: "🚑", name: "سایرێن", m: ["Siren", "Police car (siren)", "Ambulance (siren)", "Fire engine, fire truck (siren)", "Civil defense siren", "Emergency vehicle"], urgent: true, on: true },
     { id: "baby", em: "👶", name: "گریانی منداڵ", m: ["Baby cry, infant cry", "Crying, sobbing", "Wail, moan"], urgent: true, on: true },
@@ -2864,7 +2877,7 @@ const Sounds = (() => {
     { id: "dog", em: "🐕", name: "سەگ دەوەڕێت", m: ["Dog", "Bark", "Yip", "Howl", "Bow-wow", "Growling"], on: true },
     { id: "cat", em: "🐈", name: "پشیلە", m: ["Cat", "Meow", "Purr", "Caterwaul"], on: false },
     { id: "water", em: "🚰", name: "ئاو دەڕوات", m: ["Water tap, faucet", "Sink (filling or washing)", "Bathtub (filling or washing)", "Pour", "Trickle, dribble"], on: true },
-    { id: "kettle", em: "♨️", name: "کەتڵی یان فیکە", m: ["Whistle", "Kettle whistle", "Steam", "Hiss", "Microwave oven"], on: false },
+    { id: "kettle", em: "♨️", name: "کەتڵی یان فیکە", m: ["Boiling", "Steam whistle", "Whistle", "Kettle whistle", "Steam", "Hiss"], on: true },
     { id: "laugh", em: "😂", name: "پێکەنین", m: ["Laughter", "Baby laughter", "Giggle", "Chuckle, chortle"], on: false },
     { id: "cough", em: "🤧", name: "کۆکە یان پژمین", m: ["Cough", "Sneeze"], on: false },
     { id: "clap", em: "👏", name: "چەپڵە", m: ["Clapping", "Applause"], on: false },
@@ -3443,15 +3456,16 @@ if (BUBBLE) {
   location.hash = "talk";
   spellOn = false; setRate(1.6);
   const pend = []; let busyB = false;
+  let baseB = 1.6; // chosen signing speed in the bubble settings
   const capEl = $("#bubcap");
   const nextB = () => {
     let it = pend.shift();
-    if (!it) { busyB = false; setRate(1.6); return; }
+    if (!it) { busyB = false; setRate(baseB); return; }
     busyB = true;
     // same person still talking: join the waiting lines into one, so nothing is dropped and it flows
     while (pend.length && pend[0].who === it.who && (it.t + " " + pend[0].t).split(/\s+/).length <= 30) it = { t: it.t + " " + pend.shift().t, who: it.who };
     // the more is waiting, the faster the avatar signs (it never skips what was said)
-    setRate(Math.min(3, 1.6 + 0.4 * pend.length + (it.t.split(/\s+/).length > 12 ? 0.3 : 0)));
+    setRate(Math.min(Math.max(3, baseB + 0.6), baseB + 0.4 * pend.length + (it.t.split(/\s+/).length > 12 ? 0.3 : 0)));
     // a different voice: switch to that person's avatar and show their name
     if (it.who && has3D && it.who !== Avatar3D.character()) setWho(it.who);
     const ch = it.who && has3D ? charById(it.who) : null;
@@ -3474,6 +3488,8 @@ if (BUBBLE) {
     },
     // speech was heard and is being turned into text: three moving dots
     hearing(on) { dots.hidden = !on; },
+    // signing speed: 1 = normal, 1.6 = fast, 2.3 = very fast, 3 = fastest
+    setSpeed(x) { const v = Number(x); if (v >= 0.5 && v <= 4) { baseB = v; if (!busyB) setRate(v); } },
     status(msg) { capEl.textContent = msg || ""; capEl.hidden = !msg; },
     // how solid the bubble background is: 100 = solid, lower = see-through like glass
     setGlass(p) { const a = Math.max(0, Math.min(1, (Number(p) || 100) / 100)); document.documentElement.style.setProperty("--bgA", a < 0.2 ? 0 : a); },

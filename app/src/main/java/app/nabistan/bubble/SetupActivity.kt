@@ -104,10 +104,13 @@ class SetupActivity : Activity() {
         c4.addView(text("دەنگەکانی دەوروبەر", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(text("لە ڕێگەی مایکرۆفۆنەوە: سایرێن، تەقە، هۆڕن، سەگ، پشیلە، مۆسیقا...", 13f, color = "#5F7374"))
         c4.addView(radios(listOf("on" to "بەڵێ، ئاگادارم بکەرەوە", "off" to "نەخێر"), if (Prefs.sounds(this)) "on" else "off") { Prefs.setSounds(this, it == "on") })
+        c4.addView(text("خێرایی ئاماژەکردن", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        c4.addView(text("ئەگەر قسەکان زۆر بن، ئەڤاتارەکە خۆی لەمەش خێراتر دەکات تا دوا نەکەوێت.", 13f, color = "#5F7374"))
+        c4.addView(radios(listOf("1" to "ئاسایی", "1.6" to "خێرا", "2.3" to "زۆر خێرا", "3" to "خێراترین"), Prefs.signSpeed(this)) { Prefs.setSignSpeed(this, it) })
         c4.addView(text("قەبارەی ئاگادارکردنەوەکان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(radios(listOf("normal" to "ئاسایی", "small" to "بچووک"), Prefs.alertSize(this)) { Prefs.setAlertSize(this, it) })
         c4.addView(text("کام دەنگانە پیشان بدرێن؟", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        val groupNames = mapOf("weapons" to "تەقە و تەقینەوە", "emergency" to "فریاکەوتن، سایرێن و هاوار", "home" to "ماڵ و شەقام",
+        val groupNames = mapOf("weapons" to "تەقە و تەقینەوە", "emergency" to "فریاکەوتن، سایرێن و هاوار", "house" to "ئامرازەکانی ماڵ (دەرگا، کلیل، ئاشپەزخانە...)", "home" to "زەنگ، تەلەفۆن و شەقام",
             "animals" to "ئاژەڵ و باڵندە", "nature" to "سروشت (باران، با، ئاو...)", "music" to "مۆسیقا")
         for (g in Prefs.GROUPS) c4.addView(CheckBox(this).apply {
             text = groupNames[g] ?: g
@@ -117,7 +120,7 @@ class SetupActivity : Activity() {
         })
         c4.addView(text("قسەکەری دەوروبەر", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(text("نیشانەیەکی بچووک لە تەنیشت بڵقەکە کە چەند کەس قسە دەکەن (تا ٤).", 13f, color = "#5F7374"))
-        c4.addView(radios(listOf("ask" to "یەکجار بپرسە + نیشانەی بچووک", "chip" to "تەنها نیشانەی بچووک", "off" to "هیچ"), Prefs.people(this)) { Prefs.setPeople(this, it) })
+        c4.addView(radios(listOf("auto" to "خۆکار: کە کەسێک لە نزیکت قسە بکات، ئەڤاتار گوێی لێ دەگرێت", "ask" to "یەکجار بپرسە + نیشانەی بچووک", "chip" to "تەنها نیشانەی بچووک", "off" to "هیچ"), Prefs.people(this)) { Prefs.setPeople(this, it) })
         c4.addView(text("بڵندگۆی مۆبایل", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(text("ڤیدیۆکان هەر دەکرێنە ئاماژە، بەڵام دەنگیان لە بڵندگۆوە نایەت، بۆیە مایکرۆفۆن تەنها دەنگی دەرەوە دەبیستێت.", 13f, color = "#5F7374"))
         c4.addView(radios(listOf("on" to "کپی بکە کاتێک بڵقەکە کار دەکات", "off" to "کپی مەکە"), if (Prefs.silentSpeaker(this)) "on" else "off") { Prefs.setSilentSpeaker(this, it == "on") })

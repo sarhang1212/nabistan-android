@@ -24,12 +24,12 @@ object Prefs {
     fun alertSize(c: Context): String = p(c).getString("alertSize", "normal") ?: "normal"
     fun setAlertSize(c: Context, v: String) = p(c).edit().putString("alertSize", v).apply()
     /** which groups of outside sounds are shown */
-    val GROUPS = listOf("weapons", "emergency", "home", "animals", "nature", "music")
+    val GROUPS = listOf("weapons", "emergency", "house", "home", "animals", "nature", "music")
     fun groupOn(c: Context, g: String): Boolean = p(c).getBoolean("grp_$g", true)
     fun setGroup(c: Context, g: String, on: Boolean) = p(c).edit().putBoolean("grp_$g", on).apply()
-    /** people talking around: "ask" = ask once + small sign, "chip" = small sign only, "off" */
-    fun people(c: Context): String = p(c).getString("people", "ask") ?: "ask"
-    fun setPeople(c: Context, v: String) = p(c).edit().putString("people", v).apply()
+    /** people talking around: "auto" = follow them by itself, "ask" = ask once + small sign, "chip" = small sign only, "off" */
+    fun people(c: Context): String = p(c).getString("people2", "auto") ?: "auto"
+    fun setPeople(c: Context, v: String) = p(c).edit().putString("people2", v).apply()
     /** what happens to the phone's own video while the avatar listens around: "duck" (quieter), "pause", "none" */
     fun videoAround(c: Context): String = p(c).getString("videoAround", "duck") ?: "duck"
     fun setVideoAround(c: Context, v: String) = p(c).edit().putString("videoAround", v).apply()
@@ -41,6 +41,9 @@ object Prefs {
     fun setAiKey(c: Context, v: String) = p(c).edit().putString("aiKey", v.trim()).apply()
     fun aiFix(c: Context): Boolean = p(c).getBoolean("aiFix", true)
     fun setAiFix(c: Context, v: Boolean) = p(c).edit().putBoolean("aiFix", v).apply()
+    /** how fast the avatar signs in the bubble: 1, 1.6, 2.3 or 3 */
+    fun signSpeed(c: Context): String = p(c).getString("signSpeed", "1.6") ?: "1.6"
+    fun setSignSpeed(c: Context, v: String) = p(c).edit().putString("signSpeed", v).apply()
     fun language(c: Context): String = p(c).getString("language", "ckb") ?: "ckb"
     fun setLanguage(c: Context, v: String) = p(c).edit().putString("language", v).apply()
 }

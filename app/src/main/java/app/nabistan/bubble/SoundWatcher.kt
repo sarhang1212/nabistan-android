@@ -37,7 +37,25 @@ class SoundWatcher(
         Kind("scream", setOf("Screaming", "Yell", "Children shouting", "Shout"), 0.35f),
         Kind("baby", setOf("Baby cry, infant cry"), 0.3f),
         // home and street
-        Kind("door", setOf("Doorbell", "Ding-dong", "Knock"), 0.3f),
+        Kind("door", setOf("Doorbell", "Ding-dong"), 0.3f),
+        // household: doors, keys, kitchen and machines
+        Kind("knock", setOf("Knock", "Tap"), 0.3f),
+        Kind("doorclose", setOf("Door", "Slam", "Sliding door", "Creak", "Squeak"), 0.3f),
+        Kind("cupboard", setOf("Cupboard open or close", "Drawer open or close"), 0.3f),
+        Kind("keys", setOf("Keys jangling"), 0.3f),
+        Kind("microwave", setOf("Microwave oven"), 0.35f),
+        Kind("kettle", setOf("Boiling", "Steam whistle", "Whistle", "Steam"), 0.35f),
+        Kind("blender", setOf("Blender"), 0.35f),
+        Kind("vacuum", setOf("Vacuum cleaner"), 0.35f),
+        Kind("hairdryer", setOf("Hair dryer"), 0.35f),
+        Kind("tap", setOf("Water tap, faucet", "Sink (filling or washing)", "Bathtub (filling or washing)", "Pour"), 0.35f),
+        Kind("toilet", setOf("Toilet flush"), 0.35f),
+        Kind("kitchen", setOf("Dishes, pots, and pans", "Cutlery, silverware", "Chopping (food)", "Frying (food)", "Chop"), 0.35f),
+        Kind("sewing", setOf("Sewing machine"), 0.35f),
+        Kind("shaver", setOf("Electric shaver, electric razor", "Electric toothbrush"), 0.35f),
+        Kind("fan", setOf("Mechanical fan", "Air conditioning"), 0.4f),
+        Kind("steps", setOf("Walk, footsteps"), 0.4f),
+        Kind("clock", setOf("Clock", "Tick", "Tick-tock"), 0.45f),
         Kind("phone", setOf("Telephone bell ringing", "Ringtone", "Telephone"), 0.3f),
         Kind("horn", setOf("Vehicle horn, car horn, honking", "Air horn, truck horn", "Car alarm", "Toot", "Bicycle bell", "Honk"), 0.25f),
         Kind("motorcycle", setOf("Motorcycle"), 0.35f),
@@ -56,7 +74,7 @@ class SoundWatcher(
         Kind("rain", setOf("Rain", "Raindrop", "Rain on surface"), 0.35f),
         Kind("wind", setOf("Wind", "Rustling leaves"), 0.4f),
         Kind("sea", setOf("Ocean", "Waves, surf"), 0.35f),
-        Kind("water", setOf("Stream", "Waterfall", "Water", "Water tap, faucet"), 0.4f),
+        Kind("water", setOf("Stream", "Waterfall", "Water"), 0.4f),
         Kind("flame", setOf("Fire", "Crackle"), 0.4f),
         Kind("typing", setOf("Typing", "Computer keyboard", "Typewriter"), 0.3f),
         Kind("crowd", setOf("Crowd", "Chatter", "Hubbub, speech noise, speech babble", "Children playing", "Cheering"), 0.3f),
@@ -90,6 +108,8 @@ class SoundWatcher(
     private val refSeen = HashMap<String, Long>()
     private var refTalkAt = 0L
     private val am = ctx.getSystemService(AudioManager::class.java)
+    /** true while the phone's speaker is muted (or headphones are on): then the mic can't hear the phone, so nothing is filtered */
+    @Volatile var phoneSilent = false
 
     /** Sound of the videos/apps (16 kHz), used to tell the phone's own sounds apart from outside ones. */
     fun feedRef(samples: ShortArray, n: Int) {
@@ -169,7 +189,7 @@ class SoundWatcher(
                             if ((cat.label in talkLabels || cat.label in crowdLabels) && cat.score >= 0.2f) refTalkAt = now0
                         }
                     }
-                    if (now0 - refTalkAt < 2500) { talk = 0f; crowd = 0f }
+                    if (!phoneSilent && now0 - refTalkAt < 2500) { talk = 0f; crowd = 0f }
                     if (onVoices != null && (talk >= 0.3f || crowd >= 0.3f)) addPitches(t.tensorBuffer.floatArray, now0)
                     if (res.isNotEmpty()) for (cat in res[0].categories) {
                         val k = byLabel[cat.label] ?: continue
@@ -178,10 +198,10 @@ class SoundWatcher(
                 }
             } catch (_: Throwable) { continue }
             // drop what the phone itself is playing
-            found.keys.removeAll { now0 - (refSeen[it] ?: 0L) < 2500 }
+            if (!phoneSilent) found.keys.removeAll { now0 - (refSeen[it] ?: 0L) < 2500 }
             // no copy of the phone's sound to compare with, but something plays on its speaker: don't trust the mic
             // (also when an app refuses to share its sound, so its copy stays silent while the speaker plays)
-            val leak = now0 - refLoudAt > 2000 && am?.isMusicActive == true && !headphones()
+            val leak = !phoneSilent && now0 - refLoudAt > 2000 && am?.isMusicActive == true && !headphones()
             if (leak) { found.clear(); talk = 0f; crowd = 0f }
             if (onVoices != null) {
                 val people = when {
