@@ -2855,7 +2855,10 @@ function tokenizePack(p, text) {
     for (let L = Math.min(4, ws.length - i); L >= 1; L--) { const e = idx.get(ws.slice(i, i + L).join(" ")); if (e) { hit = e; len = L; break; } }
     if (hit) { out.push({ word: hit.w, mocap: { w: hit.w, f: "", clip: hit.clip }, pack: p.id }); i += len; continue; }
     const w = ws[i++], ch = [...w];
-    out.push(ch.every(c => p.letters[c]) ? { word: w, letters: ch.map(c => [c, null]), pack: p.id } : { word: w, pack: p.id });
+    if (ch.every(c => p.letters[c])) { out.push({ word: w, letters: ch.map(c => [c, null]), pack: p.id }); continue; }
+    // not in this language yet: the Kurdish sign (or Kurdish finger-spelling) instead of nothing
+    const ku = tokenize(w);
+    if (ku.length) out.push(...ku); else out.push({ word: w, pack: p.id });
   }
   return out;
 }
@@ -3059,7 +3062,8 @@ const World = (() => {
     const btn = (label, fn, pri) => { const b = document.createElement("button"); b.textContent = label; if (pri) b.className = "pri"; b.addEventListener("click", () => fn(b)); a.appendChild(b); };
     const have = id === "kusl" || id === "asl" || PACKS.has(id);
     const using = signLang === langKey(id);
-    if (have) btn(using ? "زمانی منە ✓" : "بیکە بە زمانی من", () => {
+    const empty = PACKS.has(id) && !PACKS.get(id).words.length && !Object.keys(PACKS.get(id).letters).length;
+    if (have && !empty) btn(using ? "زمانی منە ✓" : "بیکە بە زمانی من", () => {
       S.dia = { ...(S.dia || {}), [id]: curDia }; setLang(langKey(id)); setSetting("lang", langKey(id)); renderActs();
     }, !using);
     const f = online && online.get(id);
@@ -3505,7 +3509,9 @@ async function go() {
     if (ku) { text = ku; sentFace = faceFor(text); $("#srcLang").textContent = "کوردی"; }
   }
   const en = isEnglish(text);
-  const pk = signLang.startsWith("pack:") ? PACKS.get(signLang.slice(5)) : null;
+  let pk = signLang.startsWith("pack:") ? PACKS.get(signLang.slice(5)) : null;
+  // a language with no signs yet would show only words: sign in Kurdish meanwhile
+  if (pk && !pk.words.length && !Object.keys(pk.letters).length) pk = null;
   if (pk) {
     const toks = tokenizePack(pk, text);
     if (en || toks.every(t => t.mocap)) { play(toks); return; }
