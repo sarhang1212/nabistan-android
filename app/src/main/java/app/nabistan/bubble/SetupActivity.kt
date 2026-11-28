@@ -108,7 +108,7 @@ class SetupActivity : Activity() {
         c4.addView(text("ئەگەر قسەکان زۆر بن، ئەڤاتارەکە خۆی لەمەش خێراتر دەکات تا دوا نەکەوێت.", 13f, color = "#5F7374"))
         c4.addView(radios(listOf("1" to "ئاسایی", "1.6" to "خێرا", "2.3" to "زۆر خێرا", "3" to "خێراترین"), Prefs.signSpeed(this)) { Prefs.setSignSpeed(this, it) })
         c4.addView(text("قەبارەی ئاگادارکردنەوەکان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        c4.addView(radios(listOf("normal" to "ئاسایی", "small" to "بچووک"), Prefs.alertSize(this)) { Prefs.setAlertSize(this, it) })
+        c4.addView(radios(listOf("tiny" to "زۆر بچووک", "small" to "بچووک", "normal" to "گەورە"), Prefs.alertSize(this)) { Prefs.setAlertSize(this, it) })
         c4.addView(text("کام دەنگانە پیشان بدرێن؟", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         val groupNames = mapOf("weapons" to "تەقە و تەقینەوە", "emergency" to "فریاکەوتن، سایرێن و هاوار", "house" to "ئامرازەکانی ماڵ (دەرگا، کلیل، ئاشپەزخانە...)", "home" to "زەنگ، تەلەفۆن و شەقام",
             "animals" to "ئاژەڵ و باڵندە", "nature" to "سروشت (باران، با، ئاو...)", "music" to "مۆسیقا")

@@ -110,6 +110,10 @@ class SoundWatcher(
     private val am = ctx.getSystemService(AudioManager::class.java)
     /** true while the phone's speaker is muted (or headphones are on): then the mic can't hear the phone, so nothing is filtered */
     @Volatile var phoneSilent = false
+    /** true when the microphone is clearly louder than the phone's own sound can explain: someone outside is making it */
+    @Volatile var outsideNow = false
+    /** how much of the phone's sound normally reaches the mic (learned: a low percentile of mic/app loudness) */
+    private val leakRatios = ArrayDeque<Double>()
 
     /** Sound of the videos/apps (16 kHz), used to tell the phone's own sounds apart from outside ones. */
     fun feedRef(samples: ShortArray, n: Int) {
@@ -189,7 +193,19 @@ class SoundWatcher(
                             if ((cat.label in talkLabels || cat.label in crowdLabels) && cat.score >= 0.2f) refTalkAt = now0
                         }
                     }
-                    if (!phoneSilent && now0 - refTalkAt < 2500) { talk = 0f; crowd = 0f }
+                    // compare loudness: the phone's own sound reaches the mic at a steady share; more than that is from outside
+                    outsideNow = false
+                    if (rt != null && now0 - refFed < 1000) {
+                        val micR = rmsTail(t.tensorBuffer.floatArray)
+                        val refR = rmsTail(rt.tensorBuffer.floatArray)
+                        if (refR > 0.01) {
+                            leakRatios.addLast(micR / refR)
+                            while (leakRatios.size > 40) leakRatios.removeFirst()
+                        }
+                        val leak = if (leakRatios.size >= 6) leakRatios.sorted()[leakRatios.size / 4] else 0.6
+                        outsideNow = micR > 0.012 && micR > 2.2 * leak * refR + 0.006
+                    }
+                    if (!phoneSilent && !outsideNow && now0 - refTalkAt < 2500) { talk = 0f; crowd = 0f }
                     if (onVoices != null && (talk >= 0.3f || crowd >= 0.3f)) addPitches(t.tensorBuffer.floatArray, now0)
                     if (res.isNotEmpty()) for (cat in res[0].categories) {
                         val k = byLabel[cat.label] ?: continue
@@ -198,7 +214,7 @@ class SoundWatcher(
                 }
             } catch (_: Throwable) { continue }
             // drop what the phone itself is playing
-            if (!phoneSilent) found.keys.removeAll { now0 - (refSeen[it] ?: 0L) < 2500 }
+            if (!phoneSilent && !outsideNow) found.keys.removeAll { now0 - (refSeen[it] ?: 0L) < 2500 }
             // no copy of the phone's sound to compare with, but something plays on its speaker: don't trust the mic
             // (also when an app refuses to share its sound, so its copy stays silent while the speaker plays)
             val leak = !phoneSilent && now0 - refLoudAt > 2000 && am?.isMusicActive == true && !headphones()
@@ -232,6 +248,14 @@ class SoundWatcher(
                 }
             }
         }
+    }
+
+    /** Loudness of the newest half second. */
+    private fun rmsTail(buf: FloatArray): Double {
+        val a = maxOf(0, buf.size - 8000)
+        var e = 0.0
+        for (i in a until buf.size) e += buf[i] * buf[i]
+        return Math.sqrt(e / maxOf(1, buf.size - a))
     }
 
     /** Finds the voice pitch in short pieces of the newest half second. */

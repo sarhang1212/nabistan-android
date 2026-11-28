@@ -655,7 +655,7 @@ class BubbleService : Service() {
     private fun showVoices(n0: Int) {
         var n = n0
         // while the video itself is talking, its voice reaches the microphone too: don't count it
-        if (n > 0 && projection != null && !around && !phoneSilent() && System.currentTimeMillis() - lastAppSound < 1500) n = 0
+        if (n > 0 && projection != null && !around && !phoneSilent() && watcher?.outsideNow != true && System.currentTimeMillis() - lastAppSound < 1500) n = 0
         if (n > 0) { lastNear = System.currentTimeMillis(); if (!around) autoFollow() }
         if (n == voicesN) return
         voicesN = n
@@ -767,8 +767,10 @@ class BubbleService : Service() {
     private fun showAlertBadge(emoji: String, name: String, c1: Int, c2: Int) {   // emoji = sound id, picks ic_snd_<id>
         alertView?.let { old -> main.removeCallbacks(hideAlert); try { wm.removeView(old) } catch (_: Exception) {} }
         val dp = resources.displayMetrics.density
-        val small = Prefs.alertSize(this) == "small"
-        val k = if (small) 0.72f else 1f
+        val size = Prefs.alertSize(this)
+        if (size != "normal") { showAlertPill(emoji, name, c1, c2, size == "tiny"); return }
+        val small = false
+        val k = 1f
         val v = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -843,6 +845,77 @@ class BubbleService : Service() {
         main.postDelayed(hideAlert, if (action) 10_000L else 4200L)
     }
 
+    /**
+     * The compact sign: one slim glass pill — a coloured icon disc and the sound's name.
+     * For people talking it also carries two tiny ✓ / ✗ buttons.
+     */
+    private fun showAlertPill(id: String, name: String, c1: Int, c2: Int, tiny: Boolean) {
+        val dp = resources.displayMetrics.density
+        fun px(v: Float) = (v * dp).toInt()
+        fun iconRes(n: String): Int = resources.getIdentifier(n, "drawable", packageName)
+        val h = if (tiny) 26f else 32f
+        val disc = if (tiny) 20f else 25f
+        val glyph = if (tiny) 12f else 15f
+        val v = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            minimumHeight = px(h)
+            setPadding(px(3f), px(3f), px(if (tiny) 9f else 11f), px(3f))
+            background = GradientDrawable().apply {
+                cornerRadius = h * dp
+                setColor(Color.parseColor("#E6121A1D"))
+                // a thin ring in the sound's colour
+                setStroke(px(1f), Color.argb(150, Color.red(c1), Color.green(c1), Color.blue(c1)))
+            }
+            elevation = 8 * dp
+        }
+        val d = FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(c1, c2)).apply { shape = GradientDrawable.OVAL }
+            layoutParams = LinearLayout.LayoutParams(px(disc), px(disc))
+        }
+        d.addView(ImageView(this).apply { setImageResource(iconRes("ic_snd_$id")) }, FrameLayout.LayoutParams(px(glyph), px(glyph), Gravity.CENTER))
+        v.addView(d)
+        v.addView(TextView(this).apply {
+            text = name
+            setTextColor(Color.WHITE)
+            textSize = if (tiny) 11.5f else 13f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            maxLines = 1
+            setPadding(px(6f), 0, 0, 0)
+        })
+        val action = (id == "crowd" || id == "speech") && !around
+        asking = action
+        if (action) {
+            fun mini(ic: String, fill: String, onTap: () -> Unit) = FrameLayout(this).apply {
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(fill)) }
+                addView(ImageView(this@BubbleService).apply { setImageResource(iconRes(ic)) }, FrameLayout.LayoutParams(px(if (tiny) 11f else 13f), px(if (tiny) 11f else 13f), Gravity.CENTER))
+                layoutParams = LinearLayout.LayoutParams(px(disc), px(disc)).apply { marginStart = px(6f) }
+                setOnClickListener { onTap() }
+            }
+            v.addView(View(this), LinearLayout.LayoutParams(px(2f), 1))
+            v.addView(mini("ic_snd_no", "#40FFFFFF") {
+                askMuteUntil = System.currentTimeMillis() + 120_000
+                main.removeCallbacks(hideAlert); hideAlert.run()
+            })
+            v.addView(mini("ic_snd_yes", "#1FBF93") { setAround(true) })
+        }
+        v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val alp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or (if (action) 0 else WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+            PixelFormat.TRANSLUCENT
+        ).apply { gravity = Gravity.TOP or Gravity.LEFT }
+        alertView = v; alertLp = alp
+        placeAlert()
+        v.alpha = 0f; v.translationY = 6 * dp
+        try { wm.addView(v, alp) } catch (_: Exception) { alertView = null; alertLp = null; return }
+        v.animate().alpha(1f).translationY(0f).setDuration(220).start()
+        if (action) askMuteUntil = System.currentTimeMillis() + 10_000
+        main.postDelayed(hideAlert, if (action) 10_000L else 4000L)
+    }
+
     /** Keeps the sign just above the bubble, or just below it when there is no room above. */
     private fun placeAlert() {
         placeVoices()
@@ -852,7 +925,7 @@ class BubbleService : Service() {
         val sw = resources.displayMetrics.widthPixels
         val w = v.measuredWidth
         val h = v.measuredHeight
-        val gap = (8 * dp).toInt()
+        val gap = (3 * dp).toInt() // close to the bubble
         alp.x = (lp.x + lp.width / 2 - w / 2).coerceIn(4, maxOf(4, sw - w - 4))
         val above = lp.y - h - gap
         alp.y = if (above > (28 * dp).toInt()) above else lp.y + lp.height + gap
@@ -878,7 +951,7 @@ class BubbleService : Service() {
         if (id == "speech" || id == "crowd") {
             // ask only once whether the avatar should follow the voices around; after that the small sign is enough
             val now = System.currentTimeMillis()
-            if (id == "speech" && projection != null && !phoneSilent() && now - lastAppSound < 1500) return // probably the video itself
+            if (id == "speech" && projection != null && !phoneSilent() && watcher?.outsideNow != true && now - lastAppSound < 1500) return // probably the video itself
             lastNear = now
             if (!around) autoFollow()
             if (askedOnce || around || Prefs.people(this) != "ask" || now < askMuteUntil) return

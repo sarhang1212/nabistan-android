@@ -20,9 +20,9 @@ object Prefs {
     /** Width of the floating bubble in dp (height follows at 3:4). */
     fun bubbleW(c: Context): Float = p(c).getFloat("bubbleW", 180f)
     fun setBubbleW(c: Context, v: Float) = p(c).edit().putFloat("bubbleW", v).apply()
-    /** "small" = compact sound signs, "normal" = full signs */
-    fun alertSize(c: Context): String = p(c).getString("alertSize", "normal") ?: "normal"
-    fun setAlertSize(c: Context, v: String) = p(c).edit().putString("alertSize", v).apply()
+    /** "tiny" = slim pill, "small" = pill, "normal" = full card */
+    fun alertSize(c: Context): String = p(c).getString("alertSize2", "tiny") ?: "tiny"
+    fun setAlertSize(c: Context, v: String) = p(c).edit().putString("alertSize2", v).apply()
     /** which groups of outside sounds are shown */
     val GROUPS = listOf("weapons", "emergency", "house", "home", "animals", "nature", "music")
     fun groupOn(c: Context, g: String): Boolean = p(c).getBoolean("grp_$g", true)
