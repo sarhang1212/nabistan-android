@@ -34,6 +34,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600}
 .tabs svg{width:26px;height:26px}
 .tabs a[aria-current=page]{color:var(--act)}
+.tabs a.live{overflow:visible}
+.tabs a.live .lv{width:58px;height:58px;margin-top:-30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#14807a,#0a4245);box-shadow:0 10px 22px -8px #0a4245cc,0 0 0 5px var(--bg)}
+.tabs a.live svg{width:27px;height:27px}
+.tabs a.live[aria-current=page] .lv{background:linear-gradient(140deg,#24c79a,#0b7a62)}
+.tabs a.live.on .lv{animation:livep 1.6s ease-in-out infinite}
+@keyframes livep{50%{box-shadow:0 10px 22px -8px #0a4245cc,0 0 0 5px var(--bg),0 0 0 11px #24c79a55}}
+#settings.aspage{z-index:5;bottom:calc(var(--tab) + var(--bot))}
+#settings.aspage .sheet-bg{display:none}
+#settings.aspage .sheet-card{width:min(560px,100%);height:100%;max-height:none;border-radius:0;animation:none;box-shadow:none;background:var(--bg);padding-top:calc(14px + var(--top))}
+#settings.aspage .sheet-head .icon{display:none}
 
 main{max-width:560px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-right)) calc(var(--tab) + var(--bot) + 24px) max(12px,env(safe-area-inset-left))}
 section[hidden]{display:none}
@@ -207,6 +217,23 @@ h2.sect{margin:26px 4px 6px;font-size:20px}
 .sheet-head h2{margin:0;font-size:20px}
 .sheet-card h3{font-size:15px;margin:18px 0 6px}
 .sheet-card p,.sheet-card li{font-size:15px}
+.pk-acts{display:flex;gap:6px;flex-wrap:wrap}
+#recPanel{position:fixed;inset-inline:10px;bottom:calc(10px + var(--bot,0px));z-index:25;max-width:540px;margin:auto;background:var(--card);color:var(--ink,inherit);border-radius:20px;padding:12px 14px;box-shadow:0 14px 40px -12px #000a;display:flex;flex-direction:column;gap:8px}
+#recPanel[hidden]{display:none}
+.rp-head{display:flex;align-items:center;justify-content:space-between}
+.rp-row{display:flex;gap:8px}.rp-row[hidden]{display:none}
+.rp-row input,.rp-row select{flex:1;min-width:0;min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:inherit;padding:0 10px;font:inherit;font-size:15px}
+.rp-check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted)}
+.rp-check input{margin-top:3px}
+.rp-btns{display:flex;gap:8px;flex-wrap:wrap}
+.rp-btns button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--teal);background:transparent;color:inherit;font:inherit;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.rp-btns button:disabled{opacity:.4}
+.rp-btns .rp-main{background:var(--teal);color:#fff}
+.rp-btns .rp-ok{background:#1FBF93;border-color:transparent;color:#fff}
+.rec-dot{width:11px;height:11px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 0 2px #fff8}
+.rp-main.recording .rec-dot{border-radius:2px;animation:recp 1s infinite}
+@keyframes recp{50%{opacity:.35}}
+#rpMsg{font-size:13px;color:var(--muted);min-height:1em}
 .sheet-card ol{padding-inline-start:20px;margin:0}
 .sheet-card .credit{border:0;padding:0;margin:8px 0 0;font-size:14px}
 
@@ -624,10 +651,10 @@ html.bubble .bubsnd b{font-size:15px;line-height:1.2;text-align:center;white-spa
 </main>
 <nav class="tabs" aria-label="بەشەکان">
   <a href="#home" id="t-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/></svg><span>سەرەکی</span></a>
-  <a href="#talk" id="t-talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>قسە ← ئاماژە</span></a>
   <a href="#dict" id="t-dict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/><path d="M9 8h6M9 11.5h4"/></svg><span>فەرهەنگ</span></a>
+  <a href="#talk" id="t-talk" class="live" aria-label="ڕاستەوخۆ: قسە بکە، ئەڤاتار دەیکاتە ئاماژە"><i class="lv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></i><span>ڕاستەوخۆ</span></a>
   <a href="#sound" id="t-sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0 1 10 0c0 3-2.5 4-3.2 6.2-.5 1.7-1.4 3.3-3.3 3.3A2.5 2.5 0 0 1 8 16"/><path d="M10 9.5a2 2 0 1 1 4 0"/></svg><span>دەنگەکان</span></a>
-  <a href="#sign" id="t-sign"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12V4a1.5 1.5 0 0 1 3 0v8V5.5a1.5 1.5 0 0 1 3 0V14l1-1.5a1.5 1.5 0 0 1 2.5 1.6L18 19a5 5 0 0 1-4.3 2.5H12A5 5 0 0 1 7 16.5V9.5a1.5 1.5 0 0 1 3 0"/></svg><span>ئاماژە ← قسە</span></a>
+  <a href="#set" id="t-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg><span>ڕێکخستنەکان</span></a>
 </nav>
 <div class="sheet" id="charSheet" hidden role="dialog" aria-modal="true" aria-labelledby="charT">
   <div class="sheet-bg" data-close></div>
@@ -656,6 +683,7 @@ html.bubble .bubsnd b{font-size:15px;line-height:1.2;text-align:center;white-spa
     <h3>ئاماژە</h3>
     <div class="sgroup">
 <div class="srow"><div><b>زمانی ئاماژە</b></div><span class="seg" role="group" data-set="lang"><button data-v="kusl">کوردی</button><button data-v="asl">ASL</button></span></div><div class="srow"><div><b>خێرایی</b></div><span class="seg" role="group" data-set="rate"><button data-v="0.6">خاو</button><button data-v="1">ئاسایی</button><button data-v="1.6">خێرا</button><button data-v="2.3">زۆر خێرا</button></span></div><div class="srow"><div><b>ئاماژەی ڕاستەقینە لە پێشەوە</b><small>جووڵەی مامۆستاکان پێش ئاماژەی کێشراو</small></div><button class="switch" role="switch" aria-checked="true" data-sw="real"><i></i></button></div><div class="srow"><div><b>وێنە بۆ وشەکان</b><small>بۆ ئەو کەسانەی خوێندنەوە نازانن</small></div><button class="switch" role="switch" aria-checked="true" data-sw="pics"><i></i></button></div><div class="srow"><div><b>پیت بە پیت</b><small>بۆ ئەو وشانەی ئاماژەیان نییە</small></div><button class="switch" role="switch" aria-checked="true" data-sw="spell"><i></i></button></div>
+      <div class="srow"><div><b>زمانەکانی تری ئاماژە</b><small>دابەزاندن، تۆمارکردن و بڵاوکردنەوەی ئاماژە بۆ هەموو جیهان</small></div><button class="sm" id="openPacks">کردنەوە</button></div>
     </div>
     <h3>پیشاندان</h3>
     <div class="sgroup">
@@ -669,6 +697,40 @@ html.bubble .bubsnd b{font-size:15px;line-height:1.2;text-align:center;white-spa
     </div>
     <p class="hint" style="text-align:center;margin-top:16px">نابیستان · وەشانی ٢.٠</p>
   </div>
+</div>
+<div class="sheet" id="packSheet" hidden role="dialog" aria-modal="true" aria-labelledby="packT">
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2 id="packT">زمانەکانی ئاماژەی جیهان</h2>
+      <button class="icon" data-close aria-label="داخستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <p class="hint">هەر زمانێک پاکێجێکە لە جووڵەی ئاماژەکان، کە نابیستانی ئەو وڵاتە خۆیان تۆماریان کردووە. تەنها جووڵەکان هەڵدەگیرێن، نەک ڤیدیۆ یان وێنەی کەسەکە.</p>
+    <h3>لەسەر ئەم مۆبایلە</h3>
+    <div class="sgroup" id="packMine"></div>
+    <h3>بۆ دابەزاندن</h3>
+    <div class="sgroup" id="packOnline"></div>
+    <h3>بەشداری بکە</h3>
+    <div class="sgroup">
+      <div class="srow"><div><b>ئاماژە تۆمار بکە</b><small>بە کامێرا، یان لە ڤیدیۆیەکی ئاماژە کە ڕێگەی بەکارهێنانی هەیە</small></div><button class="sm" id="packRec">تۆمارکردن</button></div>
+      <div class="srow"><div><b>هێنانی پاکێج لە فایل</b><small>فایلی ‎.json‎ کە کەسێکی تر ناردوویەتی؛ تێکەڵی ئەوەی هەتە دەبێت</small></div><button class="sm" id="packImportBtn">هێنان</button><input type="file" id="packImport" multiple hidden></div>
+    </div>
+  </div>
+</div>
+<div id="recPanel" hidden role="dialog" aria-label="تۆمارکردنی ئاماژە">
+  <div class="rp-head"><b>تۆمارکردنی ئاماژە</b><button class="icon" id="rpClose" aria-label="داخستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="rp-row"><select id="rpPack" aria-label="زمان"></select></div>
+  <div class="rp-row" id="rpNew" hidden><input id="rpNewId" placeholder="کۆد، بۆ نموونە bsl" dir="ltr" maxlength="12" autocapitalize="off"><input id="rpNewName" placeholder="ناوی زمان" dir="auto" maxlength="60"></div>
+  <div class="rp-row"><input id="rpWord" placeholder="وشەکە، بۆ نموونە hello" dir="auto" maxlength="60" autocapitalize="off"><input id="rpKu" placeholder="مانای کوردی، بۆ نموونە سڵاو" dir="rtl" maxlength="60"></div>
+  <label class="rp-check"><input type="checkbox" id="rpLetter"> ئەمە پیتێکە (بۆ پیت بە پیت)</label>
+  <label class="rp-check"><input type="checkbox" id="rpConsent"> ڕازیم ئەم جووڵەیە (نەک وێنەکەم) بە مۆڵەتی CC BY-SA 4.0 بە بەخۆڕایی بۆ هەموو جیهان بڵاو بکرێتەوە</label>
+  <div class="rp-btns">
+    <button id="rpCam" class="rp-main"><i class="rec-dot"></i><span>کامێرا</span></button>
+    <button id="rpVid">لە ڤیدیۆ</button><input type="file" id="rpFile" accept="video/*" hidden>
+    <button id="rpPlay" disabled>بینینەوە</button>
+    <button id="rpSave" disabled class="rp-ok">پاشەکەوت</button>
+  </div>
+  <small id="rpMsg" aria-live="polite"></small>
 </div>
 <div class="sheet" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="aboutT">
   <div class="sheet-bg" data-close></div>
@@ -2241,15 +2303,21 @@ let db = null, assets = null, dict = null;
 const TABS = ["home", "talk", "dict", "sound", "sign"];
 function route() {
   const h = location.hash.slice(1);
-  const cur = TABS.includes(h) ? h : "home";
+  const setPage = h === "set", sp = $("#settings");
+  sp.classList.toggle("aspage", setPage);
+  sp.hidden = !setPage;
+  const ts = $("#t-set"); if (ts) { if (setPage) ts.setAttribute("aria-current", "page"); else ts.removeAttribute("aria-current"); }
+  if (setPage) { try { statLine(); } catch (e) {} }
+  const cur = setPage ? "set" : TABS.includes(h) ? h : "home";
   if (cur !== "talk") { try { Mirror.stop(); } catch (e) {} }
   if (cur !== "sound") { try { Sounds.stop(); } catch (e) {} }
   for (const t of TABS) {
     $("#" + t).hidden = t !== cur;
     const a = $("#t-" + t);
+    if (!a) continue;
     if (t === cur) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
-  $("#subtitle").textContent = { home: "زمانی ئاماژەی کوردی", talk: "قسە ← ئاماژە", dict: "فەرهەنگی ئاماژە", sound: "دەنگەکانی دەوروبەر", sign: "ئاماژە ← قسە" }[cur];
+  $("#subtitle").textContent = { home: "زمانی ئاماژەی کوردی", talk: "قسە ← ئاماژە", dict: "فەرهەنگی ئاماژە", sound: "دەنگەکانی دەوروبەر", sign: "ئاماژە ← قسە", set: "ڕێکخستنەکان" }[cur];
   scrollTo(0, 0);
   requestAnimationFrame(() => scrollTo(0, 0));
 }
@@ -2449,8 +2517,9 @@ function showCard(word, note, pic, img) {
 }
 
 /* ---------- camera copy mode: the avatar copies the person in front of the camera ---------- */
+let mirrorTap = null;   // the sign recorder listens to every frame while it records
 const Mirror = (() => {
-  let on = false, stream = null, holi = null, busy = false, raf = 0, startedAt = 0, lastSeen = 0;
+  let on = false, stream = null, holi = null, busy = false, raf = 0, startedAt = 0, lastSeen = 0, fileUrl = null, onFileEnd = null;
   const cam = $("#selfcam"), btn = $("#camBtn"), tip = $("#mirrortip"), stage = $("#stage");
   const st = [{ prevQ: null, pres: 0, ema: null }, { prevQ: null, pres: 0, ema: null }];
   let toastT = 0;
@@ -2545,6 +2614,7 @@ const Mirror = (() => {
       }
     }
     Avatar3D.liveFrame(packed[0], packed[1], Float32Array.from(face.map(v => v * 100)));
+    if (mirrorTap) mirrorTap(packed[0] ? Float32Array.from(packed[0]) : null, packed[1] ? Float32Array.from(packed[1]) : null, face.map(v => v * 100), fileUrl ? cam.currentTime : performance.now() / 1000);
     const seen = !!P;
     if (seen) lastSeen = performance.now();
     const shoulders = P && P[11].visibility > 0.5 && P[12].visibility > 0.5;
@@ -2568,7 +2638,7 @@ const Mirror = (() => {
     busy = true;
     holi.send({ image: cam }).catch(() => {}).finally(() => { busy = false; });
   }
-  async function start() {
+  async function start(file, onEnd) {
     if (on) return;
     if (!has3D) { showToast("بۆ لاسایی کردنەوە پێویستە ئەڤاتاری 3D کار بکات"); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast("ئەم وێبگەڕە ڕێگە بە کامێرا نادات"); return; }
@@ -2578,9 +2648,15 @@ const Mirror = (() => {
     showAvatar("", ""); stage.classList.add("mirroring");
     tip.hidden = false; tip.textContent = "کامێرا ئامادە دەکرێت...";
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-      if (!on) { stream.getTracks().forEach(t => t.stop()); return; }
-      cam.srcObject = stream; cam.hidden = false; await cam.play().catch(() => {});
+      if (file instanceof Blob) {
+        fileUrl = URL.createObjectURL(file); onFileEnd = typeof onEnd === "function" ? onEnd : null;
+        cam.srcObject = null; cam.muted = true; cam.loop = false; cam.src = fileUrl; cam.hidden = false;
+        await new Promise((res, rej) => { cam.onloadeddata = res; cam.onerror = () => rej(new Error("video")); });
+      } else {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+        if (!on) { stream.getTracks().forEach(t => t.stop()); return; }
+        cam.srcObject = stream; cam.hidden = false; await cam.play().catch(() => {});
+      }
       tip.textContent = "مۆدێلی جووڵە بار دەبێت (یەکەم جار چەند چرکەیەک دەخایەنێت)...";
       await loadLib();
       if (!holi) {
@@ -2594,28 +2670,327 @@ const Mirror = (() => {
       faceBase = null; faceAcc = []; faceEma = null;
       Avatar3D.live(true);
       startedAt = performance.now();
-      tip.textContent = "خۆت بخە بەردەم کامێراکە";
+      tip.textContent = fileUrl ? "جووڵەکان لە ڤیدیۆکە دەردەهێنرێن..." : "خۆت بخە بەردەم کامێراکە";
+      if (fileUrl) {
+        // play slowly so the motion model sees more frames
+        cam.currentTime = 0;
+        cam.onended = () => { const f = onFileEnd; onFileEnd = null; stop(); if (f) f(); };
+        await cam.play().catch(() => {});
+        cam.playbackRate = 0.5;
+      }
       loop();
     } catch (e) {
       const denied = e && (e.name === "NotAllowedError" || e.name === "SecurityError");
       stop();
       showToast(denied ? "ڕێگە بە کامێرا نەدرا. لە ڕێکخستنی وێبگەڕەکە ڕێگەی پێ بدە." : "کامێرا یان مۆدێلی جووڵە کار ناکات لێرە.");
+      throw e;
     }
   }
   function stop() {
-    if (!on && !stream) return;
+    if (!on && !stream && !fileUrl) return;
     on = false; cancelAnimationFrame(raf);
     btn.setAttribute("aria-pressed", "false");
     if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    if (fileUrl) { cam.onended = null; try { cam.pause(); } catch (e) {} cam.removeAttribute("src"); try { cam.load(); } catch (e) {} URL.revokeObjectURL(fileUrl); fileUrl = null; }
     cam.srcObject = null; cam.hidden = true; tip.hidden = true;
     stage.classList.remove("mirroring");
     if (has3D) Avatar3D.live(false);
   }
   btn.hidden = !has3D;
-  btn.addEventListener("click", () => on ? stop() : start());
+  btn.addEventListener("click", () => on ? stop() : start().catch(() => {}));
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
   return { start, stop, get on() { return on; } };
 })();
+/* ---------- language packs: other sign languages, recorded by Deaf signers themselves ----------
+   A pack is { id, name, license, credits, letters: { a: clip }, words: [{ w, a: [aliases], ku: [Kurdish], clip }] }.
+   A clip is the same motion format as the teacher clips: no video, no picture of the person. */
+const PACKS_API = "https://api.github.com/repos/sarhang1212/nabistan-android/contents/packs";
+const LANG_NAMES = { asl: ["ASL", "زمانی ئاماژەی ئەمریکی"], bsl: ["BSL", "زمانی ئاماژەی بەریتانی"], auslan: ["Auslan", "زمانی ئاماژەی ئوسترالی"], lsf: ["LSF", "زمانی ئاماژەی فەرەنسی"], dgs: ["DGS", "زمانی ئاماژەی ئەڵمانی"], lse: ["LSE", "زمانی ئاماژەی ئیسپانی"], lis: ["LIS", "زمانی ئاماژەی ئیتاڵی"], tid: ["TİD", "زمانی ئاماژەی تورکی"], zei: ["ZEI", "زمانی ئاماژەی ئێرانی"], arsl: ["ArSL", "زمانی ئاماژەی عەرەبی"], isl: ["ISL", "زمانی ئاماژەی هیندی"], jsl: ["JSL", "زمانی ئاماژەی ژاپۆنی"], csl: ["CSL", "زمانی ئاماژەی چینی"], rsl: ["RSL", "زمانی ئاماژەی ڕووسی"], libras: ["Libras", "زمانی ئاماژەی بەڕازیلی"] };
+const PACKS = new Map();
+const packShort = id => (LANG_NAMES[id] && LANG_NAMES[id][0]) || String(id).toUpperCase();
+const packName = p => (p && p.name) || (p && LANG_NAMES[p.id] && LANG_NAMES[p.id][1]) || packShort(p && p.id);
+const validClip = c => c && Number.isFinite(c.n) && c.n > 0 && c.n <= 2000 && Number.isFinite(c.fps) && c.fps > 0 && Array.isArray(c.h) && c.h.length === 2 && Array.isArray(c.f)
+  && c.h.every(a => a === null || (Array.isArray(a) && a.length === c.n * 29)) && c.f.length === c.n * 6;
+function cleanPack(p) {
+  if (!p || typeof p !== "object" || !/^[a-z0-9-]{2,12}$/.test(String(p.id || ""))) return null;
+  const out = { id: p.id, name: String(p.name || "").slice(0, 60), license: String(p.license || "CC BY-SA 4.0").slice(0, 40), credits: Array.isArray(p.credits) ? p.credits.map(String).slice(0, 200) : [], letters: {}, words: [] };
+  for (const [k, c] of Object.entries(p.letters || {})) if ([...k].length <= 3 && validClip(c)) out.letters[k.toLowerCase()] = c;
+  for (const e of Array.isArray(p.words) ? p.words : []) {
+    if (!e || typeof e.w !== "string" || !e.w.trim() || !validClip(e.clip)) continue;
+    out.words.push({ w: e.w.trim().slice(0, 60), a: Array.isArray(e.a) ? e.a.map(String).slice(0, 10) : [], ku: Array.isArray(e.ku) ? e.ku.map(String).slice(0, 10) : [], clip: e.clip });
+  }
+  return out;
+}
+function mergePack(base, add) {   // what is added wins for the same word or letter
+  const out = base ? { ...base, letters: { ...base.letters }, words: base.words.slice() } : { ...add, letters: {}, words: [] };
+  if (add.name) out.name = add.name;
+  out.credits = [...new Set([...(out.credits || []), ...(add.credits || [])])];
+  Object.assign(out.letters, add.letters);
+  const at = new Map(out.words.map((e, i) => [norm(e.w), i]));
+  for (const e of add.words) { const k = norm(e.w); if (at.has(k)) out.words[at.get(k)] = e; else { at.set(k, out.words.length); out.words.push(e); } }
+  return out;
+}
+/* kept on the device (IndexedDB), so a downloaded language also works offline */
+let packDbP = null;
+function packDb() {
+  if (!packDbP) packDbP = new Promise((res, rej) => {
+    try { const r = indexedDB.open("nabistan-packs", 1); r.onupgradeneeded = () => r.result.createObjectStore("packs", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e) { rej(e); }
+  });
+  return packDbP;
+}
+async function packStore(fn) {
+  try {
+    const d = await packDb();
+    return await new Promise((res, rej) => { const t = d.transaction("packs", "readwrite"); const r = fn(t.objectStore("packs")); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); });
+  } catch (e) { return null; }
+}
+const IDX = new WeakMap();
+function packIndex(p) {
+  let m = IDX.get(p);
+  if (m) return m;
+  m = new Map();
+  for (const e of p.words) for (const k of [e.w, ...(e.a || []), ...(e.ku || [])]) { const n = norm(k); if (n && !m.has(n)) m.set(n, e); }
+  IDX.set(p, m);
+  return m;
+}
+function packLetters(id) {
+  const p = PACKS.get(id), m = new Map();
+  if (p) for (const [k, c] of Object.entries(p.letters)) m.set(k, { clip: c });
+  return m;
+}
+function tokenizePack(p, text) {
+  const idx = packIndex(p), ws = norm(text).split(" ").filter(Boolean), out = [];
+  for (let i = 0; i < ws.length;) {
+    let hit = null, len = 0;
+    for (let L = Math.min(4, ws.length - i); L >= 1; L--) { const e = idx.get(ws.slice(i, i + L).join(" ")); if (e) { hit = e; len = L; break; } }
+    if (hit) { out.push({ word: hit.w, mocap: { w: hit.w, f: "", clip: hit.clip }, pack: p.id }); i += len; continue; }
+    const w = ws[i++], ch = [...w];
+    out.push(ch.every(c => p.letters[c]) ? { word: w, letters: ch.map(c => [c, null]), pack: p.id } : { word: w, pack: p.id });
+  }
+  return out;
+}
+function renderPackLangs() {
+  for (const g of document.querySelectorAll(".langseg")) {
+    g.querySelectorAll("[data-pack]").forEach(b => b.remove());
+    for (const id of PACKS.keys()) {
+      const b = document.createElement("button");
+      b.dataset.lang = "pack:" + id; b.dataset.pack = id; b.textContent = packShort(id);
+      b.setAttribute("aria-pressed", String(signLang === b.dataset.lang));
+      b.addEventListener("click", () => { if (signLang === b.dataset.lang) return; setLang(b.dataset.lang); setSetting("lang", b.dataset.lang); if (input.value.trim() && !$("#talk").hidden) go(); });
+      g.appendChild(b);
+    }
+  }
+  const sg = document.querySelector('#settings [data-set="lang"]');
+  if (sg) {
+    sg.querySelectorAll("[data-pack]").forEach(b => b.remove());
+    for (const id of PACKS.keys()) { const b = document.createElement("button"); b.dataset.v = "pack:" + id; b.dataset.pack = id; b.textContent = packShort(id); sg.appendChild(b); }
+    refreshSettingsUI();
+  }
+  // a saved choice of a language that is no longer on this device: back to Kurdish
+  if (signLang.startsWith("pack:") && !PACKS.has(signLang.slice(5))) { setLang("kusl"); setSetting("lang", "kusl"); }
+}
+async function savePack(p) {
+  PACKS.set(p.id, p);
+  await packStore(st => st.put(p));
+  renderPackLangs(); renderPackSheet();
+}
+function exportPack(p) {
+  const name = "nabistan-" + p.id + ".json", text = JSON.stringify(p);
+  try { if (window.NabistanApp && NabistanApp.saveFile) { NabistanApp.saveFile(name, text); return; } } catch (e) {}
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function packRow(title, sub, buttons) {
+  const r = document.createElement("div"); r.className = "srow";
+  const d = document.createElement("div"), b = document.createElement("b"), s = document.createElement("small");
+  b.textContent = title; s.textContent = sub; d.append(b, s);
+  const acts = document.createElement("div"); acts.className = "pk-acts";
+  for (const [label, fn, cls] of buttons) { const x = document.createElement("button"); x.className = "sm" + (cls ? " " + cls : ""); x.textContent = label; x.addEventListener("click", () => fn(x)); acts.appendChild(x); }
+  r.append(d, acts);
+  return r;
+}
+function renderPackSheet() {
+  const mine = $("#packMine");
+  if (!mine) return;
+  mine.textContent = "";
+  if (!PACKS.size) mine.appendChild(packRow("هێشتا هیچ زمانێک نییە", "زمانێک دابەزێنە یان ئاماژەیەک تۆمار بکە", []));
+  for (const p of PACKS.values()) {
+    const using = signLang === "pack:" + p.id;
+    mine.appendChild(packRow(packShort(p.id) + " · " + packName(p), p.words.length + " وشە، " + Object.keys(p.letters).length + " پیت · " + p.license, [
+      [using ? "بەکاردێت ✓" : "بەکارهێنان", () => { setLang("pack:" + p.id); setSetting("lang", "pack:" + p.id); renderPackSheet(); }],
+      ["ناردن", () => exportPack(p)],
+      ["سڕینەوە", async x => {
+        if (x.dataset.sure !== "1") { x.dataset.sure = "1"; x.textContent = "دڵنیای؟"; setTimeout(() => { x.dataset.sure = ""; x.textContent = "سڕینەوە"; }, 3000); return; }
+        PACKS.delete(p.id); await packStore(st => st.delete(p.id)); renderPackLangs(); renderPackSheet();
+      }, "danger"]
+    ]));
+  }
+}
+async function loadOnlinePacks() {
+  const box = $("#packOnline");
+  box.textContent = "";
+  box.appendChild(packRow("…", "لیستەکە بار دەبێت", []));
+  let list = null;
+  try { const r = await fetch(PACKS_API, { cache: "no-store" }); if (r.ok) list = await r.json(); else if (r.status === 404) list = []; } catch (e) {}
+  box.textContent = "";
+  if (!Array.isArray(list)) { box.appendChild(packRow("لیستەکە بار نەبوو", "ئینتەرنێت بپشکنە، یان لە ئەپی ئەندرۆید یان ماڵپەڕەکە تاقی بکەرەوە", [])); return; }
+  const files = list.filter(f => f && f.type === "file" && /^[a-z0-9-]{2,12}\.json$/.test(f.name) && /^https:\/\/raw\.githubusercontent\.com\//.test(f.download_url || ""));
+  if (!files.length) { box.appendChild(packRow("هێشتا هیچ زمانێک بڵاو نەکراوەتەوە", "یەکەمیان تۆ بە: ئاماژە تۆمار بکە و بینێرە", [])); return; }
+  for (const f of files) {
+    const id = f.name.replace(/\.json$/, ""), have = PACKS.has(id);
+    box.appendChild(packRow(packShort(id) + " · " + ((LANG_NAMES[id] && LANG_NAMES[id][1]) || id), Math.max(1, Math.round(f.size / 1024)) + " KB", [[have ? "نوێکردنەوە" : "دابەزاندن", async x => {
+      x.disabled = true; x.textContent = "…";
+      try {
+        const r = await fetch(f.download_url, { cache: "no-store" });
+        const p = cleanPack(await r.json());
+        if (!p || p.id !== id) throw new Error("pack");
+        await savePack(mergePack(PACKS.get(id), p));
+        x.textContent = "تەواو ✓";
+      } catch (e) { x.disabled = false; x.textContent = "هەڵە، دووبارە"; }
+    }]]));
+  }
+}
+function openPacks() {
+  if (location.hash !== "#set") $("#settings").hidden = true;
+  $("#packSheet").hidden = false;
+  renderPackSheet(); loadOnlinePacks();
+}
+$("#openPacks").addEventListener("click", openPacks);
+$("#packSheet").addEventListener("click", e => { if (e.target.closest("[data-close]")) $("#packSheet").hidden = true; });
+$("#packImportBtn").addEventListener("click", () => $("#packImport").click());
+$("#packImport").addEventListener("change", async e => {
+  const fl = [...(e.target.files || [])]; e.target.value = "";
+  for (const f of fl) {
+    try { const p = cleanPack(JSON.parse(await f.text())); if (p) await savePack(mergePack(PACKS.get(p.id), p)); } catch (err) {}
+  }
+});
+packStore(st => st.getAll()).then(all => {
+  for (const x of all || []) { const p = cleanPack(x); if (p) PACKS.set(p.id, p); }
+  const want = S.lang;
+  if (want && want.startsWith("pack:") && PACKS.has(want.slice(5))) setLang(want);
+  renderPackLangs();
+});
+
+/* ---------- the recorder: a Deaf signer adds a sign with the camera, or copies it from a video ---------- */
+const Recorder = (() => {
+  const panel = $("#recPanel"), sel = $("#rpPack"), msg = $("#rpMsg"), camB = $("#rpCam");
+  let frames = null, clip = null, recording = false, timer = 0;
+  const say = t => { msg.textContent = t; };
+  const busy = on => { $("#rpPlay").disabled = $("#rpSave").disabled = on || !clip; $("#rpVid").disabled = on; };
+  function fillPacks() {
+    const keep = sel.value;
+    sel.textContent = "";
+    for (const p of PACKS.values()) { const o = document.createElement("option"); o.value = p.id; o.textContent = packShort(p.id) + " · " + packName(p); sel.appendChild(o); }
+    const o = document.createElement("option"); o.value = "__new"; o.textContent = "+ زمانێکی نوێ"; sel.appendChild(o);
+    if ([...sel.options].some(x => x.value === keep)) sel.value = keep;
+    $("#rpNew").hidden = sel.value !== "__new";
+  }
+  sel.addEventListener("change", () => { $("#rpNew").hidden = sel.value !== "__new"; });
+  function target() {
+    if (sel.value !== "__new") { const p = PACKS.get(sel.value); return p ? { id: p.id, name: packName(p) } : null; }
+    const id = $("#rpNewId").value.trim().toLowerCase();
+    if (!/^[a-z0-9-]{2,12}$/.test(id)) { say("کۆدی زمانەکە بنووسە: ٢ تا ١٢ پیتی ئینگلیزی، بۆ نموونە bsl"); $("#rpNewId").focus(); return null; }
+    return { id, name: $("#rpNewName").value.trim() || (LANG_NAMES[id] && LANG_NAMES[id][1]) || id.toUpperCase() };
+  }
+  function ready() {
+    if (!has3D) { say("پێویستە ئەڤاتاری 3D کار بکات"); return false; }
+    if (!$("#rpWord").value.trim()) { say("سەرەتا وشەکە بنووسە"); $("#rpWord").focus(); return false; }
+    if (!$("#rpConsent").checked) { say("بۆ بڵاوکردنەوە پێویستە ڕەزامەندی بدەیت"); return false; }
+    return !!target();
+  }
+  // frames → a clip at 25 fps, from just before the hands appear to just after they leave
+  function buildClip(fr) {
+    const has = x => (x.h0 && x.h0[0] > 0) || (x.h1 && x.h1[0] > 0);
+    const a = fr.findIndex(has);
+    if (a < 0) return null;
+    let b = fr.length - 1; while (b > a && !has(fr[b])) b--;
+    const t0 = Math.max(fr[0].t, fr[a].t - 0.25), t1 = Math.min(fr[fr.length - 1].t, fr[b].t + 0.25);
+    const fps = 25, n = Math.max(2, Math.min(600, Math.round((t1 - t0) * fps) + 1));
+    const h = [[], []], used = [false, false], last = [null, null], f = [];
+    let j = 0;
+    for (let k = 0; k < n; k++) {
+      const t = t0 + k / fps;
+      while (j < fr.length - 1 && fr[j + 1].t <= t) j++;
+      const x = fr[j];
+      for (let i = 0; i < 2; i++) {
+        const v = i ? x.h1 : x.h0;
+        if (v && v[0] > 0) { used[i] = true; last[i] = v; for (let q = 0; q < 29; q++) h[i].push(Math.round(v[q])); }
+        else if (last[i]) { h[i].push(0); for (let q = 1; q < 29; q++) h[i].push(Math.round(last[i][q])); }
+        else for (let q = 0; q < 29; q++) h[i].push(q === 7 ? 1000 : 0);
+      }
+      for (let q = 0; q < 6; q++) f.push(Math.round(x.f[q] || 0));
+    }
+    return { n, fps, h: [used[0] ? h[0] : null, used[1] ? h[1] : null], f };
+  }
+  function finish() {
+    clearTimeout(timer);
+    const fr = frames;
+    recording = false; mirrorTap = null; frames = null;
+    camB.classList.remove("recording"); camB.querySelector("span").textContent = "کامێرا";
+    if (Mirror.on) Mirror.stop();
+    clip = fr && fr.length > 4 ? buildClip(fr) : null;
+    busy(false);
+    if (!clip) { say("هیچ دەستێک نەبینرا. با شان و دەستەکان لە وێنەکەدا دیار بن."); return; }
+    say("تۆمار کرا (" + (clip.n / clip.fps).toFixed(1) + " چرکە). سەیری بکە، پاشان پاشەکەوتی بکە.");
+    Avatar3D.playMocap(clip, 1);
+  }
+  async function fromCamera() {
+    if (recording) { finish(); return; }
+    if (!ready()) return;
+    location.hash = "#talk";
+    clip = null; busy(true);
+    try { await Mirror.start(); } catch (e) { busy(false); say("کامێرا کار ناکات"); return; }
+    if (!Mirror.on) { busy(false); return; }
+    for (const n of ["٣", "٢", "١"]) { say("ئامادە بە... " + n); await new Promise(r => setTimeout(r, 800)); if (!Mirror.on) { busy(false); return; } }
+    frames = []; recording = true;
+    mirrorTap = (h0, h1, f, t) => { if (frames) frames.push({ h0, h1, f, t }); };
+    camB.classList.add("recording"); camB.querySelector("span").textContent = "ڕاگرتن";
+    say("ئاماژەکە بکە، پاشان ڕاگرتن دابگرە");
+    timer = setTimeout(finish, 8000);
+  }
+  async function fromVideo(file) {
+    if (!file || !ready()) return;
+    location.hash = "#talk";
+    clip = null; busy(true);
+    frames = []; recording = true;
+    mirrorTap = (h0, h1, f, t) => { if (frames) frames.push({ h0, h1, f, t }); };
+    say("جووڵەکان لە ڤیدیۆکە دەردەهێنرێن، چاوەڕێ بکە...");
+    try { await Mirror.start(file, finish); }
+    catch (e) { recording = false; mirrorTap = null; frames = null; busy(false); say("ئەم ڤیدیۆیە ناخوێندرێتەوە"); }
+  }
+  camB.addEventListener("click", fromCamera);
+  $("#rpVid").addEventListener("click", () => { if (ready()) $("#rpFile").click(); });
+  $("#rpFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; fromVideo(f); });
+  $("#rpPlay").addEventListener("click", () => { if (clip) { location.hash = "#talk"; Avatar3D.playMocap(clip, 1); } });
+  $("#rpSave").addEventListener("click", async () => {
+    const tg = target();
+    if (!clip || !tg) return;
+    const w = $("#rpWord").value.trim(), ku = $("#rpKu").value.trim();
+    const add = { id: tg.id, name: tg.name, license: "CC BY-SA 4.0", credits: [], letters: {}, words: [] };
+    if ($("#rpLetter").checked && [...w].length <= 3) add.letters[w.toLowerCase()] = clip;
+    else add.words.push({ w, a: [], ku: ku ? ku.split(/[،,]/).map(x => x.trim()).filter(Boolean) : [], clip });
+    const p = mergePack(PACKS.get(tg.id), add);
+    await savePack(p);
+    fillPacks(); sel.value = tg.id; $("#rpNew").hidden = true;
+    clip = null; busy(false);
+    $("#rpWord").value = ""; $("#rpKu").value = ""; $("#rpLetter").checked = false;
+    say("پاشەکەوت کرا ✓ " + packShort(tg.id) + ": " + p.words.length + " وشە، " + Object.keys(p.letters).length + " پیت.");
+    $("#rpWord").focus();
+  });
+  function open() {
+    $("#packSheet").hidden = true;
+    fillPacks(); say(""); busy(false);
+    panel.hidden = false;
+    location.hash = "#talk";
+  }
+  function close() { if (recording) finish(); mirrorTap = null; panel.hidden = true; }
+  $("#rpClose").addEventListener("click", close);
+  $("#packRec").addEventListener("click", open);
+  return { open, close };
+})();
+
 function play(tokens) {
   if (Mirror.on) Mirror.stop();
   AV.rest();
@@ -2656,7 +3031,7 @@ function step(id) {
     vid.playbackRate = rate;
     vid.play().catch(() => wordOnly(t, id));
   } else if (t.mocap && has3D && AV === Avatar3D && (S.real || !t.ham)) {
-    showAvatar((pic ? pic + "  " : "") + t.word, "ئاماژەی ڕاستەقینەی مامۆستا");
+    showAvatar((pic ? pic + "  " : "") + t.word, t.pack ? packShort(t.pack) : "ئاماژەی ڕاستەقینەی مامۆستا");
     getClip(t.mocap).then(c => {
       if (id !== runId) return;
       if (c) AV.playMocap(c, rate).then(next);
@@ -2670,18 +3045,19 @@ function step(id) {
     showCard(t.word, "وێنە، چونکە ئاماژەی نییە", pic);
     timer = setTimeout(() => { qi++; step(id); }, 1700 / rate);
   } else {
-    const L = spellOn ? (t.letters || (t.asl ? [] : spellOf(t.word))) : [];
+    const L = spellOn ? (t.letters || (t.asl || t.pack ? [] : spellOf(t.word))) : [];
     if (!L.length) { wordOnly(t, id); return; }
-    const lab = t.asl ? "ASL، پیت بە پیت" : "پیت بە پیت";
+    const lab = t.pack ? packShort(t.pack) + "، پیت بە پیت" : t.asl ? "ASL، پیت بە پیت" : "پیت بە پیت";
     showAvatar(t.word, lab);
-    const LM = t.asl ? LET_EN : LET_KU;
-    const real = has3D && AV === Avatar3D && L.every(x => LM.has(t.asl ? x[0].toLowerCase() : norm(x[0])));
+    const LM = t.pack ? packLetters(t.pack) : t.asl ? LET_EN : LET_KU;
+    const lk = x => (t.asl || t.pack) ? x.toLowerCase() : norm(x);
+    const real = has3D && AV === Avatar3D && L.every(x => LM.has(lk(x[0])));
     if (real) {
       (async () => {
         for (let i = 0; i < L.length; i++) {
           if (id !== runId) return;
           $("#slsrc").textContent = lab + ": " + L[i][0];
-          const c = await getClip(LM.get(t.asl ? L[i][0].toLowerCase() : norm(L[i][0])));
+          const c = await getClip(LM.get(lk(L[i][0])));
           if (id !== runId) return;
           if (c) { const ok = await AV.playMocap(c, rate * 1.25, 0.28, 0.72); if (!ok) return; }
         }
@@ -2689,6 +3065,7 @@ function step(id) {
       })();
       return;
     }
+    if (t.pack) { wordOnly(t, id); return; }
     AV.spell(L.map(x => x[1]), rate, i => { $("#slsrc").textContent = lab + ": " + L[i][0]; }).then(next);
   }
 }
@@ -2777,6 +3154,21 @@ async function go() {
   if (!text) { showCard("…", "سەرەتا ڕستەیەک بنووسە یان بڵێ"); setTrans(); return; }
   const my = ++goId, en = isEnglish(text);
   setTrans();
+  const pk = signLang.startsWith("pack:") ? PACKS.get(signLang.slice(5)) : null;
+  if (pk) {
+    const toks = tokenizePack(pk, text);
+    if (en || toks.every(t => t.mocap)) { play(toks); return; }
+    AV.rest(); runId++; queue = []; renderChips();
+    showCard("…", "خەریکی وەرگێڕانە");
+    const r = await askClaude(
+      "Translate this Central Kurdish (Sorani) text into English for a signing avatar that uses " + packName(pk) + ".\n" +
+      "Prefer these available signs when the meaning matches, written exactly: " + pk.words.slice(0, 500).map(w => w.w).join(", ") + ".\n" +
+      'Reply with JSON only: {"english": "natural English translation", "words": ["hello", "friend"]}\n\nKurdish text:\n' + text);
+    if (my !== goId) return;
+    if (r && Array.isArray(r.words)) { setTrans("ئینگلیزی", String(r.english || ""), true); play(tokenizePack(pk, r.words.map(String).join(" "))); }
+    else { setTrans("تێبینی", "وەرگێڕانی Claude بەردەست نییە، تەنها وشە ناسراوەکان وەرگێڕدران."); play(toks); }
+    return;
+  }
   if (signLang === "kusl" && !en) { play(tokenize(text)); return; }
   if (signLang === "kusl" && en && tokenize(text).some(t => t.mocap)) { play(tokenize(text)); return; }
   if (signLang === "asl" && en) { play(tokenizeAsl(text)); return; }
@@ -2815,9 +3207,9 @@ async function go() {
 }
 function setLang(l) {
   signLang = l;
-  $("#langBadge").textContent = l === "asl" ? "ASL" : "KuSL";
+  $("#langBadge").textContent = l.startsWith("pack:") ? packShort(l.slice(5)) : l === "asl" ? "ASL" : "KuSL";
   for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === l));
-  input.placeholder = l === "asl" ? "بە کوردی یان ئینگلیزی بنووسە... (Type in English or Kurdish)" : "ڕستەیەک بنووسە... (English works too)";
+  input.placeholder = (l === "asl" || l.startsWith("pack:")) ? "بە کوردی یان ئینگلیزی بنووسە... (Type in English or Kurdish)" : "ڕستەیەک بنووسە... (English works too)";
   try { renderLex(); } catch (e) {}
 }
 for (const b of document.querySelectorAll("[data-lang]")) {
@@ -2825,7 +3217,8 @@ for (const b of document.querySelectorAll("[data-lang]")) {
 }
 $("#go").addEventListener("click", () => { input.blur(); go(); });
 $("#langBadge").addEventListener("click", () => {
-  const l = signLang === "asl" ? "kusl" : "asl";
+  const order = ["kusl", "asl", ...[...PACKS.keys()].map(k => "pack:" + k)];
+  const l = order[(order.indexOf(signLang) + 1) % order.length];
   setLang(l); setSetting("lang", l);
   if (input.value.trim()) go();
 });
@@ -3094,8 +3487,8 @@ function statLine() {
   const real = new Set(MOCAP.values()).size;
   $("#statline").textContent = real + " ئاماژەی ڕاستەقینە، " + LEX.size + " ئاماژەی فەرهەنگ، " + ASL.list.length + " ئاماژەی ASL، " + local.size + " ڤیدیۆ و وێنەی خۆت";
 }
-$("#setBtn").addEventListener("click", () => { lastFocus = document.activeElement; statLine(); setSheet.hidden = false; setSheet.querySelector(".sheet-head .icon").focus(); });
-const closeSet = () => { setSheet.hidden = true; if (lastFocus) lastFocus.focus(); };
+$("#setBtn").addEventListener("click", () => { location.hash = "set"; });
+const closeSet = () => { if (location.hash === "#set") location.hash = "home"; else setSheet.hidden = true; };
 setSheet.addEventListener("click", e => { if (e.target.closest("[data-close]")) closeSet(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && !setSheet.hidden) closeSet(); });
 function twoTap(btn, label, fn) {
@@ -3113,6 +3506,15 @@ twoTap($("#resetSet"), "گەڕاندنەوە", () => { S = { ...DEF }; saveSetti
 input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); input.blur(); go(); } });
 
 let listening = false, base = "";
+$("#t-talk").addEventListener("click", e => {
+  e.preventDefault();
+  const was = location.hash === "#talk";
+  if (!was) location.hash = "talk";
+  setTimeout(() => {
+    if (!mic.hidden) { if (was || !listening) mic.click(); }
+    else input.focus();
+  }, was ? 0 : 280);
+});
 mic.addEventListener("click", () => {
   if (!dict) return;
   if (listening) { dict.stop().catch(() => {}); return; }
@@ -3567,6 +3969,7 @@ function wireDict(d) {
       const was = listening;
       listening = state === "listening";
       mic.classList.toggle("on", listening);
+      $("#t-talk").classList.toggle("on", listening);
       mic.setAttribute("aria-label", listening ? "ڕاگرتن" : "دەست بکە بە قسەکردن");
       if (was && !listening && input.value.trim()) go();
     });

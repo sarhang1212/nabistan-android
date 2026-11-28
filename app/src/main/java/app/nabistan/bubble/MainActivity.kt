@@ -127,6 +127,25 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun bubbleRunning(): Boolean = BubbleService.running
+
+        /** Saves a sign-language pack (JSON text) to the phone's Downloads folder, so it can be sent to others. */
+        @JavascriptInterface
+        fun saveFile(name: String, text: String): Boolean {
+            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60).ifEmpty { "nabistan.json" }
+            return try {
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safe)
+                    put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/json")
+                }
+                val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
+                contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                runOnUiThread { android.widget.Toast.makeText(this@MainActivity, "لە Downloads پاشەکەوت کرا: $safe", android.widget.Toast.LENGTH_LONG).show() }
+                true
+            } catch (e: Exception) {
+                runOnUiThread { android.widget.Toast.makeText(this@MainActivity, "پاشەکەوت نەکرا", android.widget.Toast.LENGTH_SHORT).show() }
+                false
+            }
+        }
     }
 
     override fun onDestroy() {
