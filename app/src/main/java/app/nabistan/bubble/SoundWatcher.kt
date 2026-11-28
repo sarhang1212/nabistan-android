@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioRecord
-import android.media.audiofx.AcousticEchoCanceler
 import org.tensorflow.lite.support.audio.TensorAudio
 import org.tensorflow.lite.task.audio.classifier.AudioClassifier
 
@@ -23,63 +22,63 @@ class SoundWatcher(
     // order = priority: the first kind heard in a check is the one shown
     private val kinds = listOf(
         // weapons and bangs
-        Kind("machinegun", setOf("Machine gun"), 0.25f),
-        Kind("gun", setOf("Gunshot, gunfire", "Cap gun"), 0.25f),
-        Kind("explosion", setOf("Explosion", "Artillery fire", "Boom"), 0.25f),
-        Kind("fireworks", setOf("Fireworks", "Firecracker"), 0.28f),
+        Kind("machinegun", setOf("Machine gun"), 0.19f),
+        Kind("gun", setOf("Gunshot, gunfire", "Cap gun"), 0.19f),
+        Kind("explosion", setOf("Explosion", "Artillery fire", "Boom"), 0.19f),
+        Kind("fireworks", setOf("Fireworks", "Firecracker"), 0.21f),
         // emergencies
-        Kind("ambulance", setOf("Ambulance (siren)"), 0.22f),
-        Kind("police", setOf("Police car (siren)"), 0.22f),
-        Kind("fire", setOf("Fire engine, fire truck (siren)"), 0.22f),
-        Kind("siren", setOf("Siren", "Civil defense siren", "Emergency vehicle"), 0.25f),
-        Kind("alarm", setOf("Smoke detector, smoke alarm", "Fire alarm", "Alarm", "Alarm clock", "Buzzer"), 0.3f),
-        Kind("shatter", setOf("Shatter", "Glass", "Smash, crash", "Breaking"), 0.3f),
-        Kind("scream", setOf("Screaming", "Yell", "Children shouting", "Shout"), 0.35f),
-        Kind("baby", setOf("Baby cry, infant cry"), 0.3f),
+        Kind("ambulance", setOf("Ambulance (siren)"), 0.17f),
+        Kind("police", setOf("Police car (siren)"), 0.17f),
+        Kind("fire", setOf("Fire engine, fire truck (siren)"), 0.17f),
+        Kind("siren", setOf("Siren", "Civil defense siren", "Emergency vehicle"), 0.19f),
+        Kind("alarm", setOf("Smoke detector, smoke alarm", "Fire alarm", "Alarm", "Alarm clock", "Buzzer"), 0.22f),
+        Kind("shatter", setOf("Shatter", "Glass", "Smash, crash", "Breaking"), 0.22f),
+        Kind("scream", setOf("Screaming", "Yell", "Children shouting", "Shout"), 0.26f),
+        Kind("baby", setOf("Baby cry, infant cry"), 0.22f),
         // home and street
-        Kind("door", setOf("Doorbell", "Ding-dong"), 0.3f),
+        Kind("door", setOf("Doorbell", "Ding-dong"), 0.22f),
         // household: doors, keys, kitchen and machines
-        Kind("knock", setOf("Knock", "Tap"), 0.3f),
-        Kind("doorclose", setOf("Door", "Slam", "Sliding door", "Creak", "Squeak"), 0.3f),
-        Kind("cupboard", setOf("Cupboard open or close", "Drawer open or close"), 0.3f),
-        Kind("keys", setOf("Keys jangling"), 0.3f),
-        Kind("microwave", setOf("Microwave oven"), 0.35f),
-        Kind("kettle", setOf("Boiling", "Steam whistle", "Whistle", "Steam"), 0.35f),
-        Kind("blender", setOf("Blender"), 0.35f),
-        Kind("vacuum", setOf("Vacuum cleaner"), 0.35f),
-        Kind("hairdryer", setOf("Hair dryer"), 0.35f),
-        Kind("tap", setOf("Water tap, faucet", "Sink (filling or washing)", "Bathtub (filling or washing)", "Pour"), 0.35f),
-        Kind("toilet", setOf("Toilet flush"), 0.35f),
-        Kind("kitchen", setOf("Dishes, pots, and pans", "Cutlery, silverware", "Chopping (food)", "Frying (food)", "Chop"), 0.35f),
-        Kind("sewing", setOf("Sewing machine"), 0.35f),
-        Kind("shaver", setOf("Electric shaver, electric razor", "Electric toothbrush"), 0.35f),
-        Kind("fan", setOf("Mechanical fan", "Air conditioning"), 0.4f),
-        Kind("steps", setOf("Walk, footsteps"), 0.4f),
-        Kind("clock", setOf("Clock", "Tick", "Tick-tock"), 0.45f),
-        Kind("phone", setOf("Telephone bell ringing", "Ringtone", "Telephone"), 0.3f),
-        Kind("horn", setOf("Vehicle horn, car horn, honking", "Air horn, truck horn", "Car alarm", "Toot", "Bicycle bell", "Honk"), 0.25f),
-        Kind("motorcycle", setOf("Motorcycle"), 0.35f),
-        Kind("plane", setOf("Aircraft", "Helicopter", "Jet engine", "Fixed-wing aircraft, airplane", "Aircraft engine"), 0.35f),
-        Kind("train", setOf("Train", "Train horn", "Train whistle", "Rail transport", "Railroad car, train wagon"), 0.35f),
+        Kind("knock", setOf("Knock", "Tap"), 0.22f),
+        Kind("doorclose", setOf("Door", "Slam", "Sliding door", "Creak", "Squeak"), 0.22f),
+        Kind("cupboard", setOf("Cupboard open or close", "Drawer open or close"), 0.22f),
+        Kind("keys", setOf("Keys jangling"), 0.22f),
+        Kind("microwave", setOf("Microwave oven"), 0.26f),
+        Kind("kettle", setOf("Boiling", "Steam whistle", "Whistle", "Steam"), 0.26f),
+        Kind("blender", setOf("Blender"), 0.26f),
+        Kind("vacuum", setOf("Vacuum cleaner"), 0.26f),
+        Kind("hairdryer", setOf("Hair dryer"), 0.26f),
+        Kind("tap", setOf("Water tap, faucet", "Sink (filling or washing)", "Bathtub (filling or washing)", "Pour"), 0.26f),
+        Kind("toilet", setOf("Toilet flush"), 0.26f),
+        Kind("kitchen", setOf("Dishes, pots, and pans", "Cutlery, silverware", "Chopping (food)", "Frying (food)", "Chop"), 0.26f),
+        Kind("sewing", setOf("Sewing machine"), 0.26f),
+        Kind("shaver", setOf("Electric shaver, electric razor", "Electric toothbrush"), 0.26f),
+        Kind("fan", setOf("Mechanical fan", "Air conditioning"), 0.30f),
+        Kind("steps", setOf("Walk, footsteps"), 0.30f),
+        Kind("clock", setOf("Clock", "Tick", "Tick-tock"), 0.34f),
+        Kind("phone", setOf("Telephone bell ringing", "Ringtone", "Telephone"), 0.22f),
+        Kind("horn", setOf("Vehicle horn, car horn, honking", "Air horn, truck horn", "Car alarm", "Toot", "Bicycle bell", "Honk"), 0.19f),
+        Kind("motorcycle", setOf("Motorcycle"), 0.26f),
+        Kind("plane", setOf("Aircraft", "Helicopter", "Jet engine", "Fixed-wing aircraft, airplane", "Aircraft engine"), 0.26f),
+        Kind("train", setOf("Train", "Train horn", "Train whistle", "Rail transport", "Railroad car, train wagon"), 0.26f),
         // animals
-        Kind("dog", setOf("Dog", "Bark", "Bow-wow", "Yip", "Howl", "Growling", "Whimper (dog)"), 0.3f),
-        Kind("cat", setOf("Cat", "Meow", "Purr", "Caterwaul"), 0.3f),
-        Kind("rooster", setOf("Chicken, rooster", "Crowing, cock-a-doodle-doo", "Cluck", "Fowl", "Duck", "Quack", "Goose"), 0.3f),
-        Kind("farm", setOf("Livestock, farm animals, working animals", "Cattle, bovinae", "Moo", "Sheep", "Goat", "Bleat", "Horse", "Neigh, whinny"), 0.3f),
-        Kind("bird", setOf("Bird", "Bird vocalization, bird call, bird song", "Chirp, tweet", "Pigeon, dove", "Coo", "Crow", "Caw", "Owl", "Hoot", "Squawk"), 0.3f),
-        Kind("insect", setOf("Insect", "Cricket", "Mosquito", "Bee, wasp, etc.", "Buzz", "Fly, housefly"), 0.35f),
-        Kind("frog", setOf("Frog", "Croak"), 0.35f),
+        Kind("dog", setOf("Dog", "Bark", "Bow-wow", "Yip", "Howl", "Growling", "Whimper (dog)"), 0.22f),
+        Kind("cat", setOf("Cat", "Meow", "Purr", "Caterwaul"), 0.22f),
+        Kind("rooster", setOf("Chicken, rooster", "Crowing, cock-a-doodle-doo", "Cluck", "Fowl", "Duck", "Quack", "Goose"), 0.22f),
+        Kind("farm", setOf("Livestock, farm animals, working animals", "Cattle, bovinae", "Moo", "Sheep", "Goat", "Bleat", "Horse", "Neigh, whinny"), 0.22f),
+        Kind("bird", setOf("Bird", "Bird vocalization, bird call, bird song", "Chirp, tweet", "Pigeon, dove", "Coo", "Crow", "Caw", "Owl", "Hoot", "Squawk"), 0.22f),
+        Kind("insect", setOf("Insect", "Cricket", "Mosquito", "Bee, wasp, etc.", "Buzz", "Fly, housefly"), 0.26f),
+        Kind("frog", setOf("Frog", "Croak"), 0.26f),
         // nature
-        Kind("thunder", setOf("Thunder", "Thunderstorm"), 0.3f),
-        Kind("rain", setOf("Rain", "Raindrop", "Rain on surface"), 0.35f),
-        Kind("wind", setOf("Wind", "Rustling leaves"), 0.4f),
-        Kind("sea", setOf("Ocean", "Waves, surf"), 0.35f),
-        Kind("water", setOf("Stream", "Waterfall", "Water"), 0.4f),
-        Kind("flame", setOf("Fire", "Crackle"), 0.4f),
-        Kind("typing", setOf("Typing", "Computer keyboard", "Typewriter"), 0.3f),
-        Kind("crowd", setOf("Crowd", "Chatter", "Hubbub, speech noise, speech babble", "Children playing", "Cheering"), 0.3f),
-        Kind("speech", setOf("Speech", "Conversation", "Narration, monologue", "Male speech, man speaking", "Female speech, woman speaking", "Child speech, kid speaking"), 0.5f),
-        Kind("music", setOf("Music", "Singing", "Musical instrument", "Song"), 0.45f)
+        Kind("thunder", setOf("Thunder", "Thunderstorm"), 0.22f),
+        Kind("rain", setOf("Rain", "Raindrop", "Rain on surface"), 0.26f),
+        Kind("wind", setOf("Wind", "Rustling leaves"), 0.30f),
+        Kind("sea", setOf("Ocean", "Waves, surf"), 0.26f),
+        Kind("water", setOf("Stream", "Waterfall", "Water"), 0.30f),
+        Kind("flame", setOf("Fire", "Crackle"), 0.30f),
+        Kind("typing", setOf("Typing", "Computer keyboard", "Typewriter"), 0.22f),
+        Kind("crowd", setOf("Crowd", "Chatter", "Hubbub, speech noise, speech babble", "Children playing", "Cheering"), 0.22f),
+        Kind("speech", setOf("Speech", "Conversation", "Narration, monologue", "Male speech, man speaking", "Female speech, woman speaking", "Child speech, kid speaking"), 0.38f),
+        Kind("music", setOf("Music", "Singing", "Musical instrument", "Song"), 0.34f)
     )
     private val byLabel = HashMap<String, Kind>().also { m -> for (k in kinds) for (l in k.labels) m.putIfAbsent(l, k) }
 
@@ -140,16 +139,16 @@ class SoundWatcher(
     /** [ownMic]: open the microphone ourselves; otherwise samples arrive through [feed]. */
     fun start(ownMic: Boolean): Boolean {
         try {
-            val opts = AudioClassifier.AudioClassifierOptions.builder().setMaxResults(10).setScoreThreshold(0.1f).build()
+            // many results: with speech or music playing, the important sound is often not in the top ten
+            val opts = AudioClassifier.AudioClassifierOptions.builder().setMaxResults(40).setScoreThreshold(0.04f).build()
             val c = AudioClassifier.createFromFileAndOptions(ctx, "web/mp/yamnet.tflite", opts)
             classifier = c
             tensor = c.createInputTensorAudio()
             if (ownMic) {
-                val r = c.createAudioRecord()
-                // let the phone remove its own speaker sound from the microphone where it can
-                try { if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(r.audioSessionId)?.enabled = true } catch (_: Throwable) {}
-                r.startRecording()
-                record = r
+                // the raw microphone: no voice filters, which would remove exactly the sounds we look for
+                record = openMic() ?: throw IllegalStateException("mic")
+                record!!.startRecording()
+                micThread = Thread({ micLoop() }, "nabistan-sounds-mic").also { it.start() }
             }
         } catch (e: Throwable) {
             stop()
@@ -160,10 +159,51 @@ class SoundWatcher(
         return true
     }
 
+    private var micThread: Thread? = null
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun openMic(): AudioRecord? {
+        val min = AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT)
+        val am2 = ctx.getSystemService(AudioManager::class.java)
+        val raw = am2?.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED) == "true"
+        for (src in listOfNotNull(if (raw) android.media.MediaRecorder.AudioSource.UNPROCESSED else null, android.media.MediaRecorder.AudioSource.MIC)) {
+            try {
+                val r = AudioRecord(src, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, maxOf(min * 4, 32000))
+                if (r.state == AudioRecord.STATE_INITIALIZED) return r
+                r.release()
+            } catch (_: Throwable) {}
+        }
+        return null
+    }
+
+    private fun micLoop() {
+        val buf = ShortArray(1600)
+        while (running) {
+            val r = record ?: return
+            val n = try { r.read(buf, 0, buf.size) } catch (_: Throwable) { -1 }
+            if (n < 0) return
+            if (n > 0) load(buf, n)
+        }
+    }
+
     /** Microphone samples (16 kHz) when the speech listener already owns the microphone. */
     fun feed(samples: ShortArray, n: Int) {
         if (!running || record != null) return
-        synchronized(lock) { try { tensor?.load(samples, 0, n) } catch (_: Throwable) {} }
+        load(samples, n)
+    }
+
+    /* far-away sounds are quiet on a phone mic: bring the level up (at most 6×) so the model can hear them */
+    private var gain = 1.0
+    private val boosted = ShortArray(4096)
+    private fun load(samples: ShortArray, n0: Int) {
+        val n = minOf(n0, boosted.size)
+        var sum = 0.0
+        for (i in 0 until n) { val v = samples[i].toDouble(); sum += v * v }
+        val rms = if (n > 0) Math.sqrt(sum / n) else 0.0
+        val want = if (rms < 30) 1.0 else (1800.0 / rms).coerceIn(1.0, 6.0)
+        gain += (want - gain) * 0.25
+        for (i in 0 until n) boosted[i] = (samples[i] * gain).toInt().coerceIn(-32768, 32767).toShort()
+        synchronized(lock) { try { tensor?.load(boosted, 0, n) } catch (_: Throwable) {} }
     }
 
     private fun loop() {
@@ -177,7 +217,6 @@ class SoundWatcher(
             val now0 = System.currentTimeMillis()
             try {
                 synchronized(lock) {
-                    record?.let { t.load(it) }
                     val res = c.classify(t)
                     if (res.isNotEmpty()) for (cat in res[0].categories) {
                         if (cat.label in talkLabels) talk = maxOf(talk, cat.score)
@@ -240,8 +279,8 @@ class SoundWatcher(
                 if (s == null) { streak[k.id] = 0; continue }
                 val n = (streak[k.id] ?: 0) + 1
                 streak[k.id] = n
-                // heard twice in a row (or very clearly once), and not shown in the last 8 seconds
-                if ((n >= 2 || s > 0.6f) && now - (lastShown[k.id] ?: 0L) > 8000) {
+                // heard twice in a row (or clearly once), and not shown in the last 8 seconds
+                if ((n >= 2 || s > maxOf(0.4f, k.min * 1.6f)) && now - (lastShown[k.id] ?: 0L) > 8000) {
                     lastShown[k.id] = now
                     onSound(k.id)
                     break
@@ -297,6 +336,7 @@ class SoundWatcher(
     fun stop() {
         running = false
         try { thread?.interrupt() } catch (_: Throwable) {}
+        try { micThread?.interrupt() } catch (_: Throwable) {}
         try { record?.stop() } catch (_: Throwable) {}
         try { record?.release() } catch (_: Throwable) {}
         record = null
