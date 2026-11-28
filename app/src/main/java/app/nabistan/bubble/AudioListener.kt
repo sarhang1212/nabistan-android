@@ -83,5 +83,7 @@ class AudioListener(
                 }
             }
         }
+        // stopped in the middle of speaking: still send what was said
+        if (inSpeech && speechMs >= 300) onSegment(seg.toByteArray())
     }
 }

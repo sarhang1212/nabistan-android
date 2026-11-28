@@ -339,6 +339,11 @@ class BubbleService : Service() {
     inner class Bridge {
         @JavascriptInterface
         fun ready() { main.post { onWebReady() } }
+
+        @JavascriptInterface
+        fun askAsync(id: String, prompt: String): Boolean = AskBridge.ask(this@BubbleService, prompt) { r ->
+            js("window.__nabAsk&&window.__nabAsk(${JSONObject.quote(id)},${if (r == null) "null" else JSONObject.quote(r)})")
+        }
     }
 
     private fun applySpeed() {
@@ -402,7 +407,8 @@ class BubbleService : Service() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             status("مۆڵەتی مایکرۆفۆن نەدراوە"); return
         }
-        apiLang = Prefs.language(this)
+        // with translation on, any language is recognised and the AI turns it into Kurdish
+        apiLang = if (Prefs.translate(this)) "auto" else Prefs.language(this)
         if (source == "apps" && data != null) {
             try {
                 val mpm = getSystemService(MediaProjectionManager::class.java)
@@ -531,7 +537,7 @@ class BubbleService : Service() {
         if (!Prefs.aiFix(this) || key.isBlank()) return t
         val before = synchronized(recent) { recent.toList() }
         val fixed = try {
-            AiFixer(key, lang).fix(t, before)
+            AiFixer(key, lang, Prefs.translate(this)).fix(t, before)
         } catch (e: AiFixer.AiException) {
             if (!aiWarned && (e.code == 401 || e.code == 403)) { aiWarned = true; main.post { status("کلیلی زیرەکی دەستکرد هەڵەیە") } }
             t

@@ -95,8 +95,68 @@ class MainActivity : Activity() {
         }
     }
 
+    /* ---- live Kurdish speech for the app itself: the phone records, ElevenLabs turns it into text ----
+       (the browser's own speech recognition is not available inside an Android WebView, and has no Sorani) */
+    private var sttListener: AudioListener? = null
+    private val sttPool = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val sttRecent = ArrayDeque<String>()
+    private val reqMic = 7
+    private var sttLangWanted = "ckb"
+
+    private fun sttJs(type: String, text: String = "") {
+        runOnUiThread { web.evaluateJavascript("window.__nabStt&&window.__nabStt(${org.json.JSONObject.quote(type)},${org.json.JSONObject.quote(text)})", null) }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun sttBegin(lang: String): String {
+        val key = Prefs.key(this)
+        if (key.isBlank()) return "nokey"
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            sttLangWanted = lang
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), reqMic)
+            return "perm"
+        }
+        sttListener?.stop(); sttListener = null
+        val min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT)
+        val rec = try {
+            android.media.AudioRecord(android.media.MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, min * 4)
+        } catch (e: Exception) { return "nomic" }
+        if (rec.state != android.media.AudioRecord.STATE_INITIALIZED) { rec.release(); return "nomic" }
+        try { if (android.media.audiofx.NoiseSuppressor.isAvailable()) android.media.audiofx.NoiseSuppressor.create(rec.audioSessionId)?.enabled = true } catch (_: Exception) {}
+        sttListener = AudioListener(rec, null, false) { pcm ->
+            sttJs("busy")
+            sttPool.execute {
+                try {
+                    val (text, _) = SttClient(key, lang).transcribe(pcm, false)
+                    var line = text.trim()
+                    val ai = Prefs.aiKey(this)
+                    if (line.isNotEmpty() && Prefs.aiFix(this) && ai.isNotBlank()) {
+                        line = try { AiFixer(ai, lang, Prefs.translate(this)).fix(line, sttRecent.toList()) } catch (_: Exception) { line }
+                    }
+                    if (line.isNotBlank()) {
+                        sttRecent.addLast(line); while (sttRecent.size > 5) sttRecent.removeFirst()
+                        sttJs("final", line)
+                    } else sttJs("idlebusy")
+                } catch (e: SttException) {
+                    sttJs("error", if (e.code == 401 || e.code == 403) "کلیلی ElevenLabs هەڵەیە" else if (e.code == 402 || e.code == 429) "سنووری ElevenLabs تەواو بوو" else "هەڵەی خزمەتگوزاری")
+                } catch (e: Exception) {
+                    sttJs("error", "ئینتەرنێت نییە")
+                }
+            }
+        }.also { it.start() }
+        sttJs("listening")
+        return "ok"
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == reqMic) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                val r = sttBegin(sttLangWanted)
+                if (r != "ok") sttJs("error", "مایکرۆفۆن کار ناکات")
+            } else sttJs("error", "ڕێگە بە مایکرۆفۆن نەدرا")
+            return
+        }
         if (requestCode != reqPerm) return
         val req = pendingPermission ?: return
         pendingPermission = null
@@ -128,6 +188,29 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun bubbleRunning(): Boolean = BubbleService.running
 
+        /** Starts live speech recognition for the app (Kurdish by default). Returns ok, perm, nokey or nomic. */
+        @JavascriptInterface
+        fun sttStart(lang: String): String {
+            val l = if (lang == "ckb" || lang == "en" || lang == "auto") lang else "ckb"
+            return try { sttBegin(l) } catch (e: Exception) { "nomic" }
+        }
+
+        /** The page asks Claude (translation into Kurdish, sign glosses); the answer arrives in window.__nabAsk(id, text). */
+        @JavascriptInterface
+        fun askAsync(id: String, prompt: String): Boolean = AskBridge.ask(this@MainActivity, prompt) { r ->
+            web.evaluateJavascript("window.__nabAsk&&window.__nabAsk(${org.json.JSONObject.quote(id)},${if (r == null) "null" else org.json.JSONObject.quote(r)})", null)
+        }
+
+        /** The settings page's "translate any language" switch, shared with the bubble. */
+        @JavascriptInterface
+        fun setTranslate(on: Boolean) { Prefs.setTranslate(this@MainActivity, on) }
+
+        @JavascriptInterface
+        fun sttStop() {
+            sttListener?.stop(); sttListener = null
+            sttJs("idle")
+        }
+
         /** Saves a sign-language pack (JSON text) to the phone's Downloads folder, so it can be sent to others. */
         @JavascriptInterface
         fun saveFile(name: String, text: String): Boolean {
@@ -148,7 +231,14 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        if (sttListener != null) { sttListener?.stop(); sttListener = null; sttJs("idle") }
+    }
+
     override fun onDestroy() {
+        sttListener?.stop(); sttListener = null
+        sttPool.shutdownNow()
         web.destroy()
         super.onDestroy()
     }

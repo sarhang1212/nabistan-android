@@ -44,6 +44,9 @@ object Prefs {
     /** how fast the avatar signs in the bubble: 1, 1.6, 2.3 or 3 */
     fun signSpeed(c: Context): String = p(c).getString("signSpeed", "1.6") ?: "1.6"
     fun setSignSpeed(c: Context, v: String) = p(c).edit().putString("signSpeed", v).apply()
+    /** any spoken or written language is turned into Kurdish (and then into signs) by the AI */
+    fun translate(c: Context): Boolean = p(c).getBoolean("translate", true)
+    fun setTranslate(c: Context, v: Boolean) = p(c).edit().putBoolean("translate", v).apply()
     fun language(c: Context): String = p(c).getString("language", "ckb") ?: "ckb"
     fun setLanguage(c: Context, v: String) = p(c).edit().putString("language", v).apply()
 }
