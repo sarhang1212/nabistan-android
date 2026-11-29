@@ -181,27 +181,26 @@ class BubbleService : Service() {
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
         // small buttons: listen around, see-through, hide, close
-        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding((4 * dp).toInt(), (4 * dp).toInt(), (4 * dp).toInt(), 0) }
-        fun btn(label: String): TextView = TextView(this).apply {
-            text = label
-            setTextColor(Color.WHITE)
-            textSize = 13f
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#66000000")) }
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding((5 * dp).toInt(), (5 * dp).toInt(), (4 * dp).toInt(), (5 * dp).toInt()) }
+        fun btn(kind: String, desc: String): ImageView = ImageView(this).apply {
+            setImageDrawable(IconDrawable(kind))
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            background = glassDisc(false)
+            contentDescription = desc
             layoutParams = LinearLayout.LayoutParams((26 * dp).toInt(), (26 * dp).toInt()).apply { marginEnd = (4 * dp).toInt() }
         }
-        val glassB = btn("◐")
+        val glassB = btn("glass", "ڕوونی")
         val aroundBtn = ImageView(this).apply {
             setImageResource(resources.getIdentifier("ic_snd_focus", "drawable", packageName))
             setPadding((5 * dp).toInt(), (5 * dp).toInt(), (5 * dp).toInt(), (5 * dp).toInt())
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#66000000")) }
+            background = glassDisc(false)
             layoutParams = LinearLayout.LayoutParams((26 * dp).toInt(), (26 * dp).toInt()).apply { marginEnd = (4 * dp).toInt() }
             contentDescription = "گوێگرتن لە چواردەور"
             setOnClickListener { autoOn = false; setAround(!around) }
         }
         aroundB = aroundBtn
-        val hide = btn("–")
-        val close = btn("✕")
+        val hide = btn("minimize", "بچووککردنەوە")
+        val close = btn("close", "داخستن")
         bar.addView(aroundBtn); bar.addView(glassB); bar.addView(hide); bar.addView(close)
         ctrls.clear(); ctrls.addAll(listOf(aroundBtn, glassB, hide, close)); glassV = glassB
         // long press on the see-through button: next background colour
@@ -221,15 +220,13 @@ class BubbleService : Service() {
             applyGlass()
         }
         // corner grip: drag it to make the bubble bigger or smaller
-        val grip = TextView(this).apply {
-            text = "⤡"
-            setTextColor(Color.WHITE)
-            textSize = 14f
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#66000000")) }
+        val grip = ImageView(this).apply {
+            setImageDrawable(IconDrawable("resize"))
+            background = glassDisc(false)
+            contentDescription = "گەورە و بچووککردن"
             setOnTouchListener(resizer())
         }
-        c.addView(grip, FrameLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt(), Gravity.BOTTOM or Gravity.RIGHT).apply { setMargins(0, 0, (4 * dp).toInt(), (4 * dp).toInt()) })
+        c.addView(grip, FrameLayout.LayoutParams((26 * dp).toInt(), (26 * dp).toInt(), Gravity.BOTTOM or Gravity.RIGHT).apply { setMargins(0, 0, (5 * dp).toInt(), (5 * dp).toInt()) })
         gripV = grip
         c.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.LEFT))
 
@@ -284,7 +281,7 @@ class BubbleService : Service() {
                 MotionEvent.ACTION_MOVE -> {
                     val dx = e.rawX - tx; val dy = e.rawY - ty
                     if (abs(dx) > slop || abs(dy) > slop) moved = true
-                    if (moved) { lp.x = sx + dx.toInt(); lp.y = sy + dy.toInt(); root?.let { wm.updateViewLayout(it, lp) }; placeAlert() }
+                    if (moved) { val m = resources.displayMetrics; lp.x = (sx + dx.toInt()).coerceIn(0, maxOf(0, m.widthPixels - lp.width)); lp.y = (sy + dy.toInt()).coerceIn(0, maxOf(0, m.heightPixels - lp.height)); root?.let { wm.updateViewLayout(it, lp) }; placeAlert() }
                 }
                 MotionEvent.ACTION_UP -> if (!moved) onTap?.invoke()
             }
@@ -322,15 +319,22 @@ class BubbleService : Service() {
                 }
                 MotionEvent.ACTION_MOVE -> if (pinch && e.pointerCount >= 2) {
                     setBubbleW(w0 * dist(e) / d0)
-                    lp.x = (cx - lp.width / 2f).toInt(); lp.y = (cy - lp.height / 2f).toInt()
+                    val m = resources.displayMetrics
+                    lp.x = (cx - lp.width / 2f).toInt().coerceIn(0, maxOf(0, m.widthPixels - lp.width))
+                    lp.y = (cy - lp.height / 2f).toInt().coerceIn(0, maxOf(0, m.heightPixels - lp.height))
                     root?.let { wm.updateViewLayout(it, lp) }
                     placeAlert()
                 } else if (!pinch) {
                     val dx = e.rawX - tx; val dy = e.rawY - ty
                     if (abs(dx) > slop || abs(dy) > slop) moved = true
-                    if (moved) { lp.x = sx + dx.toInt(); lp.y = sy + dy.toInt(); root?.let { wm.updateViewLayout(it, lp) }; placeAlert() }
+                    if (moved) {
+                        val m = resources.displayMetrics
+                        lp.x = (sx + dx.toInt()).coerceIn(0, maxOf(0, m.widthPixels - lp.width))
+                        lp.y = (sy + dy.toInt()).coerceIn(0, maxOf(0, m.heightPixels - lp.height))
+                        root?.let { wm.updateViewLayout(it, lp) }; placeAlert()
+                    }
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { if (pinch) Prefs.setBubbleW(this, bubW); pinch = false }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { if (pinch) Prefs.setBubbleW(this, bubW); pinch = false; main.postDelayed({ placeAlert() }, 60) }
             }
             true
         }
@@ -373,9 +377,38 @@ class BubbleService : Service() {
             js("window.NabistanBubble&&NabistanBubble.setColor&&NabistanBubble.setColor(${JSONObject.quote(Prefs.bubbleColor(this))})")
         }
         try { icon?.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(Prefs.bubbleColor(this@BubbleService))) } } catch (_: Exception) {}
+        aroundB?.background = glassDisc(around)
+        voicesView?.background = voicesBg()
     }
     /** called by the settings screen after the colour, see-through level or size changed */
     fun restyle() { main.post { applyGlass(); setBubbleW(Prefs.bubbleW(this)) } }
+
+    /** the bubble colour, and a lighter / darker shade of it */
+    private fun bubbleRgb(): Int = try { Color.parseColor(Prefs.bubbleColor(this)) } catch (_: Exception) { Color.parseColor("#14706F") }
+    private fun shade(c: Int, f: Float, a: Int = 255): Int {
+        val m = { v: Int -> if (f >= 1f) (v + (255 - v) * (f - 1f)).toInt().coerceIn(0, 255) else (v * f).toInt().coerceIn(0, 255) }
+        return Color.argb(a, m(Color.red(c)), m(Color.green(c)), m(Color.blue(c)))
+    }
+    /** the small "people talking" sign takes the bubble's colour */
+    private fun voicesBg(): GradientDrawable {
+        val dp = resources.displayMetrics.density
+        val b = bubbleRgb()
+        return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            if (around) intArrayOf(shade(b, 1.5f, 240), shade(b, 1.15f, 240)) else intArrayOf(shade(b, 1.0f, 230), shade(b, 0.7f, 230))).apply {
+            cornerRadius = 12 * dp
+            setStroke(maxOf(1, (0.8f * dp).toInt()), Color.argb(if (around) 220 else 110, 255, 255, 255))
+        }
+    }
+    /** a round glassy button: dark see-through fill, a thin light rim; "on" fills it with the bubble colour */
+    private fun glassDisc(on: Boolean): GradientDrawable {
+        val dp = resources.displayMetrics.density
+        return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            if (on) intArrayOf(shade(bubbleRgb(), 1.45f, 245), shade(bubbleRgb(), 1.1f, 245))
+            else intArrayOf(Color.argb(120, 30, 34, 38), Color.argb(150, 8, 10, 12))).apply {
+            shape = GradientDrawable.OVAL
+            setStroke(maxOf(1, (0.8f * dp).toInt()), Color.argb(if (on) 200 else 90, 255, 255, 255))
+        }
+    }
 
     /* the small buttons and the grip get smaller with the bubble; the least needed one hides when it is tiny */
     private val ctrls = mutableListOf<View>()
@@ -389,13 +422,13 @@ class BubbleService : Service() {
             l.width = (s * dp).toInt(); l.height = (s * dp).toInt(); l.marginEnd = ((if (s < 22f) 2 else 4) * dp).toInt()
             v.layoutParams = l
             if (v is TextView) v.textSize = 13f * s / 26f
-            if (v is ImageView) { val pd = (s * 0.19f * dp).toInt(); v.setPadding(pd, pd, pd, pd) }
+            if (v is ImageView) { val pd = (s * (if (v === aroundB) 0.2f else 0.24f) * dp).toInt(); v.setPadding(pd, pd, pd, pd) }
         }
         glassV?.visibility = if (bubW < 135f) View.GONE else View.VISIBLE
         gripV?.let { g ->
             val l = g.layoutParams as FrameLayout.LayoutParams
-            l.width = ((s + 4) * dp).toInt(); l.height = ((s + 4) * dp).toInt(); g.layoutParams = l
-            (g as TextView).textSize = 14f * (s + 4) / 30f
+            l.width = (s * dp).toInt(); l.height = (s * dp).toInt(); g.layoutParams = l
+            val pd = (s * 0.24f * dp).toInt(); g.setPadding(pd, pd, pd, pd)
         }
     }
 
@@ -417,6 +450,24 @@ class BubbleService : Service() {
         applySpeed() // a speed changed in the settings takes effect at once
         val who = if (avatar == null) "null" else JSONObject.quote(avatar)
         js("window.NabistanBubble&&NabistanBubble.say(${JSONObject.quote(text)},$who)")
+    }
+
+    /** Problems with the speech-to-text account are not written in the bubble: one quiet notification instead. */
+    private var issueAt = 0L
+    private fun issue(kind: String) {
+        val now = System.currentTimeMillis()
+        if (now - issueAt < 10 * 60_000) return
+        issueAt = now
+        try {
+            val nm = getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(NotificationChannel("issues", "ئاگادارییەکانی نابیستان", NotificationManager.IMPORTANCE_DEFAULT))
+            val open = PendingIntent.getActivity(this, 3, Intent(this, SetupActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            val text = if (kind == "KEY") "کلیلی گۆڕینی دەنگ بۆ نووسین کار ناکات. لە ڕێکخستنەکان بیپشکنە."
+                       else "کاتی گۆڕینی دەنگ بۆ نووسین بۆ ئەم مانگە تەواو بووە. ئاگادارکەرەوەی دەنگەکان هەر کار دەکەن."
+            nm.notify(9, Notification.Builder(this, "issues").setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle("نابیستان").setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentIntent(open).setAutoCancel(true).build())
+        } catch (_: Exception) {}
     }
 
     private fun status(msg: String) {
@@ -448,7 +499,7 @@ class BubbleService : Service() {
             return
         }
         apiKey = Prefs.key(this)
-        if (apiKey.isBlank()) { status("کلیلی ElevenLabs دانەنراوە"); return }
+        if (apiKey.isBlank()) { issue("KEY"); return }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             status("مۆڵەتی مایکرۆفۆن نەدراوە"); return
         }
@@ -546,7 +597,7 @@ class BubbleService : Service() {
             val rt = RealtimeStt(apiKey, if (Prefs.translate(this)) "auto" else Prefs.language(this),
                 onText = { t -> fastText(t) },
                 onPartial = { p -> if (p.isNotBlank()) main.post { js("window.NabistanBubble&&NabistanBubble.hearing&&NabistanBubble.hearing(true)") } },
-                onError = { e -> main.post { status(RealtimeStt.errorText(e)) } })
+                onError = { e -> main.post { val t = RealtimeStt.errorText(e); if (t == "KEY" || t == "QUOTA") issue(t) else status(t) } })
             rt.start(); realtime = rt
             val prev = hook
             hook = { s, n -> prev?.invoke(s, n); rt.feed(s, n) }
@@ -573,7 +624,8 @@ class BubbleService : Service() {
     /** Switches the avatar between the phone's videos/apps and the people around, focused on the nearest person. */
     private fun setAround(on: Boolean) {
         around = on
-        aroundB?.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(if (on) "#1FBF93" else "#66000000")) }
+        aroundB?.background = glassDisc(on)
+        voicesView?.background = voicesBg()
         alertView?.let { main.removeCallbacks(hideAlert); hideAlert.run() }
         if (voicesN > 0) { val n = voicesN; voicesN = -1; showVoices(n) }
         if (source == "test") { quietVideo(on); status(if (on) "گوێ لە کەسی نزیکت دەگرێت..." else "تاقیکردنەوە: بەبێ دەنگ"); return }
@@ -642,12 +694,13 @@ class BubbleService : Service() {
                     for (l in lines) polish(l.text, lang)?.let { out.add(it to l.avatar) }
                 }
             } catch (e: SttException) {
-                val msg = when (e.code) {
-                    401, 403 -> "کلیلی ElevenLabs هەڵەیە"
-                    402, 429 -> "سنووری بەکارهێنانی ElevenLabs تەواو بوو"
-                    else -> "هەڵەی خزمەتگوزاری (${e.code})"
+                main.post {
+                    when (e.code) {
+                        401, 403 -> issue("KEY")
+                        402, 429 -> issue("QUOTA")
+                        else -> status("هەڵەی خزمەتگوزاری (${e.code})")
+                    }
                 }
-                main.post { status(msg) }
             } catch (e: Exception) {
                 main.post { status("ئینتەرنێت نییە") }
             } finally {
@@ -750,11 +803,7 @@ class BubbleService : Service() {
             try { wm.addView(v, vlp) } catch (_: Exception) { voicesView = null; voicesLp = null; return }
             v.animate().alpha(1f).setDuration(200).start()
         }
-        v.background = GradientDrawable().apply {
-            cornerRadius = 12 * dp
-            setColor(Color.parseColor(if (around) "#E61FBF93" else "#D90B5E6B"))
-            setStroke((1 * dp).toInt(), Color.parseColor("#66FFFFFF"))
-        }
+        v.background = voicesBg()
         v.removeAllViews()
         fun img(name: String, size: Float, a: Float) = ImageView(this).apply {
             setImageResource(resources.getIdentifier(name, "drawable", packageName))
@@ -769,15 +818,28 @@ class BubbleService : Service() {
     }
 
     /** Keeps the small sign at the bubble's side (left, or right when there is no room), near the top. */
+    /** Where the bubble really is, in window coordinates (the system may have pushed it back inside the screen). */
+    private fun bubbleRect(): IntArray {
+        val m = resources.displayMetrics
+        val r = root
+        val w = if (r != null && r.width > 0) r.width else lp.width
+        val h = if (r != null && r.height > 0) r.height else lp.height
+        // the system keeps overlay windows inside the screen, so the bubble is where its clamped position says
+        val x = lp.x.coerceIn(0, maxOf(0, m.widthPixels - w))
+        val y = lp.y.coerceIn(0, maxOf(0, m.heightPixels - h))
+        return intArrayOf(x, y, w, h)
+    }
+
     private fun placeVoices() {
         val v = voicesView ?: return
         val vlp = voicesLp ?: return
         val dp = resources.displayMetrics.density
         val w = v.measuredWidth
         val gap = (5 * dp).toInt()
-        val left = lp.x - w - gap
-        vlp.x = if (left >= 2) left else minOf(lp.x + lp.width + gap, resources.displayMetrics.widthPixels - w - 2)
-        vlp.y = lp.y + (10 * dp).toInt()
+        val (bx, by, bw, _) = bubbleRect().let { listOf(it[0], it[1], it[2], it[3]) }
+        val left = bx - w - gap
+        vlp.x = if (left >= 2) left else minOf(bx + bw + gap, resources.displayMetrics.widthPixels - w - 2)
+        vlp.y = by + (10 * dp).toInt()
         if (v.isAttachedToWindow) try { wm.updateViewLayout(v, vlp) } catch (_: Exception) {}
     }
     private val EDGE = Color.parseColor("#66FFFFFF")
@@ -927,7 +989,7 @@ class BubbleService : Service() {
             setPadding(px(3f), px(3f), px(if (tiny) 9f else 11f), px(3f))
             background = GradientDrawable().apply {
                 cornerRadius = h * dp
-                setColor(Color.parseColor("#E6121A1D"))
+                setColor(shade(bubbleRgb(), 0.28f, 235))
                 // a thin ring in the sound's colour
                 setStroke(px(1f), Color.argb(150, Color.red(c1), Color.green(c1), Color.blue(c1)))
             }
@@ -988,10 +1050,19 @@ class BubbleService : Service() {
         val sw = resources.displayMetrics.widthPixels
         val w = v.measuredWidth
         val h = v.measuredHeight
-        val gap = (3 * dp).toInt() // close to the bubble
-        alp.x = (lp.x + lp.width / 2 - w / 2).coerceIn(4, maxOf(4, sw - w - 4))
-        val above = lp.y - h - gap
-        alp.y = if (above > (28 * dp).toInt()) above else lp.y + lp.height + gap
+        val gap = (4 * dp).toInt() // close to the bubble, never on it
+        val (bx, by, bw, bh) = bubbleRect().let { listOf(it[0], it[1], it[2], it[3]) }
+        val sh = resources.displayMetrics.heightPixels
+        val above = by - h - gap
+        val below = by + bh + gap
+        if (above >= (6 * dp).toInt()) { alp.x = (bx + bw / 2 - w / 2).coerceIn(4, maxOf(4, sw - w - 4)); alp.y = above }
+        else if (below + h <= sh - (6 * dp).toInt()) { alp.x = (bx + bw / 2 - w / 2).coerceIn(4, maxOf(4, sw - w - 4)); alp.y = below }
+        else {
+            // no room above or below: beside it
+            val leftX = bx - w - gap
+            alp.x = if (leftX >= 4) leftX else minOf(bx + bw + gap, sw - w - 4)
+            alp.y = by + (bh - h) / 2
+        }
         if (v.isAttachedToWindow) try { wm.updateViewLayout(v, alp) } catch (_: Exception) {}
     }
 

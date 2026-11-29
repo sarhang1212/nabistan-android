@@ -139,7 +139,7 @@ class MainActivity : Activity() {
                     }
                 },
                 onPartial = { p -> if (p.isNotBlank()) sttJs("busy") },
-                onError = { e -> sttJs("error", RealtimeStt.errorText(e)) })
+                onError = { e -> sttJs("error", when (val t = RealtimeStt.errorText(e)) { "KEY" -> "کلیلی دەنگ بۆ نووسین کار ناکات"; "QUOTA" -> "کاتی دەنگ بۆ نووسین تەواو بووە"; else -> t }) })
             rt.start(); sttRealtime = rt
             sttListener = AudioListener(rec, { s, n -> rt.feed(s, n) }, false) { }.also { it.start() }
             sttJs("listening")
@@ -160,7 +160,7 @@ class MainActivity : Activity() {
                         sttJs("final", line)
                     } else sttJs("idlebusy")
                 } catch (e: SttException) {
-                    sttJs("error", if (e.code == 401 || e.code == 403) "کلیلی ElevenLabs هەڵەیە" else if (e.code == 402 || e.code == 429) "سنووری ElevenLabs تەواو بوو" else "هەڵەی خزمەتگوزاری")
+                    sttJs("error", if (e.code == 401 || e.code == 403) "کلیلی دەنگ بۆ نووسین کار ناکات" else if (e.code == 402 || e.code == 429) "کاتی دەنگ بۆ نووسین تەواو بووە" else "هەڵەی خزمەتگوزاری")
                 } catch (e: Exception) {
                     sttJs("error", "ئینتەرنێت نییە")
                 }

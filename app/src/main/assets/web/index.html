@@ -447,7 +447,7 @@ html.bubble #bubdots{background:rgba(var(--bc3),.55)}
 }
 html.bubble .stage .signlabel b{font-size:18px}
 html.bubble .stage .signlabel span{display:none}
-html.bubble .bubcap{display:block;position:absolute;z-index:5;top:6px;inset-inline:6px;padding:5px 9px;border-radius:12px;background:#00000066;color:#fff;font-size:13px;line-height:1.45;max-height:3.1em;overflow:hidden;text-align:center}
+html.bubble .bubcap{display:block;position:absolute;z-index:5;top:6px;inset-inline:6px;padding:5px 9px;border-radius:12px;background:rgba(var(--bc3),.62);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:0 1px 2px rgba(0,0,0,.35);color:#fff;font-size:13px;line-height:1.45;max-height:3.1em;overflow:hidden;text-align:center}
 html.bubble .bubcap[hidden]{display:none}
 html.bubble .card b{font-size:28px}
 html.bubble .card small{display:none}
@@ -2213,7 +2213,7 @@ const Avatar3D = (() => {
       renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
     } catch (e) { renderer = null; return false; }
     if (!renderer.getContext()) { renderer = null; return false; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, /[?&]bubble=1/.test(location.search) ? 3 : 2.5));
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;

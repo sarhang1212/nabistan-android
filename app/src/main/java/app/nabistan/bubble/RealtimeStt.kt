@@ -93,8 +93,8 @@ class RealtimeStt(
 
     companion object {
         fun errorText(type: String) = when (type) {
-            "auth_error" -> "کلیلی ElevenLabs هەڵەیە"
-            "quota_exceeded", "rate_limited" -> "سنووری ElevenLabs تەواو بوو"
+            "auth_error" -> "KEY"
+            "quota_exceeded", "rate_limited" -> "QUOTA"
             else -> "هەڵە لە ناسینەوەی خێرا"
         }
     }
