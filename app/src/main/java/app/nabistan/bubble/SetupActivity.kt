@@ -17,6 +17,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -136,7 +137,75 @@ class SetupActivity : Activity() {
             max = 85
             progress = Prefs.glass(this@SetupActivity) - 15
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(sb: SeekBar, p: Int, fromUser: Boolean) { glassLabel(p + 15); if (fromUser) Prefs.setGlass(this@SetupActivity, p + 15) }
+                override fun onProgressChanged(sb: SeekBar, p: Int, fromUser: Boolean) { glassLabel(p + 15); if (fromUser) { Prefs.setGlass(this@SetupActivity, p + 15); BubbleService.live?.restyle() } }
+                override fun onStartTrackingTouch(sb: SeekBar) {}
+                override fun onStopTrackingTouch(sb: SeekBar) {}
+            })
+        })
+        c4.addView(text("ڕەنگی بڵق", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        c4.addView(text("ڕەنگێک هەڵبژێرە، یان خۆت ڕەنگێک دروست بکە. (پەنجە ڕاگرتن لەسەر دوگمەی ◐ لە بڵقەکەدا ڕەنگ دەگۆڕێت.)", 13f, color = "#5F7374"))
+        val sw = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(6), 0, px(4)) }
+        val swRow = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(sw) }
+        c4.addView(swRow)
+        val dots = mutableListOf<Pair<View, String>>()
+        fun paintDots() {
+            val cur = Prefs.bubbleColor(this)
+            for ((v, h) in dots) v.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL; setColor(Color.parseColor(h))
+                setStroke(px(if (h.equals(cur, true)) 3 else 1), Color.parseColor(if (h.equals(cur, true)) "#FF6F59" else "#33000000"))
+            }
+        }
+        // custom colour: colour wheel position (hue) and lightness
+        val hsv = FloatArray(3).also { Color.colorToHSV(Color.parseColor(Prefs.bubbleColor(this)), it) }
+        val preview = View(this)
+        val hueBar = SeekBar(this).apply { max = 360; progress = hsv[0].toInt() }
+        val litBar = SeekBar(this).apply { max = 100; progress = (hsv[2] * 100).toInt() }
+        fun custom() {
+            val col = Color.HSVToColor(floatArrayOf(hueBar.progress.toFloat(), 0.72f, (litBar.progress / 100f).coerceIn(0.08f, 1f)))
+            val h = String.format("#%06X", 0xFFFFFF and col)
+            Prefs.setBubbleColor(this, h)
+            preview.background = GradientDrawable().apply { cornerRadius = px(10).toFloat(); setColor(col) }
+            paintDots(); BubbleService.live?.restyle()
+        }
+        for (h in Prefs.BUBBLE_COLORS) {
+            val v = View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(px(34), px(34)).apply { marginEnd = px(8) }
+                contentDescription = h
+                setOnClickListener {
+                    Prefs.setBubbleColor(this@SetupActivity, h)
+                    val t = FloatArray(3); Color.colorToHSV(Color.parseColor(h), t)
+                    hueBar.progress = t[0].toInt(); litBar.progress = (t[2] * 100).toInt()
+                    preview.background = GradientDrawable().apply { cornerRadius = px(10).toFloat(); setColor(Color.parseColor(h)) }
+                    paintDots(); BubbleService.live?.restyle()
+                }
+            }
+            dots.add(v to h); sw.addView(v)
+        }
+        paintDots()
+        c4.addView(text("ڕەنگی خۆت", 13f, bold = true).apply { setPadding(0, px(6), 0, 0) })
+        preview.background = GradientDrawable().apply { cornerRadius = px(10).toFloat(); setColor(Color.parseColor(Prefs.bubbleColor(this@SetupActivity))) }
+        c4.addView(preview, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(22)).apply { topMargin = px(4) })
+        val listener = object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar, p: Int, fromUser: Boolean) { if (fromUser) custom() }
+            override fun onStartTrackingTouch(sb: SeekBar) {}
+            override fun onStopTrackingTouch(sb: SeekBar) {}
+        }
+        hueBar.setOnSeekBarChangeListener(listener); litBar.setOnSeekBarChangeListener(listener)
+        hueBar.progressDrawable = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(0xFFFF0000.toInt(), 0xFFFFFF00.toInt(), 0xFF00FF00.toInt(), 0xFF00FFFF.toInt(), 0xFF0000FF.toInt(), 0xFFFF00FF.toInt(), 0xFFFF0000.toInt())).apply { cornerRadius = px(6).toFloat(); setSize(1, px(10)) }
+        c4.addView(text("ڕەنگ", 12f, color = "#5F7374")); c4.addView(hueBar)
+        c4.addView(text("تاریک ← ← ڕووناک", 12f, color = "#5F7374")); c4.addView(litBar)
+        c4.addView(text("قەبارەی بڵق", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        val sizeVal = text("", 13f, color = "#5F7374")
+        fun sizeLabel(w: Float) { sizeVal.text = if (w <= 110f) "زۆر بچووک" else if (w <= 150f) "بچووک" else if (w <= 220f) "مامناوەند" else "گەورە" }
+        sizeLabel(Prefs.bubbleW(this)); c4.addView(sizeVal)
+        c4.addView(SeekBar(this).apply {
+            max = 224; progress = (Prefs.bubbleW(this@SetupActivity) - 96f).toInt().coerceIn(0, 224)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: SeekBar, p: Int, fromUser: Boolean) {
+                    sizeLabel(96f + p)
+                    if (fromUser) { Prefs.setBubbleW(this@SetupActivity, 96f + p); BubbleService.live?.restyle() }
+                }
                 override fun onStartTrackingTouch(sb: SeekBar) {}
                 override fun onStopTrackingTouch(sb: SeekBar) {}
             })

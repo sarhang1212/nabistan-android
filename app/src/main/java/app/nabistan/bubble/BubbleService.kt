@@ -59,6 +59,8 @@ class BubbleService : Service() {
         const val ACTION_STOP = "app.nabistan.bubble.STOP"
         private const val CHANNEL = "bubble"
         @Volatile var running = false
+        /** the running bubble, so the settings screen can restyle it live */
+        @Volatile var live: BubbleService? = null
     }
 
     private lateinit var wm: WindowManager
@@ -201,6 +203,14 @@ class BubbleService : Service() {
         val hide = btn("–")
         val close = btn("✕")
         bar.addView(aroundBtn); bar.addView(glassB); bar.addView(hide); bar.addView(close)
+        ctrls.clear(); ctrls.addAll(listOf(aroundBtn, glassB, hide, close)); glassV = glassB
+        // long press on the see-through button: next background colour
+        glassB.setOnLongClickListener {
+            val cols = Prefs.BUBBLE_COLORS
+            val i = cols.indexOfFirst { it.equals(Prefs.bubbleColor(this), true) }
+            Prefs.setBubbleColor(this, cols[(i + 1) % cols.size])
+            applyGlass(); true
+        }
         glassB.setOnClickListener {
             // solid → see-through steps
             val steps = intArrayOf(100, 75, 50, 30)
@@ -220,6 +230,7 @@ class BubbleService : Service() {
             setOnTouchListener(resizer())
         }
         c.addView(grip, FrameLayout.LayoutParams((30 * dp).toInt(), (30 * dp).toInt(), Gravity.BOTTOM or Gravity.RIGHT).apply { setMargins(0, 0, (4 * dp).toInt(), (4 * dp).toInt()) })
+        gripV = grip
         c.addView(bar, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.LEFT))
 
         val ic = ImageView(this).apply {
@@ -248,6 +259,9 @@ class BubbleService : Service() {
         close.setOnClickListener { stopSelf() }
 
         root = r; card = c; icon = ic; web = w
+        sizeCtrls()
+        try { ic.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(Prefs.bubbleColor(this@BubbleService))) } } catch (_: Exception) {}
+        live = this
         wm.addView(r, lp)
     }
 
@@ -278,13 +292,15 @@ class BubbleService : Service() {
         }
     }
 
-    private val MIN_W = 165f   // room for the buttons and the corner grip
+    private val MIN_W = 96f   // the buttons and grip shrink with the bubble
     private fun maxW(): Float { val m = resources.displayMetrics; return (m.widthPixels / m.density - 16f).coerceAtLeast(MIN_W) }
 
     /** Sets the bubble size (dp width), keeping its top-left corner where it is. */
     private fun setBubbleW(wdp: Float) {
         val dp = resources.displayMetrics.density
         bubW = wdp.coerceIn(MIN_W, maxW())
+        sizeCtrls()
+        if (card?.visibility == View.GONE) return
         lp.width = (bubW * dp).toInt(); lp.height = (bubW * 4 / 3 * dp).toInt()
         root?.let { wm.updateViewLayout(it, lp) }
         placeAlert()
@@ -352,7 +368,35 @@ class BubbleService : Service() {
     }
 
     private fun applyGlass() {
-        if (webReady) js("window.NabistanBubble&&NabistanBubble.setGlass&&NabistanBubble.setGlass(${Prefs.glass(this)})")
+        if (webReady) {
+            js("window.NabistanBubble&&NabistanBubble.setGlass&&NabistanBubble.setGlass(${Prefs.glass(this)})")
+            js("window.NabistanBubble&&NabistanBubble.setColor&&NabistanBubble.setColor(${JSONObject.quote(Prefs.bubbleColor(this))})")
+        }
+        try { icon?.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(Prefs.bubbleColor(this@BubbleService))) } } catch (_: Exception) {}
+    }
+    /** called by the settings screen after the colour, see-through level or size changed */
+    fun restyle() { main.post { applyGlass(); setBubbleW(Prefs.bubbleW(this)) } }
+
+    /* the small buttons and the grip get smaller with the bubble; the least needed one hides when it is tiny */
+    private val ctrls = mutableListOf<View>()
+    private var gripV: View? = null
+    private var glassV: View? = null
+    private fun sizeCtrls() {
+        val dp = resources.displayMetrics.density
+        val s = (bubW / 6.5f).coerceIn(18f, 26f)
+        for (v in ctrls) {
+            val l = v.layoutParams as LinearLayout.LayoutParams
+            l.width = (s * dp).toInt(); l.height = (s * dp).toInt(); l.marginEnd = ((if (s < 22f) 2 else 4) * dp).toInt()
+            v.layoutParams = l
+            if (v is TextView) v.textSize = 13f * s / 26f
+            if (v is ImageView) { val pd = (s * 0.19f * dp).toInt(); v.setPadding(pd, pd, pd, pd) }
+        }
+        glassV?.visibility = if (bubW < 135f) View.GONE else View.VISIBLE
+        gripV?.let { g ->
+            val l = g.layoutParams as FrameLayout.LayoutParams
+            l.width = ((s + 4) * dp).toInt(); l.height = ((s + 4) * dp).toInt(); g.layoutParams = l
+            (g as TextView).textSize = 14f * (s + 4) / 30f
+        }
     }
 
     private fun onWebReady() {
@@ -1130,6 +1174,7 @@ class BubbleService : Service() {
     }
 
     override fun onDestroy() {
+        if (live === this) live = null
         running = false
         stopAudio()
         stt.shutdownNow()
