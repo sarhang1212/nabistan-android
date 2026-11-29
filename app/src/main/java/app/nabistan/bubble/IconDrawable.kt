@@ -65,6 +65,19 @@ class IconDrawable(private val kind: String, private val color: Int = 0xFFFFFFFF
                 path.moveTo(x(7f), y(11.5f)); path.lineTo(x(7f), y(17f)); path.lineTo(x(12.5f), y(17f))
                 c.drawPath(path, p)
             }
+            "menu" -> {
+                c.drawLine(x(6f), y(8f), x(18f), y(8f), p)
+                c.drawLine(x(6f), y(12f), x(18f), y(12f), p)
+                c.drawLine(x(6f), y(16f), x(18f), y(16f), p)
+            }
+            "plus" -> { c.drawLine(x(12f), y(6.5f), x(12f), y(17.5f), p); c.drawLine(x(6.5f), y(12f), x(17.5f), y(12f), p) }
+            "minus" -> c.drawLine(x(6.5f), y(12f), x(17.5f), y(12f), p)
+            "palette" -> {
+                c.drawCircle(cx, cy, 8f * u, p)
+                p.style = Paint.Style.FILL
+                c.drawCircle(x(9f), y(10f), 1.4f * u, p); c.drawCircle(x(12.5f), y(8f), 1.4f * u, p); c.drawCircle(x(15.5f), y(10.5f), 1.4f * u, p)
+                p.style = Paint.Style.STROKE
+            }
             "phone" -> {
                 // a phone with a play sign: sound coming from inside the phone (videos, apps)
                 val r = RectF(x(7f), y(3f), x(17f), y(21f))

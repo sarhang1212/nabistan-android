@@ -44,8 +44,8 @@ class SetupActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(px(18), px(22), px(18), px(30))
         }
-        col.addView(text("نابیستان", 28f, bold = true, color = "#0D5559"))
-        col.addView(text("بڵقی ئاماژە: قسەی ناو ڤیدیۆ و ئەپەکان، ئەڤاتارەکە بە زمانی ئاماژە لە بڵقێکی سەر شاشەکە پیشانی دەدات.", 15f, color = "#5F7374").apply { setPadding(0, px(4), 0, px(14)) })
+        col.addView(text("نابیستان", 28f, bold = true, color = "#4B3BD6"))
+        col.addView(text("بڵقی ئاماژە: قسەی ناو ڤیدیۆ و ئەپەکان، ئەڤاتارەکە بە زمانی ئاماژە لە بڵقێکی سەر شاشەکە پیشانی دەدات.", 15f, color = "#6A6885").apply { setPadding(0, px(4), 0, px(14)) })
 
         // 1. overlay
         val c1 = card(col, "١. دەرکەوتن لە سەرووی ئەپەکان", "بۆ ئەوەی بڵقەکە لەسەر هەموو ئەپەکان دەربکەوێت.")
@@ -75,7 +75,7 @@ class SetupActivity : Activity() {
         c3.addView(keyIn)
         c3.addView(button("پاشەکەوتکردن", false) {
             Prefs.setKey(this, keyIn.text.toString().trim()); refresh()
-            Toast.makeText(this, "پاشەکەوت کرا", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Tr.t(this, "پاشەکەوت کرا"), Toast.LENGTH_SHORT).show()
         })
 
         // AI correction (optional)
@@ -89,7 +89,7 @@ class SetupActivity : Activity() {
         cAi.addView(aiIn)
         cAi.addView(button("پاشەکەوتکردن", false) {
             Prefs.setAiKey(this, aiIn.text.toString().trim())
-            Toast.makeText(this, "پاشەکەوت کرا", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Tr.t(this, "پاشەکەوت کرا"), Toast.LENGTH_SHORT).show()
         })
         cAi.addView(radios(listOf("on" to "قسەکان ڕاست بکەرەوە", "off" to "وەک خۆی پیشانی بدە"), if (Prefs.aiFix(this)) "on" else "off") { Prefs.setAiFix(this, it == "on") })
 
@@ -100,13 +100,13 @@ class SetupActivity : Activity() {
         c4.addView(text("ئەڤاتار", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(radios(listOf("f" to "کچ", "m" to "کوڕ"), Prefs.character(this)) { Prefs.setCharacter(this, it) })
         c4.addView(text("ئەڤاتار بە پێی دەنگ", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        c4.addView(text("ئەگەر چەند کەسێک قسە بکەن، هەر دەنگێک ئەڤاتاری خۆی دەبێت.", 13f, color = "#5F7374"))
+        c4.addView(text("ئەگەر چەند کەسێک قسە بکەن، هەر دەنگێک ئەڤاتاری خۆی دەبێت.", 13f, color = "#6A6885"))
         c4.addView(radios(listOf("on" to "بەڵێ، هەر دەنگێک ئەڤاتاری خۆی", "off" to "نەخێر، هەمیشە هەمان ئەڤاتار"), if (Prefs.voices(this)) "on" else "off") { Prefs.setVoices(this, it == "on") })
         c4.addView(text("دەنگەکانی دەوروبەر", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        c4.addView(text("لە ڕێگەی مایکرۆفۆنەوە: سایرێن، تەقە، هۆڕن، سەگ، پشیلە، مۆسیقا...", 13f, color = "#5F7374"))
+        c4.addView(text("لە ڕێگەی مایکرۆفۆنەوە: سایرێن، تەقە، هۆڕن، سەگ، پشیلە، مۆسیقا...", 13f, color = "#6A6885"))
         c4.addView(radios(listOf("on" to "بەڵێ، ئاگادارم بکەرەوە", "off" to "نەخێر"), if (Prefs.sounds(this)) "on" else "off") { Prefs.setSounds(this, it == "on") })
         c4.addView(text("خێرایی ئاماژەکردن", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        c4.addView(text("ئەگەر قسەکان زۆر بن، ئەڤاتارەکە خۆی لەمەش خێراتر دەکات تا دوا نەکەوێت.", 13f, color = "#5F7374"))
+        c4.addView(text("ئەگەر قسەکان زۆر بن، ئەڤاتارەکە خۆی لەمەش خێراتر دەکات تا دوا نەکەوێت.", 13f, color = "#6A6885"))
         c4.addView(radios(listOf("1" to "ئاسایی", "1.6" to "خێرا", "2.3" to "زۆر خێرا", "3" to "خێراترین"), Prefs.signSpeed(this)) { Prefs.setSignSpeed(this, it) })
         c4.addView(text("قەبارەی ئاگادارکردنەوەکان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(radios(listOf("tiny" to "زۆر بچووک", "small" to "بچووک", "normal" to "گەورە"), Prefs.alertSize(this)) { Prefs.setAlertSize(this, it) })
@@ -120,17 +120,17 @@ class SetupActivity : Activity() {
             setOnCheckedChangeListener { _, on -> Prefs.setGroup(this@SetupActivity, g, on) }
         })
         c4.addView(text("قسەکەری دەوروبەر", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        c4.addView(text("نیشانەیەکی بچووک لە تەنیشت بڵقەکە کە چەند کەس قسە دەکەن (تا ٤).", 13f, color = "#5F7374"))
+        c4.addView(text("نیشانەیەکی بچووک لە تەنیشت بڵقەکە کە چەند کەس قسە دەکەن (تا ٤).", 13f, color = "#6A6885"))
         c4.addView(radios(listOf("auto" to "خۆکار: کە کەسێک لە نزیکت قسە بکات، ئەڤاتار گوێی لێ دەگرێت", "ask" to "یەکجار بپرسە + نیشانەی بچووک", "chip" to "تەنها نیشانەی بچووک", "off" to "هیچ"), Prefs.people(this)) { Prefs.setPeople(this, it) })
         c4.addView(text("بڵندگۆی مۆبایل", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        c4.addView(text("ڤیدیۆکان هەر دەکرێنە ئاماژە، بەڵام دەنگیان لە بڵندگۆوە نایەت، بۆیە مایکرۆفۆن تەنها دەنگی دەرەوە دەبیستێت.", 13f, color = "#5F7374"))
+        c4.addView(text("ڤیدیۆکان هەر دەکرێنە ئاماژە، بەڵام دەنگیان لە بڵندگۆوە نایەت، بۆیە مایکرۆفۆن تەنها دەنگی دەرەوە دەبیستێت.", 13f, color = "#6A6885"))
         c4.addView(radios(listOf("on" to "کپی بکە کاتێک بڵقەکە کار دەکات", "off" to "کپی مەکە"), if (Prefs.silentSpeaker(this)) "on" else "off") { Prefs.setSilentSpeaker(this, it == "on") })
         c4.addView(text("ڤیدیۆ لە کاتی گوێگرتن لە چواردەور", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        c4.addView(text("بۆ ئەوەی دەنگی کەسی نزیکت ڕوون بگیرێت.", 13f, color = "#5F7374"))
+        c4.addView(text("بۆ ئەوەی دەنگی کەسی نزیکت ڕوون بگیرێت.", 13f, color = "#6A6885"))
         c4.addView(radios(listOf("duck" to "دەنگی ڤیدیۆکە نزم بکەرەوە", "pause" to "ڤیدیۆکە ڕابگرە", "none" to "دەستی لێ مەدە"), Prefs.videoAround(this)) { Prefs.setVideoAround(this, it) })
         c4.addView(text("ڕوونیی بڵق", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        val glassVal = text("", 13f, color = "#5F7374")
-        fun glassLabel(v: Int) { glassVal.text = if (v >= 100) "تەواو ڕەنگدار" else "%d٪ ڕەنگدار، شاشەکە لە پشتییەوە دیارە".format(v) }
+        val glassVal = text("", 13f, color = "#6A6885")
+        fun glassLabel(v: Int) { glassVal.text = Tr.t(this, if (v >= 100) "تەواو ڕەنگدار" else "%d٪ ڕەنگدار، شاشەکە لە پشتییەوە دیارە").replace("%d", v.toString()) }
         glassLabel(Prefs.glass(this))
         c4.addView(glassVal)
         c4.addView(SeekBar(this).apply {
@@ -143,7 +143,7 @@ class SetupActivity : Activity() {
             })
         })
         c4.addView(text("ڕەنگی بڵق", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        c4.addView(text("ڕەنگێک هەڵبژێرە، یان خۆت ڕەنگێک دروست بکە. (پەنجە ڕاگرتن لەسەر دوگمەی ◐ لە بڵقەکەدا ڕەنگ دەگۆڕێت.)", 13f, color = "#5F7374"))
+        c4.addView(text("ڕەنگێک هەڵبژێرە، یان خۆت ڕەنگێک دروست بکە. (پەنجە ڕاگرتن لەسەر دوگمەی ◐ لە بڵقەکەدا ڕەنگ دەگۆڕێت.)", 13f, color = "#6A6885"))
         val sw = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(6), 0, px(4)) }
         val swRow = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(sw) }
         c4.addView(swRow)
@@ -152,7 +152,7 @@ class SetupActivity : Activity() {
             val cur = Prefs.bubbleColor(this)
             for ((v, h) in dots) v.background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL; setColor(Color.parseColor(h))
-                setStroke(px(if (h.equals(cur, true)) 3 else 1), Color.parseColor(if (h.equals(cur, true)) "#FF6F59" else "#33000000"))
+                setStroke(px(if (h.equals(cur, true)) 3 else 1), Color.parseColor(if (h.equals(cur, true)) "#FF8A5B" else "#33000000"))
             }
         }
         // custom colour: colour wheel position (hue) and lightness
@@ -193,11 +193,11 @@ class SetupActivity : Activity() {
         hueBar.setOnSeekBarChangeListener(listener); litBar.setOnSeekBarChangeListener(listener)
         hueBar.progressDrawable = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
             intArrayOf(0xFFFF0000.toInt(), 0xFFFFFF00.toInt(), 0xFF00FF00.toInt(), 0xFF00FFFF.toInt(), 0xFF0000FF.toInt(), 0xFFFF00FF.toInt(), 0xFFFF0000.toInt())).apply { cornerRadius = px(6).toFloat(); setSize(1, px(10)) }
-        c4.addView(text("ڕەنگ", 12f, color = "#5F7374")); c4.addView(hueBar)
-        c4.addView(text("تاریک ← ← ڕووناک", 12f, color = "#5F7374")); c4.addView(litBar)
+        c4.addView(text("ڕەنگ", 12f, color = "#6A6885")); c4.addView(hueBar)
+        c4.addView(text("تاریک ← ← ڕووناک", 12f, color = "#6A6885")); c4.addView(litBar)
         c4.addView(text("قەبارەی بڵق", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        val sizeVal = text("", 13f, color = "#5F7374")
-        fun sizeLabel(w: Float) { sizeVal.text = if (w <= 110f) "زۆر بچووک" else if (w <= 150f) "بچووک" else if (w <= 220f) "مامناوەند" else "گەورە" }
+        val sizeVal = text("", 13f, color = "#6A6885")
+        fun sizeLabel(w: Float) { sizeVal.text = Tr.t(this, if (w <= 110f) "زۆر بچووک" else if (w <= 150f) "بچووک" else if (w <= 220f) "مامناوەند" else "گەورە") }
         sizeLabel(Prefs.bubbleW(this)); c4.addView(sizeVal)
         c4.addView(SeekBar(this).apply {
             max = 224; progress = (Prefs.bubbleW(this@SetupActivity) - 96f).toInt().coerceIn(0, 224)
@@ -211,7 +211,7 @@ class SetupActivity : Activity() {
             })
         })
         c4.addView(text("خێرایی وەرگێڕان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        c4.addView(text("خێرا: وشەکان لە کاتی قسەکردندا دەنێردرێن و ڕستە یەکسەر دەگەڕێتەوە. ورد: هەر دەنگێک ئەڤاتاری خۆی هەیە، بەڵام خاوترە.", 13f, color = "#5F7374"))
+        c4.addView(text("خێرا: وشەکان لە کاتی قسەکردندا دەنێردرێن و ڕستە یەکسەر دەگەڕێتەوە. ورد: هەر دەنگێک ئەڤاتاری خۆی هەیە، بەڵام خاوترە.", 13f, color = "#6A6885"))
         c4.addView(radios(listOf("fast" to "خێرا (ڕاستەوخۆ)", "careful" to "ورد (ئەڤاتار بە پێی دەنگ)"), if (Prefs.fast(this)) "fast" else "careful") { Prefs.setFast(this, it == "fast") })
         c4.addView(text("زمانی قسەکان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(radios(listOf("ckb" to "کوردی (سۆرانی)", "auto" to "خۆکار (هەر زمانێک)"), Prefs.language(this)) { Prefs.setLanguage(this, it) })
@@ -220,9 +220,10 @@ class SetupActivity : Activity() {
         col.addView(startBtn, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(56)).apply { topMargin = px(18) })
         col.addView(button("تاقیکردنەوەی بڵق (بەبێ دەنگ)", false) { startTest() },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(48)).apply { topMargin = px(8) })
-        col.addView(text("تێبینی: هەندێک ئەپ ڕێگە بە گرتنی دەنگەکەیان نادەن. ئەگەر بڵقەکە هیچ نەبیست، «مایکرۆفۆن» هەڵبژێرە. ElevenLabs بەپێی کاتی دەنگەکە پارە وەردەگرێت.", 13f, color = "#5F7374").apply { setPadding(0, px(14), 0, 0) })
+        col.addView(text("تێبینی: هەندێک ئەپ ڕێگە بە گرتنی دەنگەکەیان نادەن. ئەگەر بڵقەکە هیچ نەبیست، «مایکرۆفۆن» هەڵبژێرە. ElevenLabs بەپێی کاتی دەنگەکە پارە وەردەگرێت.", 13f, color = "#6A6885").apply { setPadding(0, px(14), 0, 0) })
 
         setContentView(ScrollView(this).apply { addView(col) })
+        Tr.apply(this, window.decorView)
     }
 
     override fun onResume() { super.onResume(); refresh() }
@@ -239,6 +240,7 @@ class SetupActivity : Activity() {
         keyState.text = if (key) "✓ کلیل دانراوە" else "✗ کلیل دانەنراوە"
         keyState.setTextColor(Color.parseColor(if (key) ok else no))
         startBtn.text = if (BubbleService.running) "ڕاگرتنی بڵق" else "دەستپێکردنی بڵق"
+        Tr.apply(this, window.decorView)
     }
 
     private fun startBubble() {
@@ -290,9 +292,9 @@ class SetupActivity : Activity() {
 
     /* ---------- small UI helpers ---------- */
     private fun px(v: Int) = (v * dp).toInt()
-    private fun toast(m: String) = Toast.makeText(this, m, Toast.LENGTH_LONG).show()
+    private fun toast(m: String) = Toast.makeText(this, Tr.t(this, m), Toast.LENGTH_LONG).show()
 
-    private fun text(s: String, size: Float, bold: Boolean = false, color: String = "#0F2628") = TextView(this).apply {
+    private fun text(s: String, size: Float, bold: Boolean = false, color: String = "#17153A") = TextView(this).apply {
         text = s; textSize = size; setTextColor(Color.parseColor(color))
         if (bold) setTypeface(typeface, Typeface.BOLD)
         textDirection = View.TEXT_DIRECTION_RTL
@@ -303,20 +305,20 @@ class SetupActivity : Activity() {
         val c = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(16), px(14), px(16), px(14))
-            background = GradientDrawable().apply { cornerRadius = 18 * dp; setColor(Color.WHITE); setStroke(px(1), Color.parseColor("#DBE6E4")) }
+            background = GradientDrawable().apply { cornerRadius = 18 * dp; setColor(Color.WHITE); setStroke(px(1), Color.parseColor("#E3E0F5")) }
         }
         c.addView(text(title, 17f, bold = true))
-        if (sub != null) c.addView(text(sub, 13.5f, color = "#5F7374").apply { setPadding(0, px(2), 0, px(8)) })
+        if (sub != null) c.addView(text(sub, 13.5f, color = "#6A6885").apply { setPadding(0, px(2), 0, px(8)) })
         parent.addView(c, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(12) })
         return c
     }
 
     private fun button(label: String, primary: Boolean, onClick: () -> Unit) = Button(this).apply {
         text = label; isAllCaps = false; textSize = if (primary) 17f else 15f
-        setTextColor(if (primary) Color.WHITE else Color.parseColor("#0D5559"))
+        setTextColor(if (primary) Color.WHITE else Color.parseColor("#4B3BD6"))
         background = GradientDrawable().apply {
             cornerRadius = 99 * dp
-            setColor(Color.parseColor(if (primary) "#0D5559" else "#EAF2F1"))
+            setColor(Color.parseColor(if (primary) "#4B3BD6" else "#EFEDFF"))
         }
         gravity = Gravity.CENTER
         setOnClickListener { onClick() }

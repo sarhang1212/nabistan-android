@@ -17,9 +17,12 @@ object Prefs {
     /** How solid the bubble's background is, 15..100 (lower = more see-through, like glass). */
     fun glass(c: Context): Int = p(c).getInt("glass", 100)
     fun setGlass(c: Context, v: Int) = p(c).edit().putInt("glass", v.coerceIn(15, 100)).apply()
+    /** The app's language: ckb (Kurdish), en, ar. */
+    fun uiLang(c: Context): String = p(c).getString("uiLang", "ckb") ?: "ckb"
+    fun setUiLang(c: Context, v: String) = p(c).edit().putString("uiLang", v).apply()
     /** Background colour of the bubble (#RRGGBB). */
-    val BUBBLE_COLORS = listOf("#14706F", "#1F4E8C", "#5B3A9E", "#A23A6E", "#B8452E", "#C98A1A", "#2E7D3A", "#2B2F36", "#000000", "#7A8A99")
-    fun bubbleColor(c: Context): String = p(c).getString("bubbleColor", "#14706F") ?: "#14706F"
+    val BUBBLE_COLORS = listOf("#4B3BD6", "#14706F", "#1F4E8C", "#5B3A9E", "#A23A6E", "#B8452E", "#C98A1A", "#2E7D3A", "#2B2F36", "#000000", "#7A8A99")
+    fun bubbleColor(c: Context): String = p(c).getString("bubbleColor", "#4B3BD6") ?: "#4B3BD6"
     fun setBubbleColor(c: Context, v: String) = p(c).edit().putString("bubbleColor", v).apply()
     /** Width of the floating bubble in dp (height follows at 3:4). */
     fun bubbleW(c: Context): Float = p(c).getFloat("bubbleW", 180f)
