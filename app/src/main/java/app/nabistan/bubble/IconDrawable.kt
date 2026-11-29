@@ -65,6 +65,21 @@ class IconDrawable(private val kind: String, private val color: Int = 0xFFFFFFFF
                 path.moveTo(x(7f), y(11.5f)); path.lineTo(x(7f), y(17f)); path.lineTo(x(12.5f), y(17f))
                 c.drawPath(path, p)
             }
+            "phone" -> {
+                // a phone with a play sign: sound coming from inside the phone (videos, apps)
+                val r = RectF(x(7f), y(3f), x(17f), y(21f))
+                c.drawRoundRect(r, 2.4f * u, 2.4f * u, p)
+                c.drawLine(x(10.8f), y(18.2f), x(13.2f), y(18.2f), p)
+                path.moveTo(x(10.6f), y(8.6f)); path.lineTo(x(14.6f), y(11f)); path.lineTo(x(10.6f), y(13.4f)); path.close()
+                p.style = Paint.Style.FILL; c.drawPath(path, p); p.style = Paint.Style.STROKE
+            }
+            "mic" -> {
+                // a microphone: sound from the room around the phone
+                c.drawRoundRect(RectF(x(9.2f), y(3f), x(14.8f), y(14f)), 2.8f * u, 2.8f * u, p)
+                c.drawArc(RectF(x(6f), y(6.5f), x(18f), y(17f)), 20f, 140f, false, p)
+                c.drawLine(x(12f), y(17f), x(12f), y(20.5f), p)
+                c.drawLine(x(9f), y(20.5f), x(15f), y(20.5f), p)
+            }
             "ear" -> {
                 path.moveTo(x(8f), y(9.5f))
                 path.cubicTo(x(8f), y(6.2f), x(10.4f), y(4f), x(13f), y(4f))

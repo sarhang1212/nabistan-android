@@ -161,6 +161,7 @@ class BubbleService : Service() {
             setBackgroundColor(Color.TRANSPARENT)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.textZoom = 100
             settings.mediaPlaybackRequiresUserGesture = false
             settings.allowFileAccess = false
             isVerticalScrollBarEnabled = false
@@ -296,7 +297,7 @@ class BubbleService : Service() {
     private fun setBubbleW(wdp: Float) {
         val dp = resources.displayMetrics.density
         bubW = wdp.coerceIn(MIN_W, maxW())
-        sizeCtrls()
+        sizeCtrls(); sizeSource()
         if (card?.visibility == View.GONE) return
         lp.width = (bubW * dp).toInt(); lp.height = (bubW * 4 / 3 * dp).toInt()
         root?.let { wm.updateViewLayout(it, lp) }
@@ -379,6 +380,7 @@ class BubbleService : Service() {
         try { icon?.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(Prefs.bubbleColor(this@BubbleService))) } } catch (_: Exception) {}
         aroundB?.background = glassDisc(around)
         voicesView?.background = voicesBg()
+        srcView?.background = sourceBg(); sizeSource(); placeSource()
     }
     /** called by the settings screen after the colour, see-through level or size changed */
     fun restyle() { main.post { applyGlass(); setBubbleW(Prefs.bubbleW(this)) } }
@@ -479,7 +481,7 @@ class BubbleService : Service() {
     private fun startAudio(source: String, code: Int, data: Intent?) {
         this.source = source
         if (source == "test") {
-            status("تاقیکردنەوە: بەبێ دەنگ")
+            showSource("phone")
             main.postDelayed({
                 val two = Prefs.voices(this)
                 say("سڵاو چۆنی", if (two) "m" else null)
@@ -608,11 +610,75 @@ class BubbleService : Service() {
         // a deaf user doesn't need the speaker: muting it keeps the microphone clean for outside sounds
         muteSpeaker(projection != null)
         watcher?.phoneSilent = phoneSilent()
-        status(when {
-            around -> "گوێ لە کەسی نزیکت دەگرێت..."
-            fromApps -> "گوێ لە ڤیدیۆکان دەگرێت..."
-            else -> "گوێ لە مایکرۆفۆن دەگرێت..."
-        })
+        // where the sound comes from is a small icon outside the bubble, not words over the avatar
+        if (lastStatus != null) status("")
+        showSource(if (around) "ear" else if (fromApps) "phone" else "mic")
+    }
+
+    /* ---- the small "where is the sound from" sign beside the bubble ---- */
+    private var srcView: ImageView? = null
+    private var srcLp: WindowManager.LayoutParams? = null
+    private var srcKind = ""
+    private fun showSource(kind: String) {
+        val dp = resources.displayMetrics.density
+        srcKind = kind
+        var v = srcView
+        if (v == null) {
+            v = ImageView(this).apply {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                elevation = 6 * dp
+                setOnClickListener { setAround(!around) }
+            }
+            val slp = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                PixelFormat.TRANSLUCENT
+            ).apply { gravity = Gravity.TOP or Gravity.LEFT }
+            srcView = v; srcLp = slp
+            try { wm.addView(v, slp) } catch (_: Exception) { srcView = null; srcLp = null; return }
+            v.alpha = 0f; v.animate().alpha(1f).setDuration(200).start()
+        }
+        v.setImageDrawable(IconDrawable(kind))
+        v.contentDescription = when (kind) { "ear" -> "دەنگی کەسی نزیک"; "phone" -> "دەنگی ناو مۆبایل"; else -> "دەنگی دەرەوە (مایکرۆفۆن)" }
+        v.background = sourceBg()
+        sizeSource()
+        placeSource()
+    }
+    private fun sourceBg(): GradientDrawable {
+        val dp = resources.displayMetrics.density
+        val b = bubbleRgb()
+        val out = srcKind != "phone"
+        return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            if (out) intArrayOf(shade(b, 1.45f, 240), shade(b, 1.05f, 240)) else intArrayOf(shade(b, 0.85f, 235), shade(b, 0.55f, 235))).apply {
+            shape = GradientDrawable.OVAL
+            setStroke(maxOf(1, (0.8f * dp).toInt()), Color.argb(150, 255, 255, 255))
+        }
+    }
+    private fun sizeSource() {
+        val v = srcView ?: return
+        val slp = srcLp ?: return
+        val dp = resources.displayMetrics.density
+        val s = (bubW / 6.5f).coerceIn(20f, 28f)
+        slp.width = (s * dp).toInt(); slp.height = (s * dp).toInt()
+        val pd = (s * 0.22f * dp).toInt(); v.setPadding(pd, pd, pd, pd)
+    }
+    private fun placeSource() {
+        val v = srcView ?: return
+        val slp = srcLp ?: return
+        val dp = resources.displayMetrics.density
+        v.visibility = if (card?.visibility == View.GONE) View.GONE else View.VISIBLE
+        val w = slp.width; val h = slp.height
+        val gap = (5 * dp).toInt()
+        val r = bubbleRect()
+        val left = r[0] - w - gap
+        slp.x = if (left >= 2) left else minOf(r[0] + r[2] + gap, resources.displayMetrics.widthPixels - w - 2)
+        slp.y = r[1] + r[3] - h - (8 * dp).toInt()
+        if (v.isAttachedToWindow) try { wm.updateViewLayout(v, slp) } catch (_: Exception) {}
+    }
+    private fun hideSource() {
+        srcView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        srcView = null; srcLp = null
     }
 
     private fun showQuestionForTest() {
@@ -628,7 +694,7 @@ class BubbleService : Service() {
         voicesView?.background = voicesBg()
         alertView?.let { main.removeCallbacks(hideAlert); hideAlert.run() }
         if (voicesN > 0) { val n = voicesN; voicesN = -1; showVoices(n) }
-        if (source == "test") { quietVideo(on); status(if (on) "گوێ لە کەسی نزیکت دەگرێت..." else "تاقیکردنەوە: بەبێ دەنگ"); return }
+        if (source == "test") { quietVideo(on); showSource(if (on) "ear" else "phone"); return }
         if (apiKey.isNotBlank()) startListening()
     }
 
@@ -1044,6 +1110,7 @@ class BubbleService : Service() {
     /** Keeps the sign just above the bubble, or just below it when there is no room above. */
     private fun placeAlert() {
         placeVoices()
+        placeSource()
         val v = alertView ?: return
         val alp = alertLp ?: return
         val dp = resources.displayMetrics.density
@@ -1254,6 +1321,7 @@ class BubbleService : Service() {
         alertView = null
         voicesView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         voicesView = null
+        hideSource()
         root?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         web?.destroy()
         root = null; web = null
