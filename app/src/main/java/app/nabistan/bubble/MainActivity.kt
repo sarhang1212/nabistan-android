@@ -228,6 +228,9 @@ class MainActivity : Activity() {
         fun setTranslate(on: Boolean) { Prefs.setTranslate(this@MainActivity, on) }
 
         @JavascriptInterface
+        fun openBrowser(url: String) { startActivity(Intent(this@MainActivity, BrowserActivity::class.java).putExtra("url", url)) }
+
+        @JavascriptInterface
         fun setUiLang(l: String) { Prefs.setUiLang(this@MainActivity, l); BubbleService.live?.restyle() }
 
         @JavascriptInterface

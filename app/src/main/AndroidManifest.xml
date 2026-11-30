@@ -36,6 +36,28 @@
             android:exported="false"
             android:label="بڵقی ئاماژە" />
 
+        <activity
+            android:name=".BrowserActivity"
+            android:exported="true"
+            android:label="وێبگەڕی نابیستان"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode">
+            <!-- "Share → Nabistan" from YouTube, TikTok or any app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- "Open with Nabistan" for web links -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".BubbleService"
             android:exported="false"

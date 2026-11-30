@@ -17,6 +17,9 @@ object Prefs {
     /** How solid the bubble's background is, 15..100 (lower = more see-through, like glass). */
     fun glass(c: Context): Int = p(c).getInt("glass", 100)
     fun setGlass(c: Context, v: Int) = p(c).edit().putInt("glass", v.coerceIn(15, 100)).apply()
+    /** Nabistan browser: when the avatar falls behind the video: pause (slow, then pause), slow, off. */
+    fun browserSync(c: Context): String = p(c).getString("browserSync", "pause") ?: "pause"
+    fun setBrowserSync(c: Context, v: String) = p(c).edit().putString("browserSync", v).apply()
     /** The app's language: ckb (Kurdish), en, ar. */
     fun uiLang(c: Context): String = p(c).getString("uiLang", "ckb") ?: "ckb"
     fun setUiLang(c: Context, v: String) = p(c).edit().putString("uiLang", v).apply()
