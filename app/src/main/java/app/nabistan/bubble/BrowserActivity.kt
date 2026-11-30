@@ -198,7 +198,7 @@ class BrowserActivity : Activity() {
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView, p: Int) {
-                    progress.progress = p
+                    this@BrowserActivity.progress.progress = p
                     if (p >= 70) inject()
                 }
                 override fun onShowCustomView(view: View, callback: CustomViewCallback) { enterFull(view, callback) }
