@@ -174,17 +174,22 @@ class BrowserActivity : Activity() {
                     if (request.url.host == "appassets.androidplatform.net") loader.shouldInterceptRequest(request.url) else null
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val u = request.url
-                    val s = u.scheme ?: return false
+                    val s = (u.scheme ?: return false).lowercase()
                     if (s == "http" || s == "https") return false
-                    // other apps' links (phone, mail, intent:...)
-                    try {
-                        val i = if (s == "intent") Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME) else Intent(Intent.ACTION_VIEW, u)
-                        if (s == "intent") {
-                            i.addCategory(Intent.CATEGORY_BROWSABLE); i.component = null; i.selector = null
+                    // TikTok, Facebook, Instagram, YouTube... try to jump into their own apps with special links
+                    // (intent:, snssdk..., fb://, instagram://, vnd.youtube:...). Stay here in the browser instead.
+                    if (s == "intent") {
+                        try {
+                            val i = Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME)
                             val fb = i.getStringExtra("browser_fallback_url")
-                            try { startActivity(i) } catch (e: ActivityNotFoundException) { if (fb != null) view.loadUrl(fb) }
-                        } else startActivity(i)
-                    } catch (_: Exception) {}
+                            if (fb != null && (fb.startsWith("https://") || fb.startsWith("http://"))) view.loadUrl(fb)
+                        } catch (_: Exception) {}
+                        return true
+                    }
+                    // only phone, e-mail, SMS and maps links open another app, and only when you tapped them yourself
+                    if (s in setOf("tel", "mailto", "sms", "smsto", "geo") && request.hasGesture()) {
+                        try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
+                    }
                     return true
                 }
                 override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
