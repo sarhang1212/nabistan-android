@@ -243,6 +243,41 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun openBrowser(url: String) { startActivity(Intent(this@MainActivity, BrowserActivity::class.java).putExtra("url", url)) }
 
+        /** Soft, controller-like haptics: tick (scroll/step), soft (select), confirm (enter), heavy (alert). */
+        @JavascriptInterface
+        fun haptic(kind: String) {
+            try {
+                val vib: android.os.Vibrator? = if (android.os.Build.VERSION.SDK_INT >= 31)
+                    (getSystemService(android.os.VibratorManager::class.java))?.defaultVibrator
+                else @Suppress("DEPRECATION") (getSystemService(VIBRATOR_SERVICE) as? android.os.Vibrator)
+                if (vib == null || !vib.hasVibrator()) return
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    val P = android.os.VibrationEffect.Composition.PRIMITIVE_LOW_TICK
+                    val T = android.os.VibrationEffect.Composition.PRIMITIVE_TICK
+                    val C = android.os.VibrationEffect.Composition.PRIMITIVE_CLICK
+                    val R = android.os.VibrationEffect.Composition.PRIMITIVE_QUICK_RISE
+                    val wanted = when (kind) { "tick" -> intArrayOf(P); "soft" -> intArrayOf(T); "confirm" -> intArrayOf(R, C); else -> intArrayOf(C) }
+                    if (vib.areAllPrimitivesSupported(*wanted)) {
+                        val c = android.os.VibrationEffect.startComposition()
+                        when (kind) {
+                            "tick" -> c.addPrimitive(P, 0.55f)
+                            "soft" -> c.addPrimitive(T, 0.7f)
+                            "confirm" -> { c.addPrimitive(R, 0.45f); c.addPrimitive(C, 0.8f, 40) }
+                            else -> c.addPrimitive(C, 1f)
+                        }
+                        vib.vibrate(c.compose()); return
+                    }
+                }
+                val fx = when (kind) {
+                    "tick" -> android.os.VibrationEffect.createOneShot(8, 50)
+                    "soft" -> android.os.VibrationEffect.createOneShot(14, 90)
+                    "confirm" -> android.os.VibrationEffect.createWaveform(longArrayOf(0, 18, 60, 30), intArrayOf(0, 70, 0, 150), -1)
+                    else -> android.os.VibrationEffect.createOneShot(40, 200)
+                }
+                vib.vibrate(fx)
+            } catch (e: Exception) {}
+        }
+
         @JavascriptInterface
         fun setUiLang(l: String) { Prefs.setUiLang(this@MainActivity, l); BubbleService.live?.restyle() }
 
