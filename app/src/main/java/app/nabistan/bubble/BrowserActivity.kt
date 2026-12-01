@@ -111,9 +111,20 @@ class BrowserActivity : Activity() {
     private val home get() = "https://appassets.androidplatform.net/assets/web/start.html?ui=" + Prefs.uiLang(this)
 
     @SuppressLint("SetJavaScriptEnabled")
+    private fun chromeUa(ua: String): String =
+        ua.replace("; wv", "").replace(Regex("Version/\\d+(\\.\\d+)* "), "")
+
+    /** App-store pages that sites open to push their own app. */
+    private fun isStore(u: Uri): Boolean {
+        val h = (u.host ?: return false).lowercase()
+        val p = u.path ?: ""
+        return (h == "play.google.com" && p.startsWith("/store")) || h == "market.android.com" ||
+            h == "apps.apple.com" || h == "itunes.apple.com"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.parseColor("#3A2BB8")
+        window.statusBarColor = Prefs.shade(Prefs.accent(this), 0.78f)
         injectJs = try { assets.open("web/browser-inject.js").bufferedReader().use { it.readText() }.replace("__TOKEN__", token) } catch (_: Exception) { "" }
         bubW = Prefs.bubbleW(this).coerceIn(110f, 300f)
         adBlock = Prefs.adBlock(this)
@@ -127,7 +138,7 @@ class BrowserActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(px(6f), px(6f), px(6f), px(6f))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.parseColor("#5848E2"), Color.parseColor("#3A2BB8")))
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Prefs.tint(Prefs.accent(this@BrowserActivity), 0.08f), Prefs.shade(Prefs.accent(this@BrowserActivity), 0.78f)))
             layoutDirection = View.LAYOUT_DIRECTION_LTR
         }
         fun barBtn(icon: String, desc: String, onTap: (View) -> Unit) = ImageView(this).apply {
@@ -182,7 +193,7 @@ class BrowserActivity : Activity() {
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             settings.allowFileAccess = false
             // full sites: some refuse a page that says it is an app's web view
-            settings.userAgentString = settings.userAgentString.replace("; wv", "")
+            settings.userAgentString = chromeUa(settings.userAgentString)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             addJavascriptInterface(PageBridge(), "__nabPage")
             webViewClient = object : WebViewClient() {
@@ -196,14 +207,18 @@ class BrowserActivity : Activity() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val u = request.url
                     val s = (u.scheme ?: return false).lowercase()
-                    if (s == "http" || s == "https") return false
+                    if (s == "http" || s == "https") {
+                        // a site sending you to the app store on its own (TikTok, Instagram...): stay on the site
+                        if (isStore(u) && !request.hasGesture()) return true
+                        return false
+                    }
                     // TikTok, Facebook, Instagram, YouTube... try to jump into their own apps with special links
                     // (intent:, snssdk..., fb://, instagram://, vnd.youtube:...). Stay here in the browser instead.
                     if (s == "intent") {
                         try {
                             val i = Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME)
                             val fb = i.getStringExtra("browser_fallback_url")
-                            if (fb != null && (fb.startsWith("https://") || fb.startsWith("http://"))) view.loadUrl(fb)
+                            if (fb != null && (fb.startsWith("https://") || fb.startsWith("http://")) && !isStore(Uri.parse(fb))) view.loadUrl(fb)
                         } catch (_: Exception) {}
                         return true
                     }
@@ -707,7 +722,7 @@ class BrowserActivity : Activity() {
                 3 -> {
                     desktop = !desktop
                     page.settings.userAgentString = if (desktop) "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" else null
-                    if (!desktop) page.settings.userAgentString = page.settings.userAgentString.replace("; wv", "")
+                    if (!desktop) page.settings.userAgentString = chromeUa(page.settings.userAgentString)
                     page.reload()
                 }
                 4 -> page.url?.let { u -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, u), null)) }

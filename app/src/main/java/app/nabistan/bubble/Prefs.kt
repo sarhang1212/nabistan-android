@@ -27,6 +27,17 @@ object Prefs {
     fun uiLang(c: Context): String = p(c).getString("uiLang", "ckb") ?: "ckb"
     fun setUiLang(c: Context, v: String) = p(c).edit().putString("uiLang", v).apply()
     /** Background colour of the bubble (#RRGGBB). */
+    /** The app colour picked in the app (default violet), and shades of it. */
+    fun accent(c: Context): Int = c.getSharedPreferences("nabistan_ui", Context.MODE_PRIVATE).getInt("accent", 0xFF4B3BD6.toInt())
+    fun shade(col: Int, f: Float): Int {
+        val r = ((col shr 16) and 255) * f; val g = ((col shr 8) and 255) * f; val b = (col and 255) * f
+        fun cl(x: Float) = x.coerceIn(0f, 255f).toInt()
+        return (0xFF shl 24) or (cl(r) shl 16) or (cl(g) shl 8) or cl(b)
+    }
+    fun tint(col: Int, f: Float): Int {   // towards white
+        fun m(x: Int) = (x + (255 - x) * f).toInt().coerceIn(0, 255)
+        return (0xFF shl 24) or (m((col shr 16) and 255) shl 16) or (m((col shr 8) and 255) shl 8) or m(col and 255)
+    }
     val BUBBLE_COLORS = listOf("#4B3BD6", "#14706F", "#1F4E8C", "#5B3A9E", "#A23A6E", "#B8452E", "#C98A1A", "#2E7D3A", "#2B2F36", "#000000", "#7A8A99")
     fun bubbleColor(c: Context): String = p(c).getString("bubbleColor", "#4B3BD6") ?: "#4B3BD6"
     fun setBubbleColor(c: Context, v: String) = p(c).edit().putString("bubbleColor", v).apply()

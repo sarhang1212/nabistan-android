@@ -36,6 +36,11 @@ class SetupActivity : Activity() {
     private lateinit var startBtn: Button
     private var dp = 1f
 
+    override fun onPause() {
+        super.onPause()
+        try { android.app.backup.BackupManager(this).dataChanged() } catch (_: Exception) {}
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         dp = resources.displayMetrics.density
@@ -44,7 +49,7 @@ class SetupActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(px(18), px(22), px(18), px(30))
         }
-        col.addView(text("نابیستان", 28f, bold = true, color = "#4B3BD6"))
+        col.addView(text("نابیستان", 28f, bold = true, color = String.format("#%06X", 0xFFFFFF and Prefs.accent(this))))
         col.addView(text("بڵقی ئاماژە: قسەی ناو ڤیدیۆ و ئەپەکان، ئەڤاتارەکە بە زمانی ئاماژە لە بڵقێکی سەر شاشەکە پیشانی دەدات.", 15f, color = "#6A6885").apply { setPadding(0, px(4), 0, px(14)) })
 
         // 1. overlay
@@ -315,10 +320,10 @@ class SetupActivity : Activity() {
 
     private fun button(label: String, primary: Boolean, onClick: () -> Unit) = Button(this).apply {
         text = label; isAllCaps = false; textSize = if (primary) 17f else 15f
-        setTextColor(if (primary) Color.WHITE else Color.parseColor("#4B3BD6"))
+        setTextColor(if (primary) Color.WHITE else Prefs.accent(context))
         background = GradientDrawable().apply {
             cornerRadius = 99 * dp
-            setColor(Color.parseColor(if (primary) "#4B3BD6" else "#EFEDFF"))
+            setColor(if (primary) Prefs.accent(context) else Prefs.tint(Prefs.accent(context), 0.88f))
         }
         gravity = Gravity.CENTER
         setOnClickListener { onClick() }

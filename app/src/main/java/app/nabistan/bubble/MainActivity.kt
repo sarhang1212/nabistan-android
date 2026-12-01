@@ -68,6 +68,8 @@ class MainActivity : Activity() {
             }
         }
         setContentView(web)
+        try { android.app.backup.BackupManager(this).dataChanged() } catch (_: Exception) {}
+        web.postDelayed({ if (!isFinishing) Updater.check(this, true) }, 4000)
         if (savedInstanceState == null) {
             web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
         } else {
@@ -239,6 +241,16 @@ class MainActivity : Activity() {
                 }
             }
         }
+
+        /** The app colour the person picked: the phone's top bar follows it. */
+        @JavascriptInterface
+        fun setAccent(hex: String) {
+            try { val c = android.graphics.Color.parseColor(hex); getSharedPreferences("nabistan_ui", MODE_PRIVATE).edit().putInt("accent", c).apply()
+                runOnUiThread { try { @Suppress("DEPRECATION") run { window.statusBarColor = c } } catch (_: Exception) {} } } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun checkUpdate() { runOnUiThread { Updater.check(this@MainActivity, false) } }
 
         @JavascriptInterface
         fun openBrowser(url: String) { startActivity(Intent(this@MainActivity, BrowserActivity::class.java).putExtra("url", url)) }
