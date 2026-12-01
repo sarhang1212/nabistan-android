@@ -1,0 +1,53 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "app.nabistan.bubble"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "app.nabistan.bubble"
+        minSdk = 29
+        targetSdk = 34
+        versionCode = 47
+        versionName = "6.1"
+    }
+
+    // one fixed key, so each new build installs as an update over the old one
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    androidResources {
+        // keep the avatar's motion files uncompressed-friendly and include every asset
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:!CVS:!thumbs.db:!picasa.ini:!*~"
+        // the sound model is read straight from the app, so it must not be compressed
+        noCompress += listOf("tflite")
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.webkit:webkit:1.11.0")
+    implementation("org.tensorflow:tensorflow-lite-task-audio:0.4.4")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+}
