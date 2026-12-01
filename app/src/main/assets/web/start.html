@@ -7,8 +7,10 @@
 <style>
 :root{--p:#4b3bd6;--p2:#3a2bb8;--ink:#17153a;--muted:#6a6885;--bg:#f6f5fc;--card:#fff;--line:#e3e0f5}
 @media(prefers-color-scheme:dark){:root{--ink:#ecebff;--muted:#a9a6cc;--bg:#0f0d24;--card:#1a1738;--line:#2d2858}}
+@font-face{font-family:"Bahij Roya";src:url("fonts/BahijRoya-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Bahij Roya";src:url("fonts/BahijRoya-Bold.woff2") format("woff2");font-weight:600 900;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+body{margin:0;font-family:"Bahij Roya",system-ui,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
 .hero{background:radial-gradient(120% 120% at 100% 0%,#7c6cff 0%,var(--p) 45%,var(--p2) 100%);color:#fff;padding:34px 20px 70px;text-align:center}
 .hero svg{width:64px;height:64px;filter:drop-shadow(0 8px 18px #0004)}
 .hero h1{margin:12px 0 4px;font-size:24px}

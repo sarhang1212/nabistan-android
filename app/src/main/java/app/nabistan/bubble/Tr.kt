@@ -47,8 +47,24 @@ object Tr {
 
     fun ltr(c: Context) = lang(c) == "en"
 
+    @Volatile private var fontR: android.graphics.Typeface? = null
+    @Volatile private var fontB: android.graphics.Typeface? = null
+    /** The app's font (Bahij Roya) on every text of a view tree. */
+    fun font(c: Context, v: View?) {
+        if (v == null) return
+        try {
+            if (fontR == null) { fontR = android.graphics.Typeface.createFromAsset(c.assets, "web/fonts/BahijRoya-Regular.ttf"); fontB = android.graphics.Typeface.createFromAsset(c.assets, "web/fonts/BahijRoya-Bold.ttf") }
+        } catch (_: Exception) { return }
+        if (v is TextView && !(lang(c) == "en")) {
+            val bold = v.typeface?.isBold == true
+            v.typeface = if (bold) fontB else fontR
+        }
+        if (v is ViewGroup) for (k in 0 until v.childCount) font(c, v.getChildAt(k))
+    }
+
     /** Translates every text, hint and description in a view tree, and sets the reading direction. */
     fun apply(c: Context, v: View?) {
+        font(c, v)
         if (v == null || lang(c) == "ckb") return
         v.layoutDirection = if (ltr(c)) View.LAYOUT_DIRECTION_LTR else View.LAYOUT_DIRECTION_RTL
         v.contentDescription?.let { v.contentDescription = t(c, it.toString()) }

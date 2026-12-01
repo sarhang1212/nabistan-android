@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.view.View
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
@@ -226,6 +227,18 @@ class MainActivity : Activity() {
         /** The settings page's "translate any language" switch, shared with the bubble. */
         @JavascriptInterface
         fun setTranslate(on: Boolean) { Prefs.setTranslate(this@MainActivity, on) }
+
+        @JavascriptInterface
+        fun setImmersive(on: Boolean) {
+            runOnUiThread {
+                if (android.os.Build.VERSION.SDK_INT >= 30) window.insetsController?.let {
+                    if (on) { it.hide(android.view.WindowInsets.Type.systemBars()); it.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE }
+                    else it.show(android.view.WindowInsets.Type.systemBars())
+                } else {
+                    window.decorView.systemUiVisibility = if (on) (View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY) else 0
+                }
+            }
+        }
 
         @JavascriptInterface
         fun openBrowser(url: String) { startActivity(Intent(this@MainActivity, BrowserActivity::class.java).putExtra("url", url)) }

@@ -255,6 +255,7 @@ class BrowserActivity : Activity() {
 
         buildBubble()
         setContentView(root)
+        Tr.font(this, root)
 
         val start = linkFrom(intent) ?: home
         page.loadUrl(start)
@@ -572,6 +573,7 @@ class BrowserActivity : Activity() {
                 setOnClickListener { choose(key) }
             })
         }
+        Tr.font(this, pill)
         pill.post { placePill() }
     }
 
@@ -646,6 +648,7 @@ class BrowserActivity : Activity() {
         box.addView(row("minimize", "شاردنەوە") { hideMenu(); fold(true) })
         box.addView(row("close", "لابردن", Color.parseColor("#FF8A80")) { hideMenu(); setBubble(false) })
         menu = box
+        Tr.font(this, box)
         root.addView(box, FrameLayout.LayoutParams(-2, -2))
         box.post { placeMenu(box) }
     }
