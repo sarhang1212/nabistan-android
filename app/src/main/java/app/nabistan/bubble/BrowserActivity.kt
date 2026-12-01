@@ -92,6 +92,21 @@ class BrowserActivity : Activity() {
     private var syncLevel = 0
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var desktop = false
+    @Volatile private var adBlock = true
+
+    /** ad companies: their requests are never loaded (YouTube, Facebook... themselves are untouched) */
+    private val AD_HOSTS = arrayOf(
+        "doubleclick.net", "googlesyndication.com", "googleadservices.com", "adservice.google.com", "adnxs.com", "taboola.com",
+        "outbrain.com", "criteo.com", "criteo.net", "amazon-adsystem.com", "pubmatic.com", "rubiconproject.com", "openx.net",
+        "adsrvr.org", "moatads.com", "popads.net", "propellerads.com", "adform.net", "smartadserver.com", "teads.tv",
+        "33across.com", "sharethrough.com", "media.net", "casalemedia.com", "bidswitch.net", "mgid.com", "revcontent.com",
+        "zedo.com", "yieldmo.com", "adcolony.com", "applovin.com", "unityads.unity3d.com", "inmobi.com", "popcash.net",
+        "exoclick.com", "juicyads.com", "trafficjunky.net", "adsterra.com", "hilltopads.net", "onclickads.net", "admob.com")
+    private fun isAd(host: String): Boolean {
+        val h = host.lowercase()
+        for (a in AD_HOSTS) if (h == a || h.endsWith(".$a")) return true
+        return false
+    }
 
     private val home get() = "https://appassets.androidplatform.net/assets/web/start.html?ui=" + Prefs.uiLang(this)
 
@@ -101,6 +116,7 @@ class BrowserActivity : Activity() {
         window.statusBarColor = Color.parseColor("#3A2BB8")
         injectJs = try { assets.open("web/browser-inject.js").bufferedReader().use { it.readText() }.replace("__TOKEN__", token) } catch (_: Exception) { "" }
         bubW = Prefs.bubbleW(this).coerceIn(110f, 300f)
+        adBlock = Prefs.adBlock(this)
 
         root = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#0F0D24")) }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -170,8 +186,13 @@ class BrowserActivity : Activity() {
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             addJavascriptInterface(PageBridge(), "__nabPage")
             webViewClient = object : WebViewClient() {
-                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                    if (request.url.host == "appassets.androidplatform.net") loader.shouldInterceptRequest(request.url) else null
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                    val host = request.url.host ?: return null
+                    if (host == "appassets.androidplatform.net") return loader.shouldInterceptRequest(request.url)
+                    // ads: known ad companies get an empty answer
+                    if (adBlock && isAd(host)) return WebResourceResponse("text/plain", "utf-8", java.io.ByteArrayInputStream(ByteArray(0)))
+                    return null
+                }
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val u = request.url
                     val s = (u.scheme ?: return false).lowercase()
@@ -674,6 +695,7 @@ class BrowserActivity : Activity() {
         pm.menu.add(0, 5, 4, Tr.t(this, "کردنەوە لە وێبگەڕێکی تر"))
         val sync = Prefs.browserSync(this)
         pm.menu.add(0, 7, 6, Tr.t(this, "دەرچوون لە هەموو ماڵپەڕەکان"))
+        pm.menu.add(0, 8, 7, Tr.t(this, "بلۆککردنی ڕیکلام") + ": " + Tr.t(this, if (adBlock) "کراوە" else "داخراوە"))
         pm.menu.add(0, 6, 5, Tr.t(this, "کاتێک ئەڤاتار دوا دەکەوێت") + ": " + Tr.t(this, when (sync) { "slow" -> "تەنها خاوکردنەوە"; "off" -> "هیچ مەکە"; else -> "خاوکردنەوە و ڕاگرتن" }))
         pm.setOnMenuItemClickListener { it ->
             when (it.itemId) {
@@ -688,6 +710,7 @@ class BrowserActivity : Activity() {
                 4 -> page.url?.let { u -> startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, u), null)) }
                 5 -> page.url?.let { u -> try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(null)) } catch (_: Exception) {} }
                 6 -> Prefs.setBrowserSync(this, when (sync) { "pause" -> "slow"; "slow" -> "off"; else -> "pause" })
+                8 -> { adBlock = !adBlock; Prefs.setAdBlock(this, adBlock); page.reload() }
                 7 -> android.app.AlertDialog.Builder(this)
                     .setMessage(Tr.t(this, "لە هەموو ماڵپەڕەکان دەردەچیت (فەیسبووک، یوتیوب...). دڵنیای؟"))
                     .setPositiveButton(Tr.t(this, "دەرچوون")) { _, _ ->

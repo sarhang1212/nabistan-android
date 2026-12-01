@@ -135,6 +135,55 @@
     if (level === 0) { ours.rate = false; ours.paused = []; }
   };
 
+
+  /* ---------- 4. "open in the app" prompts and ad boxes ---------- */
+  // Social sites keep pushing their own app (a banner at the bottom, or a window over the page).
+  // Here they are clicked away ("Not now") or hidden, so you stay in the browser.
+  var OPEN_APP = /^(open|get|use|download|switch to|continue (in|with) the|try) (the )?(\w+ )?app\b|open in (the )?app|open (tiktok|instagram|facebook|youtube|reddit|x)\b|افتح التطبيق|استخدم التطبيق|فتح التطبيق|لە ئەپ/i;
+  var NOT_NOW = /^(not now|maybe later|continue (in|on|to|with) (the )?(browser|web|mobile web|website)|stay on (the )?(web|browser|website)|use (the )?(web|browser|website)( version)?|continue on web|go back to web|no,? thanks|ليس الآن|المتابعة في المتصفح|استمر في المتصفح)$/i;
+  var css = document.createElement("style");
+  css.textContent =
+    // known app banners
+    "ytm-mealbar-promo-renderer,ytm-app-promo-renderer,.mealbar-promo-renderer,[class*='OpenAppButton'],[class*='DivBottomBanner'],[class*='AppDownload'],[class*='DownloadBanner']," +
+    "[class*='open-app-banner'],[class*='OpenInApp'],[data-testid='BottomBar-AppPromo'],[data-sigil*='app-promo'],[id*='smart-banner'],[class*='smartbanner']," +
+    // empty ad boxes left behind
+    "ins.adsbygoogle,.adsbygoogle,[id^='google_ads'],[id^='div-gpt-ad'],[data-ad-slot],[data-google-query-id],iframe[src*='doubleclick'],iframe[src*='googlesyndication']" +
+    "{display:none!important}";
+  (document.head || document.documentElement).appendChild(css);
+  var clicked = [];
+  function fixedParent(el) {
+    for (var i = 0, p = el; p && p !== document.body && i < 8; i++, p = p.parentElement) {
+      var cs = getComputedStyle(p);
+      if (cs.position === "fixed" || cs.position === "sticky") return p;
+    }
+    return null;
+  }
+  function cleanApp() {
+    var els = document.querySelectorAll("a,button,[role=button],[role=link],div[tabindex]");
+    var vh = window.innerHeight || 800;
+    for (var i = 0; i < els.length && i < 4000; i++) {
+      var el = els[i], t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!t || t.length > 40) continue;
+      if (NOT_NOW.test(t)) {
+        // only inside a window or bar floating over the page, never in the page itself
+        if (clicked.indexOf(el) < 0 && fixedParent(el)) { clicked.push(el); try { el.click(); } catch (e) {} }
+        continue;
+      }
+      if (OPEN_APP.test(t)) {
+        var f = fixedParent(el);
+        if (!f) { if (el.tagName === "A" || el.tagName === "BUTTON") el.style.setProperty("display", "none", "important"); continue; }
+        var r = f.getBoundingClientRect();
+        // a bar, or a window with few links: hide it; never hide something that is the whole page
+        if (r.height < vh * 0.6 || f.getAttribute("role") === "dialog" || f.querySelectorAll("a,button").length < 8) {
+          f.style.setProperty("display", "none", "important");
+          if (r.height >= vh * 0.6) { document.documentElement.style.overflow = ""; document.body.style.overflow = ""; }
+        }
+      }
+    }
+  }
+  setInterval(cleanApp, 1500);
+  setTimeout(cleanApp, 400);
+
   /* ---------- watch the page ---------- */
   var lastState = "";
   function tick() {
