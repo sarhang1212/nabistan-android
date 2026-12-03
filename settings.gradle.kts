@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Nabistan"
-include(":app")
+include(":app", ":wear")
