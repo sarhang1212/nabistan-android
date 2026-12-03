@@ -29,6 +29,8 @@ jobs:
           cd h/package && cp holistic.js holistic.binarypb holistic_solution_packed_assets.data holistic_solution_packed_assets_loader.js holistic_solution_simd_wasm_bin.js holistic_solution_simd_wasm_bin.wasm holistic_solution_simd_wasm_bin.data holistic_solution_wasm_bin.js holistic_solution_wasm_bin.wasm pose_landmark_lite.tflite "$MP/" && cd /tmp/npm
           cp a/package/audio_bundle.mjs "$MP/" && cp a/package/wasm/* "$MP/audio-wasm/"
           cp y/package/src/model/yamnet.tflite "$MP/"
+          # the watch app uses the same sound model
+          if [ -d "$GITHUB_WORKSPACE/$ROOT/wear" ]; then mkdir -p "$GITHUB_WORKSPACE/$ROOT/wear/src/main/assets" && cp y/package/src/model/yamnet.tflite "$GITHUB_WORKSPACE/$ROOT/wear/src/main/assets/"; fi
           ls -la "$MP" "$MP/audio-wasm"
       - name: Build
         run: |
@@ -37,16 +39,18 @@ jobs:
           cd "$(dirname "$F")"
           gradle --no-daemon assembleDebug
           mkdir -p "$GITHUB_WORKSPACE/apk"
-          find . -name "*.apk" -path "*outputs*" -exec cp {} "$GITHUB_WORKSPACE/apk/Nabistan.apk" \;
+          # phone app and watch app, each under its own name
+          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/apk/Nabistan.apk"
+          if ls wear/build/outputs/apk/debug/*.apk >/dev/null 2>&1; then cp wear/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/apk/NabistanWatch.apk"; fi
           ls -la "$GITHUB_WORKSPACE/apk"
       - uses: actions/upload-artifact@v4
         with:
           name: Nabistan-APK
-          path: apk/Nabistan.apk
+          path: apk/*.apk
           if-no-files-found: error
       - name: Direct download link
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
-          gh release create latest apk/Nabistan.apk --repo "$GITHUB_REPOSITORY" --title "Nabistan" --notes "Latest build" --target "$GITHUB_SHA"
+          gh release create latest apk/*.apk --repo "$GITHUB_REPOSITORY" --title "Nabistan" --notes "Latest build" --target "$GITHUB_SHA"
