@@ -249,6 +249,9 @@ class MainActivity : Activity() {
                 runOnUiThread { try { @Suppress("DEPRECATION") run { window.statusBarColor = c } } catch (_: Exception) {} } } catch (_: Exception) {}
         }
 
+        @JavascriptInterface fun watchHistory(): String = WatchLink.history(this@MainActivity)
+        @JavascriptInterface fun watchLinked(): String = if (WatchLink.linked(this@MainActivity)) WatchLink.name(this@MainActivity).ifEmpty { "⌚" } else ""
+
         @JavascriptInterface
         fun checkUpdate() { runOnUiThread { Updater.check(this@MainActivity, false) } }
 
@@ -320,12 +323,24 @@ class MainActivity : Activity() {
         }
     }
 
+    companion object { @Volatile var live: MainActivity? = null }
+    private var visibleNow = false
+    fun isVisibleNow() = visibleNow
+    /** a sound the linked watch heard: the page shows it */
+    fun watchSound(json: String) {
+        runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&NabWatch.heard($json)", null) } catch (_: Exception) {} }
+    }
+
+    override fun onResume() { super.onResume(); live = this; visibleNow = true }
+
     override fun onPause() {
+        visibleNow = false
         super.onPause()
         if (sttListener != null) { sttListener?.stop(); sttListener = null; sttRealtime?.stop(); sttRealtime = null; sttJs("idle") }
     }
 
     override fun onDestroy() {
+        if (live === this) live = null
         sttListener?.stop(); sttListener = null
         sttRealtime?.stop(); sttRealtime = null
         sttPool.shutdownNow()

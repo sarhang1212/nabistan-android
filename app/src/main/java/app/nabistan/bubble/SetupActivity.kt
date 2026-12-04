@@ -124,6 +124,29 @@ class SetupActivity : Activity() {
             isChecked = Prefs.groupOn(this@SetupActivity, g)
             setOnCheckedChangeListener { _, on -> Prefs.setGroup(this@SetupActivity, g, on) }
         })
+        // Wear OS watch with the Nabistan watch app: link with the code it shows
+        c4.addView(text("کاتژمێری Wear OS ـی نابیستان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        val wState = text("", 13f, color = "#6A6885")
+        c4.addView(wState)
+        val wBtn = button("", false) {}
+        fun paintW() {
+            if (WatchLink.linked(this)) { wState.text = Tr.t(this, "بەستراوە بە") + " " + WatchLink.name(this) + " ✓"; wBtn.text = Tr.t(this, "پچڕاندن") }
+            else { wState.text = Tr.t(this, "لە ئەپی کاتژمێرەکە «بەستنەوە بە مۆبایل» دابگرە، کۆدێکی ٤ ژمارەیی دەردەکەوێت. لێرە بینووسە."); wBtn.text = Tr.t(this, "بەستنەوە بە کۆد") }
+        }
+        wBtn.setOnClickListener {
+            if (WatchLink.linked(this)) { WatchLink.unlink(this); paintW(); return@setOnClickListener }
+            val input = android.widget.EditText(this).apply { inputType = android.text.InputType.TYPE_CLASS_NUMBER; hint = "0000"; textSize = 26f; gravity = android.view.Gravity.CENTER
+                filters = arrayOf(android.text.InputFilter.LengthFilter(4)) }
+            android.app.AlertDialog.Builder(this).setTitle(Tr.t(this, "کۆدی سەر کاتژمێرەکە"))
+                .setView(input).setPositiveButton(Tr.t(this, "بەستنەوە")) { _, _ ->
+                    WatchLink.onPair = { ok, msg -> runOnUiThread { android.widget.Toast.makeText(this, if (ok) "⌚ " + Tr.t(this, "بەسترا!") + " " + msg else Tr.t(this, msg), android.widget.Toast.LENGTH_LONG).show(); paintW() } }
+                    WatchLink.pair(this, input.text.toString().trim())
+                }.setNegativeButton(Tr.t(this, "پاشگەزبوونەوە"), null).show()
+        }
+        paintW(); c4.addView(wBtn)
+        c4.addView(text("باند و کاتژمێری زیرەک ⌚", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        c4.addView(text("دەنگە گرنگەکان وەک ئاگادارکردنەوە دەنێردرێن، بۆیە لەسەر باند یان کاتژمێرەکەت دەردەکەون و دەلەرزێت. لە ئەپی باندەکەت (Mi Fitness، Zepp، Galaxy Wearable، Huawei Health...) ئاگادارکردنەوەی «نابیستان» چالاک بکە.", 13f, color = "#6A6885"))
+        c4.addView(radios(listOf("urgent" to "تەنها مەترسییەکان (سایرێن، ئاگر، تەقە، هاوار، منداڵ...)", "all" to "مەترسی + ماڵ (زەنگی دەرگا، لێدان، تەلەفۆن، کەتڵی...)", "off" to "نەخێر"), Prefs.watch(this)) { Prefs.setWatch(this, it) })
         c4.addView(text("قسەکەری دەوروبەر", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(text("نیشانەیەکی بچووک لە تەنیشت بڵقەکە کە چەند کەس قسە دەکەن (تا ٤).", 13f, color = "#6A6885"))
         c4.addView(radios(listOf("auto" to "خۆکار: کە کەسێک لە نزیکت قسە بکات، ئەڤاتار گوێی لێ دەگرێت", "ask" to "یەکجار بپرسە + نیشانەی بچووک", "chip" to "تەنها نیشانەی بچووک", "off" to "هیچ"), Prefs.people(this)) { Prefs.setPeople(this, it) })

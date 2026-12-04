@@ -66,5 +66,11 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
         <receiver android:name=".Updater$InstallResult" android:exported="false" />
+    <service android:name=".PhoneWearListener" android:exported="true">
+        <intent-filter>
+            <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+            <data android:scheme="wear" android:host="*" android:pathPrefix="/nab" />
+        </intent-filter>
+    </service>
     </application>
 </manifest>

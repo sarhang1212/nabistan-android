@@ -1247,6 +1247,48 @@ class BubbleService : Service() {
     }
 
     /** Shows which outside sound was heard: a sign outside the bubble, a glowing edge, and a short buzz for urgent ones. */
+    /* ---- bands and smartwatches: they mirror the phone's notifications, so an important sound becomes one ---- */
+    private val watchLast = HashMap<String, Long>()
+    private val homeForWatch = setOf("door", "knock", "phone", "kettle", "microwave", "horn", "doorclose")
+    /** the linked watch heard something: show it on the bubble with a small watch mark */
+    fun watchSound(id: String, emoji: String, name: String) {
+        main.post {
+            val info = soundInfo[id]
+            val c1 = Color.parseColor(info?.get(2) ?: "#7C6CFF"); val c2 = Color.parseColor(info?.get(3) ?: "#4B3BD6")
+            showAlertBadge(id, "⌚ " + (info?.get(1) ?: name), c1, c2)
+        }
+    }
+
+    private fun toWatch(id: String, label: String, urgent: Boolean) {
+        if (WatchLink.linked(this)) return              // the watch hears and buzzes by itself
+        val mode = Prefs.watch(this)
+        if (mode == "off" || !(urgent || (mode == "all" && id in homeForWatch))) return
+        val now = System.currentTimeMillis()
+        if (now - (watchLast[id] ?: 0L) < 30_000) return        // the same sound at most every 30 seconds
+        watchLast[id] = now
+        try {
+            val nm = getSystemService(NotificationManager::class.java)
+            val ch = if (urgent) "watch_urgent" else "watch_home"
+            if (nm.getNotificationChannel(ch) == null) {
+                val c = NotificationChannel(ch, Tr.t(this, if (urgent) "دەنگی مەترسیدار (باند و کاتژمێر)" else "دەنگەکانی ماڵ (باند و کاتژمێر)"),
+                    if (urgent) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT)
+                c.enableVibration(true)
+                c.vibrationPattern = if (urgent) longArrayOf(0, 400, 150, 400, 150, 700) else longArrayOf(0, 180, 120, 180)
+                c.setSound(null, null)
+                c.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                nm.createNotificationChannel(c)
+            }
+            val title = (if (urgent) "⚠️ " else "🔔 ") + Tr.t(this, label)
+            val open = PendingIntent.getActivity(this, 4, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+            val n = Notification.Builder(this, ch).setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title).setContentText(Tr.t(this, "دەنگێک لە دەوروبەرت"))
+                .setCategory(if (urgent) Notification.CATEGORY_ALARM else Notification.CATEGORY_EVENT)
+                .setContentIntent(open).setAutoCancel(true).setTimeoutAfter(90_000)
+                .setOnlyAlertOnce(false).setShowWhen(true).build()
+            nm.notify(100 + (id.hashCode() and 0x3ff), n)
+        } catch (_: Exception) {}
+    }
+
     private fun soundAlert(id: String) {
         if (id == "speech" || id == "crowd") {
             // ask only once whether the avatar should follow the voices around; after that the small sign is enough
@@ -1269,6 +1311,7 @@ class BubbleService : Service() {
                 v?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 250, 120, 250, 120, 400), -1))
             } catch (_: Exception) {}
         }
+        toWatch(id, info[1], urgent)
         val ic = icon
         if (ic != null && ic.visibility == View.VISIBLE) {
             val bg = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#4B3BD6")) }

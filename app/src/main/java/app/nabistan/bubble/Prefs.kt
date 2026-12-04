@@ -49,6 +49,9 @@ object Prefs {
     fun setAlertSize(c: Context, v: String) = p(c).edit().putString("alertSize2", v).apply()
     /** which groups of outside sounds are shown */
     val GROUPS = listOf("weapons", "emergency", "house", "home", "animals", "nature", "music")
+    /** important sounds also sent as a notification, so a band or smartwatch shows and vibrates it: "all", "urgent", "off" */
+    fun watch(c: Context): String = p(c).getString("watch", "urgent") ?: "urgent"
+    fun setWatch(c: Context, v: String) = p(c).edit().putString("watch", v).apply()
     fun groupOn(c: Context, g: String): Boolean = p(c).getBoolean("grp_$g", true)
     fun setGroup(c: Context, g: String, on: Boolean) = p(c).edit().putBoolean("grp_$g", on).apply()
     /** people talking around: "auto" = follow them by itself, "ask" = ask once + small sign, "chip" = small sign only, "off" */

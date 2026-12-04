@@ -1,0 +1,88 @@
+package app.nabistan.bubble
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import com.google.android.gms.wearable.MessageEvent
+import com.google.android.gms.wearable.Wearable
+import com.google.android.gms.wearable.WearableListenerService
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * The phone side of the watch link. The person types the 4-digit code the watch shows;
+ * from then on every sound the watch hears comes here and is shown in the app and on the bubble.
+ */
+object WatchLink {
+    private fun p(c: Context) = c.getSharedPreferences("watchlink", Context.MODE_PRIVATE)
+    fun linked(c: Context) = p(c).getString("node", null) != null
+    fun name(c: Context) = p(c).getString("name", "") ?: ""
+    private val main = Handler(Looper.getMainLooper())
+    /** (ok, message) after a pairing attempt */
+    @Volatile var onPair: ((Boolean, String) -> Unit)? = null
+
+    fun pair(c: Context, code: String) {
+        try {
+            Wearable.getNodeClient(c).connectedNodes.addOnSuccessListener { nodes ->
+                if (nodes.isEmpty()) { main.post { onPair?.invoke(false, "هیچ کاتژمێرێک بە مۆبایلەکەوە نەبەستراوە") }; return@addOnSuccessListener }
+                for (n in nodes) Wearable.getMessageClient(c).sendMessage(n.id, "/nab/pair", (code + "|" + (Build.MODEL ?: "")).toByteArray())
+                main.postDelayed({ if (!linked(c)) onPair?.invoke(false, "کۆدەکە هەڵەیە یان کاتی بەسەرچووە") }, 6000)
+            }.addOnFailureListener { main.post { onPair?.invoke(false, "خزمەتگوزاری کاتژمێری Google لەسەر ئەم مۆبایلە نییە") } }
+        } catch (_: Throwable) { onPair?.invoke(false, "خزمەتگوزاری کاتژمێری Google لەسەر ئەم مۆبایلە نییە") }
+    }
+
+    fun unlink(c: Context) {
+        val node = p(c).getString("node", null)
+        p(c).edit().remove("node").remove("name").apply()
+        if (node != null) try { Wearable.getMessageClient(c).sendMessage(node, "/nab/unlink", null) } catch (_: Throwable) {}
+    }
+
+    /** the last sounds the watch heard (newest first), for the app's list */
+    fun history(c: Context): String = p(c).getString("hist", "[]") ?: "[]"
+
+    fun handle(c: Context, e: MessageEvent) {
+        when (e.path) {
+            "/nab/paired" -> { p(c).edit().putString("node", e.sourceNodeId).putString("name", String(e.data)).apply(); main.post { onPair?.invoke(true, String(e.data)) } }
+            "/nab/pairfail" -> main.post { onPair?.invoke(false, "کۆدەکە هەڵەیە یان کاتی بەسەرچووە") }
+            "/nab/unlinked" -> p(c).edit().remove("node").remove("name").apply()
+            "/nab/sound" -> {
+                if (e.sourceNodeId != p(c).getString("node", null)) return     // only the linked watch
+                val f = String(e.data).split("|")
+                if (f.size < 4) return
+                val o = JSONObject().put("id", f[0]).put("em", f[1]).put("name", f[2]).put("urgent", f[3] == "1").put("t", f.getOrNull(4)?.toLongOrNull() ?: System.currentTimeMillis())
+                val arr = try { JSONArray(history(c)) } catch (_: Exception) { JSONArray() }
+                val out = JSONArray().put(o); for (i in 0 until minOf(arr.length(), 29)) out.put(arr.get(i))
+                p(c).edit().putString("hist", out.toString()).apply()
+                main.post { show(c, o) }
+            }
+        }
+    }
+
+    private fun show(c: Context, o: JSONObject) {
+        var seen = false
+        MainActivity.live?.let { it.watchSound(o.toString()); seen = it.isVisibleNow() }
+        BubbleService.live?.let { it.watchSound(o.getString("id"), o.getString("em"), o.getString("name")); seen = true }
+        if (seen) return
+        // nothing of ours on screen: a quiet notification so it is not missed
+        try {
+            val nm = c.getSystemService(NotificationManager::class.java)
+            if (nm.getNotificationChannel("watchheard") == null)
+                nm.createNotificationChannel(NotificationChannel("watchheard", Tr.t(c, "ئەوەی کاتژمێرەکە بیستی"), NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false) })
+            val open = PendingIntent.getActivity(c, 5, Intent(c, MainActivity::class.java).putExtra("hash", "sound"), PendingIntent.FLAG_IMMUTABLE)
+            nm.notify(300, Notification.Builder(c, "watchheard").setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle("⌚ " + o.getString("em") + " " + Tr.t(c, o.getString("name")))
+                .setContentText(Tr.t(c, "کاتژمێرەکەت هەستی بەم دەنگە کرد"))
+                .setContentIntent(open).setAutoCancel(true).setTimeoutAfter(120_000).build())
+        } catch (_: Exception) {}
+    }
+}
+
+class PhoneWearListener : WearableListenerService() {
+    override fun onMessageReceived(e: MessageEvent) = WatchLink.handle(this, e)
+}
