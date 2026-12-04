@@ -13,8 +13,8 @@ android {
         applicationId = "app.nabistan.bubble"
         minSdk = 30
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     signingConfigs {
@@ -23,6 +23,10 @@ android {
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+            // sign every way (old + new): some phone installers only accept the old (v1) signature
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
     }
     compileOptions {

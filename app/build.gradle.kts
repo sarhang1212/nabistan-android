@@ -11,8 +11,8 @@ android {
         applicationId = "app.nabistan.bubble"
         minSdk = 29
         targetSdk = 34
-        versionCode = 54
-        versionName = "6.8"
+        versionCode = 55
+        versionName = "6.9"
     }
 
     // one fixed key, so each new build installs as an update over the old one
@@ -22,6 +22,10 @@ android {
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+            // sign every way (old + new): some phone installers only accept the old (v1) signature
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
     }
 
