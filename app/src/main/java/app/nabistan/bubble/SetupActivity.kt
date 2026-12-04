@@ -116,13 +116,16 @@ class SetupActivity : Activity() {
         c4.addView(text("قەبارەی ئاگادارکردنەوەکان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(radios(listOf("tiny" to "زۆر بچووک", "small" to "بچووک", "normal" to "گەورە"), Prefs.alertSize(this)) { Prefs.setAlertSize(this, it) })
         c4.addView(text("کام دەنگانە پیشان بدرێن؟", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        val groupNames = mapOf("weapons" to "تەقە و تەقینەوە", "emergency" to "فریاکەوتن، سایرێن و هاوار", "house" to "ئامرازەکانی ماڵ (دەرگا، کلیل، ئاشپەزخانە...)", "home" to "زەنگ، تەلەفۆن و شەقام",
-            "animals" to "ئاژەڵ و باڵندە", "nature" to "سروشت (باران، با، ئاو...)", "music" to "مۆسیقا")
-        for (g in Prefs.GROUPS) c4.addView(CheckBox(this).apply {
-            text = groupNames[g] ?: g
+        // the same groups as the app's sound settings; each type inside a group is chosen there
+        for (g in SoundCat.cats) c4.addView(CheckBox(this).apply {
+            val ids = SoundCat.types.filter { it.cat == g.id }.map { it.id }
+            text = g.em + "  " + Tr.t(this@SetupActivity, g.ku)
             textSize = 14f
-            isChecked = Prefs.groupOn(this@SetupActivity, g)
-            setOnCheckedChangeListener { _, on -> Prefs.setGroup(this@SetupActivity, g, on) }
+            isChecked = ids.any { SoundPrefs.isOn(this@SetupActivity, it) }
+            setOnCheckedChangeListener { _, on -> SoundPrefs.setMany(this@SetupActivity, ids, on) }
+        })
+        c4.addView(button(Tr.t(this, "هەموو دەنگەکان و شێوازی ئاگادارکردنەوە"), false) {
+            startActivity(android.content.Intent(this, MainActivity::class.java).putExtra("hash", "set-sound").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         })
         // Wear OS watch with the Nabistan watch app: link with the code it shows
         c4.addView(text("کاتژمێری Wear OS ـی نابیستان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })

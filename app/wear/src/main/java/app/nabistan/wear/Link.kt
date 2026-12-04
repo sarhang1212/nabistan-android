@@ -74,6 +74,7 @@ object Link {
             "/nab/stop" -> if (fromPhone(c, e)) ListenService.stop(c)
             "/nab/setcfg" -> if (fromPhone(c, e)) { Cfg.apply(c, String(e.data)); sendCfg(c); onChange?.invoke() }
             "/nab/getcfg" -> if (fromPhone(c, e)) sendCfg(c)
+            "/nab/preview" -> if (fromPhone(c, e)) String(e.data).split("|").let { if (it.size == 2) WAlerts.preview(c, it[0], it[1]) }
         }
     }
 }

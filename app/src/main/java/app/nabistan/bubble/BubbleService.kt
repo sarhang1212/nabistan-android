@@ -889,16 +889,7 @@ class BubbleService : Service() {
     private var asking = false
     private var askedOnce = false
 
-    private fun groupOf(id: String) = when (id) {
-        "gun", "machinegun", "explosion", "fireworks" -> "weapons"
-        "ambulance", "police", "fire", "siren", "alarm", "shatter", "scream", "baby" -> "emergency"
-        "dog", "cat", "rooster", "farm", "bird", "insect", "frog" -> "animals"
-        "thunder", "rain", "wind", "sea", "water", "flame" -> "nature"
-        "music" -> "music"
-        "knock", "doorclose", "cupboard", "keys", "microwave", "kettle", "blender", "vacuum", "hairdryer",
-        "tap", "toilet", "kitchen", "sewing", "shaver", "fan", "steps", "clock" -> "house"
-        else -> "home"
-    }
+    private fun groupOf(id: String) = SoundCat.byId[id]?.cat ?: "alerts"
 
     /* ---- small "people are talking" sign beside the bubble (1–4 little heads) ---- */
     private var voicesView: LinearLayout? = null
@@ -1016,37 +1007,23 @@ class BubbleService : Service() {
 
     /** emoji, name, main colour, dark colour */
     // id → [unused, name, colour 1, colour 2]; the icon is res/drawable ic_snd_<id>
-    private val soundInfo = mapOf(
-        "gun" to arrayOf("", "تەقەی دەمانچە", "#E0243A", "#6E0A1A"), "machinegun" to arrayOf("", "تەقەی چەکی ئۆتۆماتیک", "#E0243A", "#6E0A1A"),
-        "explosion" to arrayOf("", "تەقینەوە", "#FF2E63", "#8F0B35"), "fireworks" to arrayOf("", "یاری ئاگرین / فیشەکی ئاهەنگ", "#B44DFF", "#5B1BB0"),
-        "ambulance" to arrayOf("", "ئامبولانس", "#FF3B4E", "#B5162F"), "police" to arrayOf("", "پۆلیس", "#3B6CFF", "#1D2FA8"),
-        "fire" to arrayOf("", "ئاگرکوژێنەوە", "#FF5A2A", "#B8260E"), "siren" to arrayOf("", "سایرێن", "#FF3B4E", "#B5162F"),
-        "alarm" to arrayOf("", "ئاگادارکەرەوە", "#FF4D4D", "#B01E1E"), "shatter" to arrayOf("", "شکانی شووشە", "#FF6B3D", "#B23A12"),
-        "scream" to arrayOf("", "هاوار", "#FF5470", "#A8193A"), "baby" to arrayOf("", "گریانی منداڵ", "#FF7AA8", "#C93B72"),
-        "door" to arrayOf("", "زەنگی دەرگا", "#2FB7FF", "#126FC4"), "phone" to arrayOf("", "زەنگی تەلەفۆن", "#2FB7FF", "#126FC4"),
-        "horn" to arrayOf("", "هۆڕنی ئۆتۆمبێل", "#FFB21F", "#E06A00"), "motorcycle" to arrayOf("", "ماتۆڕ", "#FFB21F", "#E06A00"),
-        "plane" to arrayOf("", "فڕۆکە / هەلیکۆپتەر", "#5A8DEE", "#2C4FA8"), "train" to arrayOf("", "شەمەندەفەر", "#5A8DEE", "#2C4FA8"),
-        "dog" to arrayOf("", "سەگ", "#1FBF93", "#0B7A62"), "cat" to arrayOf("", "پشیلە", "#20B8B0", "#0B6F80"),
-        "rooster" to arrayOf("", "کەڵەشێر و مریشک", "#E8A13A", "#A35D12"), "farm" to arrayOf("", "ئاژەڵی ماڵی", "#B0834F", "#6E4A22"),
-        "bird" to arrayOf("", "باڵندە", "#3CC1E0", "#137A9E"), "insect" to arrayOf("", "مێش و مێروو", "#9DBA2E", "#5A7414"),
-        "frog" to arrayOf("", "بۆق", "#4CC46A", "#1E7A38"),
-        "thunder" to arrayOf("", "هەورەتریشقە", "#6B6FD6", "#2E2F82"), "rain" to arrayOf("", "باران", "#4A9BE0", "#1D5A9E"),
-        "wind" to arrayOf("", "با", "#6FB6C9", "#2F6F84"), "sea" to arrayOf("", "شەپۆلی دەریا", "#2E9FD8", "#0F5C8C"),
-        "water" to arrayOf("", "ئاو", "#35B5E5", "#0E6F9A"), "flame" to arrayOf("", "ئاگر", "#FF7A1F", "#B53A08"),
-        "music" to arrayOf("", "مۆسیقا", "#9B6BFF", "#5A2FD0"),
-        "typing" to arrayOf("", "تایپکردن", "#5B7CFA", "#2D3FA8"),
-        "knock" to arrayOf("", "لە دەرگا دەدرێت", "#2FB7FF", "#126FC4"), "doorclose" to arrayOf("", "دەرگا کرایەوە یان داخرا", "#3AA6D9", "#1B5F8C"),
-        "cupboard" to arrayOf("", "دۆلاب یان چەکمەجە", "#C48A4A", "#7A4E1E"), "keys" to arrayOf("", "کلیل", "#E8B23A", "#9A6A0C"),
-        "microwave" to arrayOf("", "مایکرۆوەیڤ", "#F08A3C", "#A44A12"), "kettle" to arrayOf("", "کەتڵی / ئاوی کوڵاو", "#F06A3C", "#A43412"),
-        "blender" to arrayOf("", "تێکەڵکەر (بلێندەر)", "#E06A9A", "#8E2A56"), "vacuum" to arrayOf("", "گسکی کارەبایی", "#8A7CF0", "#4A3CA8"),
-        "hairdryer" to arrayOf("", "سێشوار", "#E07AD0", "#8E2A80"), "tap" to arrayOf("", "شیری ئاو کراوەتەوە", "#35B5E5", "#0E6F9A"),
-        "toilet" to arrayOf("", "ئاوی تەوالێت", "#4AA8C9", "#1D5F7A"), "kitchen" to arrayOf("", "ئاشپەزخانە (قاپ و مەنجەڵ)", "#E8903A", "#9A520C"),
-        "sewing" to arrayOf("", "مەکینەی دروومان", "#C07AE0", "#6E2A8E"), "shaver" to arrayOf("", "مەکینەی ڕیش تاشین", "#7A9AB0", "#3A5A70"),
-        "fan" to arrayOf("", "پانکە / سپلیت", "#5AC0C9", "#1E6E7A"), "steps" to arrayOf("", "پێی کەسێک", "#9A8A7A", "#5A4A3A"),
-        "clock" to arrayOf("", "کاتژمێر", "#8A9AA8", "#4A5A68"),
-        "crowd" to arrayOf("", "خەڵک قسە دەکەن", "#14A3A0", "#0B5E6B"),
-        "speech" to arrayOf("", "کەسێک قسە دەکات", "#14A3A0", "#0B5E6B")
-    )
+    /** newer sound kinds that share a drawn icon with an older one */
+    private val iconAlias = mapOf("firetruck" to "fire", "smoke" to "alarm", "alarmclock" to "alarm", "crash" to "shatter", "caralarm" to "horn",
+        "engine" to "motorcycle", "kidshout" to "scream", "kidtalk" to "speech", "babylaugh" to "baby", "babble" to "baby", "kidplay" to "crowd",
+        "stream" to "water", "truck" to "horn", "street" to "horn", "reverse" to "horn", "instrument" to "music", "singing" to "music")
+
+    /** the drawn icon of a sound, or its emoji when it has none */
+    private fun sndGlyph(id: String, emojiSp: Float): View {
+        val r = resources.getIdentifier("ic_snd_" + (iconAlias[id] ?: id), "drawable", packageName)
+        if (r != 0) return ImageView(this).apply { setImageResource(r) }
+        return TextView(this).apply { text = SoundCat.byId[id]?.em ?: "🔔"; textSize = emojiSp; gravity = Gravity.CENTER; includeFontPadding = false }
+    }
+
+    /** id → (emoji, name, colour, dark colour), from the shared sound list */
+    private val soundInfo: Map<String, Array<String>> = SoundCat.types.associate { t ->
+        val c = SoundCat.catById[t.cat]
+        t.id to arrayOf(t.em, t.ku, c?.c1 ?: "#7C6CFF", c?.c2 ?: "#4B3BD6")
+    }
 
     /** A sign above (or below) the bubble, outside it, saying which outside sound was heard. */
     private fun showAlertBadge(emoji: String, name: String, c1: Int, c2: Int) {   // emoji = sound id, picks ic_snd_<id>
@@ -1086,7 +1063,7 @@ class BubbleService : Service() {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#33FFFFFF")); setStroke((1 * dp).toInt(), Color.parseColor("#55FFFFFF")) }
             layoutParams = LinearLayout.LayoutParams((38 * k * dp).toInt(), (38 * k * dp).toInt())
         }
-        disc.addView(ImageView(this).apply { setImageResource(iconRes("ic_snd_$emoji")) }, FrameLayout.LayoutParams((24 * k * dp).toInt(), (24 * k * dp).toInt(), Gravity.CENTER))
+        disc.addView(sndGlyph(emoji, 15f * k), FrameLayout.LayoutParams((24 * k * dp).toInt(), (24 * k * dp).toInt(), Gravity.CENTER))
         row.addView(disc)
         row.addView(TextView(this).apply {
             text = name
@@ -1160,7 +1137,7 @@ class BubbleService : Service() {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(c1, c2)).apply { shape = GradientDrawable.OVAL }
             layoutParams = LinearLayout.LayoutParams(px(disc), px(disc))
         }
-        d.addView(ImageView(this).apply { setImageResource(iconRes("ic_snd_$id")) }, FrameLayout.LayoutParams(px(glyph), px(glyph), Gravity.CENTER))
+        d.addView(sndGlyph(id, glyph * 0.62f), FrameLayout.LayoutParams(px(glyph), px(glyph), Gravity.CENTER))
         v.addView(d)
         v.addView(TextView(this).apply {
             text = name
@@ -1307,18 +1284,13 @@ class BubbleService : Service() {
             if (askedOnce || around || Prefs.people(this) != "ask" || now < askMuteUntil) return
             if (alertView != null && asking) return
             askedOnce = true
-        } else if (!Prefs.groupOn(this, groupOf(id))) return
+        } else if (!SoundPrefs.isOn(this, id)) return
         val info = soundInfo[id] ?: return
         val c1 = Color.parseColor(info[2])
         val c2 = Color.parseColor(info[3])
         showAlertBadge(id, info[1], c1, c2)
-        val urgent = id in setOf("gun", "machinegun", "explosion", "ambulance", "police", "fire", "siren", "alarm", "shatter", "scream", "baby")
-        if (urgent) {
-            try {
-                val v = getSystemService(Vibrator::class.java)
-                v?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 250, 120, 250, 120, 400), -1))
-            } catch (_: Exception) {}
-        }
+        val urgent = SoundCat.byId[id]?.urgent == true
+        Alerts.fire(this, urgent)            // vibration, tone and light, as chosen in the app's sound settings
         toWatch(id, info[1], urgent)
         val ic = icon
         if (ic != null && ic.visibility == View.VISIBLE) {

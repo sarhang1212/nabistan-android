@@ -121,16 +121,7 @@ class ListenService : Service() {
 
     private fun heard(k: Kind) {
         last = k; lastAt = System.currentTimeMillis()
-        try {
-            val v = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator
-                    else @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as Vibrator
-            val vib = Cfg.vib(this)
-            val fx = if (vib == "off") null
-                     else if (vib == "soft") VibrationEffect.createWaveform(longArrayOf(0, 120, 140, 120), intArrayOf(0, 90, 0, 90), -1)
-                     else if (k.urgent) VibrationEffect.createWaveform(longArrayOf(0, 450, 150, 450, 150, 800), intArrayOf(0, 255, 0, 255, 0, 255), -1)
-                     else VibrationEffect.createWaveform(longArrayOf(0, 160, 120, 160), intArrayOf(0, 180, 0, 180), -1)
-            if (fx != null) v.vibrate(fx)
-        } catch (_: Exception) {}
+        WAlerts.fire(this, k.urgent)     // vibration pattern, strength and tone as chosen in settings
         // a full-screen card with the sound, and a notification that stays in the list
         val show = Intent(this, AlertActivity::class.java).putExtra("id", k.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val pi = PendingIntent.getActivity(this, k.id.hashCode(), show, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

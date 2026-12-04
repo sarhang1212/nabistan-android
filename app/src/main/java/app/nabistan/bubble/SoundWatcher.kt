@@ -20,66 +20,8 @@ class SoundWatcher(
     private class Kind(val id: String, val labels: Set<String>, val min: Float)
 
     // order = priority: the first kind heard in a check is the one shown
-    private val kinds = listOf(
-        // weapons and bangs
-        Kind("machinegun", setOf("Machine gun"), 0.19f),
-        Kind("gun", setOf("Gunshot, gunfire", "Cap gun"), 0.19f),
-        Kind("explosion", setOf("Explosion", "Artillery fire", "Boom"), 0.19f),
-        Kind("fireworks", setOf("Fireworks", "Firecracker"), 0.21f),
-        // emergencies
-        Kind("ambulance", setOf("Ambulance (siren)"), 0.17f),
-        Kind("police", setOf("Police car (siren)"), 0.17f),
-        Kind("fire", setOf("Fire engine, fire truck (siren)"), 0.17f),
-        Kind("siren", setOf("Siren", "Civil defense siren", "Emergency vehicle"), 0.19f),
-        Kind("alarm", setOf("Smoke detector, smoke alarm", "Fire alarm", "Alarm", "Alarm clock", "Buzzer"), 0.22f),
-        Kind("shatter", setOf("Shatter", "Glass", "Smash, crash", "Breaking"), 0.22f),
-        Kind("scream", setOf("Screaming", "Yell", "Children shouting", "Shout"), 0.26f),
-        Kind("baby", setOf("Baby cry, infant cry"), 0.22f),
-        // home and street
-        Kind("door", setOf("Doorbell", "Ding-dong"), 0.22f),
-        // household: doors, keys, kitchen and machines
-        Kind("knock", setOf("Knock", "Tap"), 0.22f),
-        Kind("doorclose", setOf("Door", "Slam", "Sliding door", "Creak", "Squeak"), 0.22f),
-        Kind("cupboard", setOf("Cupboard open or close", "Drawer open or close"), 0.22f),
-        Kind("keys", setOf("Keys jangling"), 0.22f),
-        Kind("microwave", setOf("Microwave oven"), 0.26f),
-        Kind("kettle", setOf("Boiling", "Steam whistle", "Whistle", "Steam"), 0.26f),
-        Kind("blender", setOf("Blender"), 0.26f),
-        Kind("vacuum", setOf("Vacuum cleaner"), 0.26f),
-        Kind("hairdryer", setOf("Hair dryer"), 0.26f),
-        Kind("tap", setOf("Water tap, faucet", "Sink (filling or washing)", "Bathtub (filling or washing)", "Pour"), 0.26f),
-        Kind("toilet", setOf("Toilet flush"), 0.26f),
-        Kind("kitchen", setOf("Dishes, pots, and pans", "Cutlery, silverware", "Chopping (food)", "Frying (food)", "Chop"), 0.26f),
-        Kind("sewing", setOf("Sewing machine"), 0.26f),
-        Kind("shaver", setOf("Electric shaver, electric razor", "Electric toothbrush"), 0.26f),
-        Kind("fan", setOf("Mechanical fan", "Air conditioning"), 0.30f),
-        Kind("steps", setOf("Walk, footsteps"), 0.30f),
-        Kind("clock", setOf("Clock", "Tick", "Tick-tock"), 0.34f),
-        Kind("phone", setOf("Telephone bell ringing", "Ringtone", "Telephone"), 0.22f),
-        Kind("horn", setOf("Vehicle horn, car horn, honking", "Air horn, truck horn", "Car alarm", "Toot", "Bicycle bell", "Honk"), 0.19f),
-        Kind("motorcycle", setOf("Motorcycle"), 0.26f),
-        Kind("plane", setOf("Aircraft", "Helicopter", "Jet engine", "Fixed-wing aircraft, airplane", "Aircraft engine"), 0.26f),
-        Kind("train", setOf("Train", "Train horn", "Train whistle", "Rail transport", "Railroad car, train wagon"), 0.26f),
-        // animals
-        Kind("dog", setOf("Dog", "Bark", "Bow-wow", "Yip", "Howl", "Growling", "Whimper (dog)"), 0.22f),
-        Kind("cat", setOf("Cat", "Meow", "Purr", "Caterwaul"), 0.22f),
-        Kind("rooster", setOf("Chicken, rooster", "Crowing, cock-a-doodle-doo", "Cluck", "Fowl", "Duck", "Quack", "Goose"), 0.22f),
-        Kind("farm", setOf("Livestock, farm animals, working animals", "Cattle, bovinae", "Moo", "Sheep", "Goat", "Bleat", "Horse", "Neigh, whinny"), 0.22f),
-        Kind("bird", setOf("Bird", "Bird vocalization, bird call, bird song", "Chirp, tweet", "Pigeon, dove", "Coo", "Crow", "Caw", "Owl", "Hoot", "Squawk"), 0.22f),
-        Kind("insect", setOf("Insect", "Cricket", "Mosquito", "Bee, wasp, etc.", "Buzz", "Fly, housefly"), 0.26f),
-        Kind("frog", setOf("Frog", "Croak"), 0.26f),
-        // nature
-        Kind("thunder", setOf("Thunder", "Thunderstorm"), 0.22f),
-        Kind("rain", setOf("Rain", "Raindrop", "Rain on surface"), 0.26f),
-        Kind("wind", setOf("Wind", "Rustling leaves"), 0.30f),
-        Kind("sea", setOf("Ocean", "Waves, surf"), 0.26f),
-        Kind("water", setOf("Stream", "Waterfall", "Water"), 0.30f),
-        Kind("flame", setOf("Fire", "Crackle"), 0.30f),
-        Kind("typing", setOf("Typing", "Computer keyboard", "Typewriter"), 0.22f),
-        Kind("crowd", setOf("Crowd", "Chatter", "Hubbub, speech noise, speech babble", "Children playing", "Cheering"), 0.22f),
-        Kind("speech", setOf("Speech", "Conversation", "Narration, monologue", "Male speech, man speaking", "Female speech, woman speaking", "Child speech, kid speaking"), 0.38f),
-        Kind("music", setOf("Music", "Singing", "Musical instrument", "Song"), 0.34f)
-    )
+    // order = priority: danger first; the list itself is shared with the web app and the watch (SoundCat)
+    private val kinds = (SoundCat.types.filter { it.urgent } + SoundCat.types.filter { !it.urgent }).map { Kind(it.id, it.labels, it.min) }
     private val byLabel = HashMap<String, Kind>().also { m -> for (k in kinds) for (l in k.labels) m.putIfAbsent(l, k) }
 
     private var classifier: AudioClassifier? = null
@@ -269,14 +211,15 @@ class SoundWatcher(
                 else { quiet = 0; onVoices.invoke(people) }
             }
             // a specific siren wins over the general one
-            if (found.containsKey("ambulance") || found.containsKey("police") || found.containsKey("fire")) found.remove("siren")
+            if (found.containsKey("ambulance") || found.containsKey("police") || found.containsKey("firetruck")) found.remove("siren")
             if (found.containsKey("machinegun")) found.remove("gun")
             if (found.containsKey("thunder")) found.remove("rain")
             if (found.containsKey("crowd")) found.remove("speech")
             val now = System.currentTimeMillis()
             for (k in kinds) {
                 val s = found[k.id]
-                if (s == null) { streak[k.id] = 0; continue }
+                // sounds the person switched off are not looked at (people talking is always looked at: it moves the avatar)
+                if (s == null || (k.id != "speech" && k.id != "crowd" && !SoundPrefs.isOn(ctx, k.id))) { streak[k.id] = 0; continue }
                 val n = (streak[k.id] ?: 0) + 1
                 streak[k.id] = n
                 // heard twice in a row (or clearly once), and not shown in the last 8 seconds

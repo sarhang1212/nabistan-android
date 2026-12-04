@@ -57,6 +57,8 @@ object WatchLink {
     }
     /** start / stop the watch microphone from the phone */
     fun command(c: Context, what: String) = send(c, if (what == "start") "/nab/start" else "/nab/stop", null)
+    /** the watch plays one vibration or tone so it can be felt before choosing */
+    fun preview(c: Context, kind: String, value: String) = send(c, "/nab/preview", "$kind|$value".toByteArray())
     fun askCfg(c: Context) = send(c, "/nab/getcfg", null)
 
     private fun send(c: Context, path: String, data: ByteArray?) {

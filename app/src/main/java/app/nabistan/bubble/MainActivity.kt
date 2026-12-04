@@ -71,7 +71,8 @@ class MainActivity : Activity() {
         try { android.app.backup.BackupManager(this).dataChanged() } catch (_: Exception) {}
         web.postDelayed({ if (!isFinishing) Updater.check(this, true) }, 4000)
         if (savedInstanceState == null) {
-            web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html")
+            val h = intent?.getStringExtra("hash")?.filter { it.isLetterOrDigit() || it == '-' }
+            web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html" + if (h.isNullOrEmpty()) "" else "#$h")
         } else {
             web.restoreState(savedInstanceState)
         }
@@ -250,8 +251,20 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface fun appVersion(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
+        @JavascriptInterface fun soundCfg(): String = SoundPrefs.json(this@MainActivity).toString()
+        @JavascriptInterface fun setSoundCfg(json: String) = SoundPrefs.save(this@MainActivity, json)
+        /** plays one choice so the person feels/hears it before picking: kind = vib | tone | torch */
+        @JavascriptInterface fun previewAlert(kind: String, value: String, strength: String, volume: Int) {
+            when (kind) {
+                "vib" -> Alerts.vibrate(this@MainActivity, value, strength)
+                "tone" -> Alerts.tone(this@MainActivity, value, volume / 100f, false)
+                "torch" -> Alerts.torch(this@MainActivity, false)
+            }
+        }
+        @JavascriptInterface fun fireAlert(urgent: Boolean) = Alerts.fire(this@MainActivity, urgent)
         @JavascriptInterface fun watchConfig(): String { WatchLink.askCfg(this@MainActivity); return WatchLink.cfg(this@MainActivity) }
         @JavascriptInterface fun setWatchConfig(json: String) = WatchLink.setCfg(this@MainActivity, json)
+        @JavascriptInterface fun watchPreview(kind: String, value: String) = WatchLink.preview(this@MainActivity, kind, value)
         @JavascriptInterface fun watchCmd(what: String) = WatchLink.command(this@MainActivity, what)
         @JavascriptInterface fun unlinkWatch() { WatchLink.unlink(this@MainActivity); watchCfg("{}") }
         @JavascriptInterface fun pairWatch(code: String) {
@@ -339,6 +352,12 @@ class MainActivity : Activity() {
     /** a sound the linked watch heard: the page shows it */
     fun watchSound(json: String) {
         runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&NabWatch.heard($json)", null) } catch (_: Exception) {} }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        val h = intent.getStringExtra("hash")?.filter { it.isLetterOrDigit() || it == '-' } ?: return
+        web.evaluateJavascript("location.hash='$h'", null)
     }
 
     fun watchCfg(json: String) {
