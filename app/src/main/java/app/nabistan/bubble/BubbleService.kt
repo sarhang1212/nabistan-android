@@ -540,7 +540,7 @@ class BubbleService : Service() {
         } catch (_: Exception) {}
         // sounds around the phone: from the same microphone, or a second one when listening to apps
         var hook: ((ShortArray, Int) -> Unit)? = null
-        if (Prefs.sounds(this)) {
+        if (Prefs.sounds(this) && !WatchLink.watchListening(this)) {     // the linked watch listens instead
             val people = Prefs.people(this) != "off"
             val w = SoundWatcher(this, { id -> main.post { soundAlert(id) } },
                 if (people) { n -> main.post { showVoices(n) } } else null)
@@ -1250,6 +1250,14 @@ class BubbleService : Service() {
     /* ---- bands and smartwatches: they mirror the phone's notifications, so an important sound becomes one ---- */
     private val watchLast = HashMap<String, Long>()
     private val homeForWatch = setOf("door", "knock", "phone", "kettle", "microwave", "horn", "doorclose")
+    /** the watch's microphone took over (or gave back) listening for sounds */
+    fun watchListening(on: Boolean) {
+        main.post {
+            if (listener != null || watcher != null) startListening()
+            status(if (on) "⌚ " + Tr.t(this, "کاتژمێرەکە گوێ دەگرێت، مایکی مۆبایل بۆ دەنگەکان داخرا") else "📱 " + Tr.t(this, "مۆبایل دیسان گوێ لە دەنگەکان دەگرێت"))
+        }
+    }
+
     /** the linked watch heard something: show it on the bubble with a small watch mark */
     fun watchSound(id: String, emoji: String, name: String) {
         main.post {

@@ -43,6 +43,10 @@ object WatchLink {
         if (node != null) try { Wearable.getMessageClient(c).sendMessage(node, "/nab/unlink", null) } catch (_: Throwable) {}
     }
 
+    /** the linked watch's microphone is on (it says so at least every minute) */
+    fun watchListening(c: Context): Boolean =
+        linked(c) && p(c).getBoolean("wListen", false) && System.currentTimeMillis() - p(c).getLong("wListenAt", 0) < 150_000
+
     /** the last sounds the watch heard (newest first), for the app's list */
     fun history(c: Context): String = p(c).getString("hist", "[]") ?: "[]"
 
@@ -50,7 +54,14 @@ object WatchLink {
         when (e.path) {
             "/nab/paired" -> { p(c).edit().putString("node", e.sourceNodeId).putString("name", String(e.data)).apply(); main.post { onPair?.invoke(true, String(e.data)) } }
             "/nab/pairfail" -> main.post { onPair?.invoke(false, "کۆدەکە هەڵەیە یان کاتی بەسەرچووە") }
-            "/nab/unlinked" -> p(c).edit().remove("node").remove("name").apply()
+            "/nab/unlinked" -> { p(c).edit().remove("node").remove("name").putBoolean("wListen", false).apply(); main.post { listening(c, false) } }
+            "/nab/listening" -> {
+                if (e.sourceNodeId != p(c).getString("node", null)) return
+                val on = String(e.data) == "1"
+                val was = watchListening(c)
+                p(c).edit().putBoolean("wListen", on).putLong("wListenAt", System.currentTimeMillis()).apply()
+                if (on != was) main.post { listening(c, on) }
+            }
             "/nab/sound" -> {
                 if (e.sourceNodeId != p(c).getString("node", null)) return     // only the linked watch
                 val f = String(e.data).split("|")
@@ -64,9 +75,20 @@ object WatchLink {
         }
     }
 
+    /** watch mic on → the phone rests its own sound listening and shows a watch mark; off → the phone listens again */
+    private fun listening(c: Context, on: Boolean) {
+        MainActivity.live?.watchListening(on)
+        BubbleService.live?.watchListening(on)
+        BrowserActivity.live?.watchListening(on)
+        if (!on) return
+        // if the watch goes quiet without saying so (battery, out of range), give the phone its ears back
+        main.postDelayed({ if (!watchListening(c)) { MainActivity.live?.watchListening(false); BubbleService.live?.watchListening(false); BrowserActivity.live?.watchListening(false) } }, 160_000)
+    }
+
     private fun show(c: Context, o: JSONObject) {
         var seen = false
-        MainActivity.live?.let { it.watchSound(o.toString()); seen = it.isVisibleNow() }
+        BrowserActivity.live?.let { if (BrowserActivity.shown) { it.watchSound(o.getString("em"), o.getString("name"), o.optBoolean("urgent")); seen = true } }
+        MainActivity.live?.let { it.watchSound(o.toString()); seen = seen || it.isVisibleNow() }
         BubbleService.live?.let { it.watchSound(o.getString("id"), o.getString("em"), o.getString("name")); seen = true }
         if (seen) return
         // nothing of ours on screen: a quiet notification so it is not missed

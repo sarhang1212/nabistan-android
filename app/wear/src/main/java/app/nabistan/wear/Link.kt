@@ -34,6 +34,12 @@ object Link {
         onChange?.invoke()
     }
 
+    /** tells the phone the watch microphone is on/off, so the phone can rest its own */
+    fun sendState(c: Context, on: Boolean) {
+        val node = p(c).getString("phone", null) ?: return
+        try { Wearable.getMessageClient(c).sendMessage(node, "/nab/listening", (if (on) "1" else "0").toByteArray()) } catch (_: Exception) {}
+    }
+
     fun send(c: Context, k: Kind) {
         val node = p(c).getString("phone", null) ?: return
         val msg = listOf(k.id, k.emoji, k.ku, if (k.urgent) "1" else "0", System.currentTimeMillis().toString()).joinToString("|")
@@ -50,6 +56,7 @@ object Link {
                 }
                 p(c).edit().putString("phone", e.sourceNodeId).putString("phoneName", parts.getOrElse(1) { "" }).remove("code").apply()
                 Wearable.getMessageClient(c).sendMessage(e.sourceNodeId, "/nab/paired", (Build.MODEL ?: "Watch").toByteArray())
+                if (ListenService.running) sendState(c, true)
                 onChange?.invoke()
             }
             "/nab/unlink" -> { p(c).edit().remove("phone").remove("phoneName").apply(); onChange?.invoke() }

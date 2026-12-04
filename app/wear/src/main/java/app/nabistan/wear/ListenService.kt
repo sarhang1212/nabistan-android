@@ -80,13 +80,16 @@ class ListenService : Service() {
         wake = (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nabistan:listen").also { it.acquire() }
         alive = true; running = true
         thread = Thread({ loop() }, "listen").also { it.start() }
+        Link.sendState(this, true)
         return true
     }
 
     private fun loop() {
         val buf = ShortArray(8000)          // half a second
         val r = record ?: return; val c = classifier ?: return; val t = tensor ?: return
+        var beat = System.currentTimeMillis()
         while (alive) {
+            if (System.currentTimeMillis() - beat > 60_000) { beat = System.currentTimeMillis(); Link.sendState(this, true) }   // "still listening"
             val n = try { r.read(buf, 0, buf.size) } catch (_: Exception) { -1 }
             if (n <= 0) { try { Thread.sleep(100) } catch (_: InterruptedException) { return }; continue }
             val found = HashMap<String, Float>()
@@ -141,6 +144,7 @@ class ListenService : Service() {
 
     override fun onDestroy() {
         alive = false; running = false
+        Link.sendState(this, false)
         try { thread?.interrupt() } catch (_: Exception) {}
         try { record?.stop(); record?.release() } catch (_: Exception) {}
         try { classifier?.close() } catch (_: Exception) {}

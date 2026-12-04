@@ -250,6 +250,7 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface fun appVersion(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
+        @JavascriptInterface fun watchListening(): Boolean = WatchLink.watchListening(this@MainActivity)
         @JavascriptInterface fun watchHistory(): String = WatchLink.history(this@MainActivity)
         @JavascriptInterface fun watchLinked(): String = if (WatchLink.linked(this@MainActivity)) WatchLink.name(this@MainActivity).ifEmpty { "⌚" } else ""
 
@@ -330,6 +331,10 @@ class MainActivity : Activity() {
     /** a sound the linked watch heard: the page shows it */
     fun watchSound(json: String) {
         runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&NabWatch.heard($json)", null) } catch (_: Exception) {} }
+    }
+
+    fun watchListening(on: Boolean) {
+        runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&NabWatch.listening($on)", null) } catch (_: Exception) {} }
     }
 
     override fun onResume() { super.onResume(); live = this; visibleNow = true }

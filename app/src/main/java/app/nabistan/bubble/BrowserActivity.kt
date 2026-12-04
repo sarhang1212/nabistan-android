@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioFormat
 import android.media.AudioRecord
+import android.graphics.Typeface
 import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Bundle
@@ -789,10 +790,60 @@ class BrowserActivity : Activity() {
     }
 
     // sign-ins (cookies) are written to storage at once, so you stay signed in even if Android closes the app
-    override fun onPause() { super.onPause(); page.onPause(); CookieManager.getInstance().flush() }
-    override fun onResume() { super.onResume(); page.onResume() }
+    override fun onPause() { super.onPause(); shown = false; page.onPause(); CookieManager.getInstance().flush() }
+    override fun onResume() {
+        super.onResume(); live = this; shown = true; page.onResume()
+        watchListening(WatchLink.watchListening(this))
+    }
+
+    /* ---------------- the linked watch ---------------- */
+    private var wPill: TextView? = null
+    private var wBanner: View? = null
+
+    /** a small "⌚ the watch is listening" pill under the address bar */
+    fun watchListening(on: Boolean) = main.post {
+        if (!on) { wPill?.let { root.removeView(it) }; wPill = null; return@post }
+        if (wPill != null) return@post
+        val t = TextView(this).apply {
+            text = "⌚ " + Tr.t(this@BrowserActivity, "کاتژمێرەکەت گوێ دەگرێت")
+            setTextColor(Color.WHITE); textSize = 11.5f; setTypeface(typeface, Typeface.BOLD)
+            setPadding(px(11f), px(4f), px(11f), px(4f)); elevation = 6 * dp
+            background = GradientDrawable().apply { cornerRadius = 99 * dp; setColor(Color.argb(215, 20, 24, 40)); setStroke(px(1f), Color.parseColor("#5CF0A8")) }
+        }
+        root.addView(t, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { topMargin = bar.bottom + px(8f); marginStart = px(10f) })
+        wPill = t
+    }
+
+    /** the watch heard a sound while you browse: a banner at the top, so you see it without leaving the video */
+    fun watchSound(em: String, name: String, urgent: Boolean) = main.post {
+        wBanner?.let { root.removeView(it) }
+        val b = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(px(14f), px(10f), px(16f), px(10f)); elevation = 20 * dp
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                if (urgent) intArrayOf(Color.parseColor("#FF4D5E"), Color.parseColor("#C2185B")) else intArrayOf(Prefs.accent(this@BrowserActivity), Color.parseColor("#2A2F55"))).apply { cornerRadius = 18 * dp }
+            addView(TextView(context).apply { text = em; textSize = 26f })
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(px(10f), 0, 0, 0)
+                addView(TextView(context).apply { text = Tr.t(this@BrowserActivity, name); setTextColor(Color.WHITE); textSize = 15f; setTypeface(typeface, Typeface.BOLD) })
+                addView(TextView(context).apply { text = "⌚ " + Tr.t(this@BrowserActivity, "کاتژمێرەکەت هەستی بەم دەنگە کرد"); setTextColor(Color.argb(220, 255, 255, 255)); textSize = 11.5f })
+            })
+            setOnClickListener { root.removeView(this); if (wBanner === this) wBanner = null }
+            alpha = 0f; translationY = -20 * dp
+        }
+        root.addView(b, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = bar.bottom + px(36f) })
+        wBanner = b
+        b.animate().alpha(1f).translationY(0f).setDuration(220).start()
+        main.postDelayed({ if (wBanner === b) b.animate().alpha(0f).setDuration(300).withEndAction { root.removeView(b); if (wBanner === b) wBanner = null }.start() }, if (urgent) 9000 else 5000)
+    }
+
+    companion object {
+        @Volatile var live: BrowserActivity? = null
+        @Volatile var shown = false
+    }
 
     override fun onDestroy() {
+        if (live === this) { live = null; shown = false }
         main.removeCallbacks(syncLoop)
         stopMic(); stopStt()
         try { (page.parent as? ViewGroup)?.removeView(page); page.destroy() } catch (_: Exception) {}
