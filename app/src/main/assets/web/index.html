@@ -997,7 +997,7 @@ html[data-pal] .hero:after,html[data-pal] .sndhero:after{content:"";position:abs
       <div class="srow" id="updRow" hidden><div><b>نوێکردنەوەی ئەپ</b><small>وەشانی نوێ دادەمەزرێنێت، کلیل و ڕێکخستنەکانت دەمێننەوە</small></div><button class="sm" id="updBtn">پشکنین</button></div>
       <div class="srow"><div><b>ڕێکخستنەکان</b><small>گەڕاندنەوە بۆ بنەڕەت</small></div><button class="sm" id="resetSet">گەڕاندنەوە</button></div>
     </div>
-    <p class="hint" style="text-align:center;margin-top:16px">نابیستان · وەشانی ٢.٠</p>
+    <p class="hint" style="text-align:center;margin-top:16px">نابیستان · <span translate="no" id="appVer">web</span></p>
   </div>
 </div>
 
@@ -5481,6 +5481,7 @@ const Onboard = (() => {
     setUi(order[(order.indexOf(l) + 1) % 3]);
   });
   const rb = $("#replayOb"); if (rb) rb.addEventListener("click", () => open(true));
+  try { const v = window.NabistanApp && NabistanApp.appVersion && NabistanApp.appVersion(); if (v) $("#appVer").textContent = "v" + v; } catch (e) {}
   try { if (window.NabistanApp && NabistanApp.checkUpdate) { $("#updRow").hidden = false; $("#updBtn").addEventListener("click", () => { haptic("soft"); NabistanApp.checkUpdate(); }); } } catch (e) {}
   function open(force) {
     let seen = false;

@@ -249,6 +249,7 @@ class MainActivity : Activity() {
                 runOnUiThread { try { @Suppress("DEPRECATION") run { window.statusBarColor = c } } catch (_: Exception) {} } } catch (_: Exception) {}
         }
 
+        @JavascriptInterface fun appVersion(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
         @JavascriptInterface fun watchHistory(): String = WatchLink.history(this@MainActivity)
         @JavascriptInterface fun watchLinked(): String = if (WatchLink.linked(this@MainActivity)) WatchLink.name(this@MainActivity).ifEmpty { "⌚" } else ""
 
