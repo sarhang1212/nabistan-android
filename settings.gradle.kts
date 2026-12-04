@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Nabistan"
 include(":app", ":wear")
+project(":wear").projectDir = file("app/wear")
