@@ -40,11 +40,20 @@ object Link {
         try { Wearable.getMessageClient(c).sendMessage(node, "/nab/listening", (if (on) "1" else "0").toByteArray()) } catch (_: Exception) {}
     }
 
+    /** the watch settings, so the phone app shows (and can change) the same */
+    fun sendCfg(c: Context) {
+        val node = p(c).getString("phone", null) ?: return
+        try { Wearable.getMessageClient(c).sendMessage(node, "/nab/cfg", Cfg.json(c).toByteArray()) } catch (_: Exception) {}
+    }
+
     fun send(c: Context, k: Kind) {
+        if (!Cfg.toPhone(c)) return
         val node = p(c).getString("phone", null) ?: return
         val msg = listOf(k.id, k.emoji, k.ku, if (k.urgent) "1" else "0", System.currentTimeMillis().toString()).joinToString("|")
         try { Wearable.getMessageClient(c).sendMessage(node, "/nab/sound", msg.toByteArray()) } catch (_: Exception) {}
     }
+
+    private fun fromPhone(c: Context, e: MessageEvent) = e.sourceNodeId == p(c).getString("phone", null)
 
     fun handle(c: Context, e: MessageEvent) {
         when (e.path) {
@@ -57,11 +66,14 @@ object Link {
                 p(c).edit().putString("phone", e.sourceNodeId).putString("phoneName", parts.getOrElse(1) { "" }).remove("code").apply()
                 Wearable.getMessageClient(c).sendMessage(e.sourceNodeId, "/nab/paired", (Build.MODEL ?: "Watch").toByteArray())
                 if (ListenService.running) sendState(c, true)
+                sendCfg(c)
                 onChange?.invoke()
             }
             "/nab/unlink" -> { p(c).edit().remove("phone").remove("phoneName").apply(); onChange?.invoke() }
-            "/nab/start" -> ListenService.start(c)
-            "/nab/stop" -> ListenService.stop(c)
+            "/nab/start" -> if (fromPhone(c, e)) ListenService.start(c)
+            "/nab/stop" -> if (fromPhone(c, e)) ListenService.stop(c)
+            "/nab/setcfg" -> if (fromPhone(c, e)) { Cfg.apply(c, String(e.data)); sendCfg(c); onChange?.invoke() }
+            "/nab/getcfg" -> if (fromPhone(c, e)) sendCfg(c)
         }
     }
 }

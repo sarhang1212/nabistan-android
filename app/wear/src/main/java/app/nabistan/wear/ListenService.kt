@@ -80,7 +80,7 @@ class ListenService : Service() {
         wake = (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nabistan:listen").also { it.acquire() }
         alive = true; running = true
         thread = Thread({ loop() }, "listen").also { it.start() }
-        Link.sendState(this, true)
+        Link.sendState(this, true); Link.sendCfg(this)
         return true
     }
 
@@ -98,18 +98,19 @@ class ListenService : Service() {
                 val res = c.classify(t)
                 if (res.isNotEmpty()) for (cat in res[0].categories) {
                     val k = Sounds.byLabel[cat.label] ?: continue
-                    if (cat.score >= k.min) found[k.id] = maxOf(found[k.id] ?: 0f, cat.score)
+                    if (cat.score >= k.min * Cfg.factor(this)) found[k.id] = maxOf(found[k.id] ?: 0f, cat.score)
                 }
             } catch (_: Throwable) { continue }
             val urgentOnly = mode(this) == "urgent"
+            val off = Cfg.off(this); val f = Cfg.factor(this)
             val now = System.currentTimeMillis()
             for (k in Sounds.kinds) {
                 val s = found[k.id]
-                if (s == null || (urgentOnly && !k.urgent)) { streak[k.id] = 0; continue }
+                if (s == null || (urgentOnly && !k.urgent) || k.id in off) { streak[k.id] = 0; continue }
                 val cnt = (streak[k.id] ?: 0) + 1
                 streak[k.id] = cnt
                 val gap = if (k.id == "speech") 60_000 else 15_000
-                if ((cnt >= 2 || s > maxOf(0.45f, k.min * 1.7f)) && now - (lastShown[k.id] ?: 0L) > gap) {
+                if ((cnt >= 2 || s > maxOf(0.45f, k.min * 1.7f * f)) && now - (lastShown[k.id] ?: 0L) > gap) {
                     lastShown[k.id] = now
                     heard(k)
                     break
@@ -123,9 +124,12 @@ class ListenService : Service() {
         try {
             val v = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator
                     else @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as Vibrator
-            val fx = if (k.urgent) VibrationEffect.createWaveform(longArrayOf(0, 450, 150, 450, 150, 800), intArrayOf(0, 255, 0, 255, 0, 255), -1)
+            val vib = Cfg.vib(this)
+            val fx = if (vib == "off") null
+                     else if (vib == "soft") VibrationEffect.createWaveform(longArrayOf(0, 120, 140, 120), intArrayOf(0, 90, 0, 90), -1)
+                     else if (k.urgent) VibrationEffect.createWaveform(longArrayOf(0, 450, 150, 450, 150, 800), intArrayOf(0, 255, 0, 255, 0, 255), -1)
                      else VibrationEffect.createWaveform(longArrayOf(0, 160, 120, 160), intArrayOf(0, 180, 0, 180), -1)
-            v.vibrate(fx)
+            if (fx != null) v.vibrate(fx)
         } catch (_: Exception) {}
         // a full-screen card with the sound, and a notification that stays in the list
         val show = Intent(this, AlertActivity::class.java).putExtra("id", k.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -134,7 +138,8 @@ class ListenService : Service() {
             val n = Notification.Builder(this, "sounds").setSmallIcon(R.drawable.ic_launcher)
                 .setContentTitle(k.emoji + " " + k.name()).setContentText(Sounds.t("دەنگێک لە دەوروبەرت", "A sound near you", "صوت بالقرب منك"))
                 .setCategory(if (k.urgent) Notification.CATEGORY_ALARM else Notification.CATEGORY_EVENT)
-                .setColor(k.color).setContentIntent(pi).setFullScreenIntent(pi, true)
+                .setColor(k.color).setContentIntent(pi)
+                .apply { val sc = Cfg.screen(this@ListenService); if (sc == "all" || (sc == "urgent" && k.urgent)) setFullScreenIntent(pi, true) }
                 .setAutoCancel(true).setTimeoutAfter(120_000).build()
             getSystemService(NotificationManager::class.java).notify(10 + (k.id.hashCode() and 0xff), n)
         } catch (_: Exception) {}
@@ -144,7 +149,7 @@ class ListenService : Service() {
 
     override fun onDestroy() {
         alive = false; running = false
-        Link.sendState(this, false)
+        Link.sendState(this, false); Link.sendCfg(this)
         try { thread?.interrupt() } catch (_: Exception) {}
         try { record?.stop(); record?.release() } catch (_: Exception) {}
         try { classifier?.close() } catch (_: Exception) {}

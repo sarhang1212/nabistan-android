@@ -250,6 +250,14 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface fun appVersion(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
+        @JavascriptInterface fun watchConfig(): String { WatchLink.askCfg(this@MainActivity); return WatchLink.cfg(this@MainActivity) }
+        @JavascriptInterface fun setWatchConfig(json: String) = WatchLink.setCfg(this@MainActivity, json)
+        @JavascriptInterface fun watchCmd(what: String) = WatchLink.command(this@MainActivity, what)
+        @JavascriptInterface fun unlinkWatch() { WatchLink.unlink(this@MainActivity); watchCfg("{}") }
+        @JavascriptInterface fun pairWatch(code: String) {
+            WatchLink.onPair = { ok, msg -> runOnUiThread { web.evaluateJavascript("window.NabWatch&&NabWatch.paired($ok," + org.json.JSONObject.quote(if (ok) msg else Tr.t(this@MainActivity, msg)) + ")", null) } }
+            WatchLink.pair(this@MainActivity, code.trim())
+        }
         @JavascriptInterface fun watchListening(): Boolean = WatchLink.watchListening(this@MainActivity)
         @JavascriptInterface fun watchHistory(): String = WatchLink.history(this@MainActivity)
         @JavascriptInterface fun watchLinked(): String = if (WatchLink.linked(this@MainActivity)) WatchLink.name(this@MainActivity).ifEmpty { "⌚" } else ""
@@ -331,6 +339,10 @@ class MainActivity : Activity() {
     /** a sound the linked watch heard: the page shows it */
     fun watchSound(json: String) {
         runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&NabWatch.heard($json)", null) } catch (_: Exception) {} }
+    }
+
+    fun watchCfg(json: String) {
+        runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&NabWatch.cfg(" + org.json.JSONObject.quote(json) + ")", null) } catch (_: Exception) {} }
     }
 
     fun watchListening(on: Boolean) {

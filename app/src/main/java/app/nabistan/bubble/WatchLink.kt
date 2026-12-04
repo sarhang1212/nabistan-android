@@ -47,12 +47,35 @@ object WatchLink {
     fun watchListening(c: Context): Boolean =
         linked(c) && p(c).getBoolean("wListen", false) && System.currentTimeMillis() - p(c).getLong("wListenAt", 0) < 150_000
 
+    /** the watch's settings as the watch last reported them (JSON), for the app's watch settings */
+    fun cfg(c: Context): String = p(c).getString("cfg", "{}") ?: "{}"
+
+    /** a change made in the phone app goes straight to the watch; the watch answers with its new settings */
+    fun setCfg(c: Context, json: String) {
+        p(c).edit().putString("cfg", json).apply()
+        send(c, "/nab/setcfg", json.toByteArray())
+    }
+    /** start / stop the watch microphone from the phone */
+    fun command(c: Context, what: String) = send(c, if (what == "start") "/nab/start" else "/nab/stop", null)
+    fun askCfg(c: Context) = send(c, "/nab/getcfg", null)
+
+    private fun send(c: Context, path: String, data: ByteArray?) {
+        val node = p(c).getString("node", null) ?: return
+        try { Wearable.getMessageClient(c).sendMessage(node, path, data) } catch (_: Throwable) {}
+    }
+
     /** the last sounds the watch heard (newest first), for the app's list */
     fun history(c: Context): String = p(c).getString("hist", "[]") ?: "[]"
 
     fun handle(c: Context, e: MessageEvent) {
         when (e.path) {
             "/nab/paired" -> { p(c).edit().putString("node", e.sourceNodeId).putString("name", String(e.data)).apply(); main.post { onPair?.invoke(true, String(e.data)) } }
+            "/nab/cfg" -> {
+                if (e.sourceNodeId != p(c).getString("node", null)) return
+                val j = String(e.data)
+                p(c).edit().putString("cfg", j).apply()
+                main.post { MainActivity.live?.watchCfg(j) }
+            }
             "/nab/pairfail" -> main.post { onPair?.invoke(false, "کۆدەکە هەڵەیە یان کاتی بەسەرچووە") }
             "/nab/unlinked" -> { p(c).edit().remove("node").remove("name").putBoolean("wListen", false).apply(); main.post { listening(c, false) } }
             "/nab/listening" -> {

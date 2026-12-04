@@ -37,6 +37,11 @@ class WatchActivity : Activity() {
         modeV = TextView(this).apply { textSize = 11f; gravity = Gravity.CENTER; setTextColor(0xFF9C95D9.toInt()); setPadding(0, (6 * d).toInt(), 0, 0); setOnClickListener { flipMode() } }
         linkV = TextView(this).apply { textSize = 11f; gravity = Gravity.CENTER; setPadding(0, (4 * d).toInt(), 0, 0); setOnClickListener { linkTap() } }
         root.addView(state); root.addView(btn); root.addView(lastV); root.addView(modeV); root.addView(linkV)
+        root.addView(TextView(this).apply {      // the version, so you can see which one is on the watch
+            textSize = 11f; gravity = Gravity.CENTER; setTextColor(0xAAFFFFFF.toInt()); setPadding(0, (8 * d).toInt(), 0, (4 * d).toInt())
+            setOnClickListener { startActivity(android.content.Intent(this@WatchActivity, SettingsActivity::class.java)) }
+            text = "⚙️ " + Sounds.t("ڕێکخستن", "Settings", "الإعدادات") + "   ·   v" + try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "?" }
+        })
         setContentView(root)
         ListenService.onHeard = { h.post { paint() } }
         Link.onChange = { h.post { paint() } }
@@ -71,7 +76,7 @@ class WatchActivity : Activity() {
 
     private fun flipMode() {
         val next = if (ListenService.mode(this) == "all") "urgent" else "all"
-        ListenService.prefs(this).edit().putString("mode", next).apply(); paint()
+        ListenService.prefs(this).edit().putString("mode", next).apply(); Link.sendCfg(this); paint()
     }
 
     private fun paint() {
