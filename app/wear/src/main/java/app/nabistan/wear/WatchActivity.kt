@@ -18,10 +18,8 @@ import android.widget.TextView
 /** A big round listen / stop button; under it (scroll) the newest sound, settings, danger-only and the phone link — all big enough for a finger. */
 class WatchActivity : Activity() {
     private val h = Handler(Looper.getMainLooper())
-    private lateinit var btn: FrameLayout
-    private lateinit var btnTxt: TextView
-    private lateinit var wave: WaveView
-    private lateinit var stopTxt: TextView
+    private lateinit var radar: RadarView
+    private lateinit var legend: LinearLayout
     private lateinit var state: TextView
     private lateinit var lastV: TextView
     private lateinit var modeV: TextView
@@ -41,30 +39,28 @@ class WatchActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(px(22f), px(26f), px(22f), px(56f)) }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(px(22f), px(14f), px(22f), px(56f)) }
         state = TextView(this).apply { textSize = 14f; gravity = Gravity.CENTER; setTextColor(0xFFBFB8FF.toInt()) }
-        // the big button: an ear when resting; a live sound wave while listening
-        btnTxt = TextView(this).apply { textSize = 19f; gravity = Gravity.CENTER; setTextColor(0xFFFFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD) }
-        wave = WaveView(this)
-        stopTxt = TextView(this).apply { textSize = 11.5f; gravity = Gravity.CENTER; setTextColor(0xCCFFFFFF.toInt()); setTypeface(typeface, Typeface.BOLD) }
-        btn = FrameLayout(this).apply {
-            layoutParams = LinearLayout.LayoutParams(px(132f), px(132f)).apply { topMargin = px(8f); bottomMargin = px(8f) }
-            addView(btnTxt, FrameLayout.LayoutParams(-1, -1))
-            addView(wave, FrameLayout.LayoutParams(px(84f), px(62f), Gravity.CENTER).apply { bottomMargin = px(8f) })
-            addView(stopTxt, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM).apply { bottomMargin = px(17f) })
-            setOnClickListener { toggle() }
-        }
+        // the radar fills the whole screen; scroll (crown or finger) for what it heard and the rest
+        radar = RadarView(this).apply { onCenterTap = { toggle() } }
+        legend = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(-1, -2) }
         lastV = TextView(this).apply { textSize = 15.5f; gravity = Gravity.CENTER; setTextColor(0xFFFFFFFF.toInt()); setPadding(0, 0, 0, px(4f)) }
         val setV = pill(0xFF2A2350.toInt()) { startActivity(Intent(this, SettingsActivity::class.java)) }.apply { text = "⚙️  " + Sounds.t("ڕێکخستن", "Settings", "الإعدادات") }
         val dashV = pill(0xFF2A2350.toInt()) { startActivity(Intent(this, DashActivity::class.java)) }.apply { text = "📊  " + Sounds.t("داشبۆرد", "Dashboard", "لوحة المعلومات") }
         modeV = pill(0xFF2A2350.toInt()) { flipMode() }
         linkV = pill(0xFF1D3A33.toInt()) { linkTap() }
-        col.addView(state); col.addView(btn); col.addView(lastV); col.addView(dashV); col.addView(setV); col.addView(modeV); col.addView(linkV)
+        col.addView(state); col.addView(legend); col.addView(lastV); col.addView(dashV); col.addView(setV); col.addView(modeV); col.addView(linkV)
         col.addView(TextView(this).apply {
             textSize = 11f; gravity = Gravity.CENTER; setTextColor(0x88FFFFFF.toInt()); setPadding(0, px(12f), 0, 0)
             text = "Nabistan v" + try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "?" }
         })
-        val sv = ScrollView(this).apply { setBackgroundColor(0xFF0B0820.toInt()); isVerticalScrollBarEnabled = true; addView(col) }
+        val page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(radar, LinearLayout.LayoutParams(-1, resources.displayMetrics.heightPixels))
+            addView(TextView(context).apply { text = "⌄"; textSize = 16f; gravity = Gravity.CENTER; setTextColor(0x66FFFFFF) })
+            addView(col)
+        }
+        val sv = ScrollView(this).apply { setBackgroundColor(0xFF0B0820.toInt()); isVerticalScrollBarEnabled = true; addView(page) }
         setContentView(sv)
         sv.requestFocus()      // the crown scrolls
         ListenService.onHeard = { h.post { paint() } }
@@ -105,10 +101,8 @@ class WatchActivity : Activity() {
 
     private fun paint() {
         val on = ListenService.running
-        btnTxt.text = if (on) "" else "👂\n" + Sounds.t("گوێبگرە", "Listen", "استمع")
-        wave.visibility = if (on) android.view.View.VISIBLE else android.view.View.GONE; wave.running = on
-        stopTxt.visibility = wave.visibility; stopTxt.text = "■ " + Sounds.t("ڕاگرتن", "Stop", "إيقاف")
-        btn.background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (on) 0xFF2A2350.toInt() else violet); setStroke(px(3f), if (on) violet else 0x00000000) }
+        radar.running = on
+        paintLegend()
         state.text = if (on) "● " + Sounds.t("گوێ دەگرێت", "Listening", "يستمع") else "Nabistan"
         val k = ListenService.last
         lastV.text = if (k != null) {
@@ -128,6 +122,33 @@ class WatchActivity : Activity() {
     }
 
     override fun onResume() { super.onResume(); paint() }
-    override fun onPause() { super.onPause(); wave.running = false }
+    override fun onPause() { super.onPause(); radar.running = false }
+
+    /** under the radar: each dot explained — colour, sound, near/far and how long ago */
+    private fun paintLegend() {
+        legend.removeAllViews()
+        val now = System.currentTimeMillis()
+        val bl = synchronized(ListenService.blips) { ListenService.blips.toList() }.filter { now - it.t < 600_000 }.sortedByDescending { it.t }
+        if (bl.isEmpty()) return
+        legend.addView(TextView(this).apply { text = Sounds.t("لەسەر ڕادار", "On the radar", "على الرادار"); textSize = 12.5f; gravity = Gravity.CENTER
+            setTextColor(0xFFB5ADFF.toInt()); setTypeface(typeface, Typeface.BOLD); setPadding(0, px(4f), 0, px(4f)) })
+        for (b in bl.take(8)) {
+            val k = Sounds.byId[b.id] ?: continue
+            val m = ((now - b.t) / 60000).toInt()
+            legend.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = px(46f)
+                setPadding(px(12f), px(4f), px(12f), px(4f))
+                background = GradientDrawable().apply { cornerRadius = 23 * d; setColor(0xFF1B1640.toInt()) }
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(5f) }
+                addView(android.view.View(context).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(k.color) } },
+                    LinearLayout.LayoutParams(px(12f), px(12f)).apply { marginEnd = px(8f) })
+                addView(TextView(context).apply { text = k.emoji + " " + k.name(); textSize = 13.5f; setTextColor(0xFFFFFFFF.toInt()); maxLines = 1 },
+                    LinearLayout.LayoutParams(0, -2, 1f))
+                addView(TextView(context).apply { text = WLog.distance(b.lv) + " · " + (if (m < 1) Sounds.t("ئێستا", "now", "الآن") else "$m′"); textSize = 11.5f; setTextColor(0xFFB5ADFF.toInt()) })
+            })
+        }
+        legend.addView(TextView(this).apply { text = Sounds.t("دووری بەپێی بەرزیی دەنگە؛ ئاراستە ناناسرێتەوە", "Distance is guessed from loudness; direction is not known", "المسافة تُقدَّر من شدة الصوت؛ الاتجاه غير معروف")
+            textSize = 10f; gravity = Gravity.CENTER; setTextColor(0x77FFFFFF); setPadding(0, px(6f), 0, px(4f)) })
+    }
     override fun onDestroy() { ListenService.onHeard = null; Link.onChange = null; super.onDestroy() }
 }

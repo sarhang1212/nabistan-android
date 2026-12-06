@@ -34,6 +34,11 @@ class ListenService : Service() {
         /** loudness of the last 48 tenths of a second (0..1), for the moving sound wave on the watch face */
         val levels = FloatArray(48)
         @Volatile var levelPos = 0
+        /** a sound on the radar: what, when, how loud it was (0..1 — loud = probably near) */
+        class Blip(val id: String, val t: Long, val lv: Float)
+        val blips = ArrayList<Blip>()
+        /** loudness at this moment: the loudest of the last half second */
+        fun loudNow(): Float { var m = 0f; for (i in 1..5) m = maxOf(m, levels[((levelPos - i) % levels.size + levels.size) % levels.size]); return m }
         fun start(c: Context) = c.startForegroundService(Intent(c, ListenService::class.java))
         fun stop(c: Context) = c.stopService(Intent(c, ListenService::class.java))
         fun prefs(c: Context) = c.getSharedPreferences("watch", Context.MODE_PRIVATE)
@@ -134,7 +139,9 @@ class ListenService : Service() {
 
     private fun heard(k: Kind) {
         last = k; lastAt = System.currentTimeMillis()
-        WLog.add(this, k.id, lastAt)     // for the watch dashboard
+        val lv = loudNow()
+        synchronized(blips) { blips.add(Blip(k.id, lastAt, lv)); while (blips.size > 30) blips.removeAt(0) }
+        WLog.add(this, k.id, lastAt, lv)     // for the watch dashboard
         WAlerts.fire(this, k.urgent)     // vibration pattern, strength and tone as chosen in settings
         // a full-screen card with the sound, and a notification that stays in the list
         val show = Intent(this, AlertActivity::class.java).putExtra("id", k.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

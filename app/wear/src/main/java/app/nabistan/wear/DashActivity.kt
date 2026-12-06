@@ -108,6 +108,8 @@ class DashActivity : Activity() {
                 addView(TextView(context).apply { text = hm(e.t); textSize = 14f; setTypeface(Typeface.MONOSPACE, Typeface.BOLD); setTextColor(0xFF7CE0B5.toInt()) })
                 addView(TextView(context).apply { text = "  " + k.emoji + " " + k.name(); textSize = 14.5f; setTextColor(0xFFFFFFFF.toInt()); maxLines = 2 },
                     LinearLayout.LayoutParams(0, -2, 1f))
+                val dist = WLog.distance(e.lv)
+                if (dist.isNotEmpty()) addView(TextView(context).apply { text = dist; textSize = 11.5f; setTextColor(0xFFB5ADFF.toInt()) })
             })
         }
         if (all.isNotEmpty()) list.addView(TextView(this).apply {
