@@ -130,9 +130,9 @@ class WatchActivity : Activity() {
         val now = System.currentTimeMillis()
         val bl = synchronized(ListenService.blips) { ListenService.blips.toList() }.filter { now - it.t < 600_000 }.sortedByDescending { it.t }
         if (bl.isEmpty()) return
-        legend.addView(TextView(this).apply { text = Sounds.t("لەسەر ڕادار", "On the radar", "على الرادار"); textSize = 12.5f; gravity = Gravity.CENTER
+        legend.addView(TextView(this).apply { text = Sounds.t("دواین دەنگەکان", "Latest sounds", "آخر الأصوات"); textSize = 12.5f; gravity = Gravity.CENTER
             setTextColor(0xFFB5ADFF.toInt()); setTypeface(typeface, Typeface.BOLD); setPadding(0, px(4f), 0, px(4f)) })
-        for (b in bl.take(8)) {
+        for (b in bl.take(5)) {
             val k = Sounds.byId[b.id] ?: continue
             val m = ((now - b.t) / 60000).toInt()
             legend.addView(LinearLayout(this).apply {

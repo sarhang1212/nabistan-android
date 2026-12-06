@@ -20,10 +20,11 @@ import kotlin.math.sin
 /**
  * A full-screen sound radar. Each sound the watch recognised is a coloured dot (the colour of its group):
  * near the centre = it was loud (probably near you), at the edge = it was quiet (probably far).
- * The newest dots are big and bright, older ones fade. A light sound wave breathes around the middle while there is sound.
+ * A dot stays 10 seconds (fading in its last 4), so the radar never gets crowded; everything stays in the dashboard. A light sound wave breathes around the middle while there is sound.
  * The watch has one microphone, so it can tell loud/quiet but not the direction: each kind of sound keeps its own place on the circle.
  */
 class RadarView(c: Context) : View(c) {
+    private val LIFE = 10f      // seconds a dot stays on the radar
     var running = false
         set(v) { field = v; invalidate() }
     var onCenterTap: (() -> Unit)? = null
@@ -97,16 +98,16 @@ class RadarView(c: Context) : View(c) {
         val newest = bl.maxOfOrNull { it.t } ?: 0L
         for (b in bl) {
             val age = (now - b.t) / 1000f
-            if (age > 600) continue
+            if (age > LIFE) continue
             val k = Sounds.byId[b.id] ?: continue
-            val fade = (1f - age / 600f).coerceIn(0.25f, 1f)
+            val fade = if (age < LIFE - 4f) 1f else ((LIFE - age) / 4f).coerceIn(0f, 1f)
             val rr = R * (0.18f + 0.76f * (1f - b.lv).coerceIn(0f, 1f))
             val a = angleOf(b.id)
             val x = cx + (rr * cos(a)).toFloat(); val y = cy + (rr * sin(a)).toFloat()
             // brighter when the sweep passes over it
             var diff = ((Math.toDegrees(a) - turn) % 360 + 360) % 360
             val hit = if (running && diff > 340) 1f - (360 - diff.toFloat()) / 20f else 0f
-            val isNew = b.t == newest && age < 20
+            val isNew = b.t == newest && age < LIFE
             val pulse = if (isNew) (0.5f + 0.5f * sin(now / 140.0).toFloat()) else 0f
             fill.color = k.color
             fill.alpha = (60 * fade + 70 * hit + 60 * pulse).toInt().coerceIn(0, 255)
@@ -131,7 +132,7 @@ class RadarView(c: Context) : View(c) {
             txt.textSize = 10.5f * d; cv.drawText(Sounds.t("گوێبگرە", "Listen", "استمع"), cx, cy + 16 * d, txt)
         }
         txt.typeface = Typeface.DEFAULT
-        if (running || bl.any { now - it.t < 600_000 }) postInvalidateOnAnimation()
+        if (running || bl.any { now - it.t < LIFE * 1000 }) postInvalidateOnAnimation()
     }
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
