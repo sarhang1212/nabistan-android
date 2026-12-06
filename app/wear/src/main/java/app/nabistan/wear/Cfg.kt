@@ -35,6 +35,9 @@ object Cfg {
     private val styleKeys = listOf("vibU", "vibN", "toneU", "toneN", "str", "vol", "screen", "sens", "mode")
     fun json(c: Context): String {
         val o = JSONObject().put("off", JSONArray(off(c).toList())).put("phone", toPhone(c)).put("listening", ListenService.running)
+            .put("model", android.os.Build.MODEL ?: "Watch").put("ver", try { c.packageManager.getPackageInfo(c.packageName, 0).versionName } catch (_: Exception) { "" })
+            .put("bat", try { (c.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager).getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY) } catch (_: Exception) { -1 })
+            .put("last", ListenService.last?.id ?: "").put("lastAt", ListenService.lastAt)
         for (k in styleKeys) p(c).getString(k, null)?.let { o.put(k, it) }
         return o.toString()
     }

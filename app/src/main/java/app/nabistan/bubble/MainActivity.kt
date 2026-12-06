@@ -267,6 +267,8 @@ class MainActivity : Activity() {
         @JavascriptInterface fun fireAlert(urgent: Boolean) = Alerts.fire(this@MainActivity, urgent)
         @JavascriptInterface fun watchConfig(): String { WatchLink.askCfg(this@MainActivity); return WatchLink.cfg(this@MainActivity) }
         @JavascriptInterface fun setWatchConfig(json: String) = WatchLink.setCfg(this@MainActivity, json)
+        @JavascriptInterface fun watchSync() = WatchLink.askLog(this@MainActivity)
+        @JavascriptInterface fun watchLive(on: Boolean) = WatchLink.live(this@MainActivity, on)
         @JavascriptInterface fun watchPreview(kind: String, value: String) = WatchLink.preview(this@MainActivity, kind, value)
         @JavascriptInterface fun watchCmd(what: String) = WatchLink.command(this@MainActivity, what)
         @JavascriptInterface fun unlinkWatch() { WatchLink.unlink(this@MainActivity); watchCfg("{}") }
@@ -361,6 +363,10 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         val h = intent.getStringExtra("hash")?.filter { it.isLetterOrDigit() || it == '-' } ?: return
         web.evaluateJavascript("location.hash='$h'", null)
+    }
+
+    fun watchEval(js: String) {
+        runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&($js)", null) } catch (_: Exception) {} }
     }
 
     fun watchCfg(json: String) {

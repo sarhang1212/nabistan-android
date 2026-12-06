@@ -143,9 +143,28 @@ object Alerts {
 /** Every sound alert with its time and where it was heard (phone or watch): the dashboard reads this. Keeps 30 days, at most 3000. */
 object SoundLog {
     private fun p(c: Context) = c.getSharedPreferences("soundlog", Context.MODE_PRIVATE)
-    @Synchronized fun add(c: Context, id: String, src: String, urgent: Boolean, t: Long = System.currentTimeMillis()) {
+    @Synchronized fun add(c: Context, id: String, src: String, urgent: Boolean, t: Long = System.currentTimeMillis(), lv: Float = -1f) {
         val a = try { org.json.JSONArray(p(c).getString("log", "[]")) } catch (_: Exception) { org.json.JSONArray() }
-        a.put(JSONObject().put("t", t).put("id", id).put("src", src).put("u", urgent))
+        a.put(JSONObject().put("t", t).put("id", id).put("src", src).put("u", urgent).apply { if (lv >= 0f) put("lv", lv.toDouble()) })
+        save(c, a)
+    }
+    /** the watch's own log, added without doubles (same sound at the same moment = one entry) */
+    @Synchronized fun mergeWatch(c: Context, w: org.json.JSONArray) {
+        val a = try { org.json.JSONArray(p(c).getString("log", "[]")) } catch (_: Exception) { org.json.JSONArray() }
+        val have = HashSet<String>()
+        for (i in 0 until a.length()) { val o = a.optJSONObject(i) ?: continue; if (o.optString("src") == "watch") have.add(o.optString("id") + "|" + o.optLong("t") / 2000) }
+        val list = ArrayList<JSONObject>()
+        for (i in 0 until a.length()) a.optJSONObject(i)?.let { list.add(it) }
+        for (i in 0 until w.length()) {
+            val o = w.optJSONObject(i) ?: continue
+            val id = o.optString("id"); val t = o.optLong("t")
+            if (!have.add(id + "|" + t / 2000)) continue
+            list.add(JSONObject().put("t", t).put("id", id).put("src", "watch").put("u", SoundCat.byId[id]?.urgent == true).put("lv", o.optDouble("lv", -1.0)))
+        }
+        list.sortBy { it.optLong("t") }
+        save(c, org.json.JSONArray().also { out -> list.forEach { out.put(it) } })
+    }
+    private fun save(c: Context, a: org.json.JSONArray) {
         val cut = System.currentTimeMillis() - 30L * 86_400_000
         val out = org.json.JSONArray()
         for (i in maxOf(0, a.length() - 3000) until a.length()) { val o = a.optJSONObject(i) ?: continue; if (o.optLong("t") >= cut) out.put(o) }

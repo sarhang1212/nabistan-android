@@ -107,6 +107,7 @@ class ListenService : Service() {
             val rms = Math.sqrt(sum / n).toFloat()
             levels[levelPos % levels.size] = (Math.log10(1.0 + rms * 60.0) / Math.log10(61.0)).toFloat().coerceIn(0f, 1f)
             levelPos++
+            if (levelPos % 5 == 0 && Link.liveWanted()) Link.sendLevels(this, FloatArray(5) { levels[((levelPos - 5 + it) % levels.size + levels.size) % levels.size] })
             pos += n
             if (pos < buf.size) continue
             pos = 0
@@ -155,7 +156,7 @@ class ListenService : Service() {
                 .setAutoCancel(true).setTimeoutAfter(120_000).build()
             getSystemService(NotificationManager::class.java).notify(10 + (k.id.hashCode() and 0xff), n)
         } catch (_: Exception) {}
-        Link.send(this, k)
+        Link.send(this, k, lv)
         onHeard?.invoke(k)
     }
 

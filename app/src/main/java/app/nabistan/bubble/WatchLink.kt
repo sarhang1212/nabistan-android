@@ -59,6 +59,8 @@ object WatchLink {
     fun command(c: Context, what: String) = send(c, if (what == "start") "/nab/start" else "/nab/stop", null)
     /** the watch plays one vibration or tone so it can be felt before choosing */
     fun preview(c: Context, kind: String, value: String) = send(c, "/nab/preview", "$kind|$value".toByteArray())
+    fun askLog(c: Context) = send(c, "/nab/getlog", null)
+    fun live(c: Context, on: Boolean) = send(c, "/nab/live", (if (on) "1" else "0").toByteArray())
     fun askCfg(c: Context) = send(c, "/nab/getcfg", null)
 
     private fun send(c: Context, path: String, data: ByteArray?) {
@@ -72,6 +74,16 @@ object WatchLink {
     fun handle(c: Context, e: MessageEvent) {
         when (e.path) {
             "/nab/paired" -> { p(c).edit().putString("node", e.sourceNodeId).putString("name", String(e.data)).apply(); main.post { onPair?.invoke(true, String(e.data)) } }
+            "/nab/log" -> {
+                if (e.sourceNodeId != p(c).getString("node", null)) return
+                try { SoundLog.mergeWatch(c, JSONArray(String(e.data))) } catch (_: Exception) {}
+                main.post { MainActivity.live?.watchEval("NabWatch.synced&&NabWatch.synced()") }
+            }
+            "/nab/lv" -> {
+                if (e.sourceNodeId != p(c).getString("node", null)) return
+                val s = String(e.data).filter { it.isDigit() || it == '.' || it == ',' }
+                main.post { MainActivity.live?.watchEval("NabWatch.lv&&NabWatch.lv('$s')") }
+            }
             "/nab/cfg" -> {
                 if (e.sourceNodeId != p(c).getString("node", null)) return
                 val j = String(e.data)
@@ -92,10 +104,11 @@ object WatchLink {
                 val f = String(e.data).split("|")
                 if (f.size < 4) return
                 val o = JSONObject().put("id", f[0]).put("em", f[1]).put("name", f[2]).put("urgent", f[3] == "1").put("t", f.getOrNull(4)?.toLongOrNull() ?: System.currentTimeMillis())
+                    .put("lv", f.getOrNull(5)?.toDoubleOrNull() ?: -1.0)
                 val arr = try { JSONArray(history(c)) } catch (_: Exception) { JSONArray() }
                 val out = JSONArray().put(o); for (i in 0 until minOf(arr.length(), 29)) out.put(arr.get(i))
                 p(c).edit().putString("hist", out.toString()).apply()
-                SoundLog.add(c, f[0], "watch", f[3] == "1", o.getLong("t"))
+                SoundLog.add(c, f[0], "watch", f[3] == "1", o.getLong("t"), o.optDouble("lv", -1.0).toFloat())
                 main.post { show(c, o) }
             }
         }
