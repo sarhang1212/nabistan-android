@@ -95,6 +95,7 @@ object WatchLink {
                 val arr = try { JSONArray(history(c)) } catch (_: Exception) { JSONArray() }
                 val out = JSONArray().put(o); for (i in 0 until minOf(arr.length(), 29)) out.put(arr.get(i))
                 p(c).edit().putString("hist", out.toString()).apply()
+                SoundLog.add(c, f[0], "watch", f[3] == "1", o.getLong("t"))
                 main.post { show(c, o) }
             }
         }

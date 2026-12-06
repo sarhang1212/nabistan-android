@@ -31,6 +31,9 @@ class ListenService : Service() {
         @Volatile var onHeard: ((Kind) -> Unit)? = null
         @Volatile var last: Kind? = null
         @Volatile var lastAt = 0L
+        /** loudness of the last 48 tenths of a second (0..1), for the moving sound wave on the watch face */
+        val levels = FloatArray(48)
+        @Volatile var levelPos = 0
         fun start(c: Context) = c.startForegroundService(Intent(c, ListenService::class.java))
         fun stop(c: Context) = c.stopService(Intent(c, ListenService::class.java))
         fun prefs(c: Context) = c.getSharedPreferences("watch", Context.MODE_PRIVATE)
@@ -85,16 +88,26 @@ class ListenService : Service() {
     }
 
     private fun loop() {
-        val buf = ShortArray(8000)          // half a second
+        val buf = ShortArray(8000)          // half a second for the sound model
+        val chunk = 1600                    // read a tenth of a second at a time, so the wave on screen moves smoothly
+        var pos = 0
         val r = record ?: return; val c = classifier ?: return; val t = tensor ?: return
         var beat = System.currentTimeMillis()
         while (alive) {
             if (System.currentTimeMillis() - beat > 60_000) { beat = System.currentTimeMillis(); Link.sendState(this, true) }   // "still listening"
-            val n = try { r.read(buf, 0, buf.size) } catch (_: Exception) { -1 }
+            val n = try { r.read(buf, pos, minOf(chunk, buf.size - pos)) } catch (_: Exception) { -1 }
             if (n <= 0) { try { Thread.sleep(100) } catch (_: InterruptedException) { return }; continue }
+            var sum = 0.0
+            for (i in pos until pos + n) { val v = buf[i] / 32768.0; sum += v * v }
+            val rms = Math.sqrt(sum / n).toFloat()
+            levels[levelPos % levels.size] = (Math.log10(1.0 + rms * 60.0) / Math.log10(61.0)).toFloat().coerceIn(0f, 1f)
+            levelPos++
+            pos += n
+            if (pos < buf.size) continue
+            pos = 0
             val found = HashMap<String, Float>()
             try {
-                t.load(buf, 0, n)
+                t.load(buf, 0, buf.size)
                 val res = c.classify(t)
                 if (res.isNotEmpty()) for (cat in res[0].categories) {
                     val k = Sounds.byLabel[cat.label] ?: continue
@@ -121,6 +134,7 @@ class ListenService : Service() {
 
     private fun heard(k: Kind) {
         last = k; lastAt = System.currentTimeMillis()
+        WLog.add(this, k.id, lastAt)     // for the watch dashboard
         WAlerts.fire(this, k.urgent)     // vibration pattern, strength and tone as chosen in settings
         // a full-screen card with the sound, and a notification that stays in the list
         val show = Intent(this, AlertActivity::class.java).putExtra("id", k.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

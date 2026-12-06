@@ -139,3 +139,18 @@ object Alerts {
         if (t == "all" || (t == "urgent" && urgent)) torch(c, urgent)
     }
 }
+
+/** Every sound alert with its time and where it was heard (phone or watch): the dashboard reads this. Keeps 30 days, at most 3000. */
+object SoundLog {
+    private fun p(c: Context) = c.getSharedPreferences("soundlog", Context.MODE_PRIVATE)
+    @Synchronized fun add(c: Context, id: String, src: String, urgent: Boolean, t: Long = System.currentTimeMillis()) {
+        val a = try { org.json.JSONArray(p(c).getString("log", "[]")) } catch (_: Exception) { org.json.JSONArray() }
+        a.put(JSONObject().put("t", t).put("id", id).put("src", src).put("u", urgent))
+        val cut = System.currentTimeMillis() - 30L * 86_400_000
+        val out = org.json.JSONArray()
+        for (i in maxOf(0, a.length() - 3000) until a.length()) { val o = a.optJSONObject(i) ?: continue; if (o.optLong("t") >= cut) out.put(o) }
+        p(c).edit().putString("log", out.toString()).apply()
+    }
+    fun json(c: Context): String = p(c).getString("log", "[]") ?: "[]"
+    fun clear(c: Context) = p(c).edit().remove("log").apply()
+}

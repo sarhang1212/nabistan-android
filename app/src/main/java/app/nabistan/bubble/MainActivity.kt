@@ -251,6 +251,9 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface fun appVersion(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
+        @JavascriptInterface fun soundLog(): String = SoundLog.json(this@MainActivity)
+        @JavascriptInterface fun logSound(id: String, urgent: Boolean) = SoundLog.add(this@MainActivity, id, "phone", urgent)
+        @JavascriptInterface fun clearSoundLog() = SoundLog.clear(this@MainActivity)
         @JavascriptInterface fun soundCfg(): String = SoundPrefs.json(this@MainActivity).toString()
         @JavascriptInterface fun setSoundCfg(json: String) = SoundPrefs.save(this@MainActivity, json)
         /** plays one choice so the person feels/hears it before picking: kind = vib | tone | torch */

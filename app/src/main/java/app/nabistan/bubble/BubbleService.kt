@@ -1291,6 +1291,7 @@ class BubbleService : Service() {
         showAlertBadge(id, info[1], c1, c2)
         val urgent = SoundCat.byId[id]?.urgent == true
         Alerts.fire(this, urgent)            // vibration, tone and light, as chosen in the app's sound settings
+        SoundLog.add(this, id, "phone", urgent)
         toWatch(id, info[1], urgent)
         val ic = icon
         if (ic != null && ic.visibility == View.VISIBLE) {
