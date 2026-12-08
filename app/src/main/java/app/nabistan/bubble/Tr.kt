@@ -26,7 +26,9 @@ object Tr {
         } catch (_: Exception) {}
         dict = m
         val keys = m.keys.filter { it.length >= 2 }.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
-        re = if (keys.isEmpty()) null else Regex("(?<![\\u0600-\\u06FF\\u200c])($keys)(?![\\u0600-\\u06FF\\u200c])")
+        // a word ends at a space, a number or punctuation (، ؟ ٪ « »), not only at non-Arabic letters
+        val L = "\\u0621-\\u063A\\u0641-\\u064A\\u064B-\\u065F\\u0671-\\u06D3\\u06D5\\u06EE\\u06EF\\u06FA-\\u06FF\\u200c"
+        re = if (keys.isEmpty()) null else Regex("(?<![$L])($keys)(?![$L])")
         return m
     }
 

@@ -138,6 +138,16 @@ class MainActivity : Activity() {
         if (rec.state != android.media.AudioRecord.STATE_INITIALIZED) { rec.release(); return "nomic" }
         try { if (android.media.audiofx.NoiseSuppressor.isAvailable()) android.media.audiofx.NoiseSuppressor.create(rec.audioSessionId)?.enabled = true } catch (_: Exception) {}
         sttRealtime?.stop(); sttRealtime = null
+        var lvN = 0; var lvMax = 0.0
+        val level: (ShortArray, Int) -> Unit = { a, n ->
+            var sum = 0.0
+            for (i in 0 until n) { val v = a[i] / 32768.0; sum += v * v }
+            val r = Math.sqrt(sum / maxOf(1, n)); if (r > lvMax) lvMax = r
+            if (++lvN >= 5) {   // ten times a second
+                val v = (Math.log10(1 + lvMax * 60) / Math.log10(61.0)).coerceIn(0.0, 1.0)
+                sttJs("lv", String.format(java.util.Locale.US, "%.2f", v)); lvN = 0; lvMax = 0.0
+            }
+        }
         if (Prefs.fast(this)) {
             // fast mode: streamed while spoken; each finished sentence is signed almost at once
             val rt = RealtimeStt(key, lang,
@@ -154,11 +164,11 @@ class MainActivity : Activity() {
                 onPartial = { p -> if (p.isNotBlank()) sttJs("busy") },
                 onError = { e -> sttJs("error", when (val t = RealtimeStt.errorText(e)) { "KEY" -> "کلیلی دەنگ بۆ نووسین کار ناکات"; "QUOTA" -> "کاتی دەنگ بۆ نووسین تەواو بووە"; else -> t }) })
             rt.start(); sttRealtime = rt
-            sttListener = AudioListener(rec, { s, n -> rt.feed(s, n) }, false) { }.also { it.start() }
+            sttListener = AudioListener(rec, { s, n -> rt.feed(s, n); level(s, n) }, false) { }.also { it.start() }
             sttJs("listening")
             return "ok"
         }
-        sttListener = AudioListener(rec, null, false) { pcm ->
+        sttListener = AudioListener(rec, { s, n -> level(s, n) }, false) { pcm ->
             sttJs("busy")
             sttPool.execute {
                 try {
@@ -260,6 +270,24 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface fun appVersion(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
+        @JavascriptInterface fun shareFile(name: String, mime: String, b64: String, text: String): Boolean {
+            return try {
+                val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+                val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60)
+                val cv = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safe)
+                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Nabistan")
+                }
+                val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv) ?: return false
+                contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
+                val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
+                    .apply { if (text.isNotBlank()) putExtra(Intent.EXTRA_TEXT, text) }
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                runOnUiThread { startActivity(Intent.createChooser(send, Tr.t(this@MainActivity, "ناردنی ئاماژە بۆ..."))) }
+                true
+            } catch (e: Exception) { false }
+        }
         @JavascriptInterface fun soundLog(): String = SoundLog.json(this@MainActivity)
         @JavascriptInterface fun logSound(id: String, urgent: Boolean) = SoundLog.add(this@MainActivity, id, "phone", urgent)
         @JavascriptInterface fun clearSoundLog() = SoundLog.clear(this@MainActivity)
