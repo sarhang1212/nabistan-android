@@ -4298,10 +4298,15 @@ const Recorder = (() => {
   return { open, close };
 })();
 
-let livePending = "", liveRun = -1;
+let livePending = "", liveRun = -1, liveLast = "", liveLastAt = 0;
+const sameText = (a, b) => norm(String(a).replace(/[.,،؟?!]/g, " ")).replace(/\s+/g, " ").trim() === norm(String(b).replace(/[.,،؟?!]/g, " ")).replace(/\s+/g, " ").trim();
 function liveSay(text) {
   text = String(text || "").trim();
   if (!text) return;
+  // the same sentence can arrive twice (the end of speech is sent once more when the mic stops): sign it once
+  if (sameText(text, liveLast) && Date.now() - liveLastAt < 8000) return;
+  if (livePending && sameText(text, livePending.split(/\s+/).slice(-text.split(/\s+/).length).join(" "))) return;
+  liveLast = text; liveLastAt = Date.now();
   if (location.hash !== "#talk") location.hash = "talk";
   // wait only for a sentence that was itself heard live; anything else is replaced
   const busy = runId === liveRun && queue.length && qi < queue.length;
@@ -4510,8 +4515,11 @@ async function toKurdish(text, my) {
   setTrans("تێبینی", "بۆ وەرگێڕانی ئەم زمانە پێویستە زیرەکی دەستکرد کار بکات (کلیلی Claude لە ڕێکخستنی بڵق).");
   return null;
 }
+let goLast = "", goLastAt = 0;
 async function go() {
   let text = input.value.trim();
+  if (text && text === goLast && Date.now() - goLastAt < 1200) return;
+  goLast = text; goLastAt = Date.now();
   sentFace = faceFor(text);
   $("#srcLang").textContent = isEnglish(text) ? "English" : "کوردی";
   if (!text) { showCard("…", "سەرەتا ڕستەیەک بنووسە یان بڵێ"); setTrans(); return; }

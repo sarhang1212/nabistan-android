@@ -796,6 +796,8 @@ class BubbleService : Service() {
     /** the last few lines shown, given to the AI as context */
     private val recent = ArrayDeque<String>()
     private var aiWarned = false
+    private var lastSaid = ""
+    private var lastSaidAt = 0L
 
     /** Lets the AI correct a recognised line; returns null when it was only noise. */
     private fun polish(text: String, lang: String): String? {
@@ -823,7 +825,14 @@ class BubbleService : Service() {
             while (done.containsKey(seqOut)) { ready.addAll(done.remove(seqOut)!!); seqOut++ }
         }
         main.post {
-            for ((t, a) in ready) say(t, a)
+            for ((t, a) in ready) {
+                // the same line twice in a row (overlapping pieces of speech) is signed once
+                val k = t.replace(Regex("[\\p{Punct}،؟]"), " ").replace(Regex("\\s+"), " ").trim()
+                val now = System.currentTimeMillis()
+                if (k == lastSaid && now - lastSaidAt < 8000) continue
+                lastSaid = k; lastSaidAt = now
+                say(t, a)
+            }
             if (pending.get() == 0) js("window.NabistanBubble&&NabistanBubble.hearing&&NabistanBubble.hearing(false)")
         }
     }

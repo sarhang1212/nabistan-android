@@ -108,7 +108,16 @@ class MainActivity : Activity() {
     private val reqMic = 7
     private var sttLangWanted = "ckb"
 
+    @Volatile private var lastFinal = ""
+    @Volatile private var lastFinalAt = 0L
     private fun sttJs(type: String, text: String = "") {
+        if (type == "final") {
+            // the same sentence twice in a row (end of speech committed again when the mic stops) is sent once
+            val k = text.replace(Regex("[\\p{Punct}،؟]"), " ").replace(Regex("\\s+"), " ").trim()
+            val now = System.currentTimeMillis()
+            if (k == lastFinal && now - lastFinalAt < 8000) return
+            lastFinal = k; lastFinalAt = now
+        }
         runOnUiThread { web.evaluateJavascript("window.__nabStt&&window.__nabStt(${org.json.JSONObject.quote(type)},${org.json.JSONObject.quote(text)})", null) }
     }
 
