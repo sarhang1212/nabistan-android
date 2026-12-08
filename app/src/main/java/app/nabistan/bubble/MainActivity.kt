@@ -110,6 +110,7 @@ class MainActivity : Activity() {
 
     @Volatile private var lastFinal = ""
     @Volatile private var lastFinalAt = 0L
+    private val vidFrames = ArrayList<ByteArray>()
     private fun sttJs(type: String, text: String = "") {
         if (type == "final") {
             // the same sentence twice in a row (end of speech committed again when the mic stops) is sent once
@@ -287,6 +288,37 @@ class MainActivity : Activity() {
                 runOnUiThread { startActivity(Intent.createChooser(send, Tr.t(this@MainActivity, "ناردنی ئاماژە بۆ..."))) }
                 true
             } catch (e: Exception) { false }
+        }
+        /* a silent MP4 of the signs (social apps keep a video moving; a GIF often becomes a still picture) */
+        @JavascriptInterface fun videoBegin() { synchronized(vidFrames) { vidFrames.clear() } }
+        @JavascriptInterface fun videoFrame(b64: String) {
+            try { val b = android.util.Base64.decode(b64, android.util.Base64.DEFAULT); synchronized(vidFrames) { vidFrames.add(b) } } catch (e: Exception) {}
+        }
+        /** makes the video in the background, then opens the share list; the page hears back through window.__nabVid("ok"|"err") */
+        @JavascriptInterface fun videoShare(name: String, fps: Int, text: String) {
+            val frames = synchronized(vidFrames) { ArrayList(vidFrames).also { vidFrames.clear() } }
+            Thread {
+                val res = try {
+                    if (frames.isEmpty()) throw IllegalStateException("no frames")
+                    val tmp = java.io.File(cacheDir, "nabistan-video.mp4"); tmp.delete()
+                    VideoMaker.encode(frames, fps.coerceIn(1, 30), tmp)
+                    val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60)
+                    val cv = android.content.ContentValues().apply {
+                        put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safe)
+                        put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
+                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_MOVIES + "/Nabistan")
+                    }
+                    val uri = contentResolver.insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, cv) ?: throw IllegalStateException("no uri")
+                    contentResolver.openOutputStream(uri)?.use { o -> tmp.inputStream().use { it.copyTo(o) } } ?: throw IllegalStateException("no stream")
+                    tmp.delete()
+                    val send = Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, uri)
+                        .apply { if (text.isNotBlank()) putExtra(Intent.EXTRA_TEXT, text) }
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    runOnUiThread { startActivity(Intent.createChooser(send, Tr.t(this@MainActivity, "ناردنی ئاماژە بۆ..."))) }
+                    "ok"
+                } catch (e: Exception) { android.util.Log.w("Nabistan", "video", e); "err" }
+                runOnUiThread { web.evaluateJavascript("window.__nabVid&&window.__nabVid(\"$res\")", null) }
+            }.start()
         }
         @JavascriptInterface fun soundLog(): String = SoundLog.json(this@MainActivity)
         @JavascriptInterface fun logSound(id: String, urgent: Boolean) = SoundLog.add(this@MainActivity, id, "phone", urgent)
