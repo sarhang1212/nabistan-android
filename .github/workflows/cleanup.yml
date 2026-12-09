@@ -1,0 +1,35 @@
+name: Clean up stray files
+on:
+  push:
+    paths:
+      - ".github/workflows/cleanup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete stray files
+        run: |
+          git rm -r -q --ignore-unmatch -- \
+            AiFixer.kt AlertActivity.kt Alerts.kt AskBridge.kt AssetServer.kt AudioListener.kt \
+            BrowserActivity.kt BubbleService.kt Cfg.kt DashActivity.kt IconDrawable.kt Link.kt \
+            ListenService.kt MainActivity.kt Prefs.kt RadarView.kt RealtimeStt.kt SettingsActivity.kt \
+            SetupActivity.kt SoundCat.kt SoundWatcher.kt Sounds.kt SttClient.kt Tr.kt Updater.kt \
+            VideoMaker.kt VoiceTracker.kt WAlerts.kt WLog.kt WatchActivity.kt WatchLink.kt \
+            "AndroidManifest (2).xml" AndroidManifest.xml ic_launcher.xml "build.gradle (1).kts" \
+            index.html start.html browser-inject.js GLTFLoader.js three.min.js three-LICENSE.txt \
+            flags.json i18n.json index.json school.json letters-en.json letters-ku.json \
+            v00.json v01.json v02.json v03.json v04.json v05.json v06.json v07.json v08.json \
+            v09.json v10.json v11.json v12.json v13.json v14.json v15.json v16.json v17.json \
+            BahijRoya-Bold.ttf BahijRoya-Bold.woff2 BahijRoya-Regular.ttf BahijRoya-Regular.woff2 \
+            ob-bg.mp4 ob-poster.jpg debug.keystore res wear nabistan-part1 \
+            .github/workflows/cleanup.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Remove files uploaded to the top folder by mistake" && git push
+          ls -A
