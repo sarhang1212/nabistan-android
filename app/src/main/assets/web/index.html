@@ -865,6 +865,8 @@ html[data-pal] .hero:after,html[data-pal] .sndhero:after{content:"";position:abs
 .stagechips .chip{flex:none;color:#fff;background:#08032c99;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .stagechips .chip.has{background:#18B27E40}.stagechips .chip.spell{background:#FF9A1F40}.stagechips .chip.miss{background:#FF4D5E40}
 .stagechips .chip.has.now{background:#18B27E}.stagechips .chip.spell.now{background:#FF9A1F}.stagechips .chip.miss.now{background:#FF4D5E}
+.mwmsg{pointer-events:auto;align-self:center;max-width:100%;padding:10px 14px;border-radius:14px;background:#B3261E;color:#fff;font-size:13.5px;font-weight:700;line-height:1.6;text-align:center;box-shadow:0 6px 18px #0005}
+.mwmsg[hidden]{display:none}
 .micwave{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 12px 6px;border-radius:18px;background:#08032cb0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .micwave[hidden]{display:none}
 .micwave canvas{width:100%;max-width:420px;height:44px;display:block}
@@ -881,6 +883,44 @@ html[data-pal] .hero:after,html[data-pal] .sndhero:after{content:"";position:abs
 .gifb{display:flex;gap:8px;justify-content:center}.gifb .sm{flex:1;min-height:46px;border-radius:14px}
 .gifb .sm.primary{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:800}
 </style>
+<style>
+.composer{direction:rtl}
+.composer textarea{unicode-bidi:plaintext;text-align:start}
+.composer textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+.composer .sendic{transform:scaleX(-1) rotate(0deg);width:21px;height:21px}
+.composer .mic svg{width:22px;height:22px}
+.stagebar,.stagechips{direction:rtl}
+</style>
+<style>
+/* a slimmer typing bar, with the sign's name and the progress line sitting right on it */
+.composer.instage{padding:4px;border-radius:22px;gap:6px;bottom:8px}
+.composer.instage textarea{font-size:15px;min-height:36px;padding:7px 6px;line-height:1.4}
+.composer.instage .mic,.composer.instage .send,.composer.instage .sharebtn{width:36px;height:36px}
+.composer.instage .mic svg,.composer.instage .sendic,.composer.instage .sharebtn svg{width:18px;height:18px}
+.stage .signlabel{padding:18px 14px calc(var(--cmp,0px) + 6px)}
+.stage .signlabel b{font-size:18px}
+.stage .signlabel span{font-size:12px}
+.stage .sprog{bottom:calc(var(--cmp,0px) + 1px);inset-inline:22px;height:2.5px}
+.stagechips{gap:5px!important}
+.stagechips .chip{font-size:12.5px;padding:2px 9px;border-width:1.2px}
+</style>
+<style>
+/* one strip on the typing bar: the sentence's words in their colours, the one being signed lit up */
+.stage .signlabel{display:none!important}
+html.bubble .stage .signlabel{display:flex!important}
+.stagechips:not([hidden]){display:flex;align-self:stretch;align-items:center;gap:6px!important;padding:6px 8px!important;border-radius:16px;
+  background:#08032c9e;border:1px solid #ffffff1f;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:0 6px 18px -8px #000a;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.stagechips .chip{font-size:13px;font-weight:600;padding:3px 11px;border-radius:10px;border:0!important;line-height:1.5;color:#fff;transition:background .2s,transform .2s,box-shadow .2s}
+.stagechips .chip.has{background:#18B27E2e;box-shadow:inset 0 0 0 1px #18B27E99}
+.stagechips .chip.spell{background:#FF9A1F2e;box-shadow:inset 0 0 0 1px #FF9A1F99}
+.stagechips .chip.miss{background:#FF4D5E2e;box-shadow:inset 0 0 0 1px #FF4D5E99}
+.stagechips .chip.now{transform:scale(1.06);font-weight:800}
+.stagechips .chip.has.now{background:#18B27E;box-shadow:0 0 0 3px #18B27E40}
+.stagechips .chip.spell.now{background:#FF9A1F;box-shadow:0 0 0 3px #FF9A1F40}
+.stagechips .chip.miss.now{background:#FF4D5E;box-shadow:0 0 0 3px #FF4D5E40}
+.stage .sprog{display:none}
+</style>
 </head>
 <body>
 <header class="top">
@@ -889,8 +929,8 @@ html[data-pal] .hero:after,html[data-pal] .sndhero:after{content:"";position:abs
     <div class="brandtxt"><h1>نابیستان</h1><span id="subtitle">قسە ← ئاماژە</span></div>
   </div>
   <div class="hbtns">
-  <button class="info" id="setBtn" aria-label="ڕێکخستنەکان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <button class="info" id="infoBtn" aria-label="دەربارەی ئەپەکە"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+  <button class="info" id="setBtn" aria-label="ڕێکخستنەکان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button class="info" id="infoBtn" aria-label="دەربارەی ئەپەکە"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
   </div>
 </header>
 
@@ -972,10 +1012,10 @@ html[data-pal] .hero:after,html[data-pal] .sndhero:after{content:"";position:abs
     </div>
   <div class="composer instage" id="composer">
     <button class="mic" id="mic" hidden aria-label="دەست بکە بە قسەکردن">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.9V20H8.5a1 1 0 0 0 0 2h7a1 1 0 0 0 0-2H13v-2.6a6 6 0 0 0 5-5.9z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
     </button>
-    <textarea id="text" rows="1" enterkeyhint="send" placeholder="ڕستەیەک بنووسە...">سڵاو چۆنی</textarea>
-    <button class="send" id="go" aria-label="بیکە بە ئاماژە"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <textarea id="text" dir="auto" rows="1" enterkeyhint="send" placeholder="ڕستەیەک بنووسە...">سڵاو چۆنی</textarea>
+    <button class="send" id="go" aria-label="بیکە بە ئاماژە"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="sendic"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></button>
   </div>
   </div>
   <div class="bar" hidden>
@@ -1104,12 +1144,12 @@ html[data-pal] .hero:after,html[data-pal] .sndhero:after{content:"";position:abs
 </section>
 </main>
 <nav class="tabs" aria-label="بەشەکان"><i class="tabpill" aria-hidden="true"></i>
-  <a href="#home" id="t-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9"/></svg><span>سەرەکی</span></a>
+  <a href="#home" id="t-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>سەرەکی</span></a>
   <a href="#web" id="t-web" hidden aria-label="براوسەر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8"/><path d="M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/></svg><span>براوسەر</span></a>
-  <a href="#dict" id="t-dict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H19v-3"/><path d="M9 8h6M9 11.5h4"/></svg><span>فەرهەنگ</span></a>
-  <a href="#talk" id="t-talk" class="live" aria-label="ڕاستەوخۆ: قسە بکە، ئەڤاتار دەیکاتە ئاماژە"><i class="lv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></i><span>ڕاستەوخۆ</span></a>
-  <a href="#sound" id="t-sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0 1 10 0c0 3-2.5 4-3.2 6.2-.5 1.7-1.4 3.3-3.3 3.3A2.5 2.5 0 0 1 8 16"/><path d="M10 9.5a2 2 0 1 1 4 0"/></svg><span>دەنگەکان</span></a>
-  <a href="#set" id="t-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2"/><circle cx="12" cy="12" r="7"/></svg><span>ڕێکخستنەکان</span></a>
+  <a href="#dict" id="t-dict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span>فەرهەنگ</span></a>
+  <a href="#talk" id="t-talk" class="live" aria-label="ڕاستەوخۆ: قسە بکە، ئەڤاتار دەیکاتە ئاماژە"><i class="lv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></i><span>ڕاستەوخۆ</span></a>
+  <a href="#sound" id="t-sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></svg><span>دەنگەکان</span></a>
+  <a href="#set" id="t-set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span>ڕێکخستنەکان</span></a>
 </nav>
 <div class="sheet" id="charSheet" hidden role="dialog" aria-modal="true" aria-labelledby="charT">
   <div class="sheet-bg" data-close></div>
@@ -2432,7 +2472,7 @@ const Avatar3D = (() => {
   const face = { brY: 0, brIn: 0, tx: 0, tz: 0, ty: 0, smile: 0, open: 0 };
   let mocapFace = null;
   function setFace(m) { faceMode = m || null; }
-  let autoZoom = true, faceOn = true, bottomPad = 0;
+  let autoZoom = true, faceOn = true, bottomPad = 0, recAspect = 0, recSnap = false;
   function faceTargets(now) {
     const t = { brY: 0, brIn: 0, tx: 0, tz: 0, ty: 0, smile: 0, open: 0 };
     if (!faceOn) { t.smile = 0.15; return t; }
@@ -2509,7 +2549,15 @@ const Avatar3D = (() => {
     let tH, tY;
     // r = share of the stage hidden at the bottom by the typing box and the word label
     const r = Math.min(0.45, bottomPad + 0.07);
-    if (!autoZoom) { tH = 92 / (1 - bottomPad); tY = 88 + 4 - tH / 2; }
+    if (recAspect) {
+      // recording a GIF/video: a wider, steady view, head to waist with room for raised and spread hands,
+      // framed for the middle of the picture (aspect recAspect) that is kept
+      const aspect = camera.aspect || 1;
+      const top = Math.max(104, maxY + 8), bot = Math.min(2, minY - 6);
+      tH = Math.max((top - bot) * recAspect / aspect, (2 * Math.max(hx, 44) + 12) / aspect);
+      tY = (top + bot) / 2;
+    }
+    else if (!autoZoom) { tH = 92 / (1 - bottomPad); tY = 88 + 4 - tH / 2; }
     else if (!any) { tH = 96 / (1 - bottomPad * 0.6); tY = 88 - tH / 2; }
     else {
       const aspect = camera.aspect || 1, m = 4;
@@ -2521,8 +2569,9 @@ const Avatar3D = (() => {
     }
     // zoom out quickly so a hand is never cut off, zoom in slowly so it stays calm
     const out = tH > cam.h + 0.5;
-    const k = dt > 1e6 ? 1 : 1 - Math.exp(-dt / (out ? 45 : 500));
-    const ky = dt > 1e6 ? 1 : 1 - Math.exp(-dt / (out ? 60 : 340));
+    const snap = dt > 1e6 || recSnap; recSnap = false;      // jump straight to the recording view (and back)
+    const k = snap ? 1 : 1 - Math.exp(-dt / (out ? 45 : 500));
+    const ky = snap ? 1 : 1 - Math.exp(-dt / (out ? 60 : 340));
     cam.h += (tH - cam.h) * k; cam.y += (tY - cam.y) * ky;
     const dist = (cam.h / 2) / Math.tan(T.MathUtils.degToRad(camera.fov / 2));
     camera.position.set(0, cam.y + 3, dist);
@@ -3219,7 +3268,7 @@ const Avatar3D = (() => {
   return { mount, sign, spell, rest, pose, setFace, setCharacter, holdPhone, onFrame(f) { frameHook = f; }, character: () => style, characters: () => CHARS, playMocap, poseMocap, live, liveFrame,
     onReal(f) { realCb = f; }, realCached: async id => !!(CH[id] && CH[id].real && (RIGS[CH[id].real] || await avGet(CH[id].real))),
     realForget: id => CH[id] && CH[id].real ? avDel(CH[id].real) : null, pendingReal: () => pendingReal, isReal: () => !!RIG,
-    setAutoZoom(v) { autoZoom = !!v; }, setBottomPad(f) { bottomPad = Math.max(0, Math.min(0.4, +f || 0)); }, setFaceEnabled(v) { faceOn = !!v; }, is3D: true };
+    setAutoZoom(v) { autoZoom = !!v; }, setRecord(a) { recAspect = +a || 0; recSnap = true; }, setBottomPad(f) { bottomPad = Math.max(0, Math.min(0.4, +f || 0)); }, setFaceEnabled(v) { faceOn = !!v; }, is3D: true };
 })();
 
 </script>
@@ -6020,10 +6069,10 @@ if (C && typeof C.use === "function") {
 window.NI = (() => {
   const P = {
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
-    hand: '<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9.5v-6a1.5 1.5 0 0 1 3 0V10M13 9.5V5a1.5 1.5 0 0 1 3 0v6M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L4 15a1.5 1.5 0 0 1 2.5-1.7L8 15V11"/>',
+    hand: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
     palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
-    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
-    watch: '<path d="M8.2 6.2 9 2.8h6l.8 3.4M8.2 17.8 9 21.2h6l.8-3.4"/><rect x="5.5" y="5.8" width="13" height="12.4" rx="4.2"/><path d="M12 9.2v3l1.9 1.2"/>',
+    bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+    watch: '<circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/>',
     data: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
     vibrate: '<rect x="8" y="4" width="8" height="16" rx="2"/><path d="M4 8v8M20 8v8M1.5 10v4M22.5 10v4"/>',
     note: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
@@ -6031,7 +6080,7 @@ window.NI = (() => {
     screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     flash: '<path d="M8 2h8l-1 6H9zM9 8l1 14h4l1-14"/><path d="M12 12v3"/>',
     test: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/>',
-    ear: '<path d="M7 9a5 5 0 0 1 10 0c0 3-2.5 4-3.2 6-.5 1.4-1 3-3 3a2.5 2.5 0 0 1-2.4-1.8"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1-1 1.5-1.5 2"/>',
+    ear: '<path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/>',
     danger: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     sync: '<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
@@ -6040,7 +6089,7 @@ window.NI = (() => {
     gauge: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4"/>',
     phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     headphones: '<path d="M4 17v-5a8 8 0 0 1 16 0v5"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.8"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.8"/>',
-    general: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+    general: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   };
   const svg = n => '<svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[n] || "") + '</svg>';
@@ -6522,7 +6571,7 @@ const WatchCenter = (() => {
   read();
 
   /* the header button: a drawn watch, with a dot that says linked / listening */
-  const WATCH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.2 6.2 9 2.8h6l.8 3.4M8.2 17.8 9 21.2h6l.8-3.4"/><rect x="5.5" y="5.8" width="13" height="12.4" rx="4.2"/><path d="M18.5 10.4h1.2v3.2h-1.2"/><path d="M12 9.2v3l1.9 1.2"/></svg>';
+  const WATCH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 10v2l1 1"/><path d="m16.13 7.66-.81-4.05a2 2 0 0 0-2-1.61h-2.68a2 2 0 0 0-2 1.61l-.78 4.05"/><path d="m7.88 16.36.8 4a2 2 0 0 0 2 1.61h2.72a2 2 0 0 0 2-1.61l.81-4.05"/></svg>';
   const btn = el('<button class="info wbtn" id="watchBtn" aria-label="کاتژمێر">' + WATCH_SVG + '<i class="wdot2"></i></button>');
   const sb = document.getElementById("setBtn");
   if (sb) sb.before(btn);
@@ -6737,11 +6786,11 @@ window.WatchCenter = WatchCenter;
   const cardEl = document.getElementById("cardbox"), cardW = document.getElementById("cardword");
   const place = () => {
     const sr = stage.getBoundingClientRect(); let top = composer.getBoundingClientRect().top;
-    for (const el of [cardEl && !cardEl.hidden && cardW, document.getElementById("signlabel")]) {
+    for (const el of [cardEl && !cardEl.hidden && cardW]) {
       if (!el || !el.offsetParent) continue;
       const r = el.getBoundingClientRect(); if (r.height && r.top < top && r.top > top - 200) top = r.top - 4;
     }
-    bar.style.bottom = Math.max(60, sr.bottom - top + 8) + "px";
+    bar.style.bottom = Math.max(50, sr.bottom - top + 7) + "px";
   };
   try { const ro = new ResizeObserver(place); ro.observe(composer); ro.observe(stage); cardEl && ro.observe(cardEl); } catch (e) {}
   setInterval(() => { if (!document.hidden && stage.offsetParent) place(); }, 700); place();
@@ -6778,7 +6827,23 @@ window.WatchCenter = WatchCenter;
   window.MicWave = {
     level(v) { lastReal = performance.now(); hist[hp % 48] = Math.max(0, Math.min(1, +v || 0)); hp++; },
     busy(on) { lab.textContent = on ? "دەنگەکە دەکرێتە نووسین..." : "گوێ دەگرێت... قسە بکە"; },
+    // a problem with the mic is shown on the avatar page itself, where it is seen
+    say(t) {
+      if (!t) return;
+      msg.textContent = t; msg.hidden = false;
+      clearTimeout(msgT); msgT = setTimeout(() => { msg.hidden = true; }, 9000);
+    },
   };
+  const msg = document.createElement("div"); msg.className = "mwmsg"; msg.hidden = true; bar.appendChild(msg);
+  msg.addEventListener("click", () => { msg.hidden = true; });
+  let msgT = 0;
+  // the mic's hint line sits off-screen on this page: its problems are repeated here
+  const hint = document.getElementById("michint");
+  const okHints = ["گوێ دەگرێت... قسە بکە", "مایکرۆفۆنەکە دابگرە و قسە بکە، یان بنووسە.", "دەنگەکە دەناسرێتەوە...", ""];
+  if (hint) new MutationObserver(() => {
+    const t = hint.textContent.trim();
+    if (!okHints.some(k => t === k || (window.I18N && I18N.t && I18N.t(k) === t))) MicWave.say(t);
+  }).observe(hint, { childList: true, characterData: true, subtree: true });
   const sync = () => {
     const on = !!(micBtn && micBtn.classList.contains("on"));
     wave.hidden = !on;
@@ -6788,7 +6853,7 @@ window.WatchCenter = WatchCenter;
   if (micBtn) new MutationObserver(sync).observe(micBtn, { attributes: true, attributeFilter: ["class"] });
 
   /* 2. share: the sentence signed again while it is recorded, made into a silent, moving GIF */
-  const SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6"/></svg>';
+  const SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
   const sb = document.createElement("button");
   sb.className = "sharebtn"; sb.id = "shareBtn"; sb.setAttribute("aria-label", "ناردن وەک GIF"); sb.innerHTML = SHARE_SVG;
   document.getElementById("go").before(sb);
@@ -6819,7 +6884,8 @@ window.WatchCenter = WatchCenter;
     im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(x);
   }
   // fill the picture; a tall avatar is framed from the head down to the waist, where the signs are made
-  const cover = (src, sw, sh, top, hgt, tall) => { const k = Math.max(W / sw, hgt / sh) * (tall ? 1.15 : 1), w = sw * k, h = sh * k; g.drawImage(src, (W - w) / 2, top - (h - hgt) * (tall ? 0.1 : 0.5), w, h); };
+  // fill = the 3D view, already framed wide for recording; fit = videos and the 2D avatar, shown whole so no hand is cut
+  const cover = (src, sw, sh, top, hgt, fit) => { const k = fit ? Math.min(W / sw, hgt / sh) * 0.96 : Math.max(W / sw, hgt / sh), w = sw * k, h = sh * k; g.drawImage(src, (W - w) / 2, top + (hgt - h) / 2, w, h); };
   function frame() {
     const css = getComputedStyle(document.documentElement);
     const bg = g.createLinearGradient(0, 0, 0, H);
@@ -6828,9 +6894,9 @@ window.WatchCenter = WatchCenter;
     const vid = document.getElementById("vid") || document.querySelector("#stage video");
     const avw = document.getElementById("avwrap"), card = document.getElementById("cardbox") || document.querySelector(".cardbox");
     const top = 0, hgt = H - 58;
-    if (vid && !vid.hidden && vid.readyState >= 2) cover(vid, vid.videoWidth, vid.videoHeight, top, hgt);
-    else if (avw && !avw.hidden && T.av === T.a3d && has3d) cover(last3d, last3d.width, last3d.height, top, hgt, true);
-    else if (avw && !avw.hidden && svgImg) cover(svgImg, svgImg.width, svgImg.height, top, hgt, svgImg.height > svgImg.width * 1.3);
+    if (vid && !vid.hidden && vid.readyState >= 2) cover(vid, vid.videoWidth, vid.videoHeight, top, hgt, true);
+    else if (avw && !avw.hidden && T.av === T.a3d && has3d) cover(last3d, last3d.width, last3d.height, top, hgt, false);
+    else if (avw && !avw.hidden && svgImg) cover(svgImg, svgImg.width, svgImg.height, top, hgt, true);
     else {
       const w = (document.getElementById("cardword") || {}).textContent || "";
       g.fillStyle = "#2A2350"; g.textAlign = "center"; g.font = "bold 40px 'Bahij Roya', system-ui"; g.fillText(w, W / 2, hgt / 2 + 10);
@@ -6962,6 +7028,8 @@ window.WatchCenter = WatchCenter;
     const queue = T.queue.slice(), text = queue.map(t => t.word).join(" ");
     // sign the sentence again from the start and keep a picture every 100 ms
     const frames = []; recording = true; has3d = false; svgImg = null;
+    const A3 = T.a3d, rec3d = A3 && T.av === A3 && A3.setRecord;
+    if (rec3d) A3.setRecord(W / (H - 58));            // the camera steps back for a clear, steady picture
     T.play(queue); const myRun = T.runId;
     const t0 = performance.now();
     await new Promise(res => {
@@ -6977,6 +7045,7 @@ window.WatchCenter = WatchCenter;
       setTimeout(tick, 60);
     });
     recording = false;
+    if (rec3d) A3.setRecord(0);
     if (cancelled) return;
     ms.textContent = "GIF دروست دەکرێت...";
     await new Promise(r => setTimeout(r, 30));
