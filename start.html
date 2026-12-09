@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نابیستان</title>
+<style>
+:root{--p:#4b3bd6;--p2:#3a2bb8;--ink:#17153a;--muted:#6a6885;--bg:#f6f5fc;--card:#fff;--line:#e3e0f5}
+@media(prefers-color-scheme:dark){:root{--ink:#ecebff;--muted:#a9a6cc;--bg:#0f0d24;--card:#1a1738;--line:#2d2858}}
+@font-face{font-family:"Bahij Roya";src:url("fonts/BahijRoya-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Bahij Roya";src:url("fonts/BahijRoya-Bold.woff2") format("woff2");font-weight:600 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Bahij Roya",system-ui,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.hero{background:radial-gradient(120% 120% at 100% 0%,#7c6cff 0%,var(--p) 45%,var(--p2) 100%);color:#fff;padding:34px 20px 70px;text-align:center}
+.hero svg{width:64px;height:64px;filter:drop-shadow(0 8px 18px #0004)}
+.hero h1{margin:12px 0 4px;font-size:24px}
+.hero p{margin:0;opacity:.85;font-size:14px;line-height:1.6}
+form{max-width:560px;margin:-28px auto 0;padding:0 16px}
+.sb{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:18px;padding:6px 6px 6px 14px;box-shadow:0 10px 30px -12px #1b145066;border:1px solid var(--line)}
+html[dir=rtl] .sb{padding:6px 14px 6px 6px}
+.sb input{flex:1;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);min-height:44px;outline:none}
+.sb button{border:0;border-radius:13px;background:var(--p);color:#fff;width:46px;height:44px;display:grid;place-items:center}
+.grid{max-width:560px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px}
+.grid a{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:var(--ink);font-size:12.5px}
+.grid i{width:56px;height:56px;border-radius:17px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:22px;color:#fff;box-shadow:0 8px 18px -10px #0007}
+.tip{max-width:560px;margin:6px auto 30px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.7}
+.tip b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="hero">
+  <svg viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C6CFF"/><stop offset="1" stop-color="#3A2BB8"/></linearGradient></defs><rect width="120" height="120" rx="32" fill="url(#g)"/><path d="M28 34h64a10 10 0 0 1 10 10v28a10 10 0 0 1-10 10H58l-16 13v-13H28a10 10 0 0 1-10-10V44a10 10 0 0 1 10-10z" fill="#fff"/><g transform="translate(29 22) scale(.52)" fill="#5140E0" stroke="#5140E0" stroke-linecap="round" stroke-width="8.5"><line x1="40" y1="60" x2="40" y2="38"/><line x1="49.5" y1="58" x2="49.5" y2="31"/><line x1="59" y1="58" x2="59" y2="34"/><line x1="68" y1="62" x2="68" y2="42"/><line x1="33" y1="70" x2="25" y2="58"/><rect x="33" y="56" width="39.5" height="30" rx="13" stroke="none"/></g><circle cx="74" cy="58" r="3.6" fill="#FF8A5B"/><circle cx="84" cy="58" r="3.6" fill="#FF8A5B" opacity=".6"/></svg>
+  <h1 data-t="title">وێبگەڕی نابیستان</h1>
+  <p data-t="sub">هەر ڤیدیۆیەک لێرە سەیر بکەیت، ئەڤاتارەکە بە زمانی ئاماژە پیشانی دەدات</p>
+</div>
+<form id="f">
+  <div class="sb">
+    <input id="q" type="search" enterkeyhint="go" autocomplete="off" data-p="ph" placeholder="بگەڕێ یان ناونیشانێک بنووسە">
+    <button aria-label="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+  </div>
+</form>
+<div class="grid">
+  <a href="https://m.youtube.com"><i style="background:#ff0033">▶</i>YouTube</a>
+  <a href="https://www.tiktok.com"><i style="background:#111">♪</i>TikTok</a>
+  <a href="https://m.facebook.com"><i style="background:#1877f2">f</i>Facebook</a>
+  <a href="https://www.instagram.com"><i style="background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)">◎</i>Instagram</a>
+  <a href="https://x.com"><i style="background:#000">𝕏</i>X</a>
+  <a href="https://www.rudaw.net/sorani"><i style="background:#c8102e">R</i>Rudaw</a>
+  <a href="https://www.kurdistan24.net/ckb"><i style="background:#f2a900">K</i>Kurdistan24</a>
+  <a href="https://ckb.wikipedia.org"><i style="background:#555">W</i>Wikipedia</a>
+</div>
+<div class="tip" data-t="tip"><b>چۆن کار دەکات؟</b> ئەگەر ڤیدیۆکە ژێرنووسی هەبێت (وەک یوتیوب)، ئەڤاتارەکە ڕاستەوخۆ و بێ دواکەوتن ئاماژە دەکات. ئەگەر نەبێت، گوێ لە دەنگی ڤیدیۆکە دەگرێت. ئەگەر ئەڤاتارەکە دوا کەوت، ڤیدیۆکە کەمێک خاو دەبێتەوە.</div>
+<script>
+var L = { en: { title: "Nabistan Browser", sub: "Any video you watch here, the avatar shows in sign language", ph: "Search or type an address",
+  tip: "<b>How does it work?</b> If the video has captions (like YouTube), the avatar signs live with no delay. If not, it listens to the video's sound. If the avatar falls behind, the video slows down a little." },
+  ar: { title: "متصفح نابيستان", sub: "أي فيديو تشاهده هنا يعرضه الأفاتار بلغة الإشارة", ph: "ابحث أو اكتب عنواناً",
+  tip: "<b>كيف يعمل؟</b> إذا كان للفيديو ترجمة (مثل يوتيوب)، يؤدي الأفاتار الإشارة مباشرة دون تأخير. وإلا يستمع إلى صوت الفيديو. وإذا تأخر الأفاتار، يتباطأ الفيديو قليلاً." } };
+var ui = (location.search.match(/ui=(\w+)/) || [])[1];
+if (L[ui]) {
+  document.documentElement.lang = ui; document.documentElement.dir = ui === "en" ? "ltr" : "rtl";
+  document.querySelectorAll("[data-t]").forEach(function (e) { e.innerHTML = L[ui][e.dataset.t]; });
+  document.querySelectorAll("[data-p]").forEach(function (e) { e.placeholder = L[ui][e.dataset.p]; });
+  document.title = L[ui].title;
+}
+document.getElementById("f").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  var v = document.getElementById("q").value.trim(); if (!v) return;
+  location.href = /^[^\s]+\.[^\s]{2,}$/.test(v) && !/\s/.test(v) ? (/^https?:\/\//.test(v) ? v : "https://" + v) : "https://www.google.com/search?q=" + encodeURIComponent(v);
+});
+</script>
+</body>
+</html>

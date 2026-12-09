@@ -1,0 +1,465 @@
+package app.nabistan.bubble
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Intent
+import android.view.View
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+
+/** The whole Nabistan app (home, talk, dictionary, sounds, camera) in a full-screen web view. */
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private var pendingPermission: PermissionRequest? = null
+    private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private val reqPerm = 51
+    private val reqFile = 52
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val loader = AssetServer.loader(this)
+        web = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#F6F8F8"))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            settings.allowFileAccess = false
+            addJavascriptInterface(AppBridge(), "NabistanApp")
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                    loader.shouldInterceptRequest(request.url)
+
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    val u = request.url
+                    if (u.host == "appassets.androidplatform.net") return false
+                    try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
+                    return true
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onPermissionRequest(request: PermissionRequest) {
+                    runOnUiThread { handlePermission(request) }
+                }
+
+                override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
+                    fileCallback?.onReceiveValue(null)
+                    fileCallback = callback
+                    return try {
+                        @Suppress("DEPRECATION")
+                        startActivityForResult(params.createIntent(), reqFile)
+                        true
+                    } catch (e: Exception) {
+                        fileCallback = null
+                        false
+                    }
+                }
+            }
+        }
+        setContentView(web)
+        try { android.app.backup.BackupManager(this).dataChanged() } catch (_: Exception) {}
+        web.postDelayed({ if (!isFinishing) Updater.check(this, true) }, 4000)
+        if (savedInstanceState == null) {
+            val h = intent?.getStringExtra("hash")?.filter { it.isLetterOrDigit() || it == '-' }
+            web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html" + if (h.isNullOrEmpty()) "" else "#$h")
+        } else {
+            web.restoreState(savedInstanceState)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        web.saveState(outState)
+    }
+
+    private fun handlePermission(request: PermissionRequest) {
+        val need = mutableListOf<String>()
+        for (r in request.resources) {
+            if (r == PermissionRequest.RESOURCE_VIDEO_CAPTURE) need.add(Manifest.permission.CAMERA)
+            if (r == PermissionRequest.RESOURCE_AUDIO_CAPTURE) need.add(Manifest.permission.RECORD_AUDIO)
+        }
+        val missing = need.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
+        if (missing.isEmpty()) {
+            request.grant(request.resources)
+        } else {
+            pendingPermission?.deny()
+            pendingPermission = request
+            requestPermissions(missing.toTypedArray(), reqPerm)
+        }
+    }
+
+    /* ---- live Kurdish speech for the app itself: the phone records, ElevenLabs turns it into text ----
+       (the browser's own speech recognition is not available inside an Android WebView, and has no Sorani) */
+    private var sttListener: AudioListener? = null
+    private var sttRealtime: RealtimeStt? = null
+    private val sttPool = java.util.concurrent.Executors.newSingleThreadExecutor()
+    private val sttRecent = ArrayDeque<String>()
+    private val reqMic = 7
+    private var sttLangWanted = "ckb"
+
+    @Volatile private var lastFinal = ""
+    @Volatile private var lastFinalAt = 0L
+    private val vidFrames = ArrayList<ByteArray>()
+    private fun sttJs(type: String, text: String = "") {
+        if (type == "final") {
+            // the same sentence twice in a row (end of speech committed again when the mic stops) is sent once
+            val k = text.replace(Regex("[\\p{Punct}،؟]"), " ").replace(Regex("\\s+"), " ").trim()
+            val now = System.currentTimeMillis()
+            if (k == lastFinal && now - lastFinalAt < 8000) return
+            lastFinal = k; lastFinalAt = now
+        }
+        runOnUiThread { web.evaluateJavascript("window.__nabStt&&window.__nabStt(${org.json.JSONObject.quote(type)},${org.json.JSONObject.quote(text)})", null) }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun sttBegin(lang: String): String {
+        val key = Prefs.key(this)
+        if (key.isBlank()) return "nokey"
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            sttLangWanted = lang
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), reqMic)
+            return "perm"
+        }
+        sttListener?.stop(); sttListener = null
+        val min = android.media.AudioRecord.getMinBufferSize(16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT)
+        val rec = try {
+            android.media.AudioRecord(android.media.MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, min * 4)
+        } catch (e: Exception) { return "nomic" }
+        if (rec.state != android.media.AudioRecord.STATE_INITIALIZED) { rec.release(); return "nomic" }
+        try { if (android.media.audiofx.NoiseSuppressor.isAvailable()) android.media.audiofx.NoiseSuppressor.create(rec.audioSessionId)?.enabled = true } catch (_: Exception) {}
+        sttRealtime?.stop(); sttRealtime = null
+        var lvN = 0; var lvMax = 0.0
+        val level: (ShortArray, Int) -> Unit = { a, n ->
+            var sum = 0.0
+            for (i in 0 until n) { val v = a[i] / 32768.0; sum += v * v }
+            val r = Math.sqrt(sum / maxOf(1, n)); if (r > lvMax) lvMax = r
+            if (++lvN >= 5) {   // ten times a second
+                val v = (Math.log10(1 + lvMax * 60) / Math.log10(61.0)).coerceIn(0.0, 1.0)
+                sttJs("lv", String.format(java.util.Locale.US, "%.2f", v)); lvN = 0; lvMax = 0.0
+            }
+        }
+        if (Prefs.fast(this)) {
+            // fast mode: streamed while spoken; each finished sentence is signed almost at once
+            val rt = RealtimeStt(key, lang,
+                onText = { t ->
+                    sttPool.execute {
+                        var line = t.trim()
+                        val ai = Prefs.aiKey(this)
+                        if (Prefs.translate(this) && ai.isNotBlank() && !Regex("[ێۆڕڵەڤ]").containsMatchIn(line)) {
+                            line = try { AiFixer(ai, "auto", true).fix(line, sttRecent.toList()) } catch (_: Exception) { line }
+                        }
+                        if (line.isNotBlank()) { sttRecent.addLast(line); while (sttRecent.size > 5) sttRecent.removeFirst(); sttJs("final", line) }
+                    }
+                },
+                onPartial = { p -> if (p.isNotBlank()) sttJs("busy") },
+                onError = { e -> sttJs("error", when (val t = RealtimeStt.errorText(e)) { "KEY" -> "کلیلی دەنگ بۆ نووسین کار ناکات"; "QUOTA" -> "کاتی دەنگ بۆ نووسین تەواو بووە"; else -> t }) })
+            rt.start(); sttRealtime = rt
+            sttListener = AudioListener(rec, { s, n -> rt.feed(s, n); level(s, n) }, false) { }.also { it.start() }
+            sttJs("listening")
+            return "ok"
+        }
+        sttListener = AudioListener(rec, { s, n -> level(s, n) }, false) { pcm ->
+            sttJs("busy")
+            sttPool.execute {
+                try {
+                    val (text, _) = SttClient(key, lang).transcribe(pcm, false)
+                    var line = text.trim()
+                    val ai = Prefs.aiKey(this)
+                    if (line.isNotEmpty() && Prefs.aiFix(this) && ai.isNotBlank()) {
+                        line = try { AiFixer(ai, lang, Prefs.translate(this)).fix(line, sttRecent.toList()) } catch (_: Exception) { line }
+                    }
+                    if (line.isNotBlank()) {
+                        sttRecent.addLast(line); while (sttRecent.size > 5) sttRecent.removeFirst()
+                        sttJs("final", line)
+                    } else sttJs("idlebusy")
+                } catch (e: SttException) {
+                    sttJs("error", if (e.code == 401 || e.code == 403) "کلیلی دەنگ بۆ نووسین کار ناکات" else if (e.code == 402 || e.code == 429) "کاتی دەنگ بۆ نووسین تەواو بووە" else "هەڵەی خزمەتگوزاری")
+                } catch (e: Exception) {
+                    sttJs("error", "ئینتەرنێت نییە")
+                }
+            }
+        }.also { it.start() }
+        sttJs("listening")
+        return "ok"
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == reqMic) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                val r = sttBegin(sttLangWanted)
+                if (r != "ok") sttJs("error", "مایکرۆفۆن کار ناکات")
+            } else sttJs("error", "ڕێگە بە مایکرۆفۆن نەدرا")
+            return
+        }
+        if (requestCode != reqPerm) return
+        val req = pendingPermission ?: return
+        pendingPermission = null
+        if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) req.grant(req.resources) else req.deny()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != reqFile) return
+        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+        fileCallback = null
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (web.canGoBack()) web.goBack() else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        }
+    }
+
+    inner class AppBridge {
+        @JavascriptInterface
+        fun openBubble() {
+            runOnUiThread { startActivity(Intent(this@MainActivity, SetupActivity::class.java)) }
+        }
+
+        @JavascriptInterface
+        fun bubbleRunning(): Boolean = BubbleService.running
+
+        /** Starts live speech recognition for the app (Kurdish by default). Returns ok, perm, nokey or nomic. */
+        @JavascriptInterface
+        fun sttStart(lang: String): String {
+            val l = if (lang == "ckb" || lang == "en" || lang == "auto") lang else "ckb"
+            return try { sttBegin(l) } catch (e: Exception) { "nomic" }
+        }
+
+        /** The page asks Claude (translation into Kurdish, sign glosses); the answer arrives in window.__nabAsk(id, text). */
+        @JavascriptInterface
+        fun askAsync(id: String, prompt: String): Boolean = AskBridge.ask(this@MainActivity, prompt) { r ->
+            web.evaluateJavascript("window.__nabAsk&&window.__nabAsk(${org.json.JSONObject.quote(id)},${if (r == null) "null" else org.json.JSONObject.quote(r)})", null)
+        }
+
+        /** The settings page's "translate any language" switch, shared with the bubble. */
+        @JavascriptInterface
+        fun setTranslate(on: Boolean) { Prefs.setTranslate(this@MainActivity, on) }
+
+        @JavascriptInterface
+        fun setImmersive(on: Boolean) {
+            runOnUiThread {
+                if (android.os.Build.VERSION.SDK_INT >= 30) window.insetsController?.let {
+                    if (on) { it.hide(android.view.WindowInsets.Type.systemBars()); it.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE }
+                    else it.show(android.view.WindowInsets.Type.systemBars())
+                } else {
+                    window.decorView.systemUiVisibility = if (on) (View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY) else 0
+                }
+            }
+        }
+
+        /** The app colour the person picked: the phone's top bar follows it. */
+        @JavascriptInterface
+        fun setAccent(hex: String) {
+            try { val c = android.graphics.Color.parseColor(hex); getSharedPreferences("nabistan_ui", MODE_PRIVATE).edit().putInt("accent", c).apply()
+                runOnUiThread { try { @Suppress("DEPRECATION") run { window.statusBarColor = c } } catch (_: Exception) {} } } catch (_: Exception) {}
+        }
+
+        @JavascriptInterface fun appVersion(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
+        @JavascriptInterface fun shareFile(name: String, mime: String, b64: String, text: String): Boolean {
+            return try {
+                val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+                val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60)
+                val cv = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safe)
+                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Nabistan")
+                }
+                val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv) ?: return false
+                contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
+                val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
+                    .apply { if (text.isNotBlank()) putExtra(Intent.EXTRA_TEXT, text) }
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                runOnUiThread { startActivity(Intent.createChooser(send, Tr.t(this@MainActivity, "ناردنی ئاماژە بۆ..."))) }
+                true
+            } catch (e: Exception) { false }
+        }
+        /* a silent MP4 of the signs (social apps keep a video moving; a GIF often becomes a still picture) */
+        @JavascriptInterface fun videoBegin() { synchronized(vidFrames) { vidFrames.clear() } }
+        @JavascriptInterface fun videoFrame(b64: String) {
+            try { val b = android.util.Base64.decode(b64, android.util.Base64.DEFAULT); synchronized(vidFrames) { vidFrames.add(b) } } catch (e: Exception) {}
+        }
+        /** makes the video in the background, then opens the share list; the page hears back through window.__nabVid("ok"|"err") */
+        @JavascriptInterface fun videoShare(name: String, fps: Int, text: String) {
+            val frames = synchronized(vidFrames) { ArrayList(vidFrames).also { vidFrames.clear() } }
+            Thread {
+                val res = try {
+                    if (frames.isEmpty()) throw IllegalStateException("no frames")
+                    val tmp = java.io.File(cacheDir, "nabistan-video.mp4"); tmp.delete()
+                    VideoMaker.encode(frames, fps.coerceIn(1, 30), tmp)
+                    val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60)
+                    val cv = android.content.ContentValues().apply {
+                        put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safe)
+                        put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
+                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_MOVIES + "/Nabistan")
+                    }
+                    val uri = contentResolver.insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, cv) ?: throw IllegalStateException("no uri")
+                    contentResolver.openOutputStream(uri)?.use { o -> tmp.inputStream().use { it.copyTo(o) } } ?: throw IllegalStateException("no stream")
+                    tmp.delete()
+                    val send = Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, uri)
+                        .apply { if (text.isNotBlank()) putExtra(Intent.EXTRA_TEXT, text) }
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    runOnUiThread { startActivity(Intent.createChooser(send, Tr.t(this@MainActivity, "ناردنی ئاماژە بۆ..."))) }
+                    "ok"
+                } catch (e: Exception) { android.util.Log.w("Nabistan", "video", e); "err" }
+                runOnUiThread { web.evaluateJavascript("window.__nabVid&&window.__nabVid(\"$res\")", null) }
+            }.start()
+        }
+        @JavascriptInterface fun soundLog(): String = SoundLog.json(this@MainActivity)
+        @JavascriptInterface fun logSound(id: String, urgent: Boolean) = SoundLog.add(this@MainActivity, id, "phone", urgent)
+        @JavascriptInterface fun clearSoundLog() = SoundLog.clear(this@MainActivity)
+        @JavascriptInterface fun soundCfg(): String = SoundPrefs.json(this@MainActivity).toString()
+        @JavascriptInterface fun setSoundCfg(json: String) = SoundPrefs.save(this@MainActivity, json)
+        /** plays one choice so the person feels/hears it before picking: kind = vib | tone | torch */
+        @JavascriptInterface fun previewAlert(kind: String, value: String, strength: String, volume: Int) {
+            when (kind) {
+                "vib" -> Alerts.vibrate(this@MainActivity, value, strength)
+                "tone" -> Alerts.tone(this@MainActivity, value, volume / 100f, false)
+                "torch" -> Alerts.torch(this@MainActivity, false)
+            }
+        }
+        @JavascriptInterface fun fireAlert(urgent: Boolean) = Alerts.fire(this@MainActivity, urgent)
+        @JavascriptInterface fun watchConfig(): String { WatchLink.askCfg(this@MainActivity); return WatchLink.cfg(this@MainActivity) }
+        @JavascriptInterface fun setWatchConfig(json: String) = WatchLink.setCfg(this@MainActivity, json)
+        @JavascriptInterface fun watchSync() = WatchLink.askLog(this@MainActivity)
+        @JavascriptInterface fun watchLive(on: Boolean) = WatchLink.live(this@MainActivity, on)
+        @JavascriptInterface fun watchPreview(kind: String, value: String) = WatchLink.preview(this@MainActivity, kind, value)
+        @JavascriptInterface fun watchCmd(what: String) = WatchLink.command(this@MainActivity, what)
+        @JavascriptInterface fun unlinkWatch() { WatchLink.unlink(this@MainActivity); watchCfg("{}") }
+        @JavascriptInterface fun pairWatch(code: String) {
+            WatchLink.onPair = { ok, msg -> runOnUiThread { web.evaluateJavascript("window.NabWatch&&NabWatch.paired($ok," + org.json.JSONObject.quote(if (ok) msg else Tr.t(this@MainActivity, msg)) + ")", null) } }
+            WatchLink.pair(this@MainActivity, code.trim())
+        }
+        @JavascriptInterface fun watchListening(): Boolean = WatchLink.watchListening(this@MainActivity)
+        @JavascriptInterface fun watchHistory(): String = WatchLink.history(this@MainActivity)
+        @JavascriptInterface fun watchLinked(): String = if (WatchLink.linked(this@MainActivity)) WatchLink.name(this@MainActivity).ifEmpty { "⌚" } else ""
+
+        @JavascriptInterface
+        fun checkUpdate() { runOnUiThread { Updater.check(this@MainActivity, false) } }
+
+        @JavascriptInterface
+        fun openBrowser(url: String) { startActivity(Intent(this@MainActivity, BrowserActivity::class.java).putExtra("url", url)) }
+
+        /** Soft, controller-like haptics: tick (scroll/step), soft (select), confirm (enter), heavy (alert). */
+        @JavascriptInterface
+        fun haptic(kind: String) {
+            try {
+                val vib: android.os.Vibrator? = if (android.os.Build.VERSION.SDK_INT >= 31)
+                    (getSystemService(android.os.VibratorManager::class.java))?.defaultVibrator
+                else @Suppress("DEPRECATION") (getSystemService(VIBRATOR_SERVICE) as? android.os.Vibrator)
+                if (vib == null || !vib.hasVibrator()) return
+                if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    val P = android.os.VibrationEffect.Composition.PRIMITIVE_LOW_TICK
+                    val T = android.os.VibrationEffect.Composition.PRIMITIVE_TICK
+                    val C = android.os.VibrationEffect.Composition.PRIMITIVE_CLICK
+                    val R = android.os.VibrationEffect.Composition.PRIMITIVE_QUICK_RISE
+                    val wanted = when (kind) { "tick" -> intArrayOf(P); "soft" -> intArrayOf(T); "confirm" -> intArrayOf(R, C); else -> intArrayOf(C) }
+                    if (vib.areAllPrimitivesSupported(*wanted)) {
+                        val c = android.os.VibrationEffect.startComposition()
+                        when (kind) {
+                            "tick" -> c.addPrimitive(P, 0.55f)
+                            "soft" -> c.addPrimitive(T, 0.7f)
+                            "confirm" -> { c.addPrimitive(R, 0.45f); c.addPrimitive(C, 0.8f, 40) }
+                            else -> c.addPrimitive(C, 1f)
+                        }
+                        vib.vibrate(c.compose()); return
+                    }
+                }
+                val fx = when (kind) {
+                    "tick" -> android.os.VibrationEffect.createOneShot(8, 50)
+                    "soft" -> android.os.VibrationEffect.createOneShot(14, 90)
+                    "confirm" -> android.os.VibrationEffect.createWaveform(longArrayOf(0, 18, 60, 30), intArrayOf(0, 70, 0, 150), -1)
+                    else -> android.os.VibrationEffect.createOneShot(40, 200)
+                }
+                vib.vibrate(fx)
+            } catch (e: Exception) {}
+        }
+
+        @JavascriptInterface
+        fun setUiLang(l: String) { Prefs.setUiLang(this@MainActivity, l); BubbleService.live?.restyle() }
+
+        @JavascriptInterface
+        fun sttStop() {
+            sttListener?.stop(); sttListener = null
+            sttRealtime?.stop(); sttRealtime = null
+            sttJs("idle")
+        }
+
+        /** Saves a sign-language pack (JSON text) to the phone's Downloads folder, so it can be sent to others. */
+        @JavascriptInterface
+        fun saveFile(name: String, text: String): Boolean {
+            val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60).ifEmpty { "nabistan.json" }
+            return try {
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.Downloads.DISPLAY_NAME, safe)
+                    put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/json")
+                }
+                val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
+                contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                runOnUiThread { android.widget.Toast.makeText(this@MainActivity, Tr.t(this@MainActivity, "لە Downloads پاشەکەوت کرا: $safe"), android.widget.Toast.LENGTH_LONG).show() }
+                true
+            } catch (e: Exception) {
+                runOnUiThread { android.widget.Toast.makeText(this@MainActivity, Tr.t(this@MainActivity, "پاشەکەوت نەکرا"), android.widget.Toast.LENGTH_SHORT).show() }
+                false
+            }
+        }
+    }
+
+    companion object { @Volatile var live: MainActivity? = null }
+    private var visibleNow = false
+    fun isVisibleNow() = visibleNow
+    /** a sound the linked watch heard: the page shows it */
+    fun watchSound(json: String) {
+        runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&NabWatch.heard($json)", null) } catch (_: Exception) {} }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        val h = intent.getStringExtra("hash")?.filter { it.isLetterOrDigit() || it == '-' } ?: return
+        web.evaluateJavascript("location.hash='$h'", null)
+    }
+
+    fun watchEval(js: String) {
+        runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&($js)", null) } catch (_: Exception) {} }
+    }
+
+    fun watchCfg(json: String) {
+        runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&NabWatch.cfg(" + org.json.JSONObject.quote(json) + ")", null) } catch (_: Exception) {} }
+    }
+
+    fun watchListening(on: Boolean) {
+        runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&NabWatch.listening($on)", null) } catch (_: Exception) {} }
+    }
+
+    override fun onResume() { super.onResume(); live = this; visibleNow = true }
+
+    override fun onPause() {
+        visibleNow = false
+        super.onPause()
+        if (sttListener != null) { sttListener?.stop(); sttListener = null; sttRealtime?.stop(); sttRealtime = null; sttJs("idle") }
+    }
+
+    override fun onDestroy() {
+        if (live === this) live = null
+        sttListener?.stop(); sttListener = null
+        sttRealtime?.stop(); sttRealtime = null
+        sttPool.shutdownNow()
+        web.destroy()
+        super.onDestroy()
+    }
+}
