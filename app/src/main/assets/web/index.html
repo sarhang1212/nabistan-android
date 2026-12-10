@@ -990,6 +990,7 @@ html.bubble .stage .signlabel{display:flex!important}
 .sa-ver{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#FF9A1F 14%,transparent);font-size:13px;line-height:1.7}.sa-out{border:0;background:none;color:#FF4D5E;font:inherit;font-weight:800;min-height:32px}
 .sa-tabs button[hidden]{display:none}
 .sa-meta{color:var(--muted);font-size:12px}
+.sa-same{display:block;color:#B26A00;margin-top:4px;line-height:1.6}
 .sa-acts .sa-no,.sa-o .sa-no{background:color-mix(in srgb,#FF4D5E 14%,transparent);color:#FF4D5E}
 .sa-acts .sa-yes{background:#18B27E}
 .sa-media{width:100%;max-height:260px;border-radius:12px;background:#000;object-fit:contain}
@@ -4566,12 +4567,12 @@ const Cloud = (() => {
     const ref = fs.collection("subs").doc();
     let media = "";
     if (cfg.script) try {
-      const body = { a: "cnew", tok: await user.getIdToken(), sid: ref.id, lang: it.lang, d: it.d || "", w: it.w, kind: it.kind, by: user.displayName || user.email || "" };
+      const body = { a: "cnew", tok: await user.getIdToken(), sid: ref.id, lang: it.lang, d: it.d || "", w: it.w, kind: it.kind, same: it.same || "", by: user.displayName || user.email || "" };
       if (it.file && it.file.size < 20 * 1024 * 1024) { body.media = await toB64(it.file); body.mediaType = it.file.type || "video/mp4"; }
       const r = await script(body);
       if (r && r.ok && r.file) media = "drive:" + r.file;
     } catch (e) {}
-    const doc = { lang: it.lang, d: it.d || "", w: it.w, k: it.k, clip: JSON.stringify(it.clip), kind: it.kind, base: !!it.base,
+    const doc = { lang: it.lang, d: it.d || "", w: it.w, k: it.k, clip: JSON.stringify(it.clip), kind: it.kind, base: !!it.base, same: it.same || "",
       status: it.kind === "new" ? "pending" : "vote", uid: user.uid, by: user.displayName || "", email: user.email || "", media, time: Date.now() };
     await ref.set(doc);
     // another way of signing a known word goes straight to the vote, so it is published for everyone at once
@@ -4703,7 +4704,7 @@ const AuthGate = (() => {
    the same word: a near copy is not added, a different way of signing the word is kept as a variant and goes to the vote,
    and a word the app does not have is added. The variant with the most votes is the one the avatar signs. */
 const SmartAdd = (() => {
-  const T_DUP = 2.8, T_MAYBE = 4.2;          // motion distance: below T_DUP the same sign; up to T_MAYBE the person decides
+  const T_DUP = 2.8;          // motion distance: below it, the same sign
   const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
   const keyOf = (lang, w) => lang === "asl" ? normEn(w) : norm(w);
 
@@ -4790,8 +4791,10 @@ const SmartAdd = (() => {
     }
     return D[Tn * (Tn + 1) + Tn] / Tn;
   }
+  const FEAT = new WeakMap();
+  const featOf = c => { let f = FEAT.get(c); if (!f) { f = feat(c); FEAT.set(c, f); } return f; };
   function distance(c1, c2) {
-    const A = feat(c1), B = feat(c2);
+    const A = featOf(c1), B = featOf(c2);
     if (!(A[0] || A[1]) || !(B[0] || B[1])) return 99;
     return Math.min(dtw(A, B), dtw(A, [B[1], B[0]]));     // a left-handed signer counts as the same sign
   }
@@ -4810,6 +4813,21 @@ const SmartAdd = (() => {
       const p = PACKS.get(lang);
       if (p) for (const e of p.words) if (keyOf(lang, e.w) === k && (!e.d || !dia || e.d === dia)) out.push({ id: e.id || "", clip: e.clip });
     }
+    return out;
+  }
+
+  /* every sign the app has in this language and dialect, whatever its word: to find the same sign used for another meaning */
+  async function allSigns(lang, dia) {
+    const out = [], seen = new Set();
+    const add = (w, clip) => { if (w && clip && validClip(clip)) out.push({ w, k: keyOf(lang, w), clip }); };
+    if (lang === "kusl") {
+      for (const e of MOCAP.values()) {
+        if (seen.has(e)) continue; seen.add(e);
+        try { add(e.w, e.clip || await getClip(e)); } catch (x) {}
+      }
+    }
+    if (isBase(lang)) { for (const e of mine(lang).words) if (!e.d || !dia || e.d === dia) add(e.w, e.clip); }
+    else { const p = PACKS.get(lang); if (p) for (const e of p.words) if (!e.d || !dia || e.d === dia) add(e.w, e.clip); }
     return out;
   }
 
@@ -4929,7 +4947,7 @@ const SmartAdd = (() => {
   const LABEL = {
     wait: ["چاوەڕێ...", ""], work: ["دەپشکنرێت و دەکرێتە جووڵە...", "work"],
     new: ["نوێیە — زیاد دەکرێت", "ok"], sentNew: ["نێردرا بۆ بەڕێوەبەر — چاوەڕێی قبووڵکردنە ✉", "ok"], sentVar: ["نێردرا بۆ تیمی هەڵسەنگاندن ✉", "var"], variant: ["شێوەیەکی تری ئەم وشەیە — دەچێتە هەڵسەنگاندن", "var"],
-    maybe: ["زۆر لە ئاماژەیەکی هەبوو دەچێت", "maybe"], dup: ["دووبارەیە — زیاد ناکرێت", "dup"], err: ["", "err"], saved: ["پاشەکەوت کرا ✓", "ok"]
+    maybe: ["زۆر لە ئاماژەیەکی هەبوو دەچێت", "maybe"], same: ["", "var"], sentSame: ["نێردرا بۆ بەڕێوەبەر و تیمی هەڵسەنگاندن ✉", "var"], dup: ["دووبارەیە — زیاد ناکرێت", "dup"], err: ["", "err"], saved: ["پاشەکەوت کرا ✓", "ok"]
   };
   function renderItems() {
     list.textContent = "";
@@ -4939,21 +4957,17 @@ const SmartAdd = (() => {
       li.className = "sa-it " + lab[1];
       const t = document.createElement("div"); t.className = "sa-it-t";
       const b = document.createElement("b"); b.textContent = it.word || "—";
-      const s = document.createElement("small"); s.textContent = it.state === "err" ? it.msg : lab[0];
+      const s = document.createElement("small"); s.textContent = it.state === "err" ? it.msg : it.state === "same" ? "هەمان ئاماژە بۆ «" + it.same + "» هەیە — واتا جیاوازە، دەچێتە بڕیاردان و هەڵسەنگاندن" : lab[0];
       const src = document.createElement("span"); src.className = "sa-kind"; src.textContent = it.kind === "video" ? "ڤیدیۆ" : it.kind === "image" ? "وێنە" : "داتا";
       t.append(b, src, s); li.appendChild(t);
       const acts = document.createElement("div"); acts.className = "sa-acts";
       const btn = (txt, cls, f) => { const x = document.createElement("button"); x.className = cls; x.textContent = txt; x.addEventListener("click", f); acts.appendChild(x); return x; };
       if (it.clip) btn("▶", "sa-play", () => playClip(it.clip));
-      if (it.state === "maybe") {
-        btn("وەک شێوەیەکی تر زیادی بکە", "sa-yes", () => { it.state = "variant"; renderItems(); });
-        btn("زیادی مەکە", "sa-no", () => { it.state = "dup"; renderItems(); });
-      }
       if (it.state !== "work" && it.state !== "saved" && !String(it.state).startsWith("sent")) btn("✕", "sa-rm", () => { items = items.filter(x => x !== it); renderItems(); });
       li.appendChild(acts);
       list.appendChild(li);
     }
-    const n = items.filter(i => i.state === "new" || i.state === "variant").length;
+    const n = items.filter(i => i.state === "new" || i.state === "variant" || i.state === "same").length;
     const sv = q(".sa-save");
     sv.disabled = working || !n;
     sv.textContent = n ? "پاشەکەوتکردنی " + n + " ئاماژە" : "پاشەکەوتکردن";
@@ -4971,13 +4985,24 @@ const SmartAdd = (() => {
     const k = keyOf(lang, it.word);
     if (!k) { it.state = "err"; it.msg = "وشەکە نەناسرایەوە — وشەکە بنووسە"; return; }
     const have = await existing(lang, d, k);
-    for (const o of items) if (o !== it && o.clip && keyOf(lang, o.word) === k && (o.state === "new" || o.state === "variant")) have.push({ id: "batch", clip: o.clip });
+    for (const o of items) if (o !== it && o.clip && keyOf(lang, o.word) === k && (o.state === "new" || o.state === "variant" || o.state === "same")) have.push({ id: "batch", clip: o.clip });
     it.hasBase = have.some(h => h.base);
-    if (!have.length) { it.state = "new"; return; }
+    it.same = "";
     let best = 99;
     for (const h of have) if (h.clip) best = Math.min(best, distance(it.clip, h.clip));
     it.dist = best;
-    it.state = best < T_DUP ? "dup" : best < T_MAYBE ? "maybe" : "variant";
+    // the same sign for the same word: not added
+    if (best < T_DUP) { it.state = "dup"; return; }
+    // the same sign already used for another word: the team decides whether it means this too
+    let other = null, od = T_DUP;
+    for (const e of await allSigns(lang, d)) {
+      if (e.k === k) continue;
+      const x = distance(it.clip, e.clip);
+      if (x < od) { od = x; other = e; }
+    }
+    if (other) { it.same = other.w; it.state = "same"; return; }
+    // a word the app does not have yet: new; another way of signing a known word (or close to it): the team votes
+    it.state = have.length ? "variant" : "new";
   }
   async function run() {
     if (working) return;
@@ -5031,7 +5056,7 @@ const SmartAdd = (() => {
   q(".sa-save").addEventListener("click", async () => {
     const lang = langSel.value, dia = dialect();
     if (!dia) { q(".sa-newdia").focus(); return; }
-    const keep = items.filter(i => (i.state === "new" || i.state === "variant") && i.clip);
+    const keep = items.filter(i => (i.state === "new" || i.state === "variant" || i.state === "same") && i.clip);
     if (!keep.length) return;
     if (cloudOn()) { await sendCloud(lang, dia, keep); return; }
     if (reviewUrl()) { await sendForReview(lang, dia, keep); return; }
@@ -5153,7 +5178,7 @@ const SmartAdd = (() => {
     working = true; renderItems();
     let ok = 0;
     for (const it of keep) {
-      const one = { lang, d: dia.id, w: it.word, k: keyOf(lang, it.word), kind: it.state === "new" ? "new" : "variant", clip: it.clip, note: it.hasBase ? "base" : "" };
+      const one = { lang, d: dia.id, w: it.word, k: keyOf(lang, it.word), kind: it.state === "variant" ? "variant" : "new", clip: it.clip, note: it.same ? "same:" + it.same : it.hasBase ? "base" : "" };
       if (it.file && it.file.size < 20 * 1024 * 1024) { one.media = await toB64(it.file); one.mediaType = it.file.type || "video/mp4"; }
       try {
         const r = await fetch(reviewUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ a: "submit", from: "app", items: [one] }) }).then(x => x.json());
@@ -5256,8 +5281,8 @@ const SmartAdd = (() => {
     let ok = 0;
     for (const it of keep) {
       try {
-        const r = await Cloud.submit({ lang, d: dia.id, w: it.word, k: keyOf(lang, it.word), kind: it.state === "new" ? "new" : "variant", clip: it.clip, base: !!it.hasBase, file: it.file });
-        it.state = r.kind === "new" ? "sentNew" : "sentVar"; it.file = null; ok++;
+        const r = await Cloud.submit({ lang, d: dia.id, w: it.word, k: keyOf(lang, it.word), kind: it.state === "variant" ? "variant" : "new", same: it.same || "", clip: it.clip, base: !!it.hasBase, file: it.file });
+        it.state = it.same ? "sentSame" : r.kind === "new" ? "sentNew" : "sentVar"; it.file = null; ok++;
       } catch (e) { it.state = "err"; it.msg = "نەنێردرا — ئینتەرنێت بپشکنە"; }
       renderItems();
     }
@@ -5288,7 +5313,9 @@ const SmartAdd = (() => {
       });
       b("قبووڵکردن ✓", "sa-yes", async () => { try { await Cloud.decide(x, true); card.remove(); showMsg("«" + x.w + "» قبووڵ کرا ✓"); sync(true); } catch (e) { showMsg("نەکرا — مۆڵەتت نییە"); } });
       b("ڕەتکردنەوە ✕", "sa-no", async () => { try { await Cloud.decide(x, false); card.remove(); showMsg("«" + x.w + "» ڕەت کرایەوە"); } catch (e) { showMsg("نەکرا — مۆڵەتت نییە"); } });
-      card.append(h, meta, row); box.appendChild(card);
+      card.append(h, meta);
+      if (x.same) { const n = document.createElement("small"); n.className = "sa-meta sa-same"; n.textContent = "⚠ هەمان ئاماژە پێشتر بۆ «" + x.same + "» هەیە. ئەگەر ئەم واتایەشی هەیە قبووڵی بکە."; card.appendChild(n); }
+      card.append(row); box.appendChild(card);
     }
   }
   function fillTeamSelects() {
