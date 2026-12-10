@@ -14,7 +14,7 @@
 
     <application
         android:label="Silvo"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@drawable/ic_silvo"
         android:allowBackup="true"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault">
