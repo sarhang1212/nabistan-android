@@ -228,6 +228,23 @@ h2.sect{margin:26px 4px 6px;font-size:20px}
 .soon{margin-top:4px}
 /* header buttons + settings */
 .hbtns{display:flex;gap:8px}
+/* the header: a calm, theme-aware surface; the brand stays in the logo and the + button */
+header.top{background:color-mix(in srgb,var(--bg) 90%,transparent)!important;-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);color:var(--ink);box-shadow:none!important;border-bottom:1px solid var(--line);padding-top:calc(var(--top) + 8px);padding-bottom:8px;align-items:center}
+header.top .brand{gap:10px;min-width:0}
+header.top .logo img{width:34px;height:34px;border-radius:10px;box-shadow:none}
+header.top h1{font-size:19px;font-weight:800;letter-spacing:-.2px;color:var(--ink)}
+header.top .brandtxt span,header.top #subtitle{font-size:12.5px;color:var(--muted)}
+header.top .hbtns{gap:2px;align-items:center}
+header.top .info{width:48px;height:48px;border-radius:14px;background:transparent;color:var(--ink);transition:background .15s}
+header.top .info svg{width:24px;height:24px;stroke-width:1.8}
+header.top .info:active{background:var(--soft)}
+header.top #addBtn{width:44px;height:44px;margin-inline-start:4px;background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--teal)}
+:root[data-theme=dark] header.top #addBtn{color:var(--act)}
+header.top #addBtn:active{background:color-mix(in srgb,var(--teal) 20%,transparent)}
+/* settings live in the tab bar, "about" in the settings: their header shortcuts stay in the page for the code that uses them, unseen */
+header.top #setBtn,header.top #infoBtn{display:none!important}
+header.top .wbtn .wdot2{top:11px;inset-inline-end:11px;width:8px;height:8px}
+header.top .wbtn.linked .wdot2{box-shadow:0 0 0 2px var(--bg)}
 .sgroup{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .srow:last-child{border-bottom:0}
