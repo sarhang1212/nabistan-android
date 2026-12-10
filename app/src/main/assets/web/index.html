@@ -1271,6 +1271,15 @@ html.sd-on{overflow:hidden}
 #setMe .acct-f input{background:var(--sg-bg)}
 #setMe .acct-act .danger{width:100%}
 @media(prefers-reduced-motion:reduce){#settings.aspage *,#settings.aspage{animation:none!important}}
+
+/* the talk page: the avatar full screen, no header; its controls clear the status bar and the tab bar */
+html.talkfs header.top{display:none}
+html.talkfs main{max-width:none;padding:0 0 calc(var(--tab) + var(--bot) + 24px)}
+html.talkfs #talk .stage{height:100dvh;max-height:none;min-height:0;border-radius:0;box-shadow:none;aspect-ratio:auto}
+html.talkfs #talk>:not(.stage){margin-inline:12px}
+html.talkfs #talk .stage>:is(.modebtn,.badge,.capin){margin-top:var(--top)}
+html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
+@media(orientation:landscape) and (max-height:500px){html.talkfs #talk .stage{height:100dvh;aspect-ratio:auto}}
 /* account line, decisions, team */
 .sa-me{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--teal) 8%,transparent);font-size:13px;font-weight:700}
 .sa-me[hidden],.sa-ver[hidden]{display:none}
@@ -3845,6 +3854,7 @@ function route() {
   const ts = $("#t-set"); if (ts) { if (setPage) ts.setAttribute("aria-current", "page"); else ts.removeAttribute("aria-current"); }
   if (setPage) { try { statLine(); } catch (e) {} }
   const cur = setPage ? "set" : (h === "dash" || h === "watch") ? "sound" : TABS.includes(h) ? h : "home";
+  document.documentElement.classList.toggle("talkfs", cur === "talk");      // the avatar takes the whole screen there
   if (cur !== "talk") { try { Mirror.stop(); } catch (e) {} }
   if (cur !== "sound") { try { Sounds.stop(); } catch (e) {} }
   for (const t of TABS) {
@@ -3906,12 +3916,16 @@ const avwrap = $("#avwrap"), slabel = $("#signlabel");
   const st = $("#stage"), cp = $("#composer");
   if (!st || !cp) return;
   const fit = () => {
-    const h = cp.offsetHeight + 10, H = st.clientHeight || 1;
+    const fs = document.documentElement.classList.contains("talkfs");
+    const tb = fs ? (($(".tabs") || {}).offsetHeight || 0) + 18 : 0;
+    st.style.setProperty("--tabh", tb + "px");
+    const h = cp.offsetHeight + 10 + tb, H = st.clientHeight || 1;
     st.style.setProperty("--cmp", h + "px");
     if (typeof Avatar3D !== "undefined" && Avatar3D.setBottomPad) Avatar3D.setBottomPad(h / H);
   };
   if ("ResizeObserver" in window) { const ro = new ResizeObserver(fit); ro.observe(cp); ro.observe(st); }
   window.addEventListener("resize", fit); fit(); setTimeout(fit, 500);
+  window.addEventListener("hashchange", () => setTimeout(fit, 30));
 })();
 let AV = Avatar, has3D = false;
 Avatar.mount($("#avatar"));
