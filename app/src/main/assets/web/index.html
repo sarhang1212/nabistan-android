@@ -1008,8 +1008,8 @@ html.bubble .stage .signlabel{display:flex!important}
 .ag-tiles i.f{filter:blur(1.2px)}
 @keyframes agDrift{0%,100%{translate:0 0}50%{translate:0 -12px}}
 .ag-tiles .fl{perspective:300px}
-.ag-tiles .fl span{display:block;width:66%;aspect-ratio:3/2;border-radius:5px;overflow:hidden;box-shadow:0 2px 6px #0006;transition:transform .35s ease-in}
-.ag-tiles .fl span.flip{transform:rotateY(90deg)}
+.ag-tiles .fl span{display:block;width:66%;aspect-ratio:3/2;border-radius:5px;overflow:hidden;box-shadow:0 2px 6px #0006;transition:opacity .6s ease}
+.ag-tiles .fl span.flip{opacity:0}
 .ag-tiles .fl img{width:100%;height:100%;object-fit:cover;display:block}
 .ag-in{position:relative;z-index:2;height:100%;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;max-width:440px;margin:0 auto;padding:0 26px}
 .ag-brand{position:absolute;left:0;right:0;top:calc(26vh - 40px);display:flex;flex-direction:column;align-items:center;transition:top 1s cubic-bezier(.22,1,.36,1)}
@@ -4960,7 +4960,7 @@ const AuthGate = (() => {
     resetPh(); splashAt = Date.now();
     later(60, () => phase(1)); later(800, () => phase(2)); later(1800, () => phase(3)); later(3000, () => phase(4));
   }
-  // the flag tiles turn now and then to another country's flag
+  // the flag tiles fade now and then into another country's flag
   const FLAGS = ["krd", "us", "gb", "iq", "fr", "de", "tr", "ir", "sa", "jp", "cn", "es", "it", "br", "ca", "se", "nl", "eg", "in", "kr", "au", "ru", "mx", "ar"];
   let flagT = 0, fi = 0;
   function flags() {
@@ -4977,7 +4977,7 @@ const AuthGate = (() => {
           if (el.hidden || document.hidden || quiet) return;
           const sp = slots[si++ % slots.length], c = next(); if (!c) return;
           sp.classList.add("flip");
-          setTimeout(() => { put(sp, c); sp.classList.remove("flip"); }, 350);
+          setTimeout(() => { put(sp, c); sp.classList.remove("flip"); }, 620);
         }, 1400);
       });
     } catch (e) {}
