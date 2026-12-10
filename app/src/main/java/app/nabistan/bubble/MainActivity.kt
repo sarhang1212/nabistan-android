@@ -18,7 +18,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 
-/** The whole Nabistan app (home, talk, dictionary, sounds, camera) in a full-screen web view. */
+/** The whole Silvo app (home, talk, dictionary, sounds, camera) in a full-screen web view. */
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private var pendingPermission: PermissionRequest? = null
@@ -111,6 +111,9 @@ class MainActivity : Activity() {
     @Volatile private var lastFinal = ""
     @Volatile private var lastFinalAt = 0L
     private val vidFrames = ArrayList<ByteArray>()
+    private fun googleJs(tok: String?, err: String) {
+        runOnUiThread { web.evaluateJavascript("window.__nabGoogle&&window.__nabGoogle(" + org.json.JSONObject.quote(tok ?: "") + "," + org.json.JSONObject.quote(err) + ")", null) }
+    }
     private fun sttJs(type: String, text: String = "") {
         if (type == "final") {
             // the same sentence twice in a row (end of speech committed again when the mic stops) is sent once
@@ -278,7 +281,7 @@ class MainActivity : Activity() {
                 val cv = android.content.ContentValues().apply {
                     put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safe)
                     put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
-                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Nabistan")
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Silvo")
                 }
                 val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv) ?: return false
                 contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
@@ -288,6 +291,28 @@ class MainActivity : Activity() {
                 runOnUiThread { startActivity(Intent.createChooser(send, Tr.t(this@MainActivity, "ناردنی ئاماژە بۆ..."))) }
                 true
             } catch (e: Exception) { false }
+        }
+        /* signing in with Google: the phone's own account chooser (Google does not allow it inside a web view);
+           the page gets back a one-time token through window.__nabGoogle(token, error) */
+        @JavascriptInterface fun googleSignIn(clientId: String) {
+            runOnUiThread {
+                try {
+                    val opt = com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption.Builder(clientId).build()
+                    val req = androidx.credentials.GetCredentialRequest.Builder().addCredentialOption(opt).build()
+                    androidx.credentials.CredentialManager.create(this@MainActivity).getCredentialAsync(this@MainActivity, req, null, mainExecutor,
+                        object : androidx.credentials.CredentialManagerCallback<androidx.credentials.GetCredentialResponse, androidx.credentials.exceptions.GetCredentialException> {
+                            override fun onResult(result: androidx.credentials.GetCredentialResponse) {
+                                val c = result.credential
+                                val tok = if (c is androidx.credentials.CustomCredential &&
+                                    c.type == com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)
+                                    try { com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.createFrom(c.data).idToken } catch (e: Exception) { null }
+                                else null
+                                googleJs(tok, if (tok == null) "type" else "")
+                            }
+                            override fun onError(e: androidx.credentials.exceptions.GetCredentialException) { googleJs(null, e.javaClass.simpleName) }
+                        })
+                } catch (e: Exception) { googleJs(null, "fail") }
+            }
         }
         /* a silent MP4 of the signs (social apps keep a video moving; a GIF often becomes a still picture) */
         @JavascriptInterface fun videoBegin() { synchronized(vidFrames) { vidFrames.clear() } }
@@ -306,7 +331,7 @@ class MainActivity : Activity() {
                     val cv = android.content.ContentValues().apply {
                         put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safe)
                         put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
-                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_MOVIES + "/Nabistan")
+                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_MOVIES + "/Silvo")
                     }
                     val uri = contentResolver.insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, cv) ?: throw IllegalStateException("no uri")
                     contentResolver.openOutputStream(uri)?.use { o -> tmp.inputStream().use { it.copyTo(o) } } ?: throw IllegalStateException("no stream")
@@ -316,7 +341,7 @@ class MainActivity : Activity() {
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     runOnUiThread { startActivity(Intent.createChooser(send, Tr.t(this@MainActivity, "ناردنی ئاماژە بۆ..."))) }
                     "ok"
-                } catch (e: Exception) { android.util.Log.w("Nabistan", "video", e); "err" }
+                } catch (e: Exception) { android.util.Log.w("Silvo", "video", e); "err" }
                 runOnUiThread { web.evaluateJavascript("window.__nabVid&&window.__nabVid(\"$res\")", null) }
             }.start()
         }

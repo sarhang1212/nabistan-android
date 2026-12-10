@@ -1,6 +1,6 @@
 package app.nabistan.bubble
 
-/** Generated from one table shared with the web app and the watch: every sound Nabistan knows, in groups. */
+/** Generated from one table shared with the web app and the watch: every sound Silvo knows, in groups. */
 object SoundCat {
     class Cat(val id: String, val em: String, val ku: String, val c1: String, val c2: String)
     class T(val cat: String, val id: String, val em: String, val ku: String, val labels: Set<String>, val min: Float, val urgent: Boolean, val on: Boolean)

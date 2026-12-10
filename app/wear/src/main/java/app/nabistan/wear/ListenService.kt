@@ -66,7 +66,7 @@ class ListenService : Service() {
         nm.createNotificationChannel(alerts)
         val open = PendingIntent.getActivity(this, 0, Intent(this, WatchActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, "listen").setSmallIcon(R.drawable.ic_launcher)
-            .setContentTitle("Nabistan").setContentText(Sounds.t("گوێ لە دەوروبەر دەگرێت", "Listening around you", "يستمع لما حولك"))
+            .setContentTitle("Silvo").setContentText(Sounds.t("گوێ لە دەوروبەر دەگرێت", "Listening around you", "يستمع لما حولك"))
             .setContentIntent(open).setOngoing(true).build()
         try {
             if (Build.VERSION.SDK_INT >= 30) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) else startForeground(1, n)

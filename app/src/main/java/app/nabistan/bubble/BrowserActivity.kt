@@ -52,7 +52,7 @@ import java.security.SecureRandom
 import kotlin.math.hypot
 
 /**
- * The Nabistan browser: any web page, with the signing avatar floating over it.
+ * The Silvo browser: any web page, with the signing avatar floating over it.
  * What is said in a video comes from the site's own captions when it has them (no delay),
  * otherwise from the video's sound, otherwise from the microphone.
  */
@@ -282,7 +282,7 @@ class BrowserActivity : Activity() {
         linkFrom(intent)?.let { page.loadUrl(it) }
     }
 
-    /** a link shared from another app ("Share → Nabistan") or opened with Nabistan */
+    /** a link shared from another app ("Share → Silvo") or opened with Silvo */
     private fun linkFrom(i: Intent?): String? {
         if (i == null) return null
         i.data?.let { if (it.scheme == "http" || it.scheme == "https") return it.toString() }

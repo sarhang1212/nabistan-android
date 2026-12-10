@@ -11,8 +11,8 @@ android {
         applicationId = "app.nabistan.bubble"
         minSdk = 29
         targetSdk = 34
-        versionCode = 74
-        versionName = "8.8"
+        versionCode = 79
+        versionName = "9.3"
     }
 
     // one fixed key, so each new build installs as an update over the old one
@@ -55,4 +55,8 @@ dependencies {
     implementation("org.tensorflow:tensorflow-lite-task-audio:0.4.4")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.android.gms:play-services-wearable:18.2.0")
+    // signing in with Google (the phone's own account chooser)
+    implementation("androidx.credentials:credentials:1.2.2")
+    implementation("androidx.credentials:credentials-play-services-auth:1.2.2")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 }

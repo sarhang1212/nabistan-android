@@ -49,7 +49,7 @@ class SetupActivity : Activity() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(px(18), px(22), px(18), px(30))
         }
-        col.addView(text("نابیستان", 28f, bold = true, color = String.format("#%06X", 0xFFFFFF and Prefs.accent(this))))
+        col.addView(text("Silvo", 28f, bold = true, color = String.format("#%06X", 0xFFFFFF and Prefs.accent(this))))
         col.addView(text("بڵقی ئاماژە: قسەی ناو ڤیدیۆ و ئەپەکان، ئەڤاتارەکە بە زمانی ئاماژە لە بڵقێکی سەر شاشەکە پیشانی دەدات.", 15f, color = "#6A6885").apply { setPadding(0, px(4), 0, px(14)) })
 
         // 1. overlay
@@ -127,8 +127,8 @@ class SetupActivity : Activity() {
         c4.addView(button(Tr.t(this, "هەموو دەنگەکان و شێوازی ئاگادارکردنەوە"), false) {
             startActivity(android.content.Intent(this, MainActivity::class.java).putExtra("hash", "set-sound").addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         })
-        // Wear OS watch with the Nabistan watch app: link with the code it shows
-        c4.addView(text("کاتژمێری Wear OS ـی نابیستان", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
+        // Wear OS watch with the Silvo watch app: link with the code it shows
+        c4.addView(text("کاتژمێری Wear OS ـی Silvo", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         val wState = text("", 13f, color = "#6A6885")
         c4.addView(wState)
         val wBtn = button("", false) {}
@@ -148,7 +148,7 @@ class SetupActivity : Activity() {
         }
         paintW(); c4.addView(wBtn)
         c4.addView(text("باند و کاتژمێری زیرەک ⌚", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
-        c4.addView(text("دەنگە گرنگەکان وەک ئاگادارکردنەوە دەنێردرێن، بۆیە لەسەر باند یان کاتژمێرەکەت دەردەکەون و دەلەرزێت. لە ئەپی باندەکەت (Mi Fitness، Zepp، Galaxy Wearable، Huawei Health...) ئاگادارکردنەوەی «نابیستان» چالاک بکە.", 13f, color = "#6A6885"))
+        c4.addView(text("دەنگە گرنگەکان وەک ئاگادارکردنەوە دەنێردرێن، بۆیە لەسەر باند یان کاتژمێرەکەت دەردەکەون و دەلەرزێت. لە ئەپی باندەکەت (Mi Fitness، Zepp، Galaxy Wearable، Huawei Health...) ئاگادارکردنەوەی «Silvo» چالاک بکە.", 13f, color = "#6A6885"))
         c4.addView(radios(listOf("urgent" to "تەنها مەترسییەکان (سایرێن، ئاگر، تەقە، هاوار، منداڵ...)", "all" to "مەترسی + ماڵ (زەنگی دەرگا، لێدان، تەلەفۆن، کەتڵی...)", "off" to "نەخێر"), Prefs.watch(this)) { Prefs.setWatch(this, it) })
         c4.addView(text("قسەکەری دەوروبەر", 15f, bold = true).apply { setPadding(0, px(10), 0, 0) })
         c4.addView(text("نیشانەیەکی بچووک لە تەنیشت بڵقەکە کە چەند کەس قسە دەکەن (تا ٤).", 13f, color = "#6A6885"))

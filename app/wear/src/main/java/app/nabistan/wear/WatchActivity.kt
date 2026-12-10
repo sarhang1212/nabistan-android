@@ -52,7 +52,7 @@ class WatchActivity : Activity() {
         col.addView(state); col.addView(legend); col.addView(lastV); col.addView(dashV); col.addView(setV); col.addView(modeV); col.addView(linkV)
         col.addView(TextView(this).apply {
             textSize = 11f; gravity = Gravity.CENTER; setTextColor(0x88FFFFFF.toInt()); setPadding(0, px(12f), 0, 0)
-            text = "Nabistan v" + try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "?" }
+            text = "Silvo v" + try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "?" }
         })
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -103,7 +103,7 @@ class WatchActivity : Activity() {
         val on = ListenService.running
         radar.running = on
         paintLegend()
-        state.text = if (on) "● " + Sounds.t("گوێ دەگرێت", "Listening", "يستمع") else "Nabistan"
+        state.text = if (on) "● " + Sounds.t("گوێ دەگرێت", "Listening", "يستمع") else "Silvo"
         val k = ListenService.last
         lastV.text = if (k != null) {
             val m = ((System.currentTimeMillis() - ListenService.lastAt) / 60000).toInt()

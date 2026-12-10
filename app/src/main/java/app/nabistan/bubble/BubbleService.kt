@@ -118,13 +118,13 @@ class BubbleService : Service() {
 
     private fun goForeground(projectionType: Boolean): Boolean {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, Tr.t(this, "بڵقی نابیستان"), NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, Tr.t(this, "بڵقی Silvo"), NotificationManager.IMPORTANCE_LOW))
         val stop = PendingIntent.getService(this, 1, Intent(this, BubbleService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val open = PendingIntent.getActivity(this, 2, Intent(this, SetupActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle(Tr.t(this, "نابیستان گوێ دەگرێت"))
+            .setContentTitle(Tr.t(this, "Silvo گوێ دەگرێت"))
             .setContentText(Tr.t(this, "قسەکان دەکرێنە ئاماژە"))
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_stat), Tr.t(this, "ڕاگرتن"), stop).build())
@@ -432,12 +432,12 @@ class BubbleService : Service() {
         issueAt = now
         try {
             val nm = getSystemService(NotificationManager::class.java)
-            nm.createNotificationChannel(NotificationChannel("issues", Tr.t(this, "ئاگادارییەکانی نابیستان"), NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(NotificationChannel("issues", Tr.t(this, "ئاگادارییەکانی Silvo"), NotificationManager.IMPORTANCE_DEFAULT))
             val open = PendingIntent.getActivity(this, 3, Intent(this, SetupActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
             val text = Tr.t(this, if (kind == "KEY") "کلیلی گۆڕینی دەنگ بۆ نووسین کار ناکات. لە ڕێکخستنەکان بیپشکنە."
                        else "کاتی گۆڕینی دەنگ بۆ نووسین بۆ ئەم مانگە تەواو بووە. ئاگادارکەرەوەی دەنگەکان هەر کار دەکەن.")
             nm.notify(9, Notification.Builder(this, "issues").setSmallIcon(R.drawable.ic_stat)
-                .setContentTitle(Tr.t(this, "نابیستان")).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentTitle(Tr.t(this, "Silvo")).setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
                 .setContentIntent(open).setAutoCancel(true).build())
         } catch (_: Exception) {}
     }

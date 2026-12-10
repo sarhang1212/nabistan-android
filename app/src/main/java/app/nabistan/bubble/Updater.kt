@@ -74,7 +74,7 @@ object Updater {
 
     private fun download(a: Activity) {
         if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) {
-            toast(a, "تکایە ڕێگە بدە نابیستان ئەپ دابمەزرێنێت، پاشان بگەڕێوە")
+            toast(a, "تکایە ڕێگە بدە Silvo ئەپ دابمەزرێنێت، پاشان بگەڕێوە")
             try { a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.packageName))) } catch (_: Exception) {}
             return
         }

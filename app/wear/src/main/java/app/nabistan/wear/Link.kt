@@ -9,7 +9,7 @@ import com.google.android.gms.wearable.WearableListenerService
 /**
  * Two ways to use the watch:
  *  - guest: on its own, nothing leaves the watch;
- *  - linked: tied to the Nabistan phone app with a 4-digit code; every sound the watch hears
+ *  - linked: tied to the Silvo phone app with a 4-digit code; every sound the watch hears
  *    also appears in the phone app ("your watch heard…").
  * The link goes over Google's watch connection (Bluetooth or Wi-Fi through the paired phone).
  */
