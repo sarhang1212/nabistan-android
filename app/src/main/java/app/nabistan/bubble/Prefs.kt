@@ -24,7 +24,7 @@ object Prefs {
     fun adBlock(c: Context): Boolean = p(c).getBoolean("adBlock", true)
     fun setAdBlock(c: Context, v: Boolean) = p(c).edit().putBoolean("adBlock", v).apply()
     /** The app's language: ckb (Kurdish), en, ar. */
-    fun uiLang(c: Context): String = p(c).getString("uiLang", "ckb") ?: "ckb"
+    fun uiLang(c: Context): String = p(c).getString("uiLang", "en") ?: "en"
     fun setUiLang(c: Context, v: String) = p(c).edit().putString("uiLang", v).apply()
     /** Background colour of the bubble (#RRGGBB). */
     /** The app colour picked in the app (default violet), and shades of it. */
