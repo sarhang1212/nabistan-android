@@ -216,7 +216,15 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != reqFile) return
-        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+        // a picker that lets you choose more than one (Google Photos does) returns them in clipData, which parseResult does not read
+        var uris: Array<Uri>? = null
+        if (resultCode == Activity.RESULT_OK && data != null) {
+            val clip = data.clipData
+            uris = if (clip != null && clip.itemCount > 0) Array(clip.itemCount) { clip.getItemAt(it).uri }
+                   else data.data?.let { arrayOf(it) }
+        }
+        if (uris == null) uris = WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+        fileCallback?.onReceiveValue(uris)
         fileCallback = null
     }
 
