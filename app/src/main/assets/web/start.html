@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>نابیستان</title>
+<title>وێبگەڕی Silvo</title>
 <style>
 :root{--p:#4b3bd6;--p2:#3a2bb8;--ink:#17153a;--muted:#6a6885;--bg:#f6f5fc;--card:#fff;--line:#e3e0f5}
 @media(prefers-color-scheme:dark){:root{--ink:#ecebff;--muted:#a9a6cc;--bg:#0f0d24;--card:#1a1738;--line:#2d2858}}
@@ -30,7 +30,7 @@ html[dir=rtl] .sb{padding:6px 14px 6px 6px}
 <body>
 <div class="hero">
   <svg viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C6CFF"/><stop offset="1" stop-color="#3A2BB8"/></linearGradient></defs><rect width="120" height="120" rx="32" fill="url(#g)"/><path d="M28 34h64a10 10 0 0 1 10 10v28a10 10 0 0 1-10 10H58l-16 13v-13H28a10 10 0 0 1-10-10V44a10 10 0 0 1 10-10z" fill="#fff"/><g transform="translate(29 22) scale(.52)" fill="#5140E0" stroke="#5140E0" stroke-linecap="round" stroke-width="8.5"><line x1="40" y1="60" x2="40" y2="38"/><line x1="49.5" y1="58" x2="49.5" y2="31"/><line x1="59" y1="58" x2="59" y2="34"/><line x1="68" y1="62" x2="68" y2="42"/><line x1="33" y1="70" x2="25" y2="58"/><rect x="33" y="56" width="39.5" height="30" rx="13" stroke="none"/></g><circle cx="74" cy="58" r="3.6" fill="#FF8A5B"/><circle cx="84" cy="58" r="3.6" fill="#FF8A5B" opacity=".6"/></svg>
-  <h1 data-t="title">وێبگەڕی نابیستان</h1>
+  <h1 data-t="title">وێبگەڕی Silvo</h1>
   <p data-t="sub">هەر ڤیدیۆیەک لێرە سەیر بکەیت، ئەڤاتارەکە بە زمانی ئاماژە پیشانی دەدات</p>
 </div>
 <form id="f">
@@ -51,9 +51,9 @@ html[dir=rtl] .sb{padding:6px 14px 6px 6px}
 </div>
 <div class="tip" data-t="tip"><b>چۆن کار دەکات؟</b> ئەگەر ڤیدیۆکە ژێرنووسی هەبێت (وەک یوتیوب)، ئەڤاتارەکە ڕاستەوخۆ و بێ دواکەوتن ئاماژە دەکات. ئەگەر نەبێت، گوێ لە دەنگی ڤیدیۆکە دەگرێت. ئەگەر ئەڤاتارەکە دوا کەوت، ڤیدیۆکە کەمێک خاو دەبێتەوە.</div>
 <script>
-var L = { en: { title: "Nabistan Browser", sub: "Any video you watch here, the avatar shows in sign language", ph: "Search or type an address",
+var L = { en: { title: "Silvo Browser", sub: "Any video you watch here, the avatar shows in sign language", ph: "Search or type an address",
   tip: "<b>How does it work?</b> If the video has captions (like YouTube), the avatar signs live with no delay. If not, it listens to the video's sound. If the avatar falls behind, the video slows down a little." },
-  ar: { title: "متصفح نابيستان", sub: "أي فيديو تشاهده هنا يعرضه الأفاتار بلغة الإشارة", ph: "ابحث أو اكتب عنواناً",
+  ar: { title: "متصفح Silvo", sub: "أي فيديو تشاهده هنا يعرضه الأفاتار بلغة الإشارة", ph: "ابحث أو اكتب عنواناً",
   tip: "<b>كيف يعمل؟</b> إذا كان للفيديو ترجمة (مثل يوتيوب)، يؤدي الأفاتار الإشارة مباشرة دون تأخير. وإلا يستمع إلى صوت الفيديو. وإذا تأخر الأفاتار، يتباطأ الفيديو قليلاً." } };
 var ui = (location.search.match(/ui=(\w+)/) || [])[1];
 if (L[ui]) {
