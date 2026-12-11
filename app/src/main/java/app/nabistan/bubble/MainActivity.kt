@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
@@ -24,6 +25,10 @@ class MainActivity : Activity() {
     private var pendingPermission: PermissionRequest? = null
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val reqPerm = 51
+    // location: asked only after the person taps "detect" in the welcome; only the country is worked out, on the phone
+    private val reqGeo = 52
+    private var geoOrigin: String? = null
+    private var geoCb: GeolocationPermissions.Callback? = null
     private val reqFile = 52
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -34,6 +39,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.parseColor("#F6F8F8"))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.setGeolocationEnabled(true)
             settings.mediaPlaybackRequiresUserGesture = false
             settings.allowFileAccess = false
             addJavascriptInterface(AppBridge(), "NabistanApp")
@@ -51,6 +57,14 @@ class MainActivity : Activity() {
             webChromeClient = object : WebChromeClient() {
                 override fun onPermissionRequest(request: PermissionRequest) {
                     runOnUiThread { handlePermission(request) }
+                }
+
+                override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+                    if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                        callback.invoke(origin, true, false); return
+                    }
+                    geoOrigin = origin; geoCb = callback
+                    requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), reqGeo)
                 }
 
                 override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: WebChromeClient.FileChooserParams): Boolean {
@@ -204,6 +218,11 @@ class MainActivity : Activity() {
                 val r = sttBegin(sttLangWanted)
                 if (r != "ok") sttJs("error", "مایکرۆفۆن کار ناکات")
             } else sttJs("error", "ڕێگە بە مایکرۆفۆن نەدرا")
+            return
+        }
+        if (requestCode == reqGeo) {
+            val ok = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            geoCb?.invoke(geoOrigin, ok, false); geoCb = null; geoOrigin = null
             return
         }
         if (requestCode != reqPerm) return
