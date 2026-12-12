@@ -1273,7 +1273,7 @@ html[dir=rtl] .ob-chev{transform:rotate(45deg)}
 #onboard.lift .ob-scene{filter:brightness(.5)!important}
 @media(prefers-reduced-motion:reduce){.ob-film i,.ob-stage,#onboard.lift{transition-duration:.01s!important}}
 </style>
-<script>try{if(!/[?&]bubble\b/.test(location.search)&&!localStorage.getItem("nabistan-onboarded")&&!localStorage.getItem("nabistan-langpicked")&&!localStorage.getItem("nabistan-settings"))document.documentElement.classList.add("ob-first"),setTimeout(function(){document.documentElement.classList.remove("ob-first")},9000)}catch(e){}</script>
+<script>try{if(!/[?&]bubble\b/.test(location.search)&&!localStorage.getItem("nabistan-onboarded")&&!localStorage.getItem("nabistan-langpicked")&&!localStorage.getItem("nabistan-settings")||!/[?&]bubble\b/.test(location.search)&&localStorage.getItem("nabistan-ob-pending"))document.documentElement.classList.add("ob-first"),setTimeout(function(){document.documentElement.classList.remove("ob-first")},9000)}catch(e){}</script>
 <script>try{if(!/[?&]bubble\b/.test(location.search)&&localStorage.getItem("nabistan-guest")!=="1")document.documentElement.classList.add("ag-first"),setTimeout(function(){document.documentElement.classList.remove("ag-first")},12000)}catch(e){}</script>
 <style>html.ob-first body{background:#120a3a url(ob-poster.jpg) center/cover no-repeat}html.ob-first body>*:not(#onboard):not(.ag):not(.lmenu):not(.lmenu-bg){visibility:hidden!important}
 html.ag-first body::after{content:"";position:fixed;inset:0;z-index:61;background:#0B0520}</style>
@@ -1817,6 +1817,12 @@ html.sd-on{overflow:hidden}
 #setMe .acct-f,#setMe .acct-g,#setMe .acct-act{padding:14px;background:var(--sg-glass);border:1px solid var(--sg-edge);border-radius:20px;margin-bottom:10px}
 #setMe .acct-f input{background:var(--sg-bg)}
 #setMe .acct-act .danger{width:100%}
+.acct-delc{margin:0 0 10px;padding:14px;border-radius:18px;background:color-mix(in srgb,#ff3b4e 7%,var(--sg-glass,#fff));border:1px solid color-mix(in srgb,#ff3b4e 30%,transparent)}
+.acct-delc[hidden]{display:none}
+.acct-delc p{margin:0 0 8px;font-size:14px;line-height:1.6;font-weight:700}
+.acct-delc .acct-delh{font-weight:600;opacity:.8;font-size:13px}
+.acct-delc input{width:100%;min-height:46px;border-radius:12px;padding:0 12px;margin-bottom:10px;font:inherit;font-size:16px}
+.acct-delb{display:flex;gap:8px}.acct-delb button{flex:1;min-height:46px;border-radius:12px;font-weight:800}
 @media(prefers-reduced-motion:reduce){#settings.aspage *,#settings.aspage{animation:none!important}}
 
 /* the talk page: the avatar full screen, no header; its controls clear the status bar and the tab bar */
@@ -5687,9 +5693,22 @@ const Cloud = (() => {
   // the person's own profile: name, age, gender, avatar, languages
   async function profile() { if (!user) return null; try { const d = await fs.collection("users").doc(user.uid).get(); return d.exists ? d.data() : null; } catch (e) { return null; } }
   const saveProfile = p => user ? fs.collection("users").doc(user.uid).set({ profile: p, last: Date.now() }, { merge: true }) : Promise.resolve();
-  async function deleteAccount() {
+  // which way this account signs in: "password" (email) or "google.com"
+  const provider = () => { const p = (user && user.providerData || []).map(x => x && x.providerId); return p.includes("password") ? "password" : p.includes("google.com") ? "google.com" : (p[0] || ""); };
+  // the phone's Google chooser again, for a fresh Google proof of identity (nothing is changed in how you sign in)
+  const googleToken = () => new Promise((res, rej) => {
+    const A = window.NabistanApp; if (!A || !A.googleSignIn || !cfg.webClientId) { rej({ code: "nogoogle" }); return; }
+    window.__nabGoogle = (tok, e) => { window.__nabGoogle = null; if (!tok) rej({ code: e === "GetCredentialCancellationException" ? "cancel" : "google" }); else res(tok); };
+    A.googleSignIn(cfg.webClientId);
+  });
+  /* deleting the account: Firebase only allows it shortly after signing in, so you confirm who you are first
+     (your password, or Google's chooser); only once that works is anything deleted: the profile, then the account.
+     Nothing is deleted halfway: if the proof fails, the account and its profile are left exactly as they were. */
+  async function deleteAccount(pass) {
     if (!user) return;
-    const u = user;
+    const u = user, pv = provider();
+    if (pv === "password") await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, pass || ""));
+    else if (pv === "google.com") await u.reauthenticateWithCredential(firebase.auth.GoogleAuthProvider.credential(await googleToken()));
     try { await fs.collection("users").doc(u.uid).delete(); } catch (e) {}
     await u.delete();
   }
@@ -5697,7 +5716,7 @@ const Cloud = (() => {
   return {
     ready, get on() { return !!cfg && !!fb; }, get user() { return user; }, get cfg() { return cfg; },
     onChange(f) { subs.add(f); }, can, anyRole, isOwner, err, verified, refresh, resend,
-    signIn, signUp, reset, google, signOut, profile, saveProfile, deleteAccount, submit, changes, pending, decide, mediaUrl, myVote, vote, teamList, teamSet, teamDel
+    signIn, signUp, reset, google, signOut, profile, saveProfile, deleteAccount, provider, submit, changes, pending, decide, mediaUrl, myVote, vote, teamList, teamSet, teamDel
   };
 })();
 
@@ -6111,11 +6130,17 @@ const Account = (() => {
     try { if (Cloud.anyRole("admin")) return "بەڕێوەبەر"; if (Cloud.anyRole("reviewer")) return "تیمی هەڵسەنگاندن"; } catch (e) {}
     return "";
   }
+  let lastSig = null, delOpen = false, delBusy = false;
   function render() {
     if (!box) return;
+    const u0 = Cloud.user;
+    const sig = JSON.stringify([Cloud.on, u0 && u0.uid, u0 && u0.email, u0 && u0.displayName, u0 && u0.photoURL, role(), S.name, S.birth, S.gender, delOpen, !!document.getElementById("setMe")]);
+    if (sig === lastSig && box.childNodes.length) return;      // nothing changed: the card stays exactly where it is
+    lastSig = sig;
     const on = Cloud.on; box.hidden = head.hidden = !on; box.textContent = "";
     const u = Cloud.user, mr = document.querySelector('.smrow[data-row="me"]');
     if (mr) mr.hidden = !(on && u);
+    if (on) try { localStorage.setItem("nabistan-acct-seen", u ? "1" : "0"); } catch (e) {}
     if (!on) return;
     if (!u) {
       const pro = mk("div", "acct-pro");
@@ -6157,15 +6182,41 @@ const Account = (() => {
     const out = mk("button", "", "چوونە دەرەوە"); out.type = "button";
     out.addEventListener("click", () => { Profile.save(); Cloud.signOut(); });
     const del = mk("button", "danger", "سڕینەوەی ئەکاونت"); del.type = "button";
-    let sure = false;
-    del.addEventListener("click", async () => {
-      if (!sure) { sure = true; del.textContent = "دڵنیای؟ دووبارە دایبگرە"; msg.textContent = "ئەکاونت و زانیارییەکانت بە یەکجاری دەسڕدرێنەوە."; return; }
-      del.disabled = true; msg.textContent = "...";
-      try { await Cloud.deleteAccount(); msg.textContent = ""; }
-      catch (e) { del.disabled = false; sure = false; del.textContent = "سڕینەوەی ئەکاونت"; msg.textContent = e && e.code === "auth/requires-recent-login" ? "بۆ سڕینەوە، دەرچۆ و دووبارە بچۆ ژوورەوە، پاشان هەوڵ بدەرەوە." : "نەکرا، دووبارە هەوڵ بدەرەوە."; }
+    del.setAttribute("aria-expanded", String(delOpen));
+    // one clear confirmation: what is deleted, your password (for an email account), then one button that deletes
+    const pv = Cloud.provider ? Cloud.provider() : "";
+    const cf = mk("div", "acct-delc"); cf.hidden = !delOpen;
+    const cft = mk("p", "", "ئەکاونتەکەت و پرۆفایلەکەت بە یەکجاری دەسڕدرێنەوە. ئەمە ناگەڕێتەوە.");
+    const pw = mk("input"); pw.type = "password"; pw.autocomplete = "current-password"; pw.placeholder = "وشەی نهێنییەکەت"; pw.setAttribute("aria-label", "وشەی نهێنی");
+    const cfp = mk("p", "acct-delh", pv === "google.com" ? "بۆ دڵنیابوون، هەژماری Googleـەکەت هەڵدەبژێریت." : "بۆ دڵنیابوون، وشەی نهێنییەکەت بنووسە.");
+    const yes = mk("button", "danger", "بە یەکجاری بیسڕەوە"); yes.type = "button";
+    const no = mk("button", "", "پاشگەزبوونەوە"); no.type = "button";
+    const cfa = mk("div", "acct-delb"); cfa.append(no, yes);
+    cf.append(cft, cfp); if (pv === "password") cf.append(pw); cf.append(cfa);
+    no.addEventListener("click", () => { delOpen = false; msg.textContent = ""; render(); });
+    del.addEventListener("click", () => { delOpen = !delOpen; msg.textContent = ""; render(); const p0 = document.querySelector(".acct-delc input"); if (p0) p0.focus(); });
+    yes.addEventListener("click", async () => {
+      if (delBusy) return;
+      if (pv === "password" && !pw.value) { msg.textContent = "وشەی نهێنییەکەت بنووسە."; pw.focus(); return; }
+      delBusy = true; yes.disabled = no.disabled = del.disabled = true; msg.textContent = "سڕینەوە…";
+      const done = () => { delBusy = false; delOpen = false; };
+      try {
+        await Cloud.deleteAccount(pw.value); done();
+        // this phone forgets the deleted account's personal answers, so the next account starts its own welcome
+        try { for (const k of ["name", "birth", "gender", "country"]) setSetting(k, ""); localStorage.removeItem("nabistan-onboarded"); localStorage.removeItem("nabistan-ob-pending"); } catch (e) {}
+        msg.textContent = ""; lastSig = null; render(); try { closeSettings(); } catch (e) {}
+      }
+      catch (e) { done(); yes.disabled = no.disabled = del.disabled = false; lastSig = null;
+        const c = e && e.code;
+        const t = c === "auth/wrong-password" || c === "auth/invalid-credential" || c === "auth/invalid-login-credentials" ? "وشەی نهێنی هەڵەیە. ئەکاونتەکەت نەسڕدرایەوە."
+          : c === "cancel" ? "پاشگەز بوویتەوە. ئەکاونتەکەت نەسڕدرایەوە."
+          : c === "auth/too-many-requests" ? "هەوڵی زۆر دراوە. کەمێک چاوەڕێ بکە و دووبارە هەوڵ بدەرەوە."
+          : c === "auth/network-request-failed" ? "ئینتەرنێت نییە. ئەکاونتەکەت نەسڕدرایەوە."
+          : "نەکرا، دووبارە هەوڵ بدەرەوە. ئەکاونتەکەت نەسڕدرایەوە.";
+        delOpen = true; render(); const m2 = document.querySelector("#acctBox .acct-msg, #setMe .acct-msg"); if (m2) m2.textContent = t; return; }
     });
     if (meBody) act.append(del); else act.append(out, del);
-    dest.append(act, msg);
+    dest.append(act, cf, msg);
   }
   const closeSettings = () => { const st = $("#settings"); if (st && !st.hidden) { const c = st.querySelector("[data-close]"); if (c) c.click(); } };
   Cloud.onChange(render); Cloud.ready.then(render);
@@ -8417,6 +8468,8 @@ const Onboard = (() => {
   function show(n) {
     const prev = at;
     at = Math.max(short ? 0 : 1, Math.min(5, n));
+    // every question is answered once the last step is reached: if the app is closed there, only the short welcome returns
+    if (at === 5) try { if (localStorage.getItem("nabistan-ob-pending")) localStorage.setItem("nabistan-ob-pending", "short"); } catch (e) {}
     if (at !== prev) haptic("soft");
     const fwd = at >= prev, rtl = document.documentElement.dir !== "ltr";
     // going forward, the next slide comes from the reading side and the old one leaves the other way
@@ -8689,7 +8742,7 @@ const Onboard = (() => {
     haptic("confirm");
     box.style.setProperty("--out", dir < 0 ? -1 : 1);
     try { if (typeof Avatar3D !== "undefined" && Avatar3D.holdPhone) setTimeout(() => Avatar3D.holdPhone(false), 900); } catch (e) {}
-    try { localStorage.setItem("nabistan-onboarded", "1"); localStorage.setItem("nabistan-langpicked", "1"); } catch (e) {}
+    try { localStorage.setItem("nabistan-onboarded", "1"); localStorage.setItem("nabistan-langpicked", "1"); localStorage.removeItem("nabistan-ob-pending"); } catch (e) {}
     try { if (typeof Profile !== "undefined") Profile.save(); } catch (e) {}
     if (watch) { watch.disconnect(); watch = null; }
     clearTimeout(idleT);
@@ -9763,10 +9816,15 @@ const Onboard = (() => {
     return { run, leave };
   })();
   function open(force, mode) {
+    // a welcome that was started and not finished (the app was closed or left half-way) always comes back, from the
+    // start, before the app opens: nobody gets into the app with the questions unanswered
+    let pend = null; try { pend = localStorage.getItem("nabistan-ob-pending"); } catch (e) {}
+    if (pend && !BUBBLE) { force = true; if (mode === undefined) mode = pend === "short" ? "short" : ""; }
     short = mode === "short";
     let seen = false;
     try { seen = !!localStorage.getItem("nabistan-onboarded") || !!localStorage.getItem("nabistan-langpicked") || !!localStorage.getItem("nabistan-settings"); } catch (e) {}
     if ((seen && !force) || BUBBLE) { document.documentElement.classList.remove("ob-first"); return false; }
+    try { localStorage.setItem("nabistan-ob-pending", short ? "short" : "full"); } catch (e) {}
     q = Math.floor(Math.random() * QUOTES.length);
     $("#obName").value = S.name || ""; $("#obAge").value = S.birth || ""; $("#obAge").max = new Date().toISOString().slice(0, 10); paintGender();
     $("#obChars").textContent = "";
@@ -10107,7 +10165,10 @@ const SetPages = (() => {
   take("داتا").forEach(n => data.body.appendChild(n));
   const me = page("me", "user", "زانیاریی کەسی", "ناو، ڕێکەوتی لەدایکبوون، ڕەگەز", "#7C6CFF");
   me.body.id = "setMe";
-  me.row.dataset.row = "me"; me.row.hidden = !document.querySelector("#acctBox .acct");   // shown by the account card when signed in
+  // shown by the account card when signed in; until the account service has answered, the last known state is used,
+  // so the row does not appear late and push the menu down under your finger
+  let seenAcct = false; try { seenAcct = localStorage.getItem("nabistan-acct-seen") === "1"; } catch (e) {}
+  me.row.dataset.row = "me"; me.row.hidden = !(document.querySelector("#acctBox .acct") || seenAcct);
   // the rows in groups: personal and language, appearance and avatar, alerts and devices, data and about
   {
     const about = el('<button class="smrow"><span class="smic"></span><span class="smtx"><b></b><small></small></span><span class="smgo">‹</span></button>');
@@ -10127,6 +10188,20 @@ const SetPages = (() => {
   const acct = document.getElementById("acctBox"), acctH = document.getElementById("acctH");
   if (acct) { menu.before(acct); if (acctH) acctH.remove(); acct.classList.add("acct-top"); }
   for (const k in pages) card.insertBefore(pages[k].pg, card.querySelector("p.hint") || null);
+  /* a tap is only taken where it was aimed: if the account card or the menu has just changed size or position (the account
+     service answered, the profile arrived), a tap in the next moment would land on whatever moved under the finger, so
+     it is ignored and nothing opens by mistake */
+  let moved = 0, lastTop = null;
+  const mark = () => { moved = performance.now(); };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(mark); if (acct) ro.observe(acct); ro.observe(menu); }
+  new MutationObserver(mark).observe(menu, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  sheet.addEventListener("pointerdown", () => { lastTop = menu.getBoundingClientRect().top; }, true);
+  sheet.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest(".smrow, #acctBox button");
+    if (!t) return;
+    const shifted = lastTop != null && Math.abs(menu.getBoundingClientRect().top - lastTop) > 2;
+    if (shifted || performance.now() - moved < 300) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
 
   function show() {
     const h = location.hash.slice(1);
