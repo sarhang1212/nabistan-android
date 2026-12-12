@@ -1253,6 +1253,12 @@ html[dir=rtl] .ci-cnav svg{transform:scaleX(-1)}
 .ci-stbox.list .ci-reel button[aria-checked=true]{background:#EDE4FA;box-shadow:inset 0 0 0 1.5px #9674D4}
 .ci-stbox.list .ci-reel button[aria-checked=true]::after{background:#9674D4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-9' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:none}
 :root[data-theme=dark] .ci-stbox.list .ci-reel button{background:rgba(255,255,255,.06)}:root[data-theme=dark] .ci-stbox.list .ci-reel small{color:#F1E9FA}
+/* the companion screen: her medium shot (values set by the screen), the panel in front of her lower half */
+.cine[data-sc=studio][data-role=host] .ci-host,.cine[data-sc=studio].pv .ci-host{top:var(--sfTop,calc(var(--top) + 60px))!important;bottom:auto!important;height:var(--sfH,60vh)!important}
+.cine[data-sc=studio] .ci-stbox{background:rgba(255,255,255,.94)}
+:root[data-theme=dark] .cine[data-sc=studio] .ci-stbox{background:rgba(35,29,52,.96)}
+.cine[data-sc=studio] .ci-zone{background:linear-gradient(180deg,rgba(246,240,252,0) 0,rgba(246,240,252,.85) 26px,#F3ECFB 60px)}
+.ci-stbox.list .ci-reel{max-height:136px}
 /* long answers (countries, sign languages) scroll inside their area, so she stays visible down to her knees */
 .cine[data-role=host][data-sc=place] .ci-zone,.cine[data-role=host][data-sc=sign] .ci-zone{max-height:min(52%,460px)!important}
 .cine[data-sc=place] .ci-list{max-height:min(24vh,200px)}
@@ -10164,9 +10170,24 @@ const Onboard = (() => {
         if (!first) { haptic("tick"); set("off", "full", 0); await wait(380); setWho(list[i].id); await ready(); set("center", "full", 0); }
         cycle();
       }
+      /* her framing here: a medium shot, from her head to a little below her waist, large and centred; the rest of her
+         stands behind the selection panel. Worked out from where the header ends and the panel begins (the same in both
+         views), so she is only scaled, never stretched. */
+      const frameStudio = () => {
+        if (!hostOn || !el.isConnected || el.dataset.sc !== "studio") return;
+        const E = el.getBoundingClientRect(), hb = Z(".ci-top").getBoundingClientRect().bottom - E.top, zt = Z(".ci-zone").getBoundingClientRect().top - E.top;
+        const headY = hb + 6, F = Math.max(120, (zt + 14 - headY) / .6);   // her whole height: head at headY, 60 % of her above the panel
+        const boxH = F / .97 / .95, boxTop = headY - .03 * boxH;             // the film shows her at 97 % of its height, the film is 95 % of the box
+        el.style.setProperty("--sfTop", boxTop.toFixed(1) + "px"); el.style.setProperty("--sfH", boxH.toFixed(1) + "px");
+      };
+      requestAnimationFrame(frameStudio); const sfR = () => frameStudio(); window.addEventListener("resize", sfR);
       // two ways to look: cards (default) or a list; the choice stays the same when switching
       const stb = Z(".ci-stbox"), dots = Z("#ciDots");
-      ZZ(".ci-vsw button").forEach(b => b.onclick = () => { const v = b.dataset.v; stb.classList.toggle("list", v === "list"); ZZ(".ci-vsw button").forEach(x => x.setAttribute("aria-pressed", x === b)); haptic("soft");
+      let carH = 0;
+      ZZ(".ci-vsw button").forEach(b => b.onclick = () => { const v = b.dataset.v;
+        if (!stb.classList.contains("list")) carH = stb.offsetHeight;      // the list keeps the panel exactly as tall as the cards
+        stb.classList.toggle("list", v === "list");
+        if (v === "list" && carH) { reel.style.maxHeight = ""; const extra = stb.offsetHeight - reel.offsetHeight; reel.style.maxHeight = Math.max(96, carH - extra) + "px"; } else reel.style.maxHeight = ""; ZZ(".ci-vsw button").forEach(x => x.setAttribute("aria-pressed", x === b)); haptic("soft");
         const cb = reel.children[ci]; if (cb) cb.scrollIntoView({ block: "nearest", inline: "center" }); pages(); });
       const pages = () => {
         if (stb.classList.contains("list")) { dots.textContent = ""; return; }
@@ -10188,7 +10209,7 @@ const Onboard = (() => {
       Z("#ciPvClose").onclick = pvClose; pv.onkeydown = e => { if (e.key === "Escape") pvClose(); };
       await show(ci, true);
       const r = await answer(res => { const g = Z(".ci-sc.on [data-go]"); if (g) g.addEventListener("click", () => { g.disabled = true; }, { once: true }); });   // one tap confirms once
-      pvClose(); clearInterval(pT);
+      pvClose(); clearInterval(pT); window.removeEventListener("resize", sfR);
       if (r === "back" && hostOn) Host.state("IDLE");
       if (r === "back") { setWho(presenter); return r; }
       const chosen = list[ci]; D.char = chosen.id;
