@@ -11028,15 +11028,24 @@ const SetPages = (() => {
       const bdv = bd ? fixed(fmtDay(Date.parse(bd + "T12:00:00"))) : f.birth, gdv = gd ? fixed(TT(gd === "m" ? "نێر" : "مێ")) : f.gender;
       // where you are now: a button that asks the phone, never a text field
       const L = myLoc(u.uid), lv = el('<span class="ac-locv"><span class="t"></span><button type="button" class="ac-locb">' + lu("locate", 16) + '<span></span></button></span>');
-      lv.querySelector(".t").textContent = L ? (L.c ? cname(L.c) : TT("نەناسرایەوە")) : TT("دیاری نەکراوە");
+      lv.querySelector(".t").textContent = L ? ([L.city, L.c ? cname(L.c) : ""].filter(Boolean).join("، ") || TT("نەناسرایەوە")) : TT("دیاری نەکراوە");
+      lv.querySelector(".t").setAttribute("translate", "no");
       const lb = lv.querySelector(".ac-locb"); lb.querySelector("span").textContent = TT(L ? "نوێکردنەوە" : "دیاریکردن");
-      const lmsg = el('<p class="ac-msg" aria-live="polite"></p>'); if (L && L.at) lmsg.textContent = TT("دوایین جار") + ": " + fmtDay(L.at);
+      const lmsg = el('<p class="ac-msg" aria-live="polite"></p>'); if (L && L.at) lmsg.textContent = TT("دوایین جار") + ": " + fmtDay(L.at) + (L.city ? " · © OpenStreetMap" : "");
       lb.onclick = () => {
         if (!navigator.geolocation) { lmsg.textContent = TT("ئەم مۆبایلە ناتوانێت شوێن بدۆزێتەوە"); return; }
         lb.disabled = true; hap("soft"); lmsg.textContent = TT("دۆزینەوە…");
         navigator.geolocation.getCurrentPosition(async p => {
           try { const lat = p.coords.latitude, lon = p.coords.longitude, c = await countryAt(lon, lat);
             const l = { c, lat: Math.round(lat * 100) / 100, lng: Math.round(lon * 100) / 100, acc: Math.round(p.coords.accuracy || 0), at: Date.now() };
+            // the city: OpenStreetMap is asked with the rounded position only (about 1 km), names in Kurdish first
+            try { const ui = PF.S.ui || "ckb", ac = ui === "en" ? "en,ckb,ar" : ui === "ar" ? "ar,ckb,en" : "ckb,ar,en";
+              const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
+              const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=" + l.lat + "&lon=" + l.lng + "&accept-language=" + ac, { signal: ctl.signal, headers: { "Accept": "application/json" } });
+              clearTimeout(tm);
+              if (r.ok) { const j = await r.json(), a = j && j.address || {}; const city = a.city || a.town || a.municipality || a.village || a.county || a.state_district || a.state || "";
+                if (city) l.city = String(city).slice(0, 80); if (!l.c && a.country_code) l.c = String(a.country_code).toLowerCase(); }
+            } catch (e) {}
             await Cloud.saveLoc(l); locCache[u.uid] = l; try { localStorage.setItem(locKey(u.uid), JSON.stringify(l)); } catch (e) {}
             Account.render(true);
           } catch (e) { lb.disabled = false; lmsg.textContent = TT("پاشەکەوت نەکرا، دووبارە هەوڵ بدەرەوە."); }
