@@ -9027,7 +9027,6 @@ function step(id) {
   $("#sprog").style.width = ((qi + 1) / queue.length * 100) + "%";
   const next = ok => { if (ok && id === runId) { qi++; step(id); } };
   AV.setFace(NEG_W.has(t.word) ? "neg" : YES_W.has(t.word) ? "yes" : sentFace);
-  const pic = showPics ? picFor(t.word) : null;
   if (t.sign && urlOf(t.sign) && t.sign.kind === "image") {
     showCard(t.word, "وێنەی تۆمارکراو", null, urlOf(t.sign));
     timer = setTimeout(() => { qi++; step(id); }, 1700 / rate);
@@ -9049,10 +9048,8 @@ function step(id) {
   } else if (t.ham) {
     showAvatar(t.word, t.asl ? "ASL" : "ئاماژەی فەرهەنگ");
     AV.sign(t.ham, rate).then(next);
-  } else if (pic) {
-    showCard(t.word, "وێنە، چونکە ئاماژەی نییە", pic);
-    timer = setTimeout(() => { qi++; step(id); }, 1700 / rate);
   } else {
+    // a word with no sign is spelled letter by letter by the avatar (never a picture card instead)
     const L = spellOn ? (t.letters || (t.asl || t.pack ? [] : spellOf(t.word))) : [];
     if (!L.length) { wordOnly(t, id); return; }
     const lab = t.pack ? packShort(t.pack) + "، پیت بە پیت" : t.asl ? "ASL، پیت بە پیت" : "پیت بە پیت";
