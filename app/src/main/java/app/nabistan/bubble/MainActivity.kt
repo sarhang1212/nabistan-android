@@ -372,6 +372,76 @@ class MainActivity : Activity() {
                 runOnUiThread { web.evaluateJavascript("window.__nabVid&&window.__nabVid(\"$res\")", null) }
             }.start()
         }
+        /* the share sheet: one app chosen in Silvo ("" = the phone's own list, "save" = only into the gallery) */
+        private val shareApps = listOf(
+            "com.instagram.android" to "Instagram", "com.facebook.katana" to "Facebook", "com.snapchat.android" to "Snapchat",
+            "com.zhiliaoapp.musically" to "TikTok", "com.ss.android.ugc.trill" to "TikTok", "com.google.android.youtube" to "YouTube",
+            "com.whatsapp" to "WhatsApp", "org.telegram.messenger" to "Telegram")
+        private fun deliver(uri: Uri, mime: String, text: String, pkg: String) {
+            if (pkg == "save") return
+            val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, uri)
+                .apply { if (text.isNotBlank()) putExtra(Intent.EXTRA_TEXT, text) }
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            runOnUiThread {
+                val chooser = Intent.createChooser(send, Tr.t(this@MainActivity, "ناردنی ئاماژە بۆ..."))
+                if (pkg.isBlank()) { startActivity(chooser); return@runOnUiThread }
+                try { startActivity(Intent(send).setPackage(pkg)) } catch (e: Exception) { try { startActivity(chooser) } catch (_: Exception) {} }
+            }
+        }
+        /** the share apps that are on this phone, with their own icons: [{pkg,label,icon}] */
+        @JavascriptInterface fun apps(): String {
+            val out = org.json.JSONArray(); val seen = HashSet<String>()
+            for ((pkg, label) in shareApps) {
+                if (label in seen) continue
+                try {
+                    val d = packageManager.getApplicationIcon(pkg)
+                    val bmp = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
+                    val c = android.graphics.Canvas(bmp); d.setBounds(0, 0, 96, 96); d.draw(c)
+                    val bo = java.io.ByteArrayOutputStream(); bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, bo)
+                    out.put(org.json.JSONObject().put("pkg", pkg).put("label", label)
+                        .put("icon", "data:image/png;base64," + android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP)))
+                    seen.add(label)
+                } catch (_: Exception) {}
+            }
+            return out.toString()
+        }
+        @JavascriptInterface fun shareFile2(name: String, mime: String, b64: String, text: String, pkg: String): Boolean {
+            return try {
+                val bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+                val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60)
+                val cv = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safe)
+                    put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Silvo")
+                }
+                val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv) ?: return false
+                contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
+                deliver(uri, mime, text, pkg)
+                true
+            } catch (e: Exception) { false }
+        }
+        @JavascriptInterface fun videoShare2(name: String, fps: Int, text: String, pkg: String) {
+            val frames = synchronized(vidFrames) { ArrayList(vidFrames).also { vidFrames.clear() } }
+            Thread {
+                val res = try {
+                    if (frames.isEmpty()) throw IllegalStateException("no frames")
+                    val tmp = java.io.File(cacheDir, "nabistan-video.mp4"); tmp.delete()
+                    VideoMaker.encode(frames, fps.coerceIn(1, 30), tmp)
+                    val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60)
+                    val cv = android.content.ContentValues().apply {
+                        put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safe)
+                        put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "video/mp4")
+                        put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_MOVIES + "/Silvo")
+                    }
+                    val uri = contentResolver.insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, cv) ?: throw IllegalStateException("no uri")
+                    contentResolver.openOutputStream(uri)?.use { o -> tmp.inputStream().use { it.copyTo(o) } } ?: throw IllegalStateException("no stream")
+                    tmp.delete()
+                    deliver(uri, "video/mp4", text, pkg)
+                    if (pkg == "save") "saved" else "ok"
+                } catch (e: Exception) { android.util.Log.w("Silvo", "video", e); "err" }
+                runOnUiThread { web.evaluateJavascript("window.__nabVid&&window.__nabVid(\"$res\")", null) }
+            }.start()
+        }
         @JavascriptInterface fun soundLog(): String = SoundLog.json(this@MainActivity)
         @JavascriptInterface fun logSound(id: String, urgent: Boolean) = SoundLog.add(this@MainActivity, id, "phone", urgent)
         @JavascriptInterface fun clearSoundLog() = SoundLog.clear(this@MainActivity)
