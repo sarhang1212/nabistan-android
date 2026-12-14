@@ -17,16 +17,25 @@ import java.io.File
 object VideoMaker {
     /** frames: JPEG pictures, all the same size. The video is twice as big, and at least 3 seconds long. */
     /** scale 1 keeps the pictures' own size (the share sheet already makes them sharp); bitRate 0 = chosen from the size */
-    fun encode(frames: List<ByteArray>, fps: Int, out: File, scale: Int = 2, bitRate: Int = 2_500_000) {
-        require(frames.isNotEmpty())
-        val first = BitmapFactory.decodeByteArray(frames[0], 0, frames[0].size)
+    fun encode(frames: List<ByteArray>, fps: Int, out: File, scale: Int = 2, bitRate: Int = 2_500_000) =
+        encodeWith(frames.size, { frames[it] }, fps, out, scale, bitRate, null)
+
+    /** the same, from pictures kept in files (a long sentence does not fill the memory); progress is 0..100 */
+    fun encodeFiles(files: List<File>, fps: Int, out: File, scale: Int = 1, bitRate: Int = 0, progress: ((Int) -> Unit)? = null) =
+        encodeWith(files.size, { files[it].readBytes() }, fps, out, scale, bitRate, progress)
+
+    private fun encodeWith(n: Int, get: (Int) -> ByteArray, fps: Int, out: File, scale: Int, bitRate: Int, progress: ((Int) -> Unit)?) {
+        require(n > 0)
+        val b0 = get(0)
+        val first = BitmapFactory.decodeByteArray(b0, 0, b0.size)
         val w = (first.width * scale) and 15.inv()
         val h = (first.height * scale) and 15.inv()
         val rate = if (bitRate > 0) bitRate else (w.toLong() * h * fps / 4).coerceIn(3_000_000L, 12_000_000L).toInt()
         first.recycle()
         // short sentences are played again until the video lasts 3 seconds (social apps refuse shorter ones)
-        val list = ArrayList<ByteArray>()
-        while (list.isEmpty() || list.size < fps * 3) list.addAll(frames)
+        var total = n
+        while (total < fps * 3) total += n
+        var lastP = -1
 
         val fmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
@@ -50,8 +59,9 @@ object VideoMaker {
                     val ix = codec.dequeueInputBuffer(10_000)
                     if (ix >= 0) {
                         val pts = i * 1_000_000L / fps
-                        if (i < list.size) {
-                            val src = BitmapFactory.decodeByteArray(list[i], 0, list[i].size)
+                        if (i < total) {
+                            val bytes = get(i % n)
+                            val src = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                             val bm = Bitmap.createScaledBitmap(src, w, h, true)
                             bm.getPixels(px, 0, w, 0, 0, w, h)
                             if (bm !== src) bm.recycle()
@@ -60,6 +70,8 @@ object VideoMaker {
                             fillYuv(img, px, w, h)
                             codec.queueInputBuffer(ix, 0, w * h * 3 / 2, pts, 0)
                             i++
+                            val p = i * 100 / total
+                            if (progress != null && p != lastP) { lastP = p; progress(p) }
                         } else {
                             codec.queueInputBuffer(ix, 0, 0, pts, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                             inputDone = true

@@ -125,6 +125,7 @@ class MainActivity : Activity() {
     @Volatile private var lastFinal = ""
     @Volatile private var lastFinalAt = 0L
     private val vidFrames = ArrayList<ByteArray>()
+    private val vidFiles = ArrayList<java.io.File>()
     private fun googleJs(tok: String?, err: String) {
         runOnUiThread { web.evaluateJavascript("window.__nabGoogle&&window.__nabGoogle(" + org.json.JSONObject.quote(tok ?: "") + "," + org.json.JSONObject.quote(err) + ")", null) }
     }
@@ -420,13 +421,25 @@ class MainActivity : Activity() {
                 true
             } catch (e: Exception) { false }
         }
+        /* the share sheet's pictures go into files, not memory, so a long sentence is recorded whole */
+        @JavascriptInterface fun videoBegin2() {
+            synchronized(vidFiles) { vidFiles.clear(); java.io.File(cacheDir, "vframes").let { it.deleteRecursively(); it.mkdirs() } }
+        }
+        @JavascriptInterface fun videoFrame2(b64: String): Boolean = try {
+            val b = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+            synchronized(vidFiles) { val f = java.io.File(java.io.File(cacheDir, "vframes"), "f" + vidFiles.size + ".jpg"); f.writeBytes(b); vidFiles.add(f) }
+            true
+        } catch (e: Exception) { false }
         @JavascriptInterface fun videoShare2(name: String, fps: Int, text: String, pkg: String) {
-            val frames = synchronized(vidFrames) { ArrayList(vidFrames).also { vidFrames.clear() } }
+            val files = synchronized(vidFiles) { ArrayList(vidFiles).also { vidFiles.clear() } }
             Thread {
                 val res = try {
-                    if (frames.isEmpty()) throw IllegalStateException("no frames")
+                    if (files.isEmpty()) throw IllegalStateException("no frames")
                     val tmp = java.io.File(cacheDir, "nabistan-video.mp4"); tmp.delete()
-                    VideoMaker.encode(frames, fps.coerceIn(1, 30), tmp, 1, 0)
+                    VideoMaker.encodeFiles(files, fps.coerceIn(1, 30), tmp, 1, 0) { p ->
+                        runOnUiThread { web.evaluateJavascript("window.__nabVidP&&window.__nabVidP($p)", null) }
+                    }
+                    java.io.File(cacheDir, "vframes").deleteRecursively()
                     val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60)
                     val cv = android.content.ContentValues().apply {
                         put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safe)
