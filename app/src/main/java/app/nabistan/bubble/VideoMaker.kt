@@ -16,11 +16,13 @@ import java.io.File
  */
 object VideoMaker {
     /** frames: JPEG pictures, all the same size. The video is twice as big, and at least 3 seconds long. */
-    fun encode(frames: List<ByteArray>, fps: Int, out: File) {
+    /** scale 1 keeps the pictures' own size (the share sheet already makes them sharp); bitRate 0 = chosen from the size */
+    fun encode(frames: List<ByteArray>, fps: Int, out: File, scale: Int = 2, bitRate: Int = 2_500_000) {
         require(frames.isNotEmpty())
         val first = BitmapFactory.decodeByteArray(frames[0], 0, frames[0].size)
-        val w = (first.width * 2) and 15.inv()
-        val h = (first.height * 2) and 15.inv()
+        val w = (first.width * scale) and 15.inv()
+        val h = (first.height * scale) and 15.inv()
+        val rate = if (bitRate > 0) bitRate else (w.toLong() * h * fps / 4).coerceIn(3_000_000L, 12_000_000L).toInt()
         first.recycle()
         // short sentences are played again until the video lasts 3 seconds (social apps refuse shorter ones)
         val list = ArrayList<ByteArray>()
@@ -28,7 +30,7 @@ object VideoMaker {
 
         val fmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
             setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
-            setInteger(MediaFormat.KEY_BIT_RATE, 2_500_000)
+            setInteger(MediaFormat.KEY_BIT_RATE, rate)
             setInteger(MediaFormat.KEY_FRAME_RATE, fps)
             setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
         }

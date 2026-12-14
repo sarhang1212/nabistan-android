@@ -426,7 +426,7 @@ class MainActivity : Activity() {
                 val res = try {
                     if (frames.isEmpty()) throw IllegalStateException("no frames")
                     val tmp = java.io.File(cacheDir, "nabistan-video.mp4"); tmp.delete()
-                    VideoMaker.encode(frames, fps.coerceIn(1, 30), tmp)
+                    VideoMaker.encode(frames, fps.coerceIn(1, 30), tmp, 1, 0)
                     val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60)
                     val cv = android.content.ContentValues().apply {
                         put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safe)
