@@ -11,8 +11,8 @@ android {
         applicationId = "app.nabistan.bubble"
         minSdk = 29
         targetSdk = 34
-        versionCode = 146
-        versionName = "10.53"
+        versionCode = 148
+        versionName = "10.55"
     }
 
     // one fixed key, so each new build installs as an update over the old one
