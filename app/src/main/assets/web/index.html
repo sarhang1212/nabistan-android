@@ -1459,6 +1459,90 @@ html[dir=rtl] .ob-chev{transform:rotate(45deg)}
 #talk .stage .modebtn.cam[aria-pressed=true]{background:var(--coral)}
 #talk .stage #mode[hidden]~#who[hidden]~#replay{top:12px}
 #talk .stage #mode[hidden]~#who[hidden]~#camBtn{top:60px}
+/* ===== 10.64: Silvo Pulse as an app of its own (English, its own top bar and bottom tabs) ===== */
+html.plfull header.top,html.plfull .tabs{display:none!important}
+#pulse [hidden],#plSheet [hidden]{display:none!important}
+html.plfull main{padding-top:0}
+#pulse{direction:ltr;text-align:left;padding-bottom:calc(86px + var(--bot))}
+#pulse .pl-top{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;margin:0 -14px 6px;padding:calc(8px + var(--top)) 12px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+#pulse .pl-ib{width:40px;height:40px;border-radius:50%;background:none;box-shadow:none;color:var(--ink)}
+#pulse .pl-ib svg{width:22px;height:22px}#pulse .pl-ghost{visibility:hidden}
+#pulse .pl-wm{text-align:center;font-size:19px;font-weight:800;letter-spacing:-.2px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pulse .pl-wm em{font-style:normal;color:var(--act)}
+#pulse .pl-tabs{justify-content:center;gap:2px;border-bottom:0;margin:0 0 8px}
+#pulse .pl-tabs button{font-size:14px;font-weight:700;padding:8px 14px}
+#pulse .pl-search{position:relative;margin:4px 0 12px}
+#pulse .pl-search svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted)}
+#pulse .pl-search input{height:44px;padding:0 14px 0 42px;border-radius:14px;border:0;background:var(--soft);font-size:15px}
+#pulse .pl-feed{gap:0;margin:0 -14px}
+#pulse .pl-post{border:0;border-radius:0;border-bottom:1px solid var(--line);padding:12px 14px 4px;background:transparent}
+#pulse .pl-hd{gap:10px}#pulse .pl-who{text-align:left}
+#pulse .pl-media{margin:10px -14px 0;border-radius:0}
+#pulse .pl-tx{margin:8px 0 2px;font-size:15px;line-height:1.6;text-align:start}
+#pulse .pl-tx[dir=rtl],#plSheet [dir=rtl]{font-family:inherit}
+#pulse .pl-acts{border-top:0;margin-top:2px;padding-top:0;gap:4px}
+#pulse .pl-acts button{padding:8px 6px}#pulse .pl-acts button svg,#plSheet .pl-acts button svg{width:23px;height:23px}
+#pulse .pl-acts .sign span{font-size:12.5px}
+#pulse .pl-empty{padding:48px 24px}
+/* the bottom tabs */
+.pl-nav{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--bot));width:min(430px,calc(100% - 26px));height:62px;display:flex;align-items:center;justify-content:space-around;padding:0 8px;border-radius:24px;background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--line);box-shadow:0 14px 34px -18px rgba(20,12,60,.45)}
+#pulse[hidden] .pl-nav,html:not(.plfull) .pl-nav{display:none}
+.pl-nav button{width:48px;height:48px;border:0;background:none;border-radius:16px;display:grid;place-items:center;color:var(--muted);transition:color .2s,transform .15s}
+.pl-nav button:active{transform:scale(.9)}.pl-nav button svg{width:25px;height:25px}
+.pl-nav button.on{color:var(--act)}.pl-nav button.on svg{stroke-width:2.4}
+.pl-nav .pl-navnew{width:52px;height:40px;border-radius:14px;background:var(--act);color:#fff;box-shadow:0 8px 18px -10px var(--act)}
+.pl-nav .pl-navnew svg{width:22px;height:22px}
+.pl-nav .pl-navme{width:30px;height:30px;font-size:12px;background-size:cover;background-position:center}
+.pl-nav button.on .pl-navme{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--act)}
+.pl-av{background-size:cover;background-position:center}
+/* the profile page */
+.pl-profile{padding:6px 0 8px}
+.pl-ph{text-align:center;padding:10px 4px 14px}
+.pl-avw{position:relative;width:96px;height:96px;margin:0 auto}
+.pl-avw.busy .pl-avbig{opacity:.45}.pl-avw.busy::after{content:"";position:absolute;inset:34px;border-radius:50%;border:3px solid var(--act);border-right-color:transparent;animation:plSpin .8s linear infinite}
+@keyframes plSpin{to{transform:rotate(360deg)}}
+.pl-avbig{width:96px!important;height:96px!important;font-size:36px!important}
+.pl-cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:50%;border:3px solid var(--bg);background:var(--act);color:#fff;display:grid;place-items:center;padding:0}
+.pl-cam svg{width:17px;height:17px}
+.pl-ph h2{margin:12px 0 4px;font-size:20px;font-weight:800;color:var(--ink)}
+.pl-ph .pl-lab{display:inline-block;margin-bottom:6px}
+.pl-bio{margin:4px auto 0;max-width:320px;font-size:14px;line-height:1.6;color:var(--ink);white-space:pre-wrap}
+.pl-ph .pl-nums{display:flex;justify-content:center;gap:0;margin:16px 0 14px}
+.pl-ph .pl-nums div{flex:1;max-width:110px}.pl-ph .pl-nums b{display:block;font-size:18px;font-weight:800;color:var(--ink)}.pl-ph .pl-nums small{font-size:12.5px;color:var(--muted)}
+.pl-ph .pl-row{margin-top:0}.pl-ph .pl-row .pl-sq{flex:0 0 48px;padding:0;display:grid;place-items:center}.pl-ph .pl-sq svg{width:20px;height:20px}
+.pl-ptabs{display:flex;border-bottom:1px solid var(--line);margin:0 -14px}
+.pl-ptabs button{flex:1;height:46px;border:0;background:none;color:var(--muted);display:grid;place-items:center;position:relative}
+.pl-ptabs button svg{width:23px;height:23px}.pl-ptabs button.on{color:var(--ink)}
+.pl-ptabs button.on::after{content:"";position:absolute;left:28%;right:28%;bottom:-1px;height:2px;border-radius:2px;background:var(--ink)}
+.pl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:2px -14px 0}
+.pl-tile{position:relative;aspect-ratio:1;border:0;padding:0;overflow:hidden;background:var(--soft);display:grid;place-items:center}
+.pl-tile img{width:100%;height:100%;object-fit:cover}
+.pl-tile span{padding:8px;font-size:12px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.pl-tv{position:absolute;top:6px;right:6px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.pl-tv svg{width:16px;height:16px;fill:#fff}
+.pl-gnone{grid-column:1/-1;text-align:center;padding:30px 10px}
+.pl-solo{border:0!important;padding:0!important}.pl-solo .pl-media{margin:10px 0 0!important;border-radius:14px!important}
+/* the sheets, and the new post on the whole screen */
+#plSheet{direction:ltr;text-align:left}
+#plSheet .pl-x{inset-inline-end:auto;right:12px}
+#plSheet.full .pl-panel{inset:0;max-width:none;max-height:none;height:100%;border-radius:0;padding:calc(8px + var(--top)) 16px calc(16px + var(--bot))}
+#plSheet.full .pl-grab,#plSheet.full .pl-x{display:none}
+#plSheet.full .pl-body{max-width:560px;margin:0 auto;width:100%;height:100%;display:flex;flex-direction:column}
+.pl-ctop{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:6px 0 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.pl-ctop b{text-align:center;font-size:16px;font-weight:800;color:var(--ink)}
+.pl-tbtn{border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);padding:8px 4px}
+.pl-send{padding:8px 18px;border-radius:99px;font-size:14px}
+.pl-cwrap{display:flex;gap:10px;align-items:flex-start}
+.pl-cwrap .pl-av{width:40px;height:40px}
+#plSheet .pl-cwrap textarea{flex:1;border:0;background:none;padding:8px 0;min-height:140px;font-size:17px;line-height:1.55;resize:none;outline:none;box-shadow:none}
+.pl-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.pl-tool{display:inline-flex;align-items:center;gap:7px;border:0;font:inherit;font-size:14px;font-weight:700;padding:10px 14px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.pl-tool svg{width:19px;height:19px}
+.pl-langb{background:color-mix(in srgb,var(--act) 12%,transparent);color:var(--act)}
+.pl-langb svg:last-child{width:16px;height:16px}
+.pl-lpick{padding:4px 2px 6px}
+.pl-prev .pl-px{display:grid;place-items:center}.pl-prev .pl-px svg{width:18px;height:18px}
+.pl-signchip{display:inline-flex;align-items:center;gap:6px}.pl-signchip svg{width:17px;height:17px}
+.pl-avedit{margin:6px auto 4px}#plSheet .pl-avedit+.pl-tbtn{display:block;margin:0 auto 8px;color:var(--act)}
 /* ===== 10.63: the team's two-step check ===== */
 .mfa{max-width:420px;margin:18px auto;padding:26px 20px 20px;border-radius:24px;background:var(--card);text-align:center;box-shadow:0 18px 40px -28px rgba(40,20,90,.45);border:1px solid var(--line)}
 .mfa-ic{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7C5CFF,#4B2FD0);box-shadow:0 10px 24px -12px #4B2FD0}
@@ -2875,27 +2959,33 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
   </div>
 </section>
 
-<section id="pulse" hidden>
-  <div class="pl-top">
-    <span class="pl-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 12.5a7 7 0 0 1-10.2 6.2L3.5 19.8l.9-3.6a7 7 0 1 1 13.1-3.7z"/><path d="M6.6 13h1.9l1.2-2.3 1.7 4.3 1.2-2h1.7"/><path d="M18.2 4.6a5 5 0 0 1 1.6 3.6"/><path d="M20.6 2.4a8.4 8.4 0 0 1 2.4 5.8"/></svg></span><b class="pl-wm" translate="no">Silvo <em>Pulse</em></b>
-    <button type="button" class="pl-ib" id="plSearchB" aria-label="گەڕان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-    <button type="button" class="pl-ib" id="plsPlay" aria-label="ڤیدیۆی پێشوازی ببینە"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg></button>
-    <button type="button" class="pl-ib pl-meb" id="plMe" aria-label="پرۆفایلەکەم"></button>
-    <button type="button" class="pl-ib pl-new" id="plNew" aria-label="پۆستی نوێ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-  </div>
-  <div class="pl-search" id="plSearch" hidden><input type="search" id="plQ" placeholder="ناو، وشە یان #هاشتاگ" aria-label="گەڕان لە Pulse"></div>
-  <div class="pl-tabs" role="tablist"><button type="button" class="on" data-t="you" role="tab">بۆ تۆ</button><button type="button" data-t="fol" role="tab">شوێنکەوتوو</button><button type="button" data-t="lang" role="tab">زمانەکەم</button><button type="button" data-t="all" role="tab">جیهان</button></div>
+<section id="pulse" hidden dir="ltr" lang="en" translate="no">
+  <header class="pl-top">
+    <button type="button" class="pl-ib pl-back" id="plBack" aria-label="Back to Silvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
+    <b class="pl-wm" id="plTitle">Silvo <em>Pulse</em></b>
+    <span class="pl-ib pl-ghost" aria-hidden="true"></span>
+  </header>
+  <div class="pl-search" id="plSearch" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="plQ" dir="auto" placeholder="Search people, words or #hashtags" aria-label="Search Pulse"></div>
+  <div class="pl-tabs" id="plTabs" role="tablist"><button type="button" class="on" data-t="you" role="tab">For you</button><button type="button" data-t="fol" role="tab">Following</button><button type="button" data-t="lang" role="tab">Your language</button></div>
   <div class="pl-gate" id="plGate" hidden></div>
   <div class="pl-feed" id="plFeed" aria-live="polite"></div>
-  <button type="button" class="pl-more" id="plMore" hidden>پۆستی زیاتر</button>
+  <div class="pl-profile" id="plProf" hidden></div>
+  <button type="button" class="pl-more" id="plMore" hidden>More posts</button>
+  <nav class="pl-nav" id="plNav" aria-label="Pulse">
+    <button type="button" data-v="home" class="on" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></button>
+    <button type="button" data-v="explore" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button type="button" data-v="new" class="pl-navnew" aria-label="New post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
+    <button type="button" data-v="saved" aria-label="Saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 21 12 17 6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/></svg></button>
+    <button type="button" data-v="me" aria-label="Your profile"><span class="pl-av pl-navme" id="plMe"></span></button>
+  </nav>
 </section>
-<div class="pl-sheet" id="plSheet" hidden><div class="pl-dim" data-x></div><div class="pl-panel" role="dialog" aria-modal="true"><div class="pl-grab"></div><button type="button" class="pl-x" data-x aria-label="داخستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div class="pl-body" id="plBody"></div></div></div>
-<div class="pl-toast" id="plToast" aria-live="polite"></div>
-<div class="pls-intro" id="plsIntro" hidden role="dialog" aria-modal="true" aria-label="ڤیدیۆی پێشوازی Silvo Pulse">
+<div class="pl-sheet" id="plSheet" hidden dir="ltr" lang="en" translate="no"><div class="pl-dim" data-x></div><div class="pl-panel" role="dialog" aria-modal="true"><div class="pl-grab"></div><button type="button" class="pl-x" data-x aria-label="داخستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div class="pl-body" id="plBody"></div></div></div>
+<div class="pl-toast" id="plToast" aria-live="polite" dir="ltr" translate="no"></div>
+<div class="pls-intro" id="plsIntro" hidden role="dialog" aria-modal="true" aria-label="Welcome to Silvo Pulse" dir="ltr" lang="en" translate="no">
   <video id="plsVid" poster="pulse-welcome.jpg" muted playsinline preload="auto"></video>
-  <button type="button" class="pls-skip" id="plsSkip">پەڕاندن</button>
+  <button type="button" class="pls-skip" id="plsSkip">Skip</button>
   <div class="pls-cap" id="plsCap"><i></i><b id="plsCapB"></b><span id="plsCapS"></span></div>
-  <div class="pls-bot"><div class="pls-dots" id="plsDots"><i></i><i></i><i></i><i></i><i></i></div><button type="button" class="pls-go" id="plsGo">بەردەوامبە</button></div>
+  <div class="pls-bot"><div class="pls-dots" id="plsDots"><i></i><i></i><i></i><i></i><i></i></div><button type="button" class="pls-go" id="plsGo">Continue</button></div>
 </div>
 <section id="sound" hidden>
   <div class="sndhero">
@@ -5513,7 +5603,8 @@ addEventListener("hashchange", tabsFor); tabsFor();
   const CAP = [[0, "بەخێربێیت بۆ Silvo Pulse", "شوێنێکی جیهانی بۆ پەیوەندیی مرۆیی"], [9.6, "ژیانت هاوبەش بکە", "ساتەکانی ڕۆژانەت بە وێنە، ڤیدیۆ و ئاماژە"], [19, "پەیوەندی بێ ڕێگر", "هاوڕێی نوێ لە هەموو جیهان بدۆزەرەوە"], [28.4, "یارمەتی گەشەی زمانەکەت بدە", "ئارەزوومەندانە، بە پێداچوونەوەی پسپۆڕان"], [37.8, "هەڵبژاردن لە دەستی خۆتە", "تۆ بڕیار دەدەیت کێ ناوەڕۆکەکەت دەبینێت"]];
   const cap = document.getElementById("plsCap"), dots = [...document.querySelectorAll("#plsDots i")], go = document.getElementById("plsGo");
   let k = -1;
-  const T = s => { try { return typeof I18N !== "undefined" && I18N.t ? I18N.t(s) : s; } catch (e) { return s; } };
+  const DICT = (() => { try { return JSON.parse(document.getElementById("i18nDict").textContent) || {}; } catch (e) { return {}; } })();
+  const T = s => (DICT[s] && DICT[s][0]) || s;          // Pulse speaks English
   function show(i) {
     if (i === k) return; k = i;
     cap.classList.add("off");
@@ -5541,7 +5632,6 @@ addEventListener("hashchange", tabsFor); tabsFor();
   // continue: the next part of the video; on the last one, close
   go.addEventListener("click", () => { try { haptic("soft"); } catch (e) {} if (k >= 4) { close(); return; } least = k + 1; show(least); try { v.currentTime = CAP[least][0] + .05; v.play(); } catch (e) {} });
   document.getElementById("plsSkip").addEventListener("click", () => { try { haptic("soft"); } catch (e) {} close(); });
-  document.getElementById("plsPlay").addEventListener("click", () => { try { haptic("soft"); } catch (e) {} open(); });
   addEventListener("hashchange", () => { if (location.hash === "#pulse" && !seen()) open(); else if (location.hash !== "#pulse" && !box.hidden) close(); });
   if (location.hash === "#pulse" && !seen()) open();
 })();
@@ -12760,33 +12850,45 @@ window.__pf = { get S() { return S; }, Cloud, Profile, Account, Photo };
    Everything shown comes from the database; nothing is made up. Photos and videos come in the next phase. */
 const PulseUI = (() => {
   const P = () => Cloud.pulse, $p = id => document.getElementById(id);
-  const feedEl = $p("plFeed"), gate = $p("plGate"), more = $p("plMore"), sheet = $p("plSheet"), body = $p("plBody"), toastEl = $p("plToast");
+  const feedEl = $p("plFeed"), gate = $p("plGate"), more = $p("plMore"), sheet = $p("plSheet"), body = $p("plBody"), toastEl = $p("plToast"), prof = $p("plProf");
   if (!feedEl) return {};
-  const T = s => { try { return typeof I18N !== "undefined" && I18N.t ? I18N.t(s) : s; } catch (e) { return s; } };
+  // Pulse speaks English everywhere (people write in any language; their words keep their own direction)
+  const DICT = (() => { try { return JSON.parse(document.getElementById("i18nDict").textContent) || {}; } catch (e) { return {}; } })();
+  const T = s => (DICT[s] && DICT[s][0]) || s;
   const MAX = 1000, CMAX = 500;
+  // one icon set, drawn on the same 24px grid with the same stroke
   const SV = {
-    heart: '<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>',
-    cmt: '<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.3A8.4 8.4 0 1 1 21 11.5z"/>',
-    save: '<path d="M19 21l-7-4.5L5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
-    sign: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4a1.5 1.5 0 0 1 3 0v7M14 10.5V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.9-2.6L2.8 14a1.6 1.6 0 0 1 2.6-1.8L8 15"/>',
-    dots: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
-    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', block: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
-    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+    heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+    cmt: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+    save: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+    sign: '<path d="M18 11V6a2 2 0 0 0-4 0v1"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+    dots: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+    flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+    block: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+    user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+    photo: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+    video: '<path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+    globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    chev: '<path d="m6 9 6 6 6-6"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    grid: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/>',
+    play: '<polygon points="6 3 20 12 6 21 6 3"/>'
   };
-  const ic = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SV[k] + '</svg>';
+  const ic = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SV[k] + '</svg>';
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const own = (tag, cls, txt) => { const e = mk(tag, cls, txt); e.translate = false; e.setAttribute("translate", "no"); return e; };   // people's own words: never translated
   let toastT = 0;
-  function toast(t) { toastEl.textContent = T(t); toastEl.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("on"), 2400); }
+  function toast(t) { toastEl.textContent = t; toastEl.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("on"), 2400); }
   const hp = k => { try { haptic(k); } catch (e) {} };
 
   /* ---- photos and videos: made small on the phone, then stored on the media server through the Silvo script ---- */
   const VMAX = 60.5, FMAX = 500 * 1024 * 1024, KEEP = 8 * 1024 * 1024;
   const mBase = m => "https://" + m.c + ".b-cdn.net/" + m.id;
   const mUrl = m => mBase(m) + (m.k === "video" ? (/_m$/.test(m.id) ? ".mp4" : ".webm") : ".jpg");
-  const MERR = { nomedia: "وێنە و ڤیدیۆ هێشتا لە سێرڤەردا چالاک نەکراون.", limit: "ئەمڕۆ گەیشتیتە سنووری بارکردن. سبەینێ دووبارە هەوڵ بدەوە.",
-    long: "ڤیدیۆ دەبێت ٦٠ چرکە یان کەمتر بێت.", big: "فایلەکە زۆر گەورەیە.", type: "ئەم جۆرە فایلە پشتگیری ناکرێت.", net: "نەتوانرا بار بکرێت. هێڵی ئینتەرنێت بپشکنە و دووبارە هەوڵ بدەوە." };
-  const merr = e => T(MERR[(e && e.message) || ""] || MERR.net);
+  const MERR = { nomedia: "Photos and videos aren't switched on on the server yet.", limit: "You've reached today's upload limit. Try again tomorrow.",
+    long: "Videos can be up to 60 seconds.", big: "That file is too large.", type: "That kind of file isn't supported.", net: "Couldn't upload. Check your connection and try again." };
+  const merr = e => MERR[(e && e.message) || ""] || MERR.net;
   function videoLen(file) {
     return new Promise(ok => { const v = document.createElement("video"); v.preload = "metadata"; const u = URL.createObjectURL(file);
       v.onloadedmetadata = () => { ok(v.duration || 0); URL.revokeObjectURL(u); }; v.onerror = () => { ok(0); URL.revokeObjectURL(u); }; v.src = u; });
@@ -12843,16 +12945,16 @@ const PulseUI = (() => {
     return 0;
   }
   async function upload(file, kind, onp) {
-    const r = kind === "image" ? await shrinkImage(file) : await squeeze(file, f => onp && onp(f, "ئامادە دەکرێت…"));
+    const r = kind === "image" ? await shrinkImage(file) : await squeeze(file, f => onp && onp(f, "Preparing…"));
     if (r.blob.size > (kind === "video" ? 30 : 5) * 1024 * 1024) throw new Error("big");
     // the script answers once the file is stored; meanwhile the bar moves on an estimate
-    let f = 0; onp && onp(0, "بار دەکرێت…");
-    const tick = setInterval(() => { f = Math.min(.95, f + (1 - f) * .06); onp && onp(f, "بار دەکرێت…"); }, 400);
+    let f = 0; onp && onp(0, "Uploading…");
+    const tick = setInterval(() => { f = Math.min(.95, f + (1 - f) * .06); onp && onp(f, "Uploading…"); }, 400);
     let res;
     try { res = await P().put({ kind, ext: r.ext, data: await b64(r.blob), poster: r.poster ? await b64(r.poster) : "" }); }
     catch (e) { throw new Error("net"); } finally { clearInterval(tick); }
     if (!res || !res.ok) throw new Error(res && res.error === "limit" ? "limit" : res && /^(nomedia|noscript|auth)$/.test(res.error) ? "nomedia" : res && res.error === "big" ? "big" : "net");
-    onp && onp(1, "بار دەکرێت…");
+    onp && onp(1, "Uploading…");
     const m = { k: kind, c: res.c, id: res.id, w: r.w || 0, h: r.h || 0 };
     if (kind === "video") m.d = Math.round(r.d || 0);
     return m;
@@ -12866,30 +12968,31 @@ const PulseUI = (() => {
       const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "none";
       v.poster = mBase(m) + "_p.jpg"; v.src = mUrl(m); w.appendChild(v); if (vio) vio.observe(v);   // only the cover loads; the video when played
     } else { const im = document.createElement("img"); im.loading = "lazy"; im.alt = ""; im.src = mUrl(m); w.appendChild(im); }
-    if (m.sign) { const t = mk("span", "pl-mtag", T("ڤیدیۆی ئاماژە")); w.appendChild(t); }
+    if (m.sign) { const t = mk("span", "pl-mtag", "Sign language"); w.appendChild(t); }
     return w;
   }
 
   // ---- state
-  let tab = "you", items = [], oldest = 0, likes = new Set(), saves = new Set(), follows = new Set(), blocks = new Set(), q = "", loaded = false, busy = false;
+  let view = "home", tab = "you", items = [], oldest = 0, likes = new Set(), saves = new Set(), follows = new Set(), blocks = new Set(), q = "", loaded = false, busy = false;
+  let savedList = null, profUid = "";
   const meId = () => (Cloud.user && Cloud.user.uid) || "";
-  const myName = () => (Cloud.user && Cloud.user.displayName) || (window.__pf && __pf.S && __pf.S.name) || T("بەکارهێنەر");
+  const myName = () => (Cloud.user && Cloud.user.displayName) || (window.__pf && __pf.S && __pf.S.name) || "Member";
   let myUname = "";
   const myLang = () => String(signLang || "kusl").replace(/^pack:/, "");
   const langLabel = (l, d) => { if (!l) return ""; let n = ""; try { n = packShort(l) || l.toUpperCase(); } catch (e) { n = l.toUpperCase(); }
-    let dn = ""; try { const x = d && World.dialects(l).find(z => z.id === d); dn = x ? x.ku : ""; } catch (e) {} return dn ? n + " · " + dn : n; };
+    let dn = ""; try { const x = d && World.dialects(l).find(z => z.id === d); dn = x ? T(x.ku) : ""; } catch (e) {} return dn ? n + " · " + dn : n; };
   function ago(t) {
     const s = Math.max(0, (Date.now() - t) / 1000);
-    const L = document.documentElement.lang, U = L === "en" ? ["now", "m", "h", "d"] : L === "ar" ? ["الآن", " د", " س", " ي"] : ["ئێستا", " خولەک", " کاتژمێر", " ڕۆژ"];
-    if (s < 60) return U[0];
-    if (s < 3600) return Math.floor(s / 60) + U[1];
-    if (s < 86400) return Math.floor(s / 3600) + U[2];
-    if (s < 604800) return Math.floor(s / 86400) + U[3];
-    try { return new Date(t).toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "ar-IQ"); } catch (e) { return ""; }
+    if (s < 60) return "now";
+    if (s < 3600) return Math.floor(s / 60) + "m";
+    if (s < 86400) return Math.floor(s / 3600) + "h";
+    if (s < 604800) return Math.floor(s / 86400) + "d";
+    try { return new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); } catch (e) { return ""; }
   }
   const tagsOf = t => [...new Set((t.match(/#[\p{L}\p{N}_]+/gu) || []).map(x => x.slice(1).toLowerCase()))].slice(0, 10);
+  const nf = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : String(n);
 
-  // ---- avatars: the person's own small picture, else the first letter
+  // ---- avatars: the person's own picture, else the first letter
   const people = {};
   function avatar(el, uid, name) {
     const pic = people[uid] && people[uid].photo;
@@ -12901,85 +13004,143 @@ const PulseUI = (() => {
       let src = ""; try { src = Photo.get(); } catch (e) {}
       if (!src) return ok("");
       const im = new Image(); im.crossOrigin = "anonymous";
-      im.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 72; const n = Math.min(im.naturalWidth, im.naturalHeight);
-        c.getContext("2d").drawImage(im, (im.naturalWidth - n) / 2, (im.naturalHeight - n) / 2, n, n, 0, 0, 72, 72); ok(c.toDataURL("image/jpeg", .8)); } catch (e) { ok(""); } };
+      im.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 96; const n = Math.min(im.naturalWidth, im.naturalHeight);
+        c.getContext("2d").drawImage(im, (im.naturalWidth - n) / 2, (im.naturalHeight - n) / 2, n, n, 0, 0, 96, 96); ok(c.toDataURL("image/jpeg", .8)); } catch (e) { ok(""); } };
       im.onerror = () => ok(""); im.src = src;
     });
   }
-  async function publishCard() {
+  // my public card: a Pulse photo of my own (set in the profile) stays; otherwise the account's picture
+  async function publishCard(extra) {
     try { myUname = (await Cloud.myName()) || ""; } catch (e) {}
-    const photo = await tinyPhoto();
+    if (!people[meId()]) { try { Object.assign(people, await P().people([meId()])); } catch (e) {} }
+    const cur = people[meId()] || {};
+    let photo = cur.photo && /^https:/.test(cur.photo) ? cur.photo : await tinyPhoto();
+    if (extra && extra.photo != null) photo = extra.photo;
+    const bio = extra && extra.bio != null ? extra.bio : (cur.bio || "");
     let dia = ""; try { dia = myDialect(myLang()) || ""; } catch (e) {}
-    await P().card({ name: myName().slice(0, 60), uname: myUname, photo: photo.length < 12000 ? photo : "", lang: myLang(), dia });
-    people[meId()] = { photo };
-    const me = $p("plMe"); avatar(me, meId(), myName());
+    await P().card({ name: myName().slice(0, 60), uname: myUname, photo: photo.length < 12000 ? photo : "", bio: String(bio).slice(0, 150), lang: myLang(), dia });
+    people[meId()] = Object.assign({}, cur, { photo, bio, name: myName() });
+    avatar($p("plMe"), meId(), myName());
+  }
+  // a new profile photo: a square, 400 px, stored on the media server
+  function squareBlob(file) {
+    return new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file);
+      im.onload = () => { try { const n = Math.min(im.naturalWidth, im.naturalHeight), c = document.createElement("canvas"); c.width = c.height = Math.min(400, n);
+        c.getContext("2d").drawImage(im, (im.naturalWidth - n) / 2, (im.naturalHeight - n) / 2, n, n, 0, 0, c.width, c.height);
+        c.toBlob(b => { URL.revokeObjectURL(u); b ? ok(b) : no(new Error("type")); }, "image/jpeg", .86); } catch (e) { URL.revokeObjectURL(u); no(new Error("type")); } };
+      im.onerror = () => { URL.revokeObjectURL(u); no(new Error("type")); }; im.src = u; });
+  }
+  async function newPhoto(file) {
+    if (!/^image\//.test(file.type)) throw new Error("type");
+    const blob = await squareBlob(file);
+    const res = await P().put({ kind: "image", ext: "jpg", data: await b64(blob), poster: "" });
+    if (!res || !res.ok) throw new Error(res && res.error === "limit" ? "limit" : res && /^(nomedia|noscript|auth)$/.test(res.error) ? "nomedia" : "net");
+    await publishCard({ photo: "https://" + res.c + ".b-cdn.net/" + res.id + ".jpg" });
   }
 
-  // ---- the page
+  // ---- the page: Pulse has the whole screen, its own bar on top and its own tabs below
+  let backTo = "home";
+  addEventListener("hashchange", e => { try { const from = new URL(e.oldURL).hash.slice(1); if (from && from !== "pulse") backTo = from; } catch (x) {} }, true);
+  $p("plBack").addEventListener("click", () => { hp("soft"); if (view !== "home") return go("home"); location.hash = backTo || "home"; });
+  function full(on) { document.documentElement.classList.toggle("plfull", on); }
   function showGate(title, text, btn, fn) {
     gate.hidden = false; gate.textContent = "";
     gate.append(mk("b", "", T(title)), mk("p", "", T(text)));
     if (btn) { const b = mk("button", "pl-btn", T(btn)); b.type = "button"; b.addEventListener("click", fn); gate.appendChild(b); }
-    feedEl.textContent = ""; more.hidden = true;
+    feedEl.textContent = ""; more.hidden = true; prof.hidden = true;
   }
   async function open() {
-    gate.hidden = true;
+    full(true); gate.hidden = true;
     let age = NaN; try { age = Number(__pf.S.age); } catch (e) {}
-    if (age && age < 13) return showGate("Silvo Pulse بۆ تەمەنی ١٣ ساڵ بەسەرەوەیە", "کاتێک گەورەتر بوویت، دەتوانیت بەشداری بکەیت. هەموو بەشەکانی تری Silvo بۆ تۆ کراوەن.");
+    if (age && age < 13) return showGate("Silvo Pulse is for ages 13 and up", "When you're older, you can join in. Every other part of Silvo is open to you.");
     await Cloud.ready;
-    if (!Cloud.on) return showGate("Pulse پێویستی بە ئینتەرنێتە", "پەیوەندی بە سێرڤەرەوە نییە. هێڵی ئینتەرنێت بپشکنە و دووبارە هەوڵ بدەوە.", "دووبارە هەوڵ بدەوە", () => open());
-    if (!Cloud.user) return showGate("بۆ بەشداری لە Pulse، بچۆ ژوورەوە", "Pulse تۆڕێکی کۆمەڵایەتییە؛ بۆ بینین و بڵاوکردنەوە ئەکاونتێکی Silvo پێویستە.", "چوونە ژوورەوە", () => { try { AuthGate.ask(() => { location.hash = "pulse"; }); } catch (e) {} });
+    if (!Cloud.on) return showGate("Pulse needs the internet", "Can't reach the server. Check your connection and try again.", "Try again", () => open());
+    if (!Cloud.user) return showGate("Sign in to join Pulse", "Pulse is a social network, so you need a Silvo account to see and post.", "Sign in", () => { try { AuthGate.ask(() => { location.hash = "pulse"; }); } catch (e) {} });
     avatar($p("plMe"), meId(), myName());
     if (!loaded) await load();
-    else paint();
+    else render();
   }
   async function load() {
     busy = true; feedEl.textContent = ""; for (let i = 0; i < 3; i++) feedEl.appendChild(mk("div", "pl-skel"));
     try {
       publishCard().catch(() => {});
       const [f, l, sv, fo, bl] = await Promise.all([P().feed(), P().myLikes().catch(() => new Set()), P().saved().catch(() => []), P().following().catch(() => []), P().blocked().catch(() => [])]);
-      items = f; likes = l; saves = new Set(sv); follows = new Set(fo); blocks = new Set(bl);
+      items = f; likes = l; saves = new Set(sv); follows = new Set(fo); blocks = new Set(bl); savedList = null;
       oldest = items.length ? items[items.length - 1].t : 0; loaded = true;
       Object.assign(people, await P().people(items.map(x => x.uid)));
-      paint();
+      render();
     } catch (e) {
-      showGate("نەتوانرا Pulse باربکرێت", "هێڵی ئینتەرنێت بپشکنە و دووبارە هەوڵ بدەوە.", "دووبارە هەوڵ بدەوە", () => load());
+      showGate("Couldn't load Pulse", "Check your connection and try again.", "Try again", () => load());
     }
     busy = false;
   }
   async function loadMore() {
     if (busy || !oldest) return; busy = true; more.disabled = true;
-    try { const f = await P().feed(oldest); if (f.length) { items = items.concat(f.filter(x => !items.some(y => y.id === x.id))); oldest = f[f.length - 1].t; Object.assign(people, await P().people(f.map(x => x.uid))); } else oldest = 0; paint(); }
-    catch (e) { toast("نەتوانرا باربکرێت"); }
+    try { const f = await P().feed(oldest); if (f.length) { items = items.concat(f.filter(x => !items.some(y => y.id === x.id))); oldest = f[f.length - 1].t; Object.assign(people, await P().people(f.map(x => x.uid))); } else oldest = 0; render(); }
+    catch (e) { toast("Couldn't load"); }
     more.disabled = false; busy = false;
+  }
+  // the bottom tabs: home, search, new post, saved, profile
+  function go(v, uid) {
+    if (v === "new") return compose();
+    hp("tick"); view = v; profUid = v === "user" ? uid : v === "me" ? meId() : "";
+    document.querySelectorAll("#plNav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "user" && false)));
+    window.scrollTo(0, 0); render();
+    if (v === "explore") setTimeout(() => $p("plQ").focus(), 60);
+  }
+  document.querySelectorAll("#plNav button").forEach(b => b.addEventListener("click", () => { if (!Cloud.user && b.dataset.v !== "home") return open(); go(b.dataset.v); }));
+  function render() {
+    if (!loaded) return;
+    gate.hidden = true;
+    const isProf = view === "me" || view === "user";
+    $p("plTabs").hidden = view !== "home"; $p("plSearch").hidden = view !== "explore";
+    prof.hidden = !isProf; feedEl.hidden = isProf;
+    $p("plTitle").innerHTML = view === "home" ? "Silvo <em>Pulse</em>" : "";
+    if (view !== "home") $p("plTitle").textContent = view === "explore" ? "Search" : view === "saved" ? "Saved" : "";
+    if (isProf) { more.hidden = true; return profile(profUid); }
+    if (view === "saved") return paintSaved();
+    paint();
   }
   function visible() {
     let v = items.filter(x => !blocks.has(x.uid));
-    if (q) { const qq = q.toLowerCase().replace(/^#/, ""); v = v.filter(x => (x.text || "").toLowerCase().includes(qq) || (x.name || "").toLowerCase().includes(qq) || (x.uname || "").toLowerCase().includes(qq) || (x.tags || []).some(t => t.includes(qq))); }
+    if (view === "explore") {
+      if (q) { const qq = q.toLowerCase().replace(/^#/, ""); v = v.filter(x => (x.text || "").toLowerCase().includes(qq) || (x.name || "").toLowerCase().includes(qq) || (x.uname || "").toLowerCase().includes(qq) || (x.tags || []).some(t => t.includes(qq))); }
+      return v;                                     // everything, newest first
+    }
     if (tab === "fol") v = v.filter(x => follows.has(x.uid) || x.uid === meId());
     if (tab === "lang") v = v.filter(x => x.lang === myLang());
     if (tab === "you") { const now = Date.now(); const sc = x => -((now - x.t) / 3.6e6) + (follows.has(x.uid) ? 24 : 0) + (x.lang === myLang() ? 12 : 0) + Math.min(10, (x.likes || 0) + (x.comments || 0)); v = v.slice().sort((a, b) => sc(b) - sc(a)); }
     return v;
   }
+  function empty(t, s, btn) {
+    const e = mk("div", "pl-empty"); e.append(mk("b", "", t), document.createTextNode(s));
+    if (btn) { const b = mk("button", "pl-btn", "Create a post"); b.type = "button"; b.style.marginTop = "14px"; b.addEventListener("click", () => compose()); e.append(document.createElement("br"), b); }
+    return e;
+  }
   function paint() {
-    gate.hidden = true; feedEl.textContent = "";
+    feedEl.textContent = "";
     const v = visible();
     if (!v.length) {
-      const e = mk("div", "pl-empty");
-      const msg = q ? ["هیچ شتێک نەدۆزرایەوە", "وشەیەکی تر یان هاشتاگێکی تر تاقی بکەرەوە."]
-        : tab === "fol" ? ["هێشتا شوێنی کەس ناکەویت", "لە ناوی خەڵکی ناو فید کرتە بکە و شوێنیان بکەوە."]
-        : tab === "lang" ? ["هێشتا پۆستێک بەم زمانە نییە", "یەکەم پۆست بە زمانی ئاماژەی خۆت بنووسە."]
-        : ["Pulse چاوەڕێی یەکەم پۆستە", "یەکەم کەس بە کە شتێک هاوبەش دەکات."];
-      e.append(mk("b", "", T(msg[0])), document.createTextNode(T(msg[1])));
-      if (!q) { const b = mk("button", "pl-btn", T("پۆستێک بنووسە")); b.type = "button"; b.style.marginTop = "12px"; b.addEventListener("click", compose); e.append(document.createElement("br"), b); }
-      feedEl.appendChild(e);
+      feedEl.appendChild(view === "explore" ? (q ? empty("No results", "Try another word or hashtag.") : empty("Nothing to explore yet", "New posts from everyone show up here."))
+        : tab === "fol" ? empty("You're not following anyone yet", "Tap a name in the feed to visit their profile and follow them.")
+        : tab === "lang" ? empty("No posts in your sign language yet", "Be the first to post in it.", true)
+        : empty("Pulse is waiting for its first post", "Be the first to share something.", true));
     } else v.forEach(x => feedEl.appendChild(card(x)));
     more.hidden = !oldest || !!q || items.length < 40;
+  }
+  async function paintSaved() {
+    more.hidden = true; feedEl.textContent = ""; feedEl.appendChild(mk("div", "pl-skel"));
+    try { if (!savedList) savedList = await P().posts([...saves]); } catch (e) { feedEl.textContent = ""; feedEl.appendChild(empty("Couldn't load", "Check your connection and try again.")); return; }
+    if (view !== "saved") return;
+    feedEl.textContent = "";
+    const v = savedList.filter(x => saves.has(x.id) && !blocks.has(x.uid));
+    if (!v.length) feedEl.appendChild(empty("Nothing saved yet", "Tap the bookmark on a post to keep it here."));
+    else { Object.assign(people, await P().people(v.map(x => x.uid)).catch(() => ({}))); v.forEach(x => feedEl.appendChild(card(x))); }
   }
   function text(el, t) {
     el.textContent = "";
     for (const part of String(t).split(/(#[\p{L}\p{N}_]+)/u)) {
-      if (/^#[\p{L}\p{N}_]+$/u.test(part)) { const s = mk("span", "ht", part); s.addEventListener("click", () => { $p("plSearch").hidden = false; $p("plQ").value = part; q = part; paint(); }); el.appendChild(s); }
+      if (/^#[\p{L}\p{N}_]+$/u.test(part)) { const s = mk("span", "ht", part); s.addEventListener("click", () => { q = part; $p("plQ").value = part; go("explore"); }); el.appendChild(s); }
       else el.appendChild(document.createTextNode(part));
     }
   }
@@ -12987,236 +13148,305 @@ const PulseUI = (() => {
     const c = mk("article", "pl-post"); c.dataset.id = x.id;
     const hd = mk("div", "pl-hd"), av = mk("button", "pl-av"); av.type = "button"; av.setAttribute("aria-label", x.name || ""); avatar(av, x.uid, x.name);
     const who = mk("button", "pl-who"); who.type = "button";
-    const nm = own("b", "", x.name || T("بەکارهێنەر")), sm = mk("small");
+    const nm = own("b", "", x.name || "Member"), sm = mk("small");
+    nm.dir = "auto";
     if (x.uname) sm.append(own("span", "", "@" + x.uname));
     sm.append(mk("span", "", ago(x.t)));
     const ll = langLabel(x.lang, x.dia); if (ll) sm.appendChild(mk("span", "pl-lab", ll));
     who.append(nm, sm);
-    [av, who].forEach(b => b.addEventListener("click", () => profile(x.uid, x.name, x.uname)));
-    const dt = mk("button", "pl-dots"); dt.type = "button"; dt.setAttribute("aria-label", T("زیاتر")); dt.innerHTML = ic("dots"); dt.addEventListener("click", () => menu(x));
+    [av, who].forEach(b => b.addEventListener("click", () => openProfile(x.uid)));
+    const dt = mk("button", "pl-dots"); dt.type = "button"; dt.setAttribute("aria-label", "More"); dt.innerHTML = ic("dots"); dt.addEventListener("click", () => menu(x));
     hd.append(av, who, dt);
-    const tx = own("p", "pl-tx"); text(tx, x.text || ""); if (!x.text) tx.hidden = true;
+    const tx = own("p", "pl-tx"); tx.dir = "auto"; text(tx, x.text || ""); if (!x.text) tx.hidden = true;
     const acts = mk("div", "pl-acts");
-    const lk = mk("button", likes.has(x.id) ? "liked" : ""); lk.type = "button"; lk.innerHTML = ic("heart"); lk.appendChild(mk("span", "", String(x.likes || 0)));
-    lk.setAttribute("aria-pressed", String(likes.has(x.id))); lk.setAttribute("aria-label", T("دڵ"));
+    const lk = mk("button", likes.has(x.id) ? "liked" : ""); lk.type = "button"; lk.innerHTML = ic("heart"); lk.appendChild(mk("span", "", nf(x.likes || 0)));
+    lk.setAttribute("aria-pressed", String(likes.has(x.id))); lk.setAttribute("aria-label", "Like");
     lk.addEventListener("click", () => like(x, lk));
-    const cm = mk("button"); cm.type = "button"; cm.innerHTML = ic("cmt"); cm.appendChild(mk("span", "", String(x.comments || 0))); cm.setAttribute("aria-label", T("کۆمێنتەکان"));
+    const cm = mk("button"); cm.type = "button"; cm.innerHTML = ic("cmt"); cm.appendChild(mk("span", "", nf(x.comments || 0))); cm.setAttribute("aria-label", "Comments");
     cm.addEventListener("click", () => comments(x));
-    const sg = mk("button", "sign"); sg.type = "button"; sg.innerHTML = ic("sign"); sg.appendChild(mk("span", "", T("بە ئاماژە ببینە")));
+    const sg = mk("button", "sign"); sg.type = "button"; sg.innerHTML = ic("sign"); sg.appendChild(mk("span", "", "Sign it"));
+    sg.setAttribute("aria-label", "See it in sign language");
     sg.addEventListener("click", () => { hp("soft"); try { sayNow(String(x.text || "").replace(/#[\p{L}\p{N}_]+/gu, "").trim()); } catch (e) {} });
     const sp = mk("span", "sp");
-    const sv = mk("button", saves.has(x.id) ? "saved" : ""); sv.type = "button"; sv.innerHTML = ic("save"); sv.setAttribute("aria-label", T("پاشەکەوت")); sv.setAttribute("aria-pressed", String(saves.has(x.id)));
+    const sv = mk("button", saves.has(x.id) ? "saved" : ""); sv.type = "button"; sv.innerHTML = ic("save"); sv.setAttribute("aria-label", "Save"); sv.setAttribute("aria-pressed", String(saves.has(x.id)));
     sv.addEventListener("click", () => save(x, sv));
     if (!String(x.text || "").replace(/#[\p{L}\p{N}_]+/gu, "").trim()) sg.hidden = true;   // nothing to sign
     acts.append(lk, cm, sg, sp, sv);
-    c.append(hd, tx); if (x.media && x.media.c && x.media.id) c.appendChild(mediaEl(x.media)); c.appendChild(acts);
+    c.append(hd); if (x.media && x.media.c && x.media.id) c.appendChild(mediaEl(x.media)); c.append(tx, acts);
     return c;
   }
   async function like(x, b) {
     hp("tick"); const on = !likes.has(x.id);
     if (on) likes.add(x.id); else likes.delete(x.id); x.likes = Math.max(0, (x.likes || 0) + (on ? 1 : -1));
-    b.classList.toggle("liked", on); b.setAttribute("aria-pressed", String(on)); b.lastChild.textContent = String(x.likes);
+    b.classList.toggle("liked", on); b.setAttribute("aria-pressed", String(on)); b.lastChild.textContent = nf(x.likes);
     try { await P().like(x.id, on); }
-    catch (e) { if (on) likes.delete(x.id); else likes.add(x.id); x.likes = Math.max(0, x.likes + (on ? -1 : 1)); b.classList.toggle("liked", !on); b.lastChild.textContent = String(x.likes); toast("نەتوانرا، دووبارە هەوڵ بدەوە"); }
+    catch (e) { if (on) likes.delete(x.id); else likes.add(x.id); x.likes = Math.max(0, x.likes + (on ? -1 : 1)); b.classList.toggle("liked", !on); b.lastChild.textContent = nf(x.likes); toast("Didn't work. Try again."); }
   }
   async function save(x, b) {
     hp("tick"); const on = !saves.has(x.id);
     if (on) saves.add(x.id); else saves.delete(x.id); b.classList.toggle("saved", on); b.setAttribute("aria-pressed", String(on));
-    try { await P().save(x.id, on); toast(on ? "پاشەکەوت کرا" : "لە پاشەکەوتکراوەکان لابرا"); }
-    catch (e) { if (on) saves.delete(x.id); else saves.add(x.id); b.classList.toggle("saved", !on); toast("نەتوانرا، دووبارە هەوڵ بدەوە"); }
+    if (savedList && on && !savedList.some(y => y.id === x.id)) savedList.unshift(x);
+    try { await P().save(x.id, on); toast(on ? "Saved" : "Removed from saved"); }
+    catch (e) { if (on) saves.delete(x.id); else saves.add(x.id); b.classList.toggle("saved", !on); toast("Didn't work. Try again."); }
   }
 
   // ---- sheets
-  function openSheet(fill, label) { body.textContent = ""; fill(body); sheet.querySelector(".pl-panel").setAttribute("aria-label", T(label || "")); sheet.hidden = false; }
-  function closeSheet() { sheet.hidden = true; body.textContent = ""; }
+  function openSheet(fill, label, isFull) { body.textContent = ""; sheet.classList.toggle("full", !!isFull); fill(body); sheet.querySelector(".pl-panel").setAttribute("aria-label", label || ""); sheet.hidden = false; }
+  function closeSheet() { sheet.hidden = true; sheet.classList.remove("full"); body.textContent = ""; }
   sheet.addEventListener("click", e => { if (e.target.closest("[data-x]")) closeSheet(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
 
   const DK = "silvo-pulse-draft";
+  // a new post, on the whole screen: words, one photo or video, and the sign language in one small button
   function compose(pre) {
     if (pre && !(pre instanceof File) && !pre.file) pre = null;          // a click passes an event, not a ready post
     if (!Cloud.user) return open();
     hp("soft");
     openSheet(b => {
-      b.appendChild(mk("h3", "", T("پۆستی نوێ")));
-      const ta = mk("textarea"); ta.maxLength = MAX + 200; ta.placeholder = T("چی هەیە؟ دەتوانیت #هاشتاگ دابنێیت"); ta.setAttribute("aria-label", T("پۆستی نوێ"));
+      const top = mk("div", "pl-ctop"), cancel = mk("button", "pl-tbtn", "Cancel"), ttl = mk("b", "", "New post"), send = mk("button", "pl-btn pl-send", "Post");
+      cancel.type = send.type = "button"; top.append(cancel, ttl, send);
+      const wr = mk("div", "pl-cwrap"), av = mk("span", "pl-av"); avatar(av, meId(), myName());
+      const ta = mk("textarea"); ta.dir = "auto"; ta.maxLength = MAX + 200; ta.placeholder = "What's new? Add #hashtags if you like"; ta.setAttribute("aria-label", "New post");
       try { ta.value = localStorage.getItem(DK) || ""; } catch (e) {}
       if (pre && pre.text) ta.value = String(pre.text).slice(0, MAX);
+      wr.append(av, ta);
       const cnt = mk("div", "pl-cnt");
       let lang = (pre && pre.lang ? String(pre.lang).replace(/^pack:/, "") : "") || myLang(), dia = ""; try { dia = myDialect(lang) || ""; } catch (e) {}
-      const lab = mk("div", "pl-lbl", T("زمانی ئاماژە"));
-      const chips = mk("div", "pl-chips");
-      const dl = mk("div", "pl-lbl", T("شێوەزار")), dchips = mk("div", "pl-chips");
-      function paintLang() {
-        chips.textContent = "";
-        const opts = ["kusl", "asl", ...[...PACKS.keys()]].filter((v, i, a) => a.indexOf(v) === i);
-        for (const l of opts) { const c = mk("button", "pl-chip" + (l === lang ? " on" : ""), langLabel(l)); c.type = "button"; c.addEventListener("click", () => { lang = l; try { dia = myDialect(l) || ""; } catch (e) { dia = ""; } paintLang(); }); chips.appendChild(c); }
-        dchips.textContent = ""; let ds = []; try { ds = World.dialects(lang); } catch (e) {}
-        dl.hidden = dchips.hidden = !ds.length;
-        for (const d of ds) { const c = mk("button", "pl-chip" + (d.id === dia ? " on" : ""), d.ku); c.type = "button"; c.addEventListener("click", () => { dia = dia === d.id ? "" : d.id; paintLang(); }); dchips.appendChild(c); }
-      }
-      paintLang();
-      const note = mk("p", "pl-note", T("پۆستەکەت گشتییە و هەموو بەکارهێنەرانی Pulse دەیبینن."));
       // a photo or a video (at most one, a video up to 60 seconds)
       let file = pre ? pre.file : null, kind = pre ? pre.kind : "", done = null, isSign = !!(pre && pre.sign);
-      const mrow = mk("div", "pl-mrow"), prev = mk("div", "pl-prev"); prev.hidden = true;
-      const pick = (k, label, svg) => { const bt = mk("button", "pl-chip pl-mb"); bt.type = "button"; bt.innerHTML = svg; bt.appendChild(mk("span", "", T(label)));
+      const tools = mk("div", "pl-tools"), prev = mk("div", "pl-prev"); prev.hidden = true;
+      const err = mk("p", "pl-err");
+      const pick = (k, label, svg) => { const bt = mk("button", "pl-tool"); bt.type = "button"; bt.innerHTML = svg; bt.appendChild(mk("span", "", label));
         const inp = document.createElement("input"); inp.type = "file"; inp.accept = k + "/*"; inp.hidden = true;
         bt.addEventListener("click", () => inp.click());
         inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return; err.textContent = "";
           try { await checkFile(f, k); file = f; kind = k; done = null; isSign = false; showPrev(); upd(); } catch (e) { err.textContent = merr(e); } });
-        mrow.append(bt, inp); };
-      pick("image", "وێنە", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></svg>');
-      pick("video", "ڤیدیۆ", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3"/></svg>');
+        tools.append(bt, inp); };
+      pick("image", "Photo", ic("photo"));
+      pick("video", "Video", ic("video"));
+      // the sign language and dialect: one button, a short list under it when opened
+      const lb = mk("button", "pl-tool pl-langb"); lb.type = "button";
+      const lpick = mk("div", "pl-lpick"); lpick.hidden = true;
+      const paintLb = () => { lb.innerHTML = ic("globe"); lb.appendChild(mk("span", "", langLabel(lang, dia))); lb.insertAdjacentHTML("beforeend", ic("chev")); };
+      function paintPick() {
+        lpick.textContent = "";
+        const row1 = mk("div", "pl-chips"), opts = ["kusl", "asl", ...[...PACKS.keys()]].filter((v, i, a) => a.indexOf(v) === i);
+        for (const l of opts) { const c = mk("button", "pl-chip" + (l === lang ? " on" : ""), langLabel(l)); c.type = "button"; c.addEventListener("click", () => { lang = l; try { dia = myDialect(l) || ""; } catch (e) { dia = ""; } paintLb(); paintPick(); }); row1.appendChild(c); }
+        lpick.append(mk("div", "pl-lbl", "Sign language"), row1);
+        let ds = []; try { ds = World.dialects(lang); } catch (e) {}
+        if (ds.length) { const row2 = mk("div", "pl-chips");
+          for (const d of ds) { const c = mk("button", "pl-chip" + (d.id === dia ? " on" : ""), T(d.ku)); c.type = "button"; c.addEventListener("click", () => { dia = dia === d.id ? "" : d.id; paintLb(); paintPick(); }); row2.appendChild(c); }
+          lpick.append(mk("div", "pl-lbl", "Dialect"), row2); }
+      }
+      lb.addEventListener("click", () => { hp("tick"); lpick.hidden = !lpick.hidden; if (!lpick.hidden) paintPick(); });
+      paintLb(); tools.appendChild(lb);
       function showPrev() {
         prev.textContent = ""; prev.hidden = !file; if (!file) return;
         const u = URL.createObjectURL(file), el = document.createElement(kind === "video" ? "video" : "img"); el.src = u; if (kind === "video") { el.muted = true; el.playsInline = true; el.controls = true; } prev.appendChild(el);
-        const x = mk("button", "pl-px"); x.type = "button"; x.setAttribute("aria-label", T("لابردن")); x.textContent = "✕"; x.addEventListener("click", () => { file = null; done = null; kind = ""; showPrev(); upd(); }); prev.appendChild(x);
-        if (kind === "video") { const sg = mk("button", "pl-chip" + (isSign ? " on" : ""), T("ئەمە ڤیدیۆی ئاماژەیە")); sg.type = "button"; sg.addEventListener("click", () => { isSign = !isSign; sg.classList.toggle("on", isSign); }); prev.appendChild(sg); }
+        const x = mk("button", "pl-px"); x.type = "button"; x.setAttribute("aria-label", "Remove"); x.innerHTML = ic("x"); x.addEventListener("click", () => { file = null; done = null; kind = ""; showPrev(); upd(); }); prev.appendChild(x);
+        if (kind === "video") { const sg = mk("button", "pl-chip pl-signchip" + (isSign ? " on" : "")); sg.type = "button"; sg.innerHTML = ic("sign"); sg.appendChild(mk("span", "", "Sign language video")); sg.addEventListener("click", () => { isSign = !isSign; sg.classList.toggle("on", isSign); }); prev.appendChild(sg); }
       }
-      const err = mk("p", "pl-err");
-      const row = mk("div", "pl-row"), cancel = mk("button", "pl-btn o", T("داخستن")), send = mk("button", "pl-btn", T("بڵاوکردنەوە")); cancel.type = send.type = "button";
-      const upd = () => { const n = ta.value.trim().length; cnt.textContent = n + " / " + MAX; cnt.classList.toggle("bad", n > MAX); send.disabled = (!n && !file) || n > MAX; try { localStorage.setItem(DK, ta.value); } catch (e) {} };
+      const note = mk("p", "pl-note", "Your post is public. Everyone on Pulse can see it.");
+      const upd = () => { const n = ta.value.trim().length; cnt.textContent = n ? n + " / " + MAX : ""; cnt.classList.toggle("bad", n > MAX); send.disabled = (!n && !file) || n > MAX; try { localStorage.setItem(DK, ta.value); } catch (e) {} };
       ta.addEventListener("input", upd); upd();
       cancel.addEventListener("click", closeSheet);
       send.addEventListener("click", async () => {
         const t = ta.value.trim(); if ((!t && !file) || t.length > MAX) return;
-        send.disabled = true; send.textContent = T("بڵاو دەکرێتەوە…"); err.textContent = "";
+        send.disabled = true; send.textContent = "Posting…"; err.textContent = "";
         try {
           if (file && !done) {                    // the file first, with its real progress; kept if the post itself then fails
-            const up = T("بار دەکرێت…");
-            try { done = await upload(file, kind, (f, l) => { send.textContent = (l ? T(l) : up) + " " + Math.round(f * 100) + "%"; }); }
-            catch (e) { err.textContent = merr(e); send.disabled = false; send.textContent = T("دووبارە هەوڵ بدەوە"); return; }
-            send.textContent = T("بڵاو دەکرێتەوە…");
+            try { done = await upload(file, kind, (f, l) => { send.textContent = (l || "Uploading…").replace("…", "") + " " + Math.round(f * 100) + "%"; }); }
+            catch (e) { err.textContent = merr(e); send.disabled = false; send.textContent = "Try again"; return; }
+            send.textContent = "Posting…";
           }
           if (done) done.sign = kind === "video" && isSign;
           if (!myUname) { try { myUname = (await Cloud.myName()) || ""; } catch (e) {} }
           const x = await P().post({ name: myName().slice(0, 60), uname: myUname, text: t, tags: tagsOf(t), lang, dia, media: done || null });
           try { localStorage.removeItem(DK); } catch (e) {}
-          items.unshift(x); closeSheet(); hp("success"); toast("بڵاوکرایەوە");
-          if (tab === "fol" || tab === "lang") { tab = "all"; syncTabs(); }
-          paint();
-        } catch (e) { err.textContent = T("نەتوانرا بڵاو بکرێتەوە. هێڵی ئینتەرنێت بپشکنە و دووبارە هەوڵ بدەوە."); send.disabled = false; send.textContent = T("دووبارە هەوڵ بدەوە"); }
+          items.unshift(x); closeSheet(); hp("success"); toast("Posted");
+          if (view !== "home") { view = "home"; document.querySelectorAll("#plNav button").forEach(b => b.classList.toggle("on", b.dataset.v === "home")); }
+          if (tab === "fol" || tab === "lang") { tab = "you"; syncTabs(); }
+          render();
+        } catch (e) { err.textContent = "Couldn't post. Check your connection and try again."; send.disabled = false; send.textContent = "Try again"; }
       });
-      row.append(cancel, send);
-      b.append(ta, cnt, prev, mrow, lab, chips, dl, dchips, note, err, row);
+      b.append(top, wr, cnt, prev, err, tools, lpick, note);
       if (file) { showPrev(); upd(); }
       setTimeout(() => ta.focus(), 120);
-    }, "پۆستی نوێ");
+    }, "New post", true);
   }
   async function comments(x) {
     hp("soft");
     openSheet(async b => {
-      b.appendChild(mk("h3", "", T("کۆمێنتەکان")));
+      b.appendChild(mk("h3", "", "Comments"));
       const list = mk("div"); list.appendChild(mk("div", "pl-skel")); b.appendChild(list);
-      const bar = mk("div", "pl-cbar"), ta = mk("textarea"), send = mk("button", "pl-btn", T("ناردن")); send.type = "button";
-      ta.placeholder = T("کۆمێنتێک بنووسە…"); ta.maxLength = CMAX; ta.setAttribute("aria-label", T("کۆمێنتێک بنووسە…"));
+      const bar = mk("div", "pl-cbar"), ta = mk("textarea"), send = mk("button", "pl-btn", "Send"); send.type = "button";
+      ta.dir = "auto"; ta.placeholder = "Add a comment…"; ta.maxLength = CMAX; ta.setAttribute("aria-label", "Add a comment");
       bar.append(ta, send); b.appendChild(bar);
       let cs = [];
       const row = c => {
         const r = mk("div", "pl-cm"), av = mk("span", "pl-av"); avatar(av, c.uid, c.name);
-        const d = mk("div"); d.append(own("b", "", c.name || T("بەکارهێنەر")), mk("small", "", ago(c.t)), own("p", "", c.text));
-        if (c.uid === meId() || x.uid === meId()) { const del = mk("button", "x", T("سڕینەوە")); del.type = "button"; del.addEventListener("click", async () => { try { await P().delComment(x.id, c.id); cs = cs.filter(z => z.id !== c.id); x.comments = Math.max(0, (x.comments || 0) - 1); draw(); refreshCard(x); } catch (e) { toast("نەتوانرا، دووبارە هەوڵ بدەوە"); } }); d.appendChild(del); }
-        else { const rp = mk("button", "x", T("ڕاپۆرت")); rp.type = "button"; rp.addEventListener("click", () => report("comment", c.id, c.uid)); d.appendChild(rp); }
+        const d = mk("div"), nm = own("b", "", c.name || "Member"), tx = own("p", "", c.text); nm.dir = tx.dir = "auto";
+        d.append(nm, mk("small", "", ago(c.t)), tx);
+        if (c.uid === meId() || x.uid === meId()) { const del = mk("button", "x", "Delete"); del.type = "button"; del.addEventListener("click", async () => { try { await P().delComment(x.id, c.id); cs = cs.filter(z => z.id !== c.id); x.comments = Math.max(0, (x.comments || 0) - 1); draw(); refreshCard(x); } catch (e) { toast("Didn't work. Try again."); } }); d.appendChild(del); }
+        else { const rp = mk("button", "x", "Report"); rp.type = "button"; rp.addEventListener("click", () => report("comment", c.id, c.uid)); d.appendChild(rp); }
         r.append(av, d); return r;
       };
-      const draw = () => { list.textContent = ""; const v = cs.filter(c => !blocks.has(c.uid)); if (!v.length) list.appendChild(mk("p", "pl-note", T("یەکەم کۆمێنت تۆ بنووسە."))); v.forEach(c => list.appendChild(row(c))); };
-      try { cs = await P().comments(x.id); Object.assign(people, await P().people(cs.map(c => c.uid))); draw(); } catch (e) { list.textContent = ""; list.appendChild(mk("p", "pl-err", T("نەتوانرا باربکرێت"))); }
+      const draw = () => { list.textContent = ""; const v = cs.filter(c => !blocks.has(c.uid)); if (!v.length) list.appendChild(mk("p", "pl-note", "No comments yet. Start the conversation.")); v.forEach(c => list.appendChild(row(c))); };
+      try { cs = await P().comments(x.id); Object.assign(people, await P().people(cs.map(c => c.uid))); draw(); } catch (e) { list.textContent = ""; list.appendChild(mk("p", "pl-err", "Couldn't load")); }
       send.addEventListener("click", async () => {
         const t = ta.value.trim(); if (!t) return; send.disabled = true;
         try { const c = await P().comment(x.id, t, { name: myName().slice(0, 60), uname: myUname }); cs.push(c); ta.value = ""; x.comments = (x.comments || 0) + 1; draw(); refreshCard(x); hp("tick"); }
-        catch (e) { toast("نەتوانرا بنێردرێت"); }
+        catch (e) { toast("Couldn't send"); }
         send.disabled = false;
       });
-    }, "کۆمێنتەکان");
+    }, "Comments");
   }
   function refreshCard(x) { const old = feedEl.querySelector('[data-id="' + x.id + '"]'); if (old) old.replaceWith(card(x)); }
   function menu(x) {
     hp("soft");
     openSheet(b => {
       const m = mk("div", "pl-menu");
-      const add = (k, label, fn, red, who) => { const bt = mk("button", red ? "r" : ""); bt.type = "button"; bt.innerHTML = ic(k); bt.appendChild(mk("span", "", T(label))); if (who) bt.appendChild(own("span", "", who)); bt.addEventListener("click", fn); m.appendChild(bt); };
-      add("user", "پرۆفایل:", () => profile(x.uid, x.name, x.uname), false, x.name || "");
-      if (x.uid === meId()) add("trash", "سڕینەوەی پۆستەکە", () => confirmDel(x), true);
+      const add = (k, label, fn, red, who) => { const bt = mk("button", red ? "r" : ""); bt.type = "button"; bt.innerHTML = ic(k); bt.appendChild(mk("span", "", label)); if (who) { const w = own("span", "", who); w.dir = "auto"; bt.appendChild(w); } bt.addEventListener("click", fn); m.appendChild(bt); };
+      add("user", "View profile", () => { closeSheet(); openProfile(x.uid); });
+      if (x.uid === meId()) add("trash", "Delete post", () => confirmDel(x), true);
       else {
-        add("flag", "ڕاپۆرتکردن", () => report("post", x.id, x.uid), true);
-        add("block", "بلۆککردن:", () => block(x.uid, x.name), true, x.name || "");
+        add("flag", "Report post", () => report("post", x.id, x.uid), true);
+        add("block", "Block", () => block(x.uid, x.name), true, x.name || "");
       }
       b.appendChild(m);
-    }, "زیاتر");
+    }, "More");
   }
   function confirmDel(x) {
     openSheet(b => {
-      b.append(mk("h3", "", T("پۆستەکە بسڕدرێتەوە؟")), mk("p", "pl-note", T("ئەم کارە ناگەڕێتەوە.")));
-      const row = mk("div", "pl-row"), no = mk("button", "pl-btn o", T("نا")), yes = mk("button", "pl-btn r", T("سڕینەوە")); no.type = yes.type = "button";
+      b.append(mk("h3", "", "Delete this post?"), mk("p", "pl-note", "This can't be undone."));
+      const row = mk("div", "pl-row"), no = mk("button", "pl-btn o", "Cancel"), yes = mk("button", "pl-btn r", "Delete"); no.type = yes.type = "button";
       no.addEventListener("click", closeSheet);
-      yes.addEventListener("click", async () => { yes.disabled = true; try { await P().del(x.id); P().delMedia(x.media); items = items.filter(y => y.id !== x.id); closeSheet(); paint(); toast("سڕایەوە"); } catch (e) { yes.disabled = false; toast("نەتوانرا بسڕدرێتەوە"); } });
+      yes.addEventListener("click", async () => { yes.disabled = true; try { await P().del(x.id); P().delMedia(x.media); items = items.filter(y => y.id !== x.id); if (savedList) savedList = savedList.filter(y => y.id !== x.id); closeSheet(); render(); toast("Deleted"); } catch (e) { yes.disabled = false; toast("Couldn't delete"); } });
       row.append(no, yes); b.appendChild(row);
-    }, "سڕینەوە");
+    }, "Delete");
   }
-  const REASONS = ["هەراسانکردن یان سووکایەتی", "ناوەڕۆکی نەشیاو", "سپام", "خۆ لە جیاتی کەسێکی تر دانان", "مافی بڵاوکردنەوە", "شتێکی تر"];
+  const REASONS = [["هەراسانکردن یان سووکایەتی", "Harassment or insults"], ["ناوەڕۆکی نەشیاو", "Inappropriate content"], ["سپام", "Spam"], ["خۆ لە جیاتی کەسێکی تر دانان", "Pretending to be someone else"], ["مافی بڵاوکردنەوە", "Copyright"], ["شتێکی تر", "Something else"]];
   function report(kind, id, owner) {
     openSheet(b => {
-      b.append(mk("h3", "", T("ڕاپۆرتکردن")), mk("p", "pl-note", T("ناوت بە خاوەنەکەی ناوترێت. تیمی Silvo سەیری دەکات.")));
+      b.append(mk("h3", "", "Report"), mk("p", "pl-note", "The owner won't see your name. The Silvo team will look at it."));
       const m = mk("div", "pl-menu");
-      for (const r of REASONS) { const bt = mk("button"); bt.type = "button"; bt.appendChild(mk("span", "", T(r))); bt.addEventListener("click", async () => {
-        try { await P().report(kind, id, owner, r); closeSheet(); toast("سوپاس، ڕاپۆرتەکەت گەیشت"); } catch (e) { toast("نەتوانرا بنێردرێت"); } }); m.appendChild(bt); }
+      for (const [r, en] of REASONS) { const bt = mk("button"); bt.type = "button"; bt.appendChild(mk("span", "", en)); bt.addEventListener("click", async () => {
+        try { await P().report(kind, id, owner, r); closeSheet(); toast("Thanks, your report was sent"); } catch (e) { toast("Couldn't send"); } }); m.appendChild(bt); }
       b.appendChild(m);
-    }, "ڕاپۆرتکردن");
+    }, "Report");
   }
   function block(uid, name) {
     openSheet(b => {
-      const bh = mk("h3", "", T("بلۆککردن:")); bh.appendChild(own("span", "", name || "")); b.append(bh, mk("p", "pl-note", T("پۆست و کۆمێنتەکانی چیتر نابینیت. دەتوانیت لە پرۆفایلەکەیەوە لای ببەیت.")));
-      const row = mk("div", "pl-row"), no = mk("button", "pl-btn o", T("نا")), yes = mk("button", "pl-btn r", T("بلۆککردن")); no.type = yes.type = "button";
+      const bh = mk("h3", "", "Block "); const nn = own("span", "", name || ""); nn.dir = "auto"; bh.appendChild(nn); bh.appendChild(document.createTextNode("?"));
+      b.append(bh, mk("p", "pl-note", "You won't see their posts or comments anymore. You can unblock them from their profile."));
+      const row = mk("div", "pl-row"), no = mk("button", "pl-btn o", "Cancel"), yes = mk("button", "pl-btn r", "Block"); no.type = yes.type = "button";
       no.addEventListener("click", closeSheet);
-      yes.addEventListener("click", async () => { try { await P().block(uid, true); blocks.add(uid); if (follows.has(uid)) { await P().follow(uid, false).catch(() => {}); follows.delete(uid); } closeSheet(); paint(); toast("بلۆک کرا"); } catch (e) { toast("نەتوانرا، دووبارە هەوڵ بدەوە"); } });
+      yes.addEventListener("click", async () => { try { await P().block(uid, true); blocks.add(uid); if (follows.has(uid)) { await P().follow(uid, false).catch(() => {}); follows.delete(uid); } closeSheet(); render(); toast("Blocked"); } catch (e) { toast("Didn't work. Try again."); } });
       row.append(no, yes); b.appendChild(row);
-    }, "بلۆککردن");
+    }, "Block");
   }
-  async function profile(uid, name, uname) {
-    hp("soft");
-    const mine = uid === meId();
-    openSheet(async b => {
-      const pr = mk("div", "pl-prof"), av = mk("span", "pl-av"); avatar(av, uid, name);
-      const h = own("h4", "", name || T("بەکارهێنەر")), un = own("div", "un", uname ? "@" + uname : "");
-      const lb = mk("div"); const pp = people[uid] || {}; const ll = langLabel(pp.lang, pp.dia); if (ll) { const s = mk("span", "pl-lab", ll); lb.appendChild(s); }
-      const nums = mk("div", "pl-nums"); const num = (v, l) => { const d = mk("div"); d.append(mk("b", "", String(v)), mk("small", "", T(l))); return d; };
-      pr.append(av, h, un, lb, nums); b.appendChild(pr);
-      const row = mk("div", "pl-row");
+  // ---- profiles: a page of their own (mine from the bottom tab, others from a name)
+  function openProfile(uid) { closeSheet(); go(uid === meId() ? "me" : "user", uid); }
+  let profRun = 0;
+  async function profile(uid) {
+    const run = ++profRun, mine = uid === meId();
+    prof.textContent = "";
+    if (!people[uid]) { try { Object.assign(people, await P().people([uid])); } catch (e) {} }
+    if (run !== profRun) return;
+    const pp = people[uid] || {}, name = mine ? myName() : (pp.name || (items.find(x => x.uid === uid) || {}).name || "Member");
+    const uname = mine ? myUname : (pp.uname || (items.find(x => x.uid === uid) || {}).uname || "");
+    $p("plTitle").textContent = uname ? "@" + uname : name;
+    const hd = mk("section", "pl-ph");
+    const aw = mk("div", "pl-avw"), av = mk("span", "pl-av pl-avbig"); avatar(av, uid, name); aw.appendChild(av);
+    if (mine) {
+      const cam = mk("button", "pl-cam"); cam.type = "button"; cam.setAttribute("aria-label", "Change profile photo"); cam.innerHTML = ic("camera");
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
+      cam.addEventListener("click", () => inp.click());
+      inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return;
+        aw.classList.add("busy");
+        try { await newPhoto(f); avatar(av, uid, name); hp("success"); toast("Profile photo updated"); } catch (e) { toast(merr(e)); }
+        aw.classList.remove("busy"); });
+      aw.append(cam, inp);
+    }
+    const nm = own("h2", "", name); nm.dir = "auto";
+    const bio = own("p", "pl-bio", pp.bio || ""); bio.dir = "auto"; bio.hidden = !pp.bio;
+    const ll = langLabel(pp.lang, pp.dia), lab = mk("span", "pl-lab", ll); lab.hidden = !ll;
+    const nums = mk("div", "pl-nums");
+    const num = (v, l) => { const d = mk("div"); d.append(mk("b", "", v), mk("small", "", l)); return d; };
+    nums.append(num("–", "Posts"), num("–", "Followers"), num("–", "Following"));
+    const acts = mk("div", "pl-row");
+    hd.append(aw, nm, lab, bio, nums, acts);
+    prof.appendChild(hd);
+    if (mine) { const eb = mk("button", "pl-btn o", "Edit profile"); eb.type = "button"; eb.addEventListener("click", () => editProfile()); acts.appendChild(eb); }
+    else {
       let fol = follows.has(uid), blk = blocks.has(uid);
-      if (!mine) {
-        const fb = mk("button", "pl-btn" + (fol ? " g" : ""), T(fol ? "شوێنی دەکەویت ✓" : "شوێنکەوتن")); fb.type = "button";
-        fb.addEventListener("click", async () => { fb.disabled = true; try { await P().follow(uid, !fol); fol = !fol; if (fol) follows.add(uid); else follows.delete(uid); fb.textContent = T(fol ? "شوێنی دەکەویت ✓" : "شوێنکەوتن"); fb.className = "pl-btn" + (fol ? " g" : ""); hp("tick"); } catch (e) { toast("نەتوانرا، دووبارە هەوڵ بدەوە"); } fb.disabled = false; });
-        if (blk) { const ub = mk("button", "pl-btn o", T("لابردنی بلۆک")); ub.type = "button"; ub.addEventListener("click", async () => { try { await P().block(uid, false); blocks.delete(uid); closeSheet(); paint(); toast("بلۆک لابرا"); } catch (e) { toast("نەتوانرا، دووبارە هەوڵ بدەوە"); } }); row.appendChild(ub); }
-        else row.appendChild(fb);
-        b.appendChild(row);
+      if (blk) { const ub = mk("button", "pl-btn o", "Unblock"); ub.type = "button"; ub.addEventListener("click", async () => { try { await P().block(uid, false); blocks.delete(uid); toast("Unblocked"); render(); } catch (e) { toast("Didn't work. Try again."); } }); acts.appendChild(ub); }
+      else {
+        const fb = mk("button", fol ? "pl-btn o" : "pl-btn", fol ? "Following" : "Follow"); fb.type = "button";
+        fb.addEventListener("click", async () => { fb.disabled = true; try { await P().follow(uid, !fol); fol = !fol; if (fol) follows.add(uid); else follows.delete(uid); fb.textContent = fol ? "Following" : "Follow"; fb.className = fol ? "pl-btn o" : "pl-btn"; hp("tick"); } catch (e) { toast("Didn't work. Try again."); } fb.disabled = false; });
+        acts.appendChild(fb);
       }
-      const tabs = mk("div", "pl-ptabs"), list = mk("div");
-      const t1 = mk("button", "on", T("پۆستەکان")); t1.type = "button"; tabs.appendChild(t1);
-      let t2 = null; if (mine) { t2 = mk("button", "", T("پاشەکەوتکراو")); t2.type = "button"; tabs.appendChild(t2); }
-      b.append(tabs, list);
-      const mini = x => { const d = mk("div", "pl-mini"); if (x.media && x.media.c) d.appendChild(mediaEl(x.media)); d.appendChild(own("span", "", x.text || "")); d.appendChild(mk("small", "", ago(x.t) + " · ♥ " + (x.likes || 0) + " · 💬 " + (x.comments || 0))); return d; };
-      const show = arr => { list.textContent = ""; if (!arr.length) list.appendChild(mk("p", "pl-note", T("هێشتا هیچ پۆستێک نییە."))); arr.forEach(x => list.appendChild(mini(x))); };
-      try {
-        const [ps, fr, fg] = await Promise.all([P().byUser(uid), P().followers(uid), P().following(uid)]);
-        nums.append(num(ps.length, "پۆست"), num(fr.length, "شوێنکەوتووان"), num(fg.length, "شوێنی دەکەوێت"));
-        show(ps);
-        t1.addEventListener("click", () => { t1.className = "on"; if (t2) t2.className = ""; show(ps); });
-        if (t2) t2.addEventListener("click", async () => { t2.className = "on"; t1.className = ""; list.textContent = ""; list.appendChild(mk("div", "pl-skel")); try { show(await P().posts([...saves])); } catch (e) { list.textContent = ""; } });
-      } catch (e) { list.textContent = ""; list.appendChild(mk("p", "pl-err", T("نەتوانرا باربکرێت"))); }
-      if (!mine) { const rp = mk("button", "pl-btn o", T("ڕاپۆرتکردنی ئەکاونت")); rp.type = "button"; rp.style.marginTop = "12px"; rp.style.width = "100%"; rp.addEventListener("click", () => report("person", uid, uid)); b.appendChild(rp); }
-    }, "پرۆفایل");
+      const more2 = mk("button", "pl-btn o pl-sq"); more2.type = "button"; more2.setAttribute("aria-label", "More"); more2.innerHTML = ic("dots");
+      more2.addEventListener("click", () => openSheet(b => { const m = mk("div", "pl-menu");
+        const a1 = mk("button", "r"); a1.type = "button"; a1.innerHTML = ic("flag"); a1.appendChild(mk("span", "", "Report account")); a1.addEventListener("click", () => report("person", uid, uid));
+        m.appendChild(a1);
+        if (!blocks.has(uid)) { const a2 = mk("button", "r"); a2.type = "button"; a2.innerHTML = ic("block"); a2.appendChild(mk("span", "", "Block")); a2.addEventListener("click", () => block(uid, name)); m.appendChild(a2); }
+        b.appendChild(m); }, "More"));
+      acts.appendChild(more2);
+    }
+    const tabs = mk("div", "pl-ptabs"), grid = mk("div", "pl-grid");
+    const t1 = mk("button", "on"); t1.type = "button"; t1.innerHTML = ic("grid"); t1.setAttribute("aria-label", "Posts"); tabs.appendChild(t1);
+    let t2 = null; if (mine) { t2 = mk("button"); t2.type = "button"; t2.innerHTML = ic("save"); t2.setAttribute("aria-label", "Saved"); tabs.appendChild(t2); }
+    prof.append(tabs, grid);
+    // each post as a square: its picture or video cover, else its first words
+    const tile = x => { const d = mk("button", "pl-tile"); d.type = "button";
+      if (x.media && x.media.c && x.media.id) { const im = document.createElement("img"); im.loading = "lazy"; im.alt = ""; im.src = x.media.k === "video" ? mBase(x.media) + "_p.jpg" : mUrl(x.media); d.appendChild(im); if (x.media.k === "video") d.insertAdjacentHTML("beforeend", '<i class="pl-tv">' + ic("play") + '</i>'); }
+      else { const s = own("span", "", (x.text || "").slice(0, 120)); s.dir = "auto"; d.appendChild(s); }
+      d.addEventListener("click", () => openPost(x)); return d; };
+    const show = (arr, none) => { grid.textContent = ""; if (!arr.length) { const e = mk("p", "pl-note pl-gnone", none); grid.appendChild(e); } arr.forEach(x => grid.appendChild(tile(x))); };
+    try {
+      const [ps, fr, fg] = await Promise.all([P().byUser(uid), P().followers(uid), P().following(uid)]);
+      if (run !== profRun) return;
+      nums.textContent = ""; nums.append(num(nf(ps.length), "Posts"), num(nf(fr.length), "Followers"), num(nf(fg.length), "Following"));
+      const mineList = ps.filter(x => !blocks.has(x.uid));
+      show(mineList, mine ? "Your posts will show up here." : "No posts yet.");
+      t1.addEventListener("click", () => { t1.className = "on"; if (t2) t2.className = ""; show(mineList, mine ? "Your posts will show up here." : "No posts yet."); });
+      if (t2) t2.addEventListener("click", async () => { t2.className = "on"; t1.className = ""; grid.textContent = ""; try { if (!savedList) savedList = await P().posts([...saves]); show(savedList.filter(x => saves.has(x.id)), "Nothing saved yet."); } catch (e) {} });
+    } catch (e) { grid.textContent = ""; grid.appendChild(mk("p", "pl-err", "Couldn't load")); }
+  }
+  // one post, opened from a profile square
+  function openPost(x) {
+    openSheet(b => { Object.assign(people, {}); const c = card(x); c.classList.add("pl-solo"); b.appendChild(c); }, "Post");
+  }
+  // edit profile: the photo (only for Pulse) and a short line about you; the name and username come from the Silvo account
+  function editProfile() {
+    const pp = people[meId()] || {};
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Edit profile"));
+      const aw = mk("div", "pl-avw pl-avedit"), av = mk("span", "pl-av pl-avbig"); avatar(av, meId(), myName()); aw.appendChild(av);
+      const ch = mk("button", "pl-tbtn", "Change photo"); ch.type = "button";
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
+      ch.addEventListener("click", () => inp.click());
+      inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return; aw.classList.add("busy");
+        try { await newPhoto(f); avatar(av, meId(), myName()); hp("success"); } catch (e) { err.textContent = merr(e); } aw.classList.remove("busy"); });
+      const lbl = mk("label", "pl-lbl", "Bio"), ta = mk("textarea"); ta.dir = "auto"; ta.maxLength = 150; ta.rows = 3; ta.value = pp.bio || ""; ta.placeholder = "A line about you";
+      const cnt = mk("div", "pl-cnt"); const upd = () => { cnt.textContent = ta.value.length + " / 150"; }; ta.addEventListener("input", upd); upd();
+      const note = mk("p", "pl-note", "Your name and username come from your Silvo account. Change them in Settings.");
+      const err = mk("p", "pl-err");
+      const row = mk("div", "pl-row"), no = mk("button", "pl-btn o", "Cancel"), yes = mk("button", "pl-btn", "Save"); no.type = yes.type = "button";
+      no.addEventListener("click", closeSheet);
+      yes.addEventListener("click", async () => { yes.disabled = true; try { await publishCard({ bio: ta.value.trim().slice(0, 150) }); closeSheet(); hp("success"); toast("Profile saved"); render(); } catch (e) { yes.disabled = false; err.textContent = "Couldn't save. Try again."; } });
+      row.append(no, yes);
+      b.append(aw, ch, inp, lbl, ta, cnt, note, err, row);
+    }, "Edit profile");
   }
 
   // ---- wiring
   function syncTabs() { document.querySelectorAll("#pulse .pl-tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.setAttribute("aria-selected", String(b.dataset.t === tab)); }); }
-  document.querySelectorAll("#pulse .pl-tabs button").forEach(b => b.addEventListener("click", () => { hp("tick"); tab = b.dataset.t; syncTabs(); if (loaded) paint(); }));
-  $p("plNew").addEventListener("click", compose);
-  $p("plMe").addEventListener("click", () => { if (Cloud.user) profile(meId(), myName(), myUname); else open(); });
-  $p("plSearchB").addEventListener("click", () => { const s = $p("plSearch"); s.hidden = !s.hidden; if (s.hidden) { q = ""; $p("plQ").value = ""; if (loaded) paint(); } else $p("plQ").focus(); });
-  $p("plQ").addEventListener("input", e => { q = e.target.value.trim(); if (loaded) paint(); });
+  document.querySelectorAll("#pulse .pl-tabs button").forEach(b => b.addEventListener("click", () => { hp("tick"); tab = b.dataset.t; syncTabs(); if (loaded) render(); }));
+  $p("plQ").addEventListener("input", e => { q = e.target.value.trim(); if (loaded && view === "explore") paint(); });
   more.addEventListener("click", loadMore);
-  addEventListener("hashchange", () => { if (location.hash === "#pulse") open(); else if (!sheet.hidden) closeSheet(); });
+  addEventListener("hashchange", () => { if (location.hash === "#pulse") open(); else { full(false); if (!sheet.hidden) closeSheet(); } });
   try { Cloud.onChange(() => { loaded = false; if (location.hash === "#pulse") open(); }); } catch (e) {}
   if (location.hash === "#pulse") open();
   return { open, reload: () => { loaded = false; return open(); },
