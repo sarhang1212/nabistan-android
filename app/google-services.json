@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "93933179405",
+    "project_id": "nabistan",
+    "storage_bucket": "nabistan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:93933179405:android:4b365279cbdf876a233b44",
+        "android_client_info": {
+          "package_name": "app.nabistan.bubble"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "93933179405-jed3cmqjm0vg3kk8tk321bthn1t1ljf1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.nabistan.bubble",
+            "certificate_hash": "ae14ae82edfa818cf391d18c5121f424486ac5eb"
+          }
+        },
+        {
+          "client_id": "93933179405-9eqlnuc10i8qd4hgu37r0gnunte04pfr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAwdpjV74FZ4YLEhLB46BE-rELd6FQL-PM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "93933179405-9eqlnuc10i8qd4hgu37r0gnunte04pfr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
