@@ -1592,6 +1592,89 @@ html.plfull main{padding-top:0}
 .pl-msend svg{width:19px;height:19px;margin:2px 2px 0 0}
 .pl-msend:disabled{opacity:.4}
 .pl-msend[data-p]::after{content:attr(data-p);position:absolute;bottom:46px;right:0;font-size:11px;font-weight:800;color:var(--act);background:var(--card);padding:2px 6px;border-radius:8px}
+/* ===== 10.66: Pulse in Silvo's own lavender glass ===== */
+html.plfull{--pl-bg:#F4F1FF;--pl-ink:#26215C;--pl-sub:#6C64B8;--pl-acc:#7F77DD;--pl-deep:#534AB7;--pl-glass:rgba(255,255,255,.72);--pl-edge:rgba(255,255,255,.95);--pl-soft:#E9E5FF}
+html.plfull[data-theme=dark]{--pl-bg:#120F24;--pl-ink:#ECE9FF;--pl-sub:#AFA9EC;--pl-acc:#9D95F0;--pl-deep:#AFA9EC;--pl-glass:rgba(40,34,78,.72);--pl-edge:rgba(255,255,255,.08);--pl-soft:#231E45}
+@media(prefers-color-scheme:dark){html.plfull:not([data-theme=light]){--pl-bg:#120F24;--pl-ink:#ECE9FF;--pl-sub:#AFA9EC;--pl-acc:#9D95F0;--pl-deep:#AFA9EC;--pl-glass:rgba(40,34,78,.72);--pl-edge:rgba(255,255,255,.08);--pl-soft:#231E45}}
+html.plfull,html.plfull body,html.plfull main{background:var(--pl-bg)!important}
+#pulse{color:var(--pl-ink)}
+#pulse .pl-top{grid-template-columns:40px 1fr 40px;background:color-mix(in srgb,var(--pl-bg) 86%,transparent);border-bottom:0}
+#pulse.plhome .pl-top{grid-template-columns:36px 1fr 40px}
+#pulse .pl-ib{color:var(--pl-ink)}
+.pl-brand{display:flex;flex-direction:column;align-items:center;min-width:0}
+#pulse.plhome .pl-brand{align-items:flex-start}
+#pulse .pl-wm{color:var(--pl-ink);font-size:20px}
+#pulse .pl-wm em{color:var(--pl-acc)}
+.pl-beat{display:none;width:150px;height:12px;margin-top:2px;overflow:visible}
+#pulse.plhome .pl-beat{display:block}
+.pl-beat path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.pl-beat .b0{stroke:color-mix(in srgb,var(--pl-acc) 35%,transparent);stroke-width:1.6}
+.pl-beat .b1{stroke:var(--pl-acc);stroke-width:2.4;stroke-dasharray:46 400;stroke-dashoffset:46;opacity:0;animation:plRun 6s ease-in-out infinite}
+.pl-beat .pk{transform-origin:140px 7px;animation:plHop 6s ease-in-out infinite}
+@keyframes plRun{0%,55%{stroke-dashoffset:46;opacity:0}58%{opacity:1}85%{stroke-dashoffset:-380;opacity:1}90%,100%{stroke-dashoffset:-380;opacity:0}}
+@keyframes plHop{0%,66%{transform:scaleY(1)}70%{transform:scaleY(1.9)}76%{transform:scaleY(.8)}82%,100%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.pl-beat .b1,.pl-beat .pk{animation:none}}
+#pulse .pl-tabs button{color:var(--pl-sub)}#pulse .pl-tabs button.on{color:var(--pl-ink)}
+#pulse .pl-tabs button.on::after{background:var(--pl-acc)}
+#pulse .pl-search input{background:var(--pl-glass);border:1px solid var(--pl-edge)}
+/* cards: floating glass */
+#pulse .pl-feed{margin:0 -4px;gap:12px;display:flex;flex-direction:column}
+#pulse .pl-post{margin:0;border-radius:26px;background:var(--pl-glass);border:1px solid var(--pl-edge);padding:12px 12px 8px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px -22px rgba(60,52,137,.55)}
+#pulse .pl-post .pl-media,#plSheet .pl-post .pl-media{margin:10px -4px 0;border-radius:20px;position:relative;overflow:hidden}
+#pulse .pl-who b{color:var(--pl-ink)}#pulse .pl-who small{color:var(--pl-sub)}
+#pulse .pl-lab{background:none;padding:0;font-weight:700}
+.pl-ring{box-shadow:0 0 0 2px var(--pl-bg,#fff),0 0 0 4px var(--ring,#AFA9EC)!important}
+#pulse .pl-hd .pl-av{margin:3px}
+#pulse .pl-dots{color:var(--pl-acc)}
+/* the action row and the counts */
+#pulse .pl-acts,#plSheet .pl-acts{position:relative;gap:2px;padding:6px 0 0;border:0}
+#pulse .pl-acts button,#plSheet .pl-acts button{color:var(--pl-ink,var(--ink))}
+#pulse .pl-acts svg,#plSheet .pl-acts svg{width:26px!important;height:26px!important}
+.pl-heart{transition:transform .15s}
+.pl-heart.on.heart{color:#E5484D!important}.pl-heart.on.heart svg{fill:#E5484D}
+.pl-heart.on.wave{color:var(--pl-acc,#7F77DD)!important}
+.pl-heart.plgo{animation:plBeatBtn .35s ease-out}
+@keyframes plBeatBtn{40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.pl-rpop{position:absolute;left:0;bottom:44px;z-index:4;display:flex;gap:6px;padding:6px;border-radius:99px;background:var(--pl-glass,#fff);border:1px solid var(--pl-edge,#ddd);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 12px 28px -14px rgba(60,52,137,.6);animation:plPopIn .18s ease-out}
+.pl-rpop[hidden]{display:none!important}
+@keyframes plPopIn{from{opacity:0;transform:translateY(8px) scale(.9)}}
+.pl-rpop button{width:48px!important;height:48px!important;border-radius:50%!important;display:grid!important;place-items:center!important;padding:0!important}
+.pl-rpop .h{background:#FCEBEB!important;color:#E5484D!important}.pl-rpop .w{background:#EEEDFE!important;color:#534AB7!important}
+.pl-counts{display:flex;align-items:center;gap:12px;border:0;background:none;padding:2px 4px 4px;font:inherit;font-size:13px;color:var(--pl-ink,var(--ink));cursor:pointer}
+.pl-counts span{display:inline-flex;align-items:center;gap:4px}.pl-counts svg{width:15px;height:15px}
+.pl-counts .h{color:#E5484D}.pl-counts .h svg{fill:#E5484D}.pl-counts .w{color:var(--pl-acc,#7F77DD)}
+.pl-counts b{font-weight:800;color:var(--pl-ink,var(--ink))}.pl-counts .c{color:var(--pl-sub,var(--muted))}
+#pulse .pl-tx{margin:2px 4px 6px}
+/* the big heart / wave on a double tap, and Sign it on the picture */
+#pulse .pl-media,#plSheet .pl-media{-webkit-user-select:none;user-select:none}
+.pl-burst{position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;color:#fff;opacity:0;pointer-events:none}
+.pl-burst svg{width:100%;height:100%;fill:#E5484D;stroke:#fff;stroke-width:1.4;overflow:visible}
+.pl-burst.w svg{fill:#7F77DD}
+.pl-burst.plgo{animation:plPop .9s ease-out}
+@keyframes plPop{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.15)}45%{transform:scale(.95)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1) translateY(-20px)}}
+.pl-signf{position:absolute;right:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:0;border-radius:99px;font:inherit;font-size:12.5px;font-weight:800;color:#3C3489;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pl-signf svg{width:17px;height:17px}
+#pulse .pl-acts .sign{color:var(--pl-deep)!important}
+/* the dock: floating glass with a round + */
+#pulse .pl-nav{background:var(--pl-glass);border:1px solid var(--pl-edge);border-radius:30px;height:64px}
+#pulse .pl-nav button{color:var(--pl-acc);position:relative}
+#pulse .pl-nav button.on{color:var(--pl-ink)}
+#pulse .pl-nav .pl-navnew{width:50px;height:50px;border-radius:50%;background:var(--pl-acc);color:#fff}
+#pulse .pl-nav .pl-badge{top:4px;right:4px}
+/* sheets and pages share the palette */
+#pulse .pl-profile .pl-ph h2,#pulse .pl-ph .pl-nums b{color:var(--pl-ink)}
+#pulse .pl-ph .pl-nums small{color:var(--pl-sub)}
+#pulse .pl-btn.o{background:var(--pl-glass);border:1px solid var(--pl-edge);color:var(--pl-ink)}
+#pulse .pl-btn:not(.o){background:var(--pl-acc)}
+#pulse .pl-tile{border-radius:14px;background:var(--pl-soft)}
+#pulse .pl-grid{gap:4px;margin:4px -6px 0}
+#pulse .pl-ptabs{border-color:color-mix(in srgb,var(--pl-acc) 25%,transparent)}
+#pulse .pl-newmsg{background:var(--pl-glass);border:1px solid var(--pl-edge)}
+#pulse .pl-bub.me{background:var(--pl-acc)}
+#pulse .pl-bub.they{background:var(--pl-glass);border:1px solid var(--pl-edge)}
+#pulse .pl-mbar{background:var(--pl-glass);border:1px solid var(--pl-edge)}
+#pulse .pl-msend{background:var(--pl-acc)}
+#pulse .pl-empty b{color:var(--pl-ink)}
 /* ===== 10.63: the team's two-step check ===== */
 .mfa{max-width:420px;margin:18px auto;padding:26px 20px 20px;border-radius:24px;background:var(--card);text-align:center;box-shadow:0 18px 40px -28px rgba(40,20,90,.45);border:1px solid var(--line)}
 .mfa-ic{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7C5CFF,#4B2FD0);box-shadow:0 10px 24px -12px #4B2FD0}
@@ -3011,8 +3094,8 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
 <section id="pulse" hidden dir="ltr" lang="en" translate="no">
   <header class="pl-top">
     <button type="button" class="pl-ib pl-back" id="plBack" aria-label="Back to Silvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
-    <b class="pl-wm" id="plTitle">Silvo <em>Pulse</em></b>
-    <button type="button" class="pl-ib pl-msgb" id="plMsg" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/></svg><span class="pl-badge" id="plMsgN" hidden>0</span></button>
+    <div class="pl-brand"><b class="pl-wm" id="plTitle">Silvo <em>Pulse</em></b>
+      <svg class="pl-beat" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><g class="pk"><path class="b0" d="M0 8 H110 L120 3 L130 13 L140 1 L150 13 L158 8 H300"/></g><path class="b1" d="M0 8 H110 L120 3 L130 13 L140 1 L150 13 L158 8 H300"/></svg></div>
     <button type="button" class="pl-ib" id="plChatMore" aria-label="Chat options" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
   </header>
   <div class="pl-search" id="plSearch" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="plQ" dir="auto" placeholder="Search people, words or #hashtags" aria-label="Search Pulse"></div>
@@ -3026,7 +3109,7 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
     <button type="button" data-v="home" class="on" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></button>
     <button type="button" data-v="explore" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button type="button" data-v="new" class="pl-navnew" aria-label="New post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>
-    <button type="button" data-v="saved" aria-label="Saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 21 12 17 6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/></svg></button>
+    <button type="button" data-v="inbox" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span class="pl-badge" id="plMsgN" hidden>0</span></button>
     <button type="button" data-v="me" aria-label="Your profile"><span class="pl-av pl-navme" id="plMe"></span></button>
   </nav>
 </section>
@@ -3441,7 +3524,7 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script type="application/json" id="pics">[["🍞",["نان"],["bread"]],["💧",["ئاو"],["water"]],["🍎",["سێو"],["apple"]],["🍚",["برنج"],["rice"]],["🍵",["چا","چای"],["tea"]],["🥛",["شیر"],["milk"]],["🍽️",["خواردن","خۆراک","نان خواردن"],["food","eat","meal"]],["🥚",["هێلکە"],["egg"]],["🍗",["مریشک"],["chicken"]],["🐟",["ماسی"],["fish"]],["🍉",["شوتی"],["watermelon"]],["🍇",["ترێ"],["grapes"]],["🍊",["پرتەقاڵ"],["orange"]],["🍌",["مۆز"],["banana"]],["🍬",["شیرینی"],["sweets","candy"]],["☕",["قاوە"],["coffee"]],["🧂",["خوێ"],["salt"]],["🍅",["تەماتە"],["tomato"]],["🥔",["پەتاتە"],["potato"]],["👩",["دایک","دایە","ژن","خانم"],["mother","mom","woman"]],["👨",["باوک","باوە","پیاو"],["father","dad","man"]],["👦",["کوڕ"],["boy","son"]],["👧",["کچ"],["girl","daughter"]],["👶",["منداڵ","مناڵ"],["child","baby","kid"]],["👨‍👩‍👧",["خێزان"],["family"]],["👴",["باپیر"],["grandfather"]],["👵",["داپیر","نەنک"],["grandmother"]],["🧑‍🤝‍🧑",["هاوڕێ","برادەر"],["friend"]],["👬",["برا"],["brother"]],["👭",["خوشک"],["sister"]],["🧑‍🏫",["مامۆستا"],["teacher"]],["🧑‍🎓",["قوتابی","خوێندکار"],["student"]],["🧑‍⚕️",["پزیشک","دکتۆر"],["doctor"]],["👮",["پۆلیس"],["police"]],["🏠",["ماڵ","ماڵەوە","خانوو"],["home","house"]],["🏫",["قوتابخانە"],["school"]],["🏥",["نەخۆشخانە"],["hospital"]],["🕌",["مزگەوت"],["mosque"]],["🏪",["دوکان","فرۆشگا"],["shop","store"]],["🏦",["بانک"],["bank"]],["🚗",["ئۆتۆمبێل","سەیارە","ترۆمبێل"],["car"]],["🚌",["پاس"],["bus"]],["✈️",["فڕۆکە"],["airplane","plane"]],["🚲",["پاسکیل"],["bicycle","bike"]],["🛣️",["ڕێگا","جادە","شەقام"],["road","street"]],["📱",["مۆبایل","تەلەفۆن"],["phone","mobile"]],["💻",["کۆمپیوتەر"],["computer"]],["📺",["تەلەفزیۆن"],["tv","television"]],["📖",["کتێب"],["book"]],["✏️",["قەڵەم","پێنووس"],["pen","pencil"]],["🎒",["جانتا"],["bag"]],["🔑",["کلیل"],["key"]],["💰",["پارە"],["money"]],["⌚",["کات","کاتژمێر","سەعات"],["time","hour","watch","clock"]],["🚪",["دەرگا","دەرگە"],["door"]],["🛏️",["جێگا","نوێن"],["bed"]],["👕",["جل","جلوبەرگ"],["clothes","shirt"]],["👟",["پێڵاو"],["shoes"]],["☀️",["خۆر","ڕۆژ"],["sun","day"]],["🌙",["مانگ","شەو"],["moon","night"]],["⭐",["ئەستێرە"],["star"]],["🌧️",["باران"],["rain"]],["❄️",["بەفر"],["snow"]],["🔥",["ئاگر","گەرم"],["fire","hot"]],["🥶",["سارد","سەرما"],["cold"]],["🌳",["دار","درەخت"],["tree"]],["🌸",["گوڵ"],["flower"]],["⛰️",["چیا","شاخ"],["mountain"]],["🌊",["دەریا","ئاو و دەریا"],["sea"]],["🐶",["سەگ"],["dog"]],["🐱",["پشیلە","پشی"],["cat"]],["🐴",["ئەسپ"],["horse"]],["🐑",["مەڕ"],["sheep"]],["🐄",["مانگا"],["cow"]],["🐦",["باڵندە","چۆلەکە"],["bird"]],["😊",["دڵخۆش","خۆشحاڵ","شاد"],["happy","glad"]],["😢",["دڵتەنگ","خەمبار"],["sad"]],["😠",["تووڕە"],["angry"]],["😨",["ترس","دەترسم"],["afraid","scared","fear"]],["😴",["خەو","نووستن","ماندوو"],["sleep","tired"]],["🤒",["نەخۆش"],["sick","ill"]],["🤕",["ئازار","ئێش"],["pain","hurt"]],["❤️",["خۆشەویستی","خۆشم دەوێیت"],["love"]],["👍",["باش","باشم","چاک"],["good","fine","ok"]],["👎",["خراپ"],["bad"]],["✅",["بەڵێ","بەلێ"],["yes"]],["❌",["نەخێر","نا"],["no","not"]],["🙏",["سوپاس","سپاس","تکایە"],["thanks","thank you","please"]],["👋",["سڵاو","ماڵئاوا","خوداحافیز"],["hello","hi","goodbye","bye"]],["❓",["چی","پرسیار","چ"],["what","question"]],["📍",["کوێ","لە کوێ"],["where"]],["🚽",["ئاودەست","تەوالێت"],["toilet","bathroom"]],["🚿",["خۆشۆردن","حەمام"],["shower","bath"]],["💊",["دەرمان"],["medicine"]],["🆘",["یارمەتی","فریاکەوتن"],["help"]],["⚠️",["مەترسی"],["danger"]],["🛑",["ڕاوەستە","بوەستە"],["stop"]],["🚶",["بڕۆ","ڕۆیشتن","ڕۆیشتم"],["go","walk"]],["🫴",["وەرە","هاتن"],["come"]],["⏳",["چاوەڕێ"],["wait"]],["🍴",["برسی"],["hungry"]],["🥤",["تینوو"],["thirsty"]],["🎂",["لەدایکبوون"],["birthday"]],["🎉",["جەژن","ئاهەنگ"],["party","celebration","eid"]],["⚽",["تۆپ","تۆپی پێ"],["ball","football"]],["🎵",["مۆسیقا","گۆرانی"],["music","song"]],["🗣️",["قسە","قسەکردن"],["speak","talk"]],["👂",["گوێ","بیستن"],["ear","hear"]],["👁️",["چاو","بینین"],["eye","see"]],["✍️",["نووسین"],["write"]],["📚",["خوێندن"],["read","study"]],["💼",["کار","ئیش"],["work","job"]],["🛒",["بازاڕ"],["market","shopping"]],["🧏",["کەڕ","نەبیست"],["deaf"]],["🤟",["ئاماژە","زمانی ئاماژە"],["sign","sign language"]],["1️⃣",["یەک"],["one"]],["2️⃣",["دوو"],["two"]],["3️⃣",["سێ"],["three"]],["4️⃣",["چوار"],["four"]],["5️⃣",["پێنج"],["five"]],["6️⃣",["شەش"],["six"]],["7️⃣",["حەوت"],["seven"]],["8️⃣",["هەشت"],["eight"]],["9️⃣",["نۆ"],["nine"]],["🔟",["دە"],["ten"]]]</script>
 <script type="application/json" id="worldCat">[{"id":"kusl","f":["krd"],"en":"Kurdish Sign Language","ku":"کوردی","r":"me","d":[{"id":"sorani","ku":"سۆرانی"},{"id":"badini","ku":"بادینی (کورمانجی)"},{"id":"hawrami","ku":"هەورامی"},{"id":"southern","ku":"کوردیی باشووری (کەڵهوڕی، فەیلی)"},{"id":"zazaki","ku":"زازاکی"}]},{"id":"iqsl","f":["iq"],"en":"Iraqi Sign Language","ku":"عێراقی","r":"me","d":[]},{"id":"zei","f":["ir"],"en":"Persian Sign Language","ku":"ئێرانی (فارسی)","r":"me","d":[]},{"id":"tid","f":["tr"],"en":"Turkish Sign Language","ku":"تورکی","r":"me","d":[]},{"id":"sysl","f":["sy"],"en":"Syrian Sign Language","ku":"سووری","r":"me","d":[]},{"id":"jos","f":["jo"],"en":"Jordanian Sign Language","ku":"ئوردنی","r":"me","d":[]},{"id":"lbsl","f":["lb"],"en":"Lebanese Sign Language","ku":"لوبنانی","r":"me","d":[]},{"id":"pssl","f":["ps"],"en":"Palestinian Sign Language","ku":"فەلەستینی","r":"me","d":[]},{"id":"sdl","f":["sa"],"en":"Saudi Sign Language","ku":"سعوودی","r":"me","d":[]},{"id":"aesl","f":["ae"],"en":"Emirati Sign Language","ku":"ئیماراتی","r":"me","d":[]},{"id":"qsl","f":["qa"],"en":"Qatari Sign Language","ku":"قەتەری","r":"me","d":[]},{"id":"kwsl","f":["kw"],"en":"Kuwaiti Sign Language","ku":"کوەیتی","r":"me","d":[]},{"id":"ysl","f":["ye"],"en":"Yemeni Sign Language","ku":"یەمەنی","r":"me","d":[]},{"id":"isr","f":["il"],"en":"Israeli Sign Language","ku":"ئیسرائیلی","r":"me","d":[]},{"id":"afg","f":["af"],"en":"Afghan Sign Language","ku":"ئەفغانی","r":"me","d":[]},{"id":"esl","f":["eg"],"en":"Egyptian Sign Language","ku":"میسری","r":"af","d":[]},{"id":"lbs","f":["ly"],"en":"Libyan Sign Language","ku":"لیبی","r":"af","d":[]},{"id":"tse","f":["tn"],"en":"Tunisian Sign Language","ku":"تونسی","r":"af","d":[]},{"id":"asp","f":["dz"],"en":"Algerian Sign Language","ku":"جەزائیری","r":"af","d":[]},{"id":"xms","f":["ma"],"en":"Moroccan Sign Language","ku":"مەغریبی","r":"af","d":[]},{"id":"sfs","f":["za"],"en":"South African Sign Language","ku":"باشووری ئەفریقا","r":"af","d":[]},{"id":"xki","f":["ke"],"en":"Kenyan Sign Language","ku":"کینیایی","r":"af","d":[]},{"id":"ugn","f":["ug"],"en":"Ugandan Sign Language","ku":"ئۆگەندی","r":"af","d":[]},{"id":"tza","f":["tz"],"en":"Tanzanian Sign Language","ku":"تانزانی","r":"af","d":[]},{"id":"eth","f":["et"],"en":"Ethiopian Sign Language","ku":"ئەسیوپی","r":"af","d":[]},{"id":"nsi","f":["ng"],"en":"Nigerian Sign Language","ku":"نێجیری","r":"af","d":[]},{"id":"gse","f":["gh"],"en":"Ghanaian Sign Language","ku":"غانایی","r":"af","d":[]},{"id":"bsl","f":["gb"],"en":"British Sign Language","ku":"بەریتانی","r":"eu","d":[]},{"id":"isg","f":["ie"],"en":"Irish Sign Language","ku":"ئیرلەندی","r":"eu","d":[]},{"id":"lsf","f":["fr"],"en":"French Sign Language","ku":"فەرەنسی","r":"eu","d":[]},{"id":"lsfb","f":["be"],"en":"French Belgian Sign Language","ku":"بەلجیکی (فەرەنسی)","r":"eu","d":[]},{"id":"vgt","f":["be"],"en":"Flemish Sign Language","ku":"بەلجیکی (فلامانی)","r":"eu","d":[]},{"id":"ngt","f":["nl"],"en":"Sign Language of the Netherlands","ku":"هۆڵەندی","r":"eu","d":[]},{"id":"dgs","f":["de"],"en":"German Sign Language","ku":"ئەڵمانی","r":"eu","d":[]},{"id":"oegs","f":["at"],"en":"Austrian Sign Language","ku":"نەمساوی","r":"eu","d":[]},{"id":"dsgs","f":["ch"],"en":"Swiss German Sign Language","ku":"سویسری (ئەڵمانی)","r":"eu","d":[{"id":"zh","ku":"زیورخ"},{"id":"be","ku":"بێرن"},{"id":"bs","ku":"بازڵ"},{"id":"lu","ku":"لوزێرن"},{"id":"sg","ku":"سانت گالن"}]},{"id":"lse","f":["es"],"en":"Spanish Sign Language","ku":"ئیسپانی","r":"eu","d":[]},{"id":"lsc","f":["es-ct"],"en":"Catalan Sign Language","ku":"کاتالۆنی","r":"eu","d":[]},{"id":"lgp","f":["pt"],"en":"Portuguese Sign Language","ku":"پورتوگالی","r":"eu","d":[]},{"id":"lis","f":["it"],"en":"Italian Sign Language","ku":"ئیتاڵی","r":"eu","d":[]},{"id":"gss","f":["gr"],"en":"Greek Sign Language","ku":"یۆنانی","r":"eu","d":[]},{"id":"dsl","f":["dk"],"en":"Danish Sign Language","ku":"دانیمارکی","r":"eu","d":[]},{"id":"nsl","f":["no"],"en":"Norwegian Sign Language","ku":"نەرویجی","r":"eu","d":[]},{"id":"swl","f":["se"],"en":"Swedish Sign Language","ku":"سویدی","r":"eu","d":[]},{"id":"fse","f":["fi"],"en":"Finnish Sign Language","ku":"فینلەندی","r":"eu","d":[]},{"id":"icl","f":["is"],"en":"Icelandic Sign Language","ku":"ئایسلەندی","r":"eu","d":[]},{"id":"pjm","f":["pl"],"en":"Polish Sign Language","ku":"پۆڵەندی","r":"eu","d":[]},{"id":"cse","f":["cz"],"en":"Czech Sign Language","ku":"چیکی","r":"eu","d":[]},{"id":"svk","f":["sk"],"en":"Slovak Sign Language","ku":"سلۆڤاکی","r":"eu","d":[]},{"id":"hsh","f":["hu"],"en":"Hungarian Sign Language","ku":"هەنگاری","r":"eu","d":[]},{"id":"rms","f":["ro"],"en":"Romanian Sign Language","ku":"ڕۆمانی","r":"eu","d":[]},{"id":"bqn","f":["bg"],"en":"Bulgarian Sign Language","ku":"بولگاری","r":"eu","d":[]},{"id":"rsl","f":["ru"],"en":"Russian Sign Language","ku":"ڕووسی","r":"eu","d":[]},{"id":"ukl","f":["ua"],"en":"Ukrainian Sign Language","ku":"ئۆکرانی","r":"eu","d":[]},{"id":"eso","f":["ee"],"en":"Estonian Sign Language","ku":"ئیستۆنی","r":"eu","d":[]},{"id":"lls","f":["lt"],"en":"Lithuanian Sign Language","ku":"لیتوانی","r":"eu","d":[]},{"id":"asl","f":["us","ca"],"en":"American Sign Language","ku":"ئەمریکی","r":"am","d":[{"id":"black","ku":"ASLـی ڕەشپێستان (Black ASL)"}]},{"id":"lsq","f":["ca"],"en":"Quebec Sign Language","ku":"کیوبێکی (کەنەدا)","r":"am","d":[]},{"id":"lsm","f":["mx"],"en":"Mexican Sign Language","ku":"مەکسیکی","r":"am","d":[]},{"id":"csf","f":["cu"],"en":"Cuban Sign Language","ku":"کووبی","r":"am","d":[]},{"id":"libras","f":["br"],"en":"Brazilian Sign Language","ku":"بەڕازیلی","r":"am","d":[]},{"id":"aed","f":["ar"],"en":"Argentine Sign Language","ku":"ئەرجەنتینی","r":"am","d":[]},{"id":"csg","f":["cl"],"en":"Chilean Sign Language","ku":"چیلی","r":"am","d":[]},{"id":"csn","f":["co"],"en":"Colombian Sign Language","ku":"کۆلۆمبی","r":"am","d":[]},{"id":"prl","f":["pe"],"en":"Peruvian Sign Language","ku":"پیرووی","r":"am","d":[]},{"id":"vsl","f":["ve"],"en":"Venezuelan Sign Language","ku":"ڤەنزوێلی","r":"am","d":[]},{"id":"ecs","f":["ec"],"en":"Ecuadorian Sign Language","ku":"ئیکوادۆری","r":"am","d":[]},{"id":"csl","f":["cn"],"en":"Chinese Sign Language","ku":"چینی","r":"as","d":[{"id":"north","ku":"باکوور (پەکین)"},{"id":"south","ku":"باشوور (شانگهای)"}]},{"id":"tss","f":["tw"],"en":"Taiwan Sign Language","ku":"تایوانی","r":"as","d":[]},{"id":"hks","f":["hk"],"en":"Hong Kong Sign Language","ku":"هۆنگ کۆنگی","r":"as","d":[]},{"id":"jsl","f":["jp"],"en":"Japanese Sign Language","ku":"ژاپۆنی","r":"as","d":[]},{"id":"kvk","f":["kr"],"en":"Korean Sign Language","ku":"کۆری","r":"as","d":[]},{"id":"ins","f":["in"],"en":"Indian Sign Language","ku":"هیندی","r":"as","d":[]},{"id":"pks","f":["pk"],"en":"Pakistan Sign Language","ku":"پاکستانی","r":"as","d":[]},{"id":"bdsl","f":["bd"],"en":"Bangladeshi Sign Language","ku":"بەنگلادیشی","r":"as","d":[]},{"id":"nsp","f":["np"],"en":"Nepali Sign Language","ku":"نیپاڵی","r":"as","d":[]},{"id":"sqs","f":["lk"],"en":"Sri Lankan Sign Language","ku":"سریلانکی","r":"as","d":[]},{"id":"tsq","f":["th"],"en":"Thai Sign Language","ku":"تایلەندی","r":"as","d":[]},{"id":"hab","f":["vn"],"en":"Hanoi Sign Language","ku":"ڤێتنامی (هانۆی)","r":"as","d":[]},{"id":"inl","f":["id"],"en":"Indonesian Sign Language","ku":"ئیندۆنیزی","r":"as","d":[]},{"id":"xml","f":["my"],"en":"Malaysian Sign Language","ku":"مالیزی","r":"as","d":[]},{"id":"psp","f":["ph"],"en":"Filipino Sign Language","ku":"فلیپینی","r":"as","d":[]},{"id":"msr","f":["mn"],"en":"Mongolian Sign Language","ku":"مەنگۆلی","r":"as","d":[]},{"id":"auslan","f":["au"],"en":"Auslan","ku":"ئوسترالی","r":"oc","d":[]},{"id":"nzsl","f":["nz"],"en":"New Zealand Sign Language","ku":"نیوزیلەندی","r":"oc","d":[]}]</script>
 <script type="application/json" id="asl">{"letters":{"a":"fist thumbsidemod extfingeru palmo spellspace","b":"flathand thumbacrossmod extfingeru palmo spellspace","c":"ceeall extfingeru palml spellspace","d":"finger2 extfingeru palmo spellspace","e":"flathand fingerhookmod thumbacrossmod extfingeru palmo spellspace","f":"pinch12ext extfingeru palmo spellspace","g":"finger2 thumboutmod extfingerl palmi spellspace","h":"finger23 extfingerl palmi spellspace","i":"pinky extfingeru palml spellspace","j":"pinky extfingeru palml spellspace twisting","k":"finger23spread thumboutmod extfingeru palml spellspace","l":"finger2 thumboutmod extfingeru palmo spellspace","m":"fist extfingeru palmo spellspace","n":"fist extfingeru palmo spellspace","o":"pinchall extfingeru palml spellspace","p":"finger23spread thumboutmod extfingerdo palmd spellspace","q":"finger2 thumboutmod extfingerd palmi spellspace","r":"finger23 extfingeru palmo spellspace","s":"fist thumbacrossmod extfingeru palmo spellspace","t":"fist thumbsidemod extfingeru palml spellspace","u":"finger23 extfingeru palmo spellspace","v":"finger23spread extfingeru palmo spellspace","w":"finger234spread extfingeru palmo spellspace","x":"finger2 fingerhookmod extfingeru palml spellspace","y":"pinky thumboutmod extfingeru palmo spellspace","z":"finger2 extfingeru palmo spellspace mover movedl mover"},"words":[["HELLO",["hello","hi"],["سڵاو","سلاو"],"flathand thumbacrossmod extfingeru palmo forehead lrat moveor"],["THANK-YOU",["thank you","thanks"],["سوپاس","سپاس","زۆر سوپاس"],"flathand thumbacrossmod extfingeru palmi neck moveod"],["YES",["yes","yeah"],["بەڵێ","بەلێ","ئا"],"fist extfingeru palmo spellspace nodding repeatfromstart"],["NO",["no"],["نەخێر","نا"],"finger23 thumboutmod extfingero palmd spellspace replace pinch12"],["PLEASE",["please"],["تکایە","تکایه"],"flathand thumbacrossmod extfingerl palmi chest circlei"],["SORRY",["sorry"],["ببورە","داوای لێبوردن"],"fist thumbsidemod extfingeru palmi chest circlei"],["ME",["i","me","my","mine"],["من","مـن"],"finger2 extfingeri palml chest"],["YOU",["you","your"],["تۆ","ئێوە"],"finger2 extfingero palmd spellspace moveo smallmod"],["LOVE",["love"],["خۆشەویستی","خۆشم دەوێیت","خۆشمدەوێیت"],"symmlr fist extfingeru palmi chest"],["GOOD",["good","fine","well"],["باش","باشم"],"flathand thumbacrossmod extfingeru palmi underchin moveod"],["WATER",["water"],["ئاو"],"finger234spread extfingeru palml chin moveo smallmod repeatfromstart"],["EAT",["eat","food","eating"],["خواردن","خۆراک","نان خواردن"],"pinchall extfingeri palmd lips movei smallmod repeatfromstart"],["DRINK",["drink"],["خواردنەوە"],"ceeall extfingeru palml chin moveu smallmod"],["MOTHER",["mother","mom","mum"],["دایک","دایە"],"finger2345 thumboutmod extfingeru palml chin moveo smallmod repeatfromstart"],["FATHER",["father","dad"],["باوک","باوە"],"finger2345 thumboutmod extfingeru palml forehead moveo smallmod repeatfromstart"],["HOME",["home","house"],["ماڵ","ماڵەوە"],"pinchall extfingeru palmi cheek mover smallmod"],["SCHOOL",["school"],["قوتابخانە"],"flathand extfingerl palmd palm moved smallmod repeatfromstart"],["HELP",["help"],["یارمەتی","یارمەتی دان"],"fist thumbsidemod extfingerl palml palm moveu"],["NAME",["name"],["ناو"],"finger23 extfingerl palmi palm moved smallmod repeatfromstart"],["WHAT",["what"],["چی","چ"],"symmlr finger2345 extfingero palmu spellspace swinging"],["WHERE",["where"],["کوێ","لە کوێ"],"finger2 extfingeru palmo spellspace swinging"],["HOW",["how"],["چۆن"],"symmlr flathand fingerbendmod extfingero palmd chest twisting"],["FRIEND",["friend","friends"],["هاوڕێ","هاوڕێکەم"],"symmlr finger2 fingerhookmod extfingerl palmd chest twisting"],["FAMILY",["family"],["خێزان"],"symmlr pinch12ext extfingeru palmo chest circleu"],["MORNING",["morning"],["بەیانی"],"flathand extfingeru palmi stomach moveu"],["NIGHT",["night"],["شەو"],"flathand fingerbendmod extfingero palmd spellspace moved"],["MONEY",["money"],["پارە"],"pinchall extfingeru palmu palm moved smallmod repeatfromstart"],["WORK",["work","job"],["کار","ئیش"],"fist extfingero palmd handback moved smallmod repeatfromstart"],["FINISH",["finish","finished","done"],["تەواو","تەواو بوو"],"symmlr finger2345 thumboutmod extfingeru palmi chest twisting"],["UNDERSTAND",["understand"],["تێگەیشتن","تێدەگەم","تێگەیشتم"],"fist extfingeru palmi forehead lrat replace finger2"],["KNOW",["know"],["زانین","دەزانم"],"flathand thumbacrossmod extfingeru palmi forehead lrat moveo smallmod repeatfromstart"],["WANT",["want"],["ویستن","دەمەوێت","دەمەوێ"],"symmlr finger2345 fingerbendmod extfingero palmu spellspace movei"],["NEED",["need"],["پێویست","پێویستە"],"finger2 fingerhookmod extfingero palmd spellspace moved smallmod repeatfromstart"],["LIKE",["like"],["حەزکردن","حەز دەکەم","حەزدەکەم"],"finger2345 thumboutmod extfingeru palmi chest moveo replace pinch12"],["HAPPY",["happy","glad"],["دڵخۆش","خۆشحاڵ"],"flathand thumbacrossmod extfingerl palmi chest circlei repeatfromstart"],["DEAF",["deaf"],["کەڕ","نەبیست"],"finger2 extfingeru palmi ear movedl smallmod"],["SIGN",["sign","sign language"],["ئاماژە","زمانی ئاماژە"],"symmlr finger2 extfingerui palmo chest circlei"],["STOP",["stop"],["ڕاوەستە","ڕاوەستان","بوەستە"],"flathand thumbacrossmod extfingero palml palm moved"],["GO",["go","leave"],["ڕۆیشتن","بڕۆ","دەڕۆم"],"symmlr finger2 extfingeru palmo spellspace moveo"],["COME",["come"],["هاتن","وەرە"],"symmlr finger2 extfingeru palmi spellspace movei"],["WAIT",["wait"],["چاوەڕێ","چاوەڕێ بکە"],"symmlr finger2345 extfingero palmu spellspace fingerplay"],["GOODBYE",["goodbye","bye"],["ماڵئاوا","خوداحافیز","خواحافیز"],"flathand thumbacrossmod extfingeru palmo shouldertop swinging"],["BATHROOM",["bathroom","toilet"],["ئاودەست","تەوالێت"],"fist thumbsidemod extfingeru palmo spellspace swinging"],["DOCTOR",["doctor"],["پزیشک","دکتۆر"],"finger234spread fingerbendmod extfingerd palmd wristback moved smallmod repeatfromstart"]],"multi":{"چۆنی":["HOW","YOU"],"بەیانی باش":["GOOD","MORNING"],"شەو باش":["GOOD","NIGHT"],"ناوت چییە":["YOU","NAME","WHAT"],"ناوم":["ME","NAME"]},"stop":["are","is","am","the","a","an","to","do","does","be","of"]}</script>
@@ -6994,6 +7077,12 @@ const Cloud = (() => {
         const post = C("pulse_posts").doc(id), mine = C("pulse_likes").doc(id + "_" + uid()), b = fs.batch();
         if (on) b.set(mine, { p: id, u: uid(), t: Date.now() }); else b.delete(mine);
         b.update(post, await bump(post, "likes", on ? 1 : -1)); await b.commit();
+      },
+      async myWaves() { const s = one(await C("pulse_waves").where("u", "==", uid()).limit(500).get()); return new Set(s.map(x => x.p)); },
+      async wave(id, on) {
+        const post = C("pulse_posts").doc(id), mine = C("pulse_waves").doc(id + "_" + uid()), b = fs.batch();
+        if (on) b.set(mine, { p: id, u: uid(), t: Date.now() }); else b.delete(mine);
+        b.update(post, await bump(post, "waves", on ? 1 : -1)); await b.commit();
       },
       async comments(id) { return one(await C("pulse_comments").where("p", "==", id).limit(300).get()).sort((a, b) => a.t - b.t); },
       async comment(id, text, d) {
@@ -12965,6 +13054,7 @@ const PulseUI = (() => {
     play: '<polygon points="6 3 20 12 6 21 6 3"/>',
     edit: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.38 2.62a2.12 2.12 0 0 1 3 3L12.36 14.65a2 2 0 0 1-.85.5l-2.87.84.84-2.87a2 2 0 0 1 .5-.85z"/>',
     send: '<path d="M14.54 21.69a.5.5 0 0 0 .94-.03l6.5-19a.5.5 0 0 0-.64-.64l-19 6.5a.5.5 0 0 0-.03.94l7.93 3.18a2 2 0 0 1 1.11 1.11z"/><path d="m21.85 2.15-10.94 10.94"/>',
+    wave: '<path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/><path d="M2.5 5.5 4 7"/><path d="M1.5 9.5H3.5"/>',
     copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
   };
   const ic = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SV[k] + '</svg>';
@@ -13065,7 +13155,7 @@ const PulseUI = (() => {
   }
 
   // ---- state
-  let view = "home", tab = "you", items = [], oldest = 0, likes = new Set(), saves = new Set(), follows = new Set(), blocks = new Set(), q = "", loaded = false, busy = false;
+  let view = "home", tab = "you", items = [], oldest = 0, likes = new Set(), waves = new Set(), saves = new Set(), follows = new Set(), blocks = new Set(), q = "", loaded = false, busy = false;
   let savedList = null, profUid = "";
   const meId = () => (Cloud.user && Cloud.user.uid) || "";
   const myName = () => (Cloud.user && Cloud.user.displayName) || (window.__pf && __pf.S && __pf.S.name) || "Member";
@@ -13084,6 +13174,9 @@ const PulseUI = (() => {
   const tagsOf = t => [...new Set((t.match(/#[\p{L}\p{N}_]+/gu) || []).map(x => x.slice(1).toLowerCase()))].slice(0, 10);
   const nf = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : String(n);
 
+  // each sign language has its colour (the ring around a picture)
+  const LCOL = { kusl: "#7F77DD", asl: "#1D9E75", bsl: "#378ADD", arsl: "#D85A30", lsf: "#D4537E", dgs: "#BA7517" };
+  const lcol = l => LCOL[String(l || "").replace(/^pack:/, "")] || "#AFA9EC";
   // ---- avatars: the person's own picture, else the first letter
   const people = {};
   function avatar(el, uid, name) {
@@ -13157,8 +13250,8 @@ const PulseUI = (() => {
     busy = true; feedEl.textContent = ""; for (let i = 0; i < 3; i++) feedEl.appendChild(mk("div", "pl-skel"));
     try {
       publishCard().catch(() => {});
-      const [f, l, sv, fo, bl] = await Promise.all([P().feed(), P().myLikes().catch(() => new Set()), P().saved().catch(() => []), P().following().catch(() => []), P().blocked().catch(() => [])]);
-      items = f; likes = l; saves = new Set(sv); follows = new Set(fo); blocks = new Set(bl); savedList = null;
+      const [f, l, sv, fo, bl, wv] = await Promise.all([P().feed(), P().myLikes().catch(() => new Set()), P().saved().catch(() => []), P().following().catch(() => []), P().blocked().catch(() => []), P().myWaves().catch(() => new Set())]);
+      items = f; likes = l; waves = wv; saves = new Set(sv); follows = new Set(fo); blocks = new Set(bl); savedList = null;
       oldest = items.length ? items[items.length - 1].t : 0; loaded = true;
       Object.assign(people, await P().people(items.map(x => x.uid)));
       render();
@@ -13179,7 +13272,7 @@ const PulseUI = (() => {
     hp("tick");
     if (view === "chat" && v !== "chat") { if (unMsgs) { unMsgs(); unMsgs = null; } msgBox = seenEl = reqEl = null; chatEl.textContent = ""; }
     view = v; profUid = v === "user" ? uid : v === "me" ? meId() : "";
-    document.querySelectorAll("#plNav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "user" && false)));
+    document.querySelectorAll("#plNav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "chat" && b.dataset.v === "inbox")));
     window.scrollTo(0, 0); render();
     if (v === "explore") setTimeout(() => $p("plQ").focus(), 60);
   }
@@ -13191,7 +13284,8 @@ const PulseUI = (() => {
     $p("plTabs").hidden = view !== "home"; $p("plSearch").hidden = view !== "explore";
     prof.hidden = !isProf; feedEl.hidden = isProf || isMsg; chatEl.hidden = !isMsg;
     $p("pulse").classList.toggle("plchatv", view === "chat");
-    $p("plMsg").hidden = isMsg; $p("plChatMore").hidden = view !== "chat";
+    $p("plChatMore").hidden = view !== "chat";
+    $p("pulse").classList.toggle("plhome", view === "home");
     $p("plTitle").innerHTML = view === "home" ? "Silvo <em>Pulse</em>" : "";
     if (view !== "home") $p("plTitle").textContent = view === "explore" ? "Search" : view === "saved" ? "Saved" : view === "inbox" ? "Messages" : "";
     if (isProf) { more.hidden = true; return profile(profUid); }
@@ -13245,35 +13339,92 @@ const PulseUI = (() => {
   }
   function card(x) {
     const c = mk("article", "pl-post"); c.dataset.id = x.id;
-    const hd = mk("div", "pl-hd"), av = mk("button", "pl-av"); av.type = "button"; av.setAttribute("aria-label", x.name || ""); avatar(av, x.uid, x.name);
+    const hd = mk("div", "pl-hd"), av = mk("button", "pl-av pl-ring"); av.type = "button"; av.style.setProperty("--ring", lcol(x.lang)); av.setAttribute("aria-label", x.name || ""); avatar(av, x.uid, x.name);
     const who = mk("button", "pl-who"); who.type = "button";
     const nm = own("b", "", x.name || "Member"), sm = mk("small");
     nm.dir = "auto";
-    if (x.uname) sm.append(own("span", "", "@" + x.uname));
+    const ll = langLabel(x.lang, x.dia); if (ll) { const lb = mk("span", "pl-lab", ll); lb.style.color = lcol(x.lang); sm.appendChild(lb); }
     sm.append(mk("span", "", ago(x.t)));
-    const ll = langLabel(x.lang, x.dia); if (ll) sm.appendChild(mk("span", "pl-lab", ll));
     who.append(nm, sm);
     [av, who].forEach(b => b.addEventListener("click", () => openProfile(x.uid)));
     const dt = mk("button", "pl-dots"); dt.type = "button"; dt.setAttribute("aria-label", "More"); dt.innerHTML = ic("dots"); dt.addEventListener("click", () => menu(x));
     hd.append(av, who, dt);
+    const plain = String(x.text || "").replace(/#[\p{L}\p{N}_]+/gu, "").trim();
+    const signIt = () => { hp("soft"); try { sayNow(plain); } catch (e) {} };
+    let med = null;
+    if (x.media && x.media.c && x.media.id) {
+      med = mediaEl(x.media);
+      // a big heart on a double tap; "Sign it" floats on the picture
+      const big = mk("i", "pl-burst"); big.innerHTML = ic("heart"); med.appendChild(big);
+      const bw = mk("i", "pl-burst w"); bw.innerHTML = ic("wave"); med.appendChild(bw);
+      let last = 0;
+      med.addEventListener("click", e => { if (e.target.closest("video,.pl-signf")) return; const n = Date.now(); if (n - last < 320) { if (!likes.has(x.id)) react(x, "heart"); else burst(big); } last = n; });
+      if (plain) { const sf = mk("button", "pl-signf"); sf.type = "button"; sf.innerHTML = ic("sign"); sf.appendChild(mk("span", "", "Sign it")); sf.addEventListener("click", signIt); med.appendChild(sf); }
+      c._big = big; c._bw = bw;
+    }
     const tx = own("p", "pl-tx"); tx.dir = "auto"; text(tx, x.text || ""); if (!x.text) tx.hidden = true;
     const acts = mk("div", "pl-acts");
-    const lk = mk("button", likes.has(x.id) ? "liked" : ""); lk.type = "button"; lk.innerHTML = ic("heart"); lk.appendChild(mk("span", "", nf(x.likes || 0)));
-    lk.setAttribute("aria-pressed", String(likes.has(x.id))); lk.setAttribute("aria-label", "Like");
-    lk.addEventListener("click", () => like(x, lk));
-    const cm = mk("button"); cm.type = "button"; cm.innerHTML = ic("cmt"); cm.appendChild(mk("span", "", nf(x.comments || 0))); cm.setAttribute("aria-label", "Comments");
-    cm.addEventListener("click", () => comments(x));
-    const sg = mk("button", "sign"); sg.type = "button"; sg.innerHTML = ic("sign"); sg.appendChild(mk("span", "", "Sign it"));
-    sg.setAttribute("aria-label", "See it in sign language");
-    sg.addEventListener("click", () => { hp("soft"); try { sayNow(String(x.text || "").replace(/#[\p{L}\p{N}_]+/gu, "").trim()); } catch (e) {} });
+    const hb = mk("button", "pl-heart"); hb.type = "button"; hb.setAttribute("aria-label", "Like. Press and hold to wave");
+    const pop = mk("div", "pl-rpop"); pop.hidden = true;
+    const ph = mk("button", "h"); ph.type = "button"; ph.innerHTML = ic("heart"); ph.setAttribute("aria-label", "Heart");
+    const pw = mk("button", "w"); pw.type = "button"; pw.innerHTML = ic("wave"); pw.setAttribute("aria-label", "Wave");
+    pop.append(ph, pw);
+    let tmr = 0, held = false;
+    hb.addEventListener("pointerdown", () => { held = false; tmr = setTimeout(() => { held = true; hp("soft"); pop.hidden = false; }, 430); });
+    hb.addEventListener("pointerup", () => { clearTimeout(tmr); if (!held) react(x, likes.has(x.id) || waves.has(x.id) ? "off" : "heart"); });
+    hb.addEventListener("pointerleave", () => clearTimeout(tmr));
+    hb.addEventListener("contextmenu", e => e.preventDefault());
+    ph.addEventListener("click", () => { pop.hidden = true; if (!likes.has(x.id)) react(x, "heart"); });
+    pw.addEventListener("click", () => { pop.hidden = true; if (!waves.has(x.id)) react(x, "wave"); });
+    const cm = mk("button"); cm.type = "button"; cm.innerHTML = ic("cmt"); cm.setAttribute("aria-label", "Comments"); cm.addEventListener("click", () => comments(x));
     const sp = mk("span", "sp");
     const sv = mk("button", saves.has(x.id) ? "saved" : ""); sv.type = "button"; sv.innerHTML = ic("save"); sv.setAttribute("aria-label", "Save"); sv.setAttribute("aria-pressed", String(saves.has(x.id)));
     sv.addEventListener("click", () => save(x, sv));
-    if (!String(x.text || "").replace(/#[\p{L}\p{N}_]+/gu, "").trim()) sg.hidden = true;   // nothing to sign
-    acts.append(lk, cm, sg, sp, sv);
-    c.append(hd); if (x.media && x.media.c && x.media.id) c.appendChild(mediaEl(x.media)); c.append(tx, acts);
+    acts.append(hb, cm);
+    if (plain && !med) { const sg = mk("button", "sign"); sg.type = "button"; sg.innerHTML = ic("sign"); sg.appendChild(mk("span", "", "Sign it")); sg.setAttribute("aria-label", "See it in sign language"); sg.addEventListener("click", signIt); acts.appendChild(sg); }
+    acts.append(sp, sv, pop);
+    const cnt = mk("button", "pl-counts"); cnt.type = "button"; cnt.addEventListener("click", () => comments(x));
+    c._paint = () => {
+      const st = likes.has(x.id) ? "heart" : waves.has(x.id) ? "wave" : "";
+      hb.className = "pl-heart" + (st ? " on " + st : ""); hb.innerHTML = ic(st === "wave" ? "wave" : "heart");
+      hb.setAttribute("aria-pressed", String(!!st));
+      cnt.textContent = "";
+      const add = (k, n, cl) => { if (!n) return; const s2 = mk("span", cl); s2.innerHTML = ic(k); s2.appendChild(mk("b", "", nf(n))); cnt.appendChild(s2); };
+      add("heart", x.likes || 0, "h"); add("wave", x.waves || 0, "w");
+      if (x.comments) cnt.appendChild(mk("span", "c", nf(x.comments) + (x.comments === 1 ? " comment" : " comments")));
+      cnt.hidden = !cnt.childNodes.length;
+    };
+    c._paint();
+    c.append(hd); if (med) c.appendChild(med); c.append(acts, cnt, tx);
     return c;
   }
+  function burst(el) { if (!el) return; el.classList.remove("plgo"); void el.offsetWidth; el.classList.add("plgo"); }
+  // a heart or a wave (one at a time): the screen answers at once, the database follows
+  async function react(x, want) {
+    const was = likes.has(x.id) ? "heart" : waves.has(x.id) ? "wave" : "";
+    const now = want === "off" || want === was ? "" : want;
+    const card0 = () => feedEl.querySelector('[data-id="' + x.id + '"]') || (body && body.querySelector('[data-id="' + x.id + '"]'));
+    const set = st => {
+      likes.delete(x.id); waves.delete(x.id);
+      if (st === "heart") likes.add(x.id); if (st === "wave") waves.add(x.id);
+    };
+    hp(now ? "tick" : "soft");
+    x.likes = Math.max(0, (x.likes || 0) + (now === "heart" ? 1 : 0) - (was === "heart" ? 1 : 0));
+    x.waves = Math.max(0, (x.waves || 0) + (now === "wave" ? 1 : 0) - (was === "wave" ? 1 : 0));
+    set(now);
+    const c = card0(); if (c && c._paint) { c._paint(); if (now === "heart") { burst(c._big); burst(c.querySelector(".pl-heart")); } if (now === "wave") { burst(c._bw); burst(c.querySelector(".pl-heart")); } }
+    try {
+      if (was === "heart") await P().like(x.id, false);
+      if (was === "wave") await P().wave(x.id, false);
+      if (now === "heart") await P().like(x.id, true);
+      if (now === "wave") await P().wave(x.id, true);
+    } catch (e) {
+      x.likes = Math.max(0, (x.likes || 0) - (now === "heart" ? 1 : 0) + (was === "heart" ? 1 : 0));
+      x.waves = Math.max(0, (x.waves || 0) - (now === "wave" ? 1 : 0) + (was === "wave" ? 1 : 0));
+      set(was); const c2 = card0(); if (c2 && c2._paint) c2._paint(); toast("Didn't work. Try again.");
+    }
+  }
+  document.addEventListener("pointerdown", e => { if (!e.target.closest(".pl-rpop,.pl-heart")) document.querySelectorAll(".pl-rpop").forEach(p => p.hidden = true); });
   async function like(x, b) {
     hp("tick"); const on = !likes.has(x.id);
     if (on) likes.add(x.id); else likes.delete(x.id); x.likes = Math.max(0, (x.likes || 0) + (on ? 1 : -1));
@@ -13456,7 +13607,7 @@ const PulseUI = (() => {
     const uname = mine ? myUname : (pp.uname || (items.find(x => x.uid === uid) || {}).uname || "");
     $p("plTitle").textContent = uname ? "@" + uname : name;
     const hd = mk("section", "pl-ph");
-    const aw = mk("div", "pl-avw"), av = mk("span", "pl-av pl-avbig"); avatar(av, uid, name); aw.appendChild(av);
+    const aw = mk("div", "pl-avw"), av = mk("span", "pl-av pl-avbig pl-ring"); av.style.setProperty("--ring", lcol(pp.lang || (mine ? myLang() : ""))); avatar(av, uid, name); aw.appendChild(av);
     if (mine) {
       const cam = mk("button", "pl-cam"); cam.type = "button"; cam.setAttribute("aria-label", "Change profile photo"); cam.innerHTML = ic("camera");
       const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
@@ -13565,7 +13716,6 @@ const PulseUI = (() => {
     const n = myChats().filter(unread).length + myReqs().length, b = $p("plMsgN");
     b.textContent = n > 9 ? "9+" : String(n); b.hidden = !n;
   }
-  $p("plMsg").addEventListener("click", () => { if (!Cloud.user) return open(); go("inbox"); });
   function chatRow(c) {
     const o = other(c), pp = people[o] || {}, r = mk("button", "pl-crow" + (unread(c) ? " un" : "")); r.type = "button";
     const av = mk("span", "pl-av"); avatar(av, o, pp.name);
