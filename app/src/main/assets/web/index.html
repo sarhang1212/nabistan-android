@@ -1792,6 +1792,23 @@ html[data-theme=dark] .pl-spin{background:#26215C}
 .pl-pbi{flex:none;width:38px;height:38px;border-radius:12px;background:var(--pl-soft,#EEEDFE);color:var(--pl-deep,#534AB7);display:grid;place-items:center}.pl-pbi svg{width:20px;height:20px}
 .pl-pbt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px}.pl-pbt small{font-size:12px;color:var(--pl-sub,var(--muted));line-height:1.4}
 .pl-pbx{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--pl-sub,var(--muted));display:grid;place-items:center;padding:0}.pl-pbx svg{width:18px;height:18px}
+/* Pulse: the camera */
+.pl-camx [hidden]{display:none!important}
+.pl-camx{position:fixed;inset:0;z-index:2147482000;background:#000;display:flex;flex-direction:column}
+.pl-camx video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pl-camx video.mirror{transform:scaleX(-1)}
+.pl-camx.flash::after{content:"";position:absolute;inset:0;background:#fff;animation:plFlash .3s ease-out forwards}
+@keyframes plFlash{to{opacity:0}}
+.pl-camtop{position:relative;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + var(--top,0px)) 14px 10px}
+.pl-camb{width:46px;height:46px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;padding:0}.pl-camb svg{width:24px;height:24px}
+.pl-camtm{padding:6px 12px;border-radius:99px;background:#E5484D;color:#fff;font:700 14px/1 system-ui;font-variant-numeric:tabular-nums}
+.pl-cambot{position:relative;margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding:14px 0 calc(26px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.45))}
+.pl-cammodes{display:flex;gap:6px;padding:4px;border-radius:99px;background:rgba(0,0,0,.35)}
+.pl-cammodes button{border:0;border-radius:99px;background:none;color:#fff;font:700 14px system-ui;padding:8px 16px;opacity:.75}
+.pl-cammodes button.on{background:#fff;color:#26215C;opacity:1}
+.pl-shot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);padding:0;position:relative}
+.pl-shot::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff;transition:all .2s}
+.pl-shot.vid::after{background:#E5484D}
+.pl-shot.rec::after{inset:20px;border-radius:8px;background:#E5484D}
 /* ===== 10.63: the team's two-step check ===== */
 .mfa{max-width:420px;margin:18px auto;padding:26px 20px 20px;border-radius:24px;background:var(--card);text-align:center;box-shadow:0 18px 40px -28px rgba(40,20,90,.45);border:1px solid var(--line)}
 .mfa-ic{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;color:#fff;background:linear-gradient(135deg,#7C5CFF,#4B2FD0);box-shadow:0 10px 24px -12px #4B2FD0}
@@ -13864,6 +13881,65 @@ const PulseUI = (() => {
   }
 
   // ---- sheets
+  // ---- the camera: a photo or a video (up to 60 seconds) straight into a post
+  function camera(done) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast("This phone can't open the camera here.");
+    const ov = mk("div", "pl-camx"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Camera"); ov.setAttribute("translate", "no"); ov.dir = "ltr";
+    const vid = document.createElement("video"); vid.playsInline = true; vid.muted = true; vid.autoplay = true;
+    const top = mk("div", "pl-camtop"), x = mk("button", "pl-camb"), flip = mk("button", "pl-camb"), tm = mk("span", "pl-camtm");
+    x.type = flip.type = "button"; x.innerHTML = ic("x"); x.setAttribute("aria-label", "Close");
+    flip.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="m15 11-1.5-1.5L12 11"/><path d="M13.5 9.5V14a1.5 1.5 0 0 1-3 0"/></svg>';
+    flip.setAttribute("aria-label", "Switch camera"); tm.hidden = true;
+    top.append(x, tm, flip);
+    const bot = mk("div", "pl-cambot"), modes = mk("div", "pl-cammodes"), shot = mk("button", "pl-shot"); shot.type = "button"; shot.setAttribute("aria-label", "Take photo");
+    let mode = "image", face = "environment", stream = null, rec = null, chunks = [], t0 = 0, tick = 0;
+    const mb = {};
+    for (const [k, t] of [["image", "Photo"], ["video", "Video"]]) { const b = mk("button", k === mode ? "on" : "", t); b.type = "button"; b.addEventListener("click", () => { if (rec) return; mode = k; for (const q in mb) mb[q].classList.toggle("on", q === k); shot.classList.toggle("vid", k === "video"); shot.setAttribute("aria-label", k === "video" ? "Record video" : "Take photo"); start(); }); mb[k] = b; modes.appendChild(b); }
+    bot.append(modes, shot);
+    ov.append(vid, top, bot); document.body.appendChild(ov);
+    const stop = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+    const close = () => { clearInterval(tick); try { if (rec && rec.state !== "inactive") { rec.onstop = null; rec.stop(); } } catch (e) {} stop(); ov.remove(); };
+    async function start() {
+      stop();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: mode === "video" });
+      } catch (e) {
+        try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face }, audio: mode === "video" }); }
+        catch (e2) { close(); return toast("Camera permission is off. Allow it in the phone's settings."); }
+      }
+      vid.srcObject = stream; vid.classList.toggle("mirror", face === "user");
+      try { await vid.play(); } catch (e) {}
+    }
+    x.addEventListener("click", close);
+    flip.addEventListener("click", () => { if (rec) return; face = face === "user" ? "environment" : "user"; hp("tick"); start(); });
+    shot.addEventListener("click", () => {
+      if (!stream) return;
+      if (mode === "image") {
+        const w = vid.videoWidth || 1280, h = vid.videoHeight || 720, c = document.createElement("canvas"); c.width = w; c.height = h;
+        const g = c.getContext("2d"); if (face === "user") { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(vid, 0, 0, w, h);
+        hp("success"); ov.classList.add("flash");
+        c.toBlob(b => { close(); if (b) done(new File([b], "camera-" + Date.now() + ".jpg", { type: "image/jpeg" }), "image"); }, "image/jpeg", .9);
+        return;
+      }
+      // video: tap to start, tap again to stop (at most 60 seconds)
+      if (rec) { rec.stop(); return; }
+      const types = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+      const mt = types.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || "";
+      try { rec = new MediaRecorder(stream, mt ? { mimeType: mt, videoBitsPerSecond: 2500000 } : undefined); } catch (e) { return toast("This phone can't record video here."); }
+      chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        clearInterval(tick); const ty = (rec.mimeType || mt || "video/webm").split(";")[0]; rec = null;
+        const b = new Blob(chunks, { type: ty }); close();
+        if (b.size) done(new File([b], "camera-" + Date.now() + (ty.includes("mp4") ? ".mp4" : ".webm"), { type: ty }), "video");
+      };
+      rec.start(500); t0 = Date.now(); hp("tick"); shot.classList.add("rec"); tm.hidden = false; modes.hidden = true; flip.hidden = true;
+      const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      tm.textContent = "0:00 / 1:00";
+      tick = setInterval(() => { const sec = Math.floor((Date.now() - t0) / 1000); tm.textContent = fmt(sec) + " / 1:00"; if (sec >= 60 && rec) rec.stop(); }, 250);
+    });
+    start();
+  }
+
   // ---- mentions: @username in a post or comment tells that person (up to 5 names)
   async function mentions(t, p, c) {
     const names = [...new Set((String(t).match(/@[a-z0-9._]{3,20}/g) || []).map(x => x.slice(1)))].slice(0, 5);
@@ -14016,6 +14092,7 @@ const PulseUI = (() => {
     if (view === "act") return pullNotes();
     if (view === "chat" || view === "inbox") return;
     await load(); pullNotes();
+    if (view === "home") setTimeout(() => { try { Beat.play(); } catch (e) {} }, 350);
   }
   (function pullToRefresh() {
     const root = $p("pulse"), ind = mk("div", "pl-pull");
@@ -14147,6 +14224,10 @@ const PulseUI = (() => {
         tools.append(bt, inp); };
       pick("image", "Photo", ic("photo"));
       pick("video", "Video", ic("video"));
+      const cb = mk("button", "pl-tool"); cb.type = "button"; cb.innerHTML = ic("camera"); cb.appendChild(mk("span", "", "Camera"));
+      cb.addEventListener("click", () => camera(async (f, k) => { err.textContent = "";
+        try { await checkFile(f, k); file = f; kind = k; done = null; isSign = false; showPrev(); upd(); } catch (e) { err.textContent = merr(e); } }));
+      tools.appendChild(cb);
       // the sign language and dialect: one button, a short list under it when opened
       const lb = mk("button", "pl-tool pl-langb"); lb.type = "button";
       const lpick = mk("div", "pl-lpick"); lpick.hidden = true;
@@ -14681,14 +14762,20 @@ const PulseUI = (() => {
       e.walker.style.opacity = 0; e.badge.style.opacity = ""; e.badge.style.transform = "";
       e.b1.style.opacity = 0; e.heart.classList.remove("op");
     }
-    // when Pulse opens on Home, and then about every 45 seconds while it stays open
+    // when Pulse opens on Home, after every refresh, and when the screen has been left untouched for a while
+    const IDLE = 20000;
     function soon() {
       init(); clearTimeout(timer);
-      timer = setTimeout(function tick() {
-        if (view === "home" && !$p("pulse").hidden && Date.now() - last > 40000) play();
-        if (!$p("pulse").hidden) timer = setTimeout(tick, 45000);
-      }, 700);
+      timer = setTimeout(() => { if (view === "home" && !$p("pulse").hidden) play(); idle(); }, 700);
     }
+    let idleT = 0;
+    function idle() {
+      clearTimeout(idleT);
+      idleT = setTimeout(() => { if (view === "home" && !$p("pulse").hidden && !document.hidden && Date.now() - last > IDLE) play(); idle(); }, IDLE);
+    }
+    // any touch, scroll or key starts the quiet time again
+    for (const ev of ["pointerdown", "touchstart", "keydown", "wheel"]) $p("pulse").addEventListener(ev, () => { if (!raf) idle(); }, { passive: true });
+    addEventListener("scroll", () => { if (!$p("pulse").hidden && !raf) idle(); }, { passive: true });
     addEventListener("resize", () => { if (!raf) shape(); });
     return { soon, play, stop };
   })();
