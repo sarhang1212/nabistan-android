@@ -27,6 +27,9 @@ class MainActivity : Activity() {
     private val reqPerm = 51
     // location: asked only after the person taps "detect" in the welcome; only the country is worked out, on the phone
     private val reqGeo = 52
+    // phone notifications: the permission (Android 13+) and a notification tapped while the app was closed
+    private val reqPush = 53
+    private var pendingPush: String? = null
     private var geoOrigin: String? = null
     private var geoCb: GeolocationPermissions.Callback? = null
     private val reqFile = 52
@@ -84,12 +87,42 @@ class MainActivity : Activity() {
         setContentView(web)
         try { android.app.backup.BackupManager(this).dataChanged() } catch (_: Exception) {}
         web.postDelayed({ if (!isFinishing) Updater.check(this, true) }, 4000)
+        pendingPush = pushJson(intent)
+        Push.onToken = { runOnUiThread { try { web.evaluateJavascript("window.__nabPushToken&&window.__nabPushToken()", null) } catch (_: Exception) {} } }
+        Push.start(this)
         if (savedInstanceState == null) {
             val h = intent?.getStringExtra("hash")?.filter { it.isLetterOrDigit() || it == '-' }
             web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html" + if (h.isNullOrEmpty()) "" else "#$h")
         } else {
             web.restoreState(savedInstanceState)
         }
+    }
+
+    /** What a tapped notification should open: {"pv":"act"} or {"pv":"chat","pa":uid}. */
+    private fun pushJson(i: Intent?): String? {
+        if (i == null) return null
+        val pv = i.getStringExtra("pv")?.filter { it.isLetterOrDigit() } ?: return null
+        if (pv.isEmpty()) return null
+        val pa = i.getStringExtra("pa")?.filter { it.isLetterOrDigit() } ?: ""
+        return org.json.JSONObject().put("pv", pv).put("pa", pa).toString()
+    }
+
+    // the app is already open (one window): a tapped notification goes straight to its page
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val o = pushJson(intent)
+        if (o != null) {
+            web.evaluateJavascript("window.__nabPushOpen&&window.__nabPushOpen(${org.json.JSONObject.quote(o)})", null)
+            return
+        }
+        val h = intent.getStringExtra("hash")?.filter { it.isLetterOrDigit() || it == '-' }
+        if (!h.isNullOrEmpty()) web.evaluateJavascript("location.hash=${org.json.JSONObject.quote(h)}", null)
+    }
+
+    private fun notifOn(): Boolean {
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
+        return try { getSystemService(android.app.NotificationManager::class.java)?.areNotificationsEnabled() ?: false } catch (_: Exception) { false }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -221,6 +254,12 @@ class MainActivity : Activity() {
             } else sttJs("error", "ڕێگە بە مایکرۆفۆن نەدرا")
             return
         }
+        if (requestCode == reqPush) {
+            val ok = notifOn()
+            if (ok) Push.start(this)
+            web.evaluateJavascript("window.__nabPushPerm&&window.__nabPushPerm($ok)", null)
+            return
+        }
         if (requestCode == reqGeo) {
             val ok = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
             geoCb?.invoke(geoOrigin, ok, false); geoCb = null; geoOrigin = null
@@ -257,6 +296,24 @@ class MainActivity : Activity() {
     }
 
     inner class AppBridge {
+        /** Phone notifications: this phone's address (empty until Firebase gives one), the permission, topics, the settings page. */
+        @JavascriptInterface fun pushToken(): String { val t = Push.token(this@MainActivity); if (t.isEmpty()) Push.start(this@MainActivity); return t }
+        @JavascriptInterface fun pushAllowed(): Boolean = notifOn()
+        @JavascriptInterface fun pushAsk() {
+            runOnUiThread {
+                if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), reqPush)
+                else web.evaluateJavascript("window.__nabPushPerm&&window.__nabPushPerm(${notifOn()})", null)
+            }
+        }
+        @JavascriptInterface fun pushSettings() {
+            runOnUiThread {
+                try { startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)) } catch (_: Exception) {}
+            }
+        }
+        @JavascriptInterface fun pushTopic(name: String, on: Boolean) { if (Regex("[A-Za-z0-9_]{1,40}").matches(name)) Push.topic(name, on) }
+        @JavascriptInterface fun pushOpen(): String { val o = pendingPush ?: ""; pendingPush = null; return o }
+
         @JavascriptInterface
         fun openBubble() {
             runOnUiThread { startActivity(Intent(this@MainActivity, SetupActivity::class.java)) }
@@ -561,12 +618,6 @@ class MainActivity : Activity() {
     /** a sound the linked watch heard: the page shows it */
     fun watchSound(json: String) {
         runOnUiThread { try { web.evaluateJavascript("window.NabWatch&&NabWatch.heard($json)", null) } catch (_: Exception) {} }
-    }
-
-    override fun onNewIntent(intent: android.content.Intent) {
-        super.onNewIntent(intent)
-        val h = intent.getStringExtra("hash")?.filter { it.isLetterOrDigit() || it == '-' } ?: return
-        web.evaluateJavascript("location.hash='$h'", null)
     }
 
     fun watchEval(js: String) {
