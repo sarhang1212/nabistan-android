@@ -1605,15 +1605,30 @@ html.plfull,html.plfull body,html.plfull main{background:var(--pl-bg)!important}
 #pulse.plhome .pl-brand{align-items:flex-start}
 #pulse .pl-wm{color:var(--pl-ink);font-size:20px}
 #pulse .pl-wm em{color:var(--pl-acc)}
-.pl-beat{display:none;width:150px;height:12px;margin-top:2px;overflow:visible}
-#pulse.plhome .pl-beat{display:block}
-.pl-beat path{fill:none;stroke-linejoin:round;stroke-linecap:round}
-.pl-beat .b0{stroke:color-mix(in srgb,var(--pl-acc) 35%,transparent);stroke-width:1.6}
-.pl-beat .b1{stroke:var(--pl-acc);stroke-width:2.4;stroke-dasharray:46 400;stroke-dashoffset:46;opacity:0;animation:plRun 6s ease-in-out infinite}
-.pl-beat .pk{transform-origin:140px 7px;animation:plHop 6s ease-in-out infinite}
-@keyframes plRun{0%,55%{stroke-dashoffset:46;opacity:0}58%{opacity:1}85%{stroke-dashoffset:-380;opacity:1}90%,100%{stroke-dashoffset:-380;opacity:0}}
-@keyframes plHop{0%,66%{transform:scaleY(1)}70%{transform:scaleY(1.9)}76%{transform:scaleY(.8)}82%,100%{transform:scaleY(1)}}
-@media (prefers-reduced-motion:reduce){.pl-beat .b1,.pl-beat .pk{animation:none}}
+/* the home header: small mark, the pulse line from edge to edge as its border, and its own little sky */
+#pulse.plhome .pl-top{overflow:hidden;padding-bottom:24px}
+#pulse.plhome .pl-brand{flex-direction:row;align-items:center;gap:9px}
+.pl-mark{display:none;position:relative;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:#534AB7;color:#fff;place-items:center}
+#pulse.plhome .pl-mark{display:grid}
+.pl-mark>svg{width:17px;height:17px}
+.pl-mbadge,.pl-walker{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;color:#534AB7;box-shadow:0 0 0 1.2px #CECBF6;display:grid;place-items:center}
+.pl-mbadge{right:-6px;bottom:-6px}
+.pl-mbadge svg,.pl-walker svg{width:9px;height:9px;stroke-width:2.4}
+#pulse.plhome .pl-wm{font-size:18px}
+.pl-sky{display:none;position:absolute;inset:0;pointer-events:none;z-index:0}
+#pulse.plhome .pl-sky{display:block}
+#pulse .pl-top>*:not(.pl-sky){position:relative;z-index:2}
+.pl-ln{position:absolute;left:0;bottom:6px;width:100%;height:20px;overflow:visible}
+.pl-ln path{fill:none;stroke-linejoin:round;stroke-width:2}
+.pl-ln .b0{stroke:color-mix(in srgb,var(--pl-acc) 28%,transparent)}
+.pl-ln .b1{stroke:var(--pl-acc);opacity:0;transition:opacity .3s}
+.pl-lheart{position:absolute;bottom:4px;width:20px;height:20px;margin:0 0 0 -10px;border-radius:50%;background:var(--pl-bg);color:var(--pl-deep);display:grid;place-items:center;transition:transform .25s,background .25s,color .25s;z-index:3}
+.pl-lheart svg{width:12px;height:12px}
+.pl-lheart.op{background:var(--pl-acc);color:#fff;transform:scale(1.25)}
+.pl-walker{left:0;top:0;margin:-7px 0 0 -7px;opacity:0;z-index:4}
+.pl-dust{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;display:grid;place-items:center;z-index:1}
+.pl-dust b{position:absolute;width:4px;height:4px;border-radius:50%}
+.pl-dust svg{width:14px;height:14px;stroke-width:2}
 #pulse .pl-tabs button{color:var(--pl-sub)}#pulse .pl-tabs button.on{color:var(--pl-ink)}
 #pulse .pl-tabs button.on::after{background:var(--pl-acc)}
 #pulse .pl-search input{background:var(--pl-glass);border:1px solid var(--pl-edge)}
@@ -3094,8 +3109,8 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
 <section id="pulse" hidden dir="ltr" lang="en" translate="no">
   <header class="pl-top">
     <button type="button" class="pl-ib pl-back" id="plBack" aria-label="Back to Silvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
-    <div class="pl-brand"><b class="pl-wm" id="plTitle">Silvo <em>Pulse</em></b>
-      <svg class="pl-beat" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><g class="pk"><path class="b0" d="M0 8 H110 L120 3 L130 13 L140 1 L150 13 L158 8 H300"/></g><path class="b1" d="M0 8 H110 L120 3 L130 13 L140 1 L150 13 L158 8 H300"/></svg></div>
+    <div class="pl-brand"><span class="pl-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><i class="pl-mbadge"></i></span><b class="pl-wm" id="plTitle">Silvo <em>Pulse</em></b></div>
+    <div class="pl-sky" id="plSky" aria-hidden="true"><svg class="pl-ln"><path class="b0"/><path class="b1"/></svg><i class="pl-lheart"></i><i class="pl-walker"></i></div>
     <button type="button" class="pl-ib" id="plChatMore" aria-label="Chat options" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
   </header>
   <div class="pl-search" id="plSearch" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="plQ" dir="auto" placeholder="Search people, words or #hashtags" aria-label="Search Pulse"></div>
@@ -13286,6 +13301,7 @@ const PulseUI = (() => {
     $p("pulse").classList.toggle("plchatv", view === "chat");
     $p("plChatMore").hidden = view !== "chat";
     $p("pulse").classList.toggle("plhome", view === "home");
+    try { if (view === "home") Beat.soon(); else Beat.stop(); } catch (e) {}
     $p("plTitle").innerHTML = view === "home" ? "Silvo <em>Pulse</em>" : "";
     if (view !== "home") $p("plTitle").textContent = view === "explore" ? "Search" : view === "saved" ? "Saved" : view === "inbox" ? "Messages" : "";
     if (isProf) { more.hidden = true; return profile(profUid); }
@@ -13909,7 +13925,107 @@ const PulseUI = (() => {
   addEventListener("hashchange", () => { if (location.hash === "#pulse") open(); else { full(false); if (!sheet.hidden) closeSheet(); } });
   try { Cloud.onChange(() => { loaded = false; if (unChats) { unChats(); unChats = null; } chats = []; badge(); if (location.hash === "#pulse") open(); }); } catch (e) {}
   if (location.hash === "#pulse") open();
-  return { open, reload: () => { loaded = false; return open(); },
+  // ---- the heartbeat at the top: the little hand walks the line to the heart, the heart opens,
+  // and soft sparkles fall inside the header and pop into faces, hearts and signs. Now and then, never in the posts.
+  const Beat = (() => {
+    const X = { smile: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>',
+      laugh: '<circle cx="12" cy="12" r="10"/><path d="M18 13a6 6 0 0 1-6 5 6 6 0 0 1-6-5h12Z"/><path d="M9 9h.01M15 9h.01"/>',
+      wink: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M14 9h2"/>',
+      star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+      thumb: '<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>',
+      spark: '<path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/>' };
+    const ICONS = [X.smile, SV.heart, SV.sign, X.star, X.laugh, X.thumb, SV.wave, X.spark, X.wink, SV.heart];
+    const COLS = ["#AFA9EC", "#ED93B1", "#5DCAA5", "#FAC775", "#85B7EB", "#F0997B"];
+    const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+    let raf = 0, last = 0, timer = 0, W = 0, dust = [];
+    const el = () => { const sky = $p("plSky"); return sky && { sky, top: sky.parentNode, b0: sky.querySelector(".b0"), b1: sky.querySelector(".b1"), heart: sky.querySelector(".pl-lheart"), walker: sky.querySelector(".pl-walker"), badge: sky.parentNode.querySelector(".pl-mbadge"), mark: sky.parentNode.querySelector(".pl-mark") }; };
+    // draw the line for the header's width: flat, one beat a little left of the middle, flat to the edge
+    function shape() {
+      const e = el(); if (!e) return null;
+      const w = Math.round(e.sky.clientWidth); if (!w) return e;
+      if (w !== W) {
+        W = w; const m = Math.round(w * .46), d = "M0 12 H" + m + " L" + (m + 7) + " 5 L" + (m + 14) + " 19 L" + (m + 21) + " 1 L" + (m + 28) + " 19 L" + (m + 33) + " 12 H" + w;
+        e.b0.setAttribute("d", d); e.b1.setAttribute("d", d);
+        e.sky.querySelector("svg").setAttribute("viewBox", "0 0 " + w + " 20");
+        e.heart.style.left = (w - 26) + "px";
+      }
+      return e;
+    }
+    function init() {
+      const e = shape(); if (!e || e.badge.firstChild) return;
+      e.badge.innerHTML = svg(SV.sign); e.walker.innerHTML = svg(SV.sign); e.heart.innerHTML = svg(SV.heart);
+    }
+    const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const pop = q => q < .6 ? 1.2 * q / .6 : 1.2 - .2 * (q - .6) / .4;
+    function play() {
+      if (raf || document.hidden || view !== "home" || !$p("pulse").classList.contains("plhome")) return;
+      try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+      const e = shape(); if (!e || !W) return; init();
+      last = Date.now();
+      const H = e.sky.clientHeight, L = e.b1.getTotalLength(), lineY = H - 6 - 20;
+      const r0 = e.sky.getBoundingClientRect(), rb = e.badge.getBoundingClientRect();
+      const bx = rb.left - r0.left + 7, by = rb.top - r0.top + 7;
+      const ptAt = l => { const p = e.b1.getPointAtLength(l); return { x: p.x, y: lineY + p.y }; };
+      const S = Math.min(L * .2, Math.max(0, bx)), E = L - 26;
+      // the sparkles live only on the right of the name, inside this band
+      dust.forEach(d => d.el.remove()); dust = [];
+      const wm = e.top.querySelector(".pl-wm").getBoundingClientRect(), x0 = Math.min(W - 60, wm.right - r0.left + 16);
+      for (let i = 0; i < 10; i++) {
+        const n = document.createElement("i"), c = COLS[i % COLS.length]; n.className = "pl-dust";
+        n.innerHTML = '<b style="background:' + c + '"></b>' + svg(ICONS[i % ICONS.length]); n.lastChild.style.color = c; n.style.opacity = 0;
+        e.sky.appendChild(n);
+        dust.push({ el: n, dot: n.firstChild, ic: n.lastChild, x: x0 + ((i * 37) % Math.max(30, W - 16 - x0)), land: 10 + ((i * 13) % Math.max(10, lineY - 8)), d: ((i * 7) % 10) / 24 });
+      }
+      e.b1.style.strokeDasharray = "0 " + L; e.b1.style.opacity = 1;
+      const t0 = performance.now(), T = 7600;
+      const step = now => {
+        const t = now - t0;
+        if (t > T || view !== "home") { stop(); return; }
+        let x = bx, y = by, sc = 1, b = 0, open = false;
+        if (t < 500) sc = 1 - .4 * ease(t / 500);
+        else if (t < 1000) { const q = ease((t - 500) / 500), p = ptAt(S); sc = .6; x = bx + (p.x - bx) * q; y = by + (p.y - by) * q; }
+        else if (t < 2900) { const q = ease((t - 1000) / 1900), l = S + (E - S) * q, p = ptAt(l); sc = .6; x = p.x; y = p.y; b = l; }
+        else { sc = 0; b = L; open = true; const p = ptAt(E); x = p.x; y = p.y; if (t < 3100) sc = .6 * (1 - (t - 2900) / 200); }
+        if (t >= 2900 && t < 3300) b = E + (L - E) * Math.min(1, (t - 2900) / 300);
+        if (t > 7000) { open = false; e.b1.style.opacity = Math.max(0, 1 - (t - 7000) / 300); }
+        e.badge.style.opacity = t < 500 ? 1 : t > 7000 ? Math.min(1, (t - 7000) / 400) : 0;
+        e.badge.style.transform = t < 500 ? "scale(" + sc + ")" : "";
+        e.walker.style.opacity = t >= 500 && sc > 0 ? 1 : 0;
+        e.walker.style.transform = "translate(" + x + "px," + y + "px) scale(" + Math.max(0, sc) + ")";
+        e.b1.style.strokeDasharray = b + " " + L;
+        e.heart.classList.toggle("op", open);
+        const p = t > 3000 ? Math.min(1, (t - 3000) / 4000) : 0;
+        dust.forEach(s2 => {
+          const q = Math.min(1, Math.max(0, (p - s2.d) / .6)); if (!q || t > 7000) { s2.el.style.opacity = 0; return; }
+          const f = Math.min(1, q / .6), yy = -8 + (s2.land + 8) * ease(f); let op = .85;
+          if (p > .85) op *= Math.max(0, 1 - (p - .85) / .15);
+          s2.el.style.opacity = op; s2.el.style.transform = "translate(" + s2.x + "px," + yy + "px)";
+          s2.dot.style.opacity = f < 1 ? 1 : 0; s2.ic.style.opacity = f < 1 ? 0 : 1;
+          s2.ic.style.transform = "scale(" + (f < 1 ? 0 : pop(Math.min(1, (q - .6) / .25))) + ")";
+        });
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    function stop() {
+      cancelAnimationFrame(raf); raf = 0; const e = el(); if (!e) return;
+      dust.forEach(d => d.el.remove()); dust = [];
+      e.walker.style.opacity = 0; e.badge.style.opacity = ""; e.badge.style.transform = "";
+      e.b1.style.opacity = 0; e.heart.classList.remove("op");
+    }
+    // when Pulse opens on Home, and then about every 45 seconds while it stays open
+    function soon() {
+      init(); clearTimeout(timer);
+      timer = setTimeout(function tick() {
+        if (view === "home" && !$p("pulse").hidden && Date.now() - last > 40000) play();
+        if (!$p("pulse").hidden) timer = setTimeout(tick, 45000);
+      }, 700);
+    }
+    addEventListener("resize", () => { if (!raf) shape(); });
+    return { soon, play, stop };
+  })();
+
+  return { open, reload: () => { loaded = false; return open(); }, beat: () => Beat.play(),
     // a ready post from elsewhere in Silvo (the share sheet's signed video)
     async post(pre) { await open(); if (Cloud.user) compose(pre); },
     // the share sheet's signed video: post it, or send it to a friend
