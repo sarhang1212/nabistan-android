@@ -2,6 +2,8 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+// phone notifications need app/google-services.json (from the Firebase console); without it the app builds and works, just without them
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
 
 android {
     namespace = "app.nabistan.bubble"
@@ -11,8 +13,8 @@ android {
         applicationId = "app.nabistan.bubble"
         minSdk = 29
         targetSdk = 34
-        versionCode = 160
-        versionName = "10.67"
+        versionCode = 161
+        versionName = "10.68"
     }
 
     // one fixed key, so each new build installs as an update over the old one
@@ -59,4 +61,7 @@ dependencies {
     implementation("androidx.credentials:credentials:1.2.2")
     implementation("androidx.credentials:credentials-play-services-auth:1.2.2")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    // phone notifications (Firebase Cloud Messaging)
+    implementation(platform("com.google.firebase:firebase-bom:32.8.1"))
+    implementation("com.google.firebase:firebase-messaging")
 }
