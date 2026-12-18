@@ -1902,9 +1902,14 @@ html.plfull:has(#pulse.plreelsv:not([hidden])),html.plfull:has(#pulse.plreelsv:n
 #pulse.plreelsv .pl-nav{z-index:8;background:rgba(18,15,36,.55);border-color:rgba(255,255,255,.12)}
 #pulse.plreelsv .pl-nav button{color:rgba(255,255,255,.75)}#pulse.plreelsv .pl-nav button.on{color:#fff}
 /* Pulse: live */
-.pl-live .pl-ststage{position:relative;overflow:hidden;background:#000}
+.pl-live .pl-ststage{position:absolute;inset:0;overflow:hidden;background:#000}
 .pl-live .pl-ststage video{position:relative;width:100%;height:100%;object-fit:contain;background:transparent}.pl-live .pl-ststage video.fitc{object-fit:cover}
 .pl-live .pl-ststage video.pl-livebg{position:absolute;inset:0;object-fit:cover;filter:blur(26px) brightness(.5) saturate(1.2);transform:scale(1.18)}.pl-live .pl-ststage video.pl-livebg.mirror{transform:scale(1.18) scaleX(-1)}
+.pl-zoom{position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px;border-radius:999px;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pl-zoom button{width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font:800 20px system-ui;display:grid;place-items:center;line-height:1}
+.pl-zoom button:disabled{opacity:.35}.pl-zoom b{font:800 12px system-ui;color:#fff;min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+.pl-zoom .pl-zfit{font:800 10px system-ui;width:38px;height:26px;border-radius:13px}
+.pl-live .pl-ststage video.zv{transition:transform .12s}
 .pl-unmute{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;border:0;border-radius:999px;padding:12px 18px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:#1E1A3A;font:800 14px system-ui;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}.pl-unmute svg{width:20px;height:20px}
 .pl-nosound{position:absolute;left:50%;top:calc(60px + var(--top,0px));transform:translateX(-50%);z-index:6;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:700 12px system-ui}.pl-live video.mirror{transform:scaleX(-1)}
 .pl-livebadge{padding:4px 10px;border-radius:8px;background:#E24B4A;color:#fff;font:900 12px system-ui;letter-spacing:1px}
@@ -14880,7 +14885,7 @@ const PulseUI = (() => {
     // otherwise it is shown whole, over a soft blurred copy of itself (never small in the middle of black)
     const bgv = document.createElement("video"); bgv.className = "pl-livebg"; bgv.muted = true; bgv.playsInline = true; bgv.autoplay = true; bgv.setAttribute("aria-hidden", "true"); stage.prepend(bgv);
     const fit = () => { const vw = vid.videoWidth, vh = vid.videoHeight, bw = stage.clientWidth, bh = stage.clientHeight; if (!vw || !vh || !bw || !bh) return;
-      const d = Math.abs(vw / vh - bw / bh) / (bw / bh); vid.classList.toggle("fitc", d < .34);
+      const d = Math.abs(vw / vh - bw / bh) / (bw / bh); if (!vid.dataset.fit) vid.classList.toggle("fitc", d < .34);
       if (bgv.srcObject !== vid.srcObject) { bgv.srcObject = vid.srcObject; bgv.play().catch(() => {}); } bgv.classList.toggle("mirror", vid.classList.contains("mirror")); };
     vid.addEventListener("loadedmetadata", fit); vid.addEventListener("resize", fit); addEventListener("resize", fit);
     const head = mk("div", "pl-sthead"), badge = mk("span", "pl-livebadge", "LIVE"), cnt = mk("span", "pl-livecnt"), sp = mk("span", "sp");
@@ -14891,6 +14896,74 @@ const PulseUI = (() => {
     const bot = mk("div", "pl-stbot");
     ov.append(stage, fly, head, info, pin, feed, bot); document.body.appendChild(ov);
     return { ov, vid, head, badge, cnt, x, info, pin, feed, fly, bot };
+  }
+  // ---- zoom in and out
+  // The host: the camera's own zoom where the phone has one (viewers see it); otherwise a digital zoom drawn on a
+  // canvas whose picture is what gets sent. Pinch with two fingers, or use + and −.
+  function hostZoom(ui, cam) {
+    const z = { v: 1, min: 1, max: 3, hw: false, track: null, cv: null, ctx: null, out: null, raf: 0, onTrack: null };
+    const box = mk("div", "pl-zoom"), plus = mk("button", "", "+"), lbl = mk("b", "", "1×"), minus = mk("button", "", "−");
+    plus.type = minus.type = "button"; plus.setAttribute("aria-label", "Zoom in"); minus.setAttribute("aria-label", "Zoom out");
+    box.append(plus, lbl, minus); ui.ov.appendChild(box);
+    const paint = () => { lbl.textContent = (Math.round(z.v * 10) / 10) + "×"; plus.disabled = z.v >= z.max - .01; minus.disabled = z.v <= z.min + .01; };
+    function stopDigital() { cancelAnimationFrame(z.raf); z.raf = 0; if (z.out) z.out.stop(); z.out = null; z.cv = null; }
+    // a fresh camera (first time, or after switching camera)
+    z.reset = track => {
+      stopDigital(); z.track = track; z.v = 1; z.hw = false; z.min = 1; z.max = 3;
+      try { const c = track.getCapabilities ? track.getCapabilities() : {}; if (c && c.zoom && c.zoom.max > c.zoom.min) { z.hw = true; z.min = c.zoom.min; z.max = Math.min(c.zoom.max, 10); z.v = (track.getSettings().zoom) || z.min; } } catch (e) {}
+      paint();
+    };
+    function digital() {
+      if (z.cv) return;
+      const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.srcObject = new MediaStream([z.track]); v.play().catch(() => {});
+      const cv = z.cv = document.createElement("canvas"), g = z.ctx = cv.getContext("2d");
+      const st = z.track.getSettings ? z.track.getSettings() : {}; cv.width = st.width || 1280; cv.height = st.height || 720;
+      const draw = () => { if (!z.cv) return;
+        const w = v.videoWidth || cv.width, h = v.videoHeight || cv.height; if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h;
+        const sw = w / z.v, sh = h / z.v; try { g.drawImage(v, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, w, h); } catch (e) {}
+        z.raf = requestAnimationFrame(draw); };
+      draw();
+      z.out = cv.captureStream(30).getVideoTracks()[0];
+      if (z.onTrack) z.onTrack(z.out);
+    }
+    async function to(nv) {
+      nv = Math.max(z.min, Math.min(z.max, nv)); if (Math.abs(nv - z.v) < .01) return; z.v = nv; paint();
+      if (z.hw) { try { await z.track.applyConstraints({ advanced: [{ zoom: nv }] }); } catch (e) {} return; }
+      if (nv > 1.001) digital();
+    }
+    plus.onclick = () => { hp("tick"); to(z.v + (z.hw ? (z.max - z.min) / 8 : .25)); };
+    minus.onclick = () => { hp("tick"); to(z.v - (z.hw ? (z.max - z.min) / 8 : .25)); };
+    // two fingers
+    let d0 = 0, v0 = 1;
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    ui.ov.addEventListener("touchstart", e => { if (e.touches.length === 2) { d0 = dist(e.touches); v0 = z.v; } }, { passive: true });
+    ui.ov.addEventListener("touchmove", e => { if (e.touches.length === 2 && d0) to(v0 * dist(e.touches) / d0); }, { passive: true });
+    ui.ov.addEventListener("touchend", () => { d0 = 0; }, { passive: true });
+    // the computer: the mouse wheel over the picture
+    ui.ov.addEventListener("wheel", e => { if (!e.target.closest || !e.target.closest(".pl-ststage")) return; e.preventDefault(); to(z.v * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+    z.stop = stopDigital; z.box = box;
+    // the video track to send (the zoomed canvas once digital zoom is used)
+    z.sendTrack = () => z.out || z.track;
+    return z;
+  }
+  // A viewer: zoom into the picture on this screen only, and switch between the whole picture and filling the screen
+  function viewZoom(ui) {
+    let v = 1, x = 0, y = 0;
+    const box = mk("div", "pl-zoom"), plus = mk("button", "", "+"), lbl = mk("b", "", "1×"), minus = mk("button", "", "−"), fit = mk("button", "pl-zfit", "FIT");
+    [plus, minus, fit].forEach(b => b.type = "button"); plus.setAttribute("aria-label", "Zoom in"); minus.setAttribute("aria-label", "Zoom out"); fit.setAttribute("aria-label", "Whole picture or fill the screen");
+    box.append(plus, lbl, minus, fit); ui.ov.appendChild(box);
+    ui.vid.classList.add("zv");
+    const apply = () => { v = Math.max(1, Math.min(4, v)); if (v === 1) { x = 0; y = 0; } ui.vid.style.transform = (ui.vid.classList.contains("mirror") ? "scaleX(-1) " : "") + "translate(" + x + "px," + y + "px) scale(" + v + ")"; lbl.textContent = (Math.round(v * 10) / 10) + "×"; minus.disabled = v <= 1; plus.disabled = v >= 4; };
+    plus.onclick = () => { v += .5; apply(); hp("tick"); }; minus.onclick = () => { v -= .5; apply(); hp("tick"); };
+    fit.onclick = () => { ui.vid.dataset.fit = ui.vid.dataset.fit === "fill" ? "whole" : "fill"; ui.vid.classList.toggle("fitc", ui.vid.dataset.fit === "fill"); fit.textContent = ui.vid.dataset.fit === "fill" ? "FIT" : "FILL"; hp("tick"); };
+    let d0 = 0, v0 = 1, p0 = null;
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    ui.ov.addEventListener("touchstart", e => { if (e.touches.length === 2) { d0 = dist(e.touches); v0 = v; } else if (e.touches.length === 1 && v > 1) p0 = [e.touches[0].clientX - x, e.touches[0].clientY - y]; }, { passive: true });
+    ui.ov.addEventListener("touchmove", e => { if (e.touches.length === 2 && d0) { v = v0 * dist(e.touches) / d0; apply(); } else if (e.touches.length === 1 && p0 && v > 1) { x = e.touches[0].clientX - p0[0]; y = e.touches[0].clientY - p0[1]; apply(); } }, { passive: true });
+    ui.ov.addEventListener("touchend", () => { d0 = 0; p0 = null; }, { passive: true });
+    ui.ov.addEventListener("wheel", e => { if (!e.target.closest || !e.target.closest(".pl-ststage")) return; e.preventDefault(); v *= e.deltaY < 0 ? 1.1 : 1 / 1.1; apply(); }, { passive: false });
+    let lastTap = 0; ui.ov.querySelector(".pl-ststage").addEventListener("click", () => { const now = Date.now(); if (now - lastTap < 300) { v = v > 1 ? 1 : 2; apply(); } lastTap = now; });
+    apply();
   }
   // comments and reactions, for the host and for viewers alike
   function liveFeed(host, ui) {
@@ -14919,7 +14992,7 @@ const PulseUI = (() => {
     const ui = liveShell("Go live");
     let stream = null, pc = null, on = false, hbT = 0, feed = null, face = "user";
     const stopAll = async () => {
-      clearInterval(hbT); if (feed) feed.stop();
+      clearInterval(hbT); if (feed) feed.stop(); try { if (zm) zm.stop(); } catch (e) {}
       if (pc) try { pc.close(); } catch (e) {} pc = null;
       if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
       if (on) { on = false; await P().endLive(); }
@@ -14948,9 +15021,16 @@ const PulseUI = (() => {
           : n === "NotFoundError" ? "No camera found on this phone." : "Couldn't open the camera. Try again.");
         close(); return false;
       }
-      ui.vid.srcObject = stream; ui.vid.muted = true; ui.vid.classList.toggle("mirror", face === "user"); ui.vid.play().catch(() => {}); return true;
+      ui.vid.srcObject = stream; ui.vid.muted = true; ui.vid.classList.toggle("mirror", face === "user"); ui.vid.play().catch(() => {});
+      if (zm) zm.reset(stream.getVideoTracks()[0]);
+      return true;
     };
+    let zm = null;
     if (!(await cam())) return;
+    zm = hostZoom(ui, cam); zm.reset(stream.getVideoTracks()[0]);
+    // digital zoom: show and send the zoomed picture
+    zm.onTrack = t => { ui.vid.srcObject = new MediaStream([t]); ui.vid.play().catch(() => {});
+      const snd = pc && pc.getSenders().find(x => x.track && x.track.kind === "video"); if (snd) snd.replaceTrack(t).catch(() => {}); };
     // before: a title, then Go live
     const ti = mk("input", "pl-stin"); ti.placeholder = "What's your live about?"; ti.maxLength = 80; ti.dir = "auto";
     const fl = mk("button", "pl-camb"); fl.type = "button"; fl.setAttribute("aria-label", "Switch camera");
@@ -14962,7 +15042,7 @@ const PulseUI = (() => {
       gb.disabled = true; gb.textContent = "Starting…";
       try {
         pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" });
-        const vt = stream.getVideoTracks()[0], at = stream.getAudioTracks()[0];
+        const vt = zm ? zm.sendTrack() : stream.getVideoTracks()[0], at = stream.getAudioTracks()[0];
         const tv = pc.addTransceiver(vt, { direction: "sendonly" }), ta = at ? pc.addTransceiver(at, { direction: "sendonly" }) : null;
         await pc.setLocalDescription(await pc.createOffer());
         const tracks = [{ mid: tv.mid, name: "video" }]; if (ta) tracks.push({ mid: ta.mid, name: "audio" });
@@ -15022,6 +15102,7 @@ const PulseUI = (() => {
       const a = await P().live({ op: "answer", sid: r.sid, sdp: pc.localDescription.sdp });
       if (!a || !a.ok) throw new Error("net");
       sp.remove();
+      viewZoom(ui);
       if (L.a === false) ui.ov.appendChild(mk("span", "pl-nosound", "This live has no sound"));
     } catch (e) { sp.remove(); toast("Couldn't open the live. Try again."); return close(); }
     // comments, a heart, a wave
