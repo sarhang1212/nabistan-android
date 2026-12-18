@@ -2116,6 +2116,10 @@ html[dir=ltr] .pl-wm{text-align:left}
 .pl-body textarea{width:100%;min-height:130px;box-sizing:border-box;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.7;padding:12px;resize:vertical}
 .pl-cnt{text-align:end;font-size:12px;color:var(--muted);margin:4px 2px 8px}.pl-cnt.bad{color:#c2364a}
 .pl-lbl{font-size:12.5px;font-weight:800;color:var(--muted);margin:10px 2px 6px}
+.pl-body .pl-tin{width:100%;height:46px;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:0 12px;outline:none}
+.pl-body .pl-tin:focus,.pl-body textarea:focus{border-color:var(--act);box-shadow:0 0 0 3px color-mix(in srgb,var(--act) 18%,transparent)}
+.pl-unw{position:relative}.pl-unw>span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;pointer-events:none}.pl-unw .pl-tin{padding-left:28px}
+.pl-hint{font-size:12px;color:var(--muted);margin:5px 2px 0}.pl-hint.bad{color:#c2364a}.pl-hint.ok{color:var(--ok)}
 .pl-chips{display:flex;flex-wrap:wrap;gap:6px}
 .pl-chip{border:0;font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:12px;background:var(--soft);color:var(--ink)}
 .pl-chip.on{background:var(--act);color:#fff}
@@ -14483,6 +14487,7 @@ const PulseUI = (() => {
       row("photo", "Photo", () => { closeSheet(); fileOf("image"); });
       row("video", "Video", () => { closeSheet(); fileOf("video"); });
       if (liveReady) row("live", "Go live", () => goLive());
+      else checkLive().then(() => { if (liveReady && m.isConnected) row("live", "Go live", () => goLive()); });
       b.appendChild(m);
     }, "Add to your story");
   }
@@ -14574,9 +14579,18 @@ const PulseUI = (() => {
 
   // ==================== Live: video to everyone, with comments, hearts and a pinned caption ====================
   let liveReady = false, lives = [];
-  async function checkLive() {
-    try { const k = "silvo-live-ok"; const c = sessionStorage.getItem(k); if (c != null) { liveReady = c === "1"; return; }
-      const r = await P().live({ op: "check" }); liveReady = !!(r && r.ok); sessionStorage.setItem(k, liveReady ? "1" : "0"); } catch (e) { liveReady = false; }
+  // only a "yes" is remembered (for this visit): a "no" (signed out, the script being set up) is asked again next time
+  let liveAsk = null;
+  function checkLive() {
+    if (liveReady) return Promise.resolve();
+    if (liveAsk) return liveAsk;
+    liveAsk = (async () => {
+      const k = "silvo-live-ok";
+      try { if (sessionStorage.getItem(k) === "1") { liveReady = true; return; } } catch (e) {}
+      try { const r = await P().live({ op: "check" }); liveReady = !!(r && r.ok); } catch (e) { liveReady = false; }
+      try { if (liveReady) sessionStorage.setItem(k, "1"); else sessionStorage.removeItem(k); } catch (e) {}
+    })().finally(() => { liveAsk = null; });
+    return liveAsk;
   }
   async function loadLives() {
     try { const now = Date.now(); lives = (await P().lives()).filter(x => x.on && now - (x.hb || x.t || 0) < 90000 && !blocks.has(x.uid) && x.uid !== meId()); } catch (e) { lives = []; }
@@ -14799,6 +14813,15 @@ const PulseUI = (() => {
       const c = mk("button", k === actF ? "on" : "", t); c.type = "button"; c.addEventListener("click", () => { actF = k; hp("tick"); paintAct(); }); chips.appendChild(c);
     }
     feedEl.appendChild(chips);
+    // alerts paused: say so plainly, with a one-tap way back
+    if (!prefs) loadPrefs().then(p => { if (p && p.pause && view === "act") paintAct(); });
+    if (prefs && prefs.pause) {
+      const bn = mk("div", "pl-pushb"), ic0 = mk("span", "pl-pbi"); ic0.innerHTML = ic("bell");
+      const tx = mk("div", "pl-pbt"); tx.append(mk("b", "", "Notifications are paused"), mk("small", "", "You won't get alerts for messages, hearts or comments until you turn them back on."));
+      const on = mk("button", "pl-pbon", "Resume"); on.type = "button";
+      on.addEventListener("click", async () => { on.disabled = true; prefs.pause = false; try { await P().setPrefs(prefs); hp("success"); bn.remove(); toast("Notifications are on"); } catch (e) { prefs.pause = true; on.disabled = false; toast("Didn't work. Try again."); } });
+      bn.append(ic0, tx, on); feedEl.appendChild(bn);
+    }
     let later = false; try { later = !!localStorage.getItem("silvo-push-later"); } catch (e) {}
     if (PushReg.has() && !PushReg.allowed() && !later) {
       const bn = mk("div", "pl-pushb"), ic0 = mk("span", "pl-pbi"); ic0.innerHTML = ic("bell");
@@ -15278,15 +15301,37 @@ const PulseUI = (() => {
       ch.addEventListener("click", () => inp.click());
       inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return; aw.classList.add("busy");
         try { await newPhoto(f); avatar(av, meId(), myName()); hp("success"); } catch (e) { err.textContent = merr(e); } aw.classList.remove("busy"); });
+      // name: the account's display name (the same name everywhere in Silvo)
+      const nl = mk("label", "pl-lbl", "Name"), ni = mk("input", "pl-tin"); ni.type = "text"; ni.dir = "auto"; ni.maxLength = 40; ni.autocomplete = "name"; ni.value = (Cloud.user && Cloud.user.displayName) || pp.name || ""; ni.placeholder = "Your name";
+      // username: @name, unique; it can change once every 30 days
+      const ul = mk("label", "pl-lbl", "Username"), uw = mk("div", "pl-unw"), ui = mk("input", "pl-tin"), uh = mk("p", "pl-hint", "3 to 20 letters: a-z, 0-9, dot and _");
+      ui.type = "text"; ui.dir = "ltr"; ui.maxLength = 20; ui.autocapitalize = "none"; ui.autocomplete = "username"; ui.spellcheck = false; ui.value = myUname || ""; ui.placeholder = "username";
+      uw.append(mk("span", "", "@"), ui);
+      if (!ui.value) Cloud.myName().then(n => { if (n) { myUname = n; if (!ui.value) ui.value = n; } }).catch(() => {});
+      ui.addEventListener("input", () => { const v = ui.value.toLowerCase().replace(/[^a-z0-9._]/g, ""); if (v !== ui.value) ui.value = v; uh.className = "pl-hint"; uh.textContent = "3 to 20 letters: a-z, 0-9, dot and _"; });
       const lbl = mk("label", "pl-lbl", "Bio"), ta = mk("textarea"); ta.dir = "auto"; ta.maxLength = 150; ta.rows = 3; ta.value = pp.bio || ""; ta.placeholder = "A line about you";
       const cnt = mk("div", "pl-cnt"); const upd = () => { cnt.textContent = ta.value.length + " / 150"; }; ta.addEventListener("input", upd); upd();
-      const note = mk("p", "pl-note", "Your name and username come from your Silvo account. Change them in Settings.");
       const err = mk("p", "pl-err");
       const row = mk("div", "pl-row"), no = mk("button", "pl-btn o", "Cancel"), yes = mk("button", "pl-btn", "Save"); no.type = yes.type = "button";
       no.addEventListener("click", closeSheet);
-      yes.addEventListener("click", async () => { yes.disabled = true; try { await publishCard({ bio: ta.value.trim().slice(0, 150) }); closeSheet(); hp("success"); toast("Profile saved"); render(); } catch (e) { yes.disabled = false; err.textContent = "Couldn't save. Try again."; } });
+      const UNERR = { bad: "Use 3 to 20 letters: a-z, 0-9, dot and _.", taken: "That username is taken. Try another.", wait: "You can change your username once every 30 days." };
+      yes.addEventListener("click", async () => {
+        const nm = ni.value.replace(/\s+/g, " ").trim().slice(0, 40), un = ui.value.trim().toLowerCase();
+        err.textContent = "";
+        if (!nm) { err.textContent = "Write your name."; ni.focus(); return; }
+        yes.disabled = true;
+        try {
+          if (un && un !== (myUname || "")) {
+            try { myUname = await Cloud.setName(un); }
+            catch (e) { const k = e && e.message; uh.className = "pl-hint bad"; uh.textContent = UNERR[k] || "Couldn't save the username. Try again."; yes.disabled = false; ui.focus(); return; }
+          }
+          if (Cloud.user && nm !== (Cloud.user.displayName || "")) await Cloud.user.updateProfile({ displayName: nm });
+          await publishCard({ bio: ta.value.trim().slice(0, 150) });
+          closeSheet(); hp("success"); toast("Profile saved"); render();
+        } catch (e) { yes.disabled = false; err.textContent = "Couldn't save. Try again."; }
+      });
       row.append(no, yes);
-      b.append(aw, ch, inp, lbl, ta, cnt, note, err, row);
+      b.append(aw, ch, inp, nl, ni, ul, uw, uh, lbl, ta, cnt, err, row);
     }, "Edit profile");
   }
 
@@ -15426,11 +15471,17 @@ const PulseUI = (() => {
     upd();
     paintReq();
     msgs = [];
+    // "Seen" is sent only while this chat is on screen and the app is in front (not in the background, not with the screen off)
+    const looking = () => view === "chat" && document.visibilityState === "visible" && (!document.hasFocus || document.hasFocus());
+    const markRead = () => { if (looking() && chatDocNow && unread(chatDocNow) && !isReq(chatDocNow)) { P().readChat(chatId, chatDocNow); chatDocNow.rd = Object.assign({}, chatDocNow.rd, { [meId()]: Date.now() }); badge(); } };
     unMsgs = P().watchMsgs(chatId, list => {
       const fresh = list.length !== msgs.length || (list.length && msgs.length && list[list.length - 1].id !== msgs[msgs.length - 1].id);
       msgs = list; if (fresh || msgBox.querySelector(".pl-skm")) paintMsgs();
-      if (chatDocNow && unread(chatDocNow) && !isReq(chatDocNow)) { P().readChat(chatId, chatDocNow); chatDocNow.rd = Object.assign({}, chatDocNow.rd, { [meId()]: Date.now() }); badge(); }
+      markRead();
     });
+    const back = () => { if (document.visibilityState === "visible") setTimeout(markRead, 400); };
+    document.addEventListener("visibilitychange", back); addEventListener("focus", back);
+    const stopBack = unMsgs; unMsgs = () => { document.removeEventListener("visibilitychange", back); removeEventListener("focus", back); stopBack(); };
     setTimeout(() => { if (!pending) ta.focus(); }, 150);
   }
   // a request: theirs until you accept (or reply); you can also block them or hide it
