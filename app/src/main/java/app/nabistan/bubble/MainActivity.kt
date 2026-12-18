@@ -111,7 +111,9 @@ class MainActivity : Activity() {
         }
         val pv = i.getStringExtra("pv")?.filter { it.isLetterOrDigit() } ?: return null
         if (pv.isEmpty()) return null
-        val pa = i.getStringExtra("pa")?.filter { it.isLetterOrDigit() } ?: ""
+        val pa = i.getStringExtra("pa")?.filter { it.isLetterOrDigit() || it == '_' }?.take(60) ?: ""
+        // a call notification rings until it is answered: opening the app stops it
+        if (pv == "call" && pa.isNotEmpty()) try { getSystemService(android.app.NotificationManager::class.java)?.cancel(pa.hashCode()) } catch (_: Throwable) {}
         return org.json.JSONObject().put("pv", pv).put("pa", pa).toString()
     }
 
@@ -321,6 +323,8 @@ class MainActivity : Activity() {
         }
         @JavascriptInterface fun pushTopic(name: String, on: Boolean) { if (Regex("[A-Za-z0-9_]{1,40}").matches(name)) Push.topic(name, on) }
         @JavascriptInterface fun pushOpen(): String { val o = pendingPush ?: ""; pendingPush = null; return o }
+        // stop a ringing call notification (answered or declined inside the app)
+        @JavascriptInterface fun pushClear(pa: String) { val k = pa.filter { it.isLetterOrDigit() || it == '_' }.take(60); if (k.isNotEmpty()) try { getSystemService(android.app.NotificationManager::class.java)?.cancel(k.hashCode()) } catch (_: Throwable) {} }
 
         @JavascriptInterface
         fun openBubble() {

@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.net.Uri
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -18,7 +20,7 @@ class PushService : FirebaseMessagingService() {
     override fun onMessageReceived(m: RemoteMessage) {
         val d = m.data
         val title = d["title"] ?: m.notification?.title ?: return
-        Push.show(this, title, d["body"] ?: m.notification?.body ?: "", d["ch"] ?: "silvo", d["pv"] ?: "", d["pa"] ?: "")
+        Push.show(this, title, d["body"] ?: m.notification?.body ?: "", d["ch"] ?: "silvo", d["pv"] ?: "", d["pa"] ?: "", d["snd"] ?: "", d["k"] ?: "")
     }
 }
 
@@ -52,16 +54,33 @@ object Push {
         "pulse" -> "Silvo Pulse"
         "msg" -> "نامەکان"
         "security" -> "ئاسایشی ئەکاونت"
+        "call" -> "پەیوەندییەکان"
+        "live" -> "لایڤ و ژووری دەنگی"
         else -> "ئاگادارییەکانی Silvo"
     }
+    // the sound each kind of alert plays when the person hasn't chosen one (the same as in the app)
+    private fun defSound(k: String, id: String) = when (k.ifEmpty { id }) {
+        "msg" -> "pop"; "grp" -> "bubble"; "call" -> "ring"; "live" -> "spark"; "room" -> "harp"
+        "heart", "wave" -> "pulse"; "cmt", "men" -> "chime"; "fol", "security" -> "ding"; "post" -> "soft"
+        else -> ""
+    }
 
-    fun show(c: Context, title: String, body: String, ch: String, pv: String, pa: String) {
+    fun show(c: Context, title: String, body: String, ch: String, pv: String, pa: String, snd0: String = "", k: String = "") {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
-        val id = if (ch == "pulse" || ch == "msg" || ch == "security") ch else "silvo"
-        val chan = "push_$id"
+        val id = if (ch == "pulse" || ch == "msg" || ch == "security" || ch == "call" || ch == "live") ch else "silvo"
+        // a channel for each kind and sound: Android fixes a channel's sound when it is made, so a new sound means a new channel
+        val snd = Regex("[a-z0-9]{2,12}").matchEntire(snd0.ifEmpty { defSound(k, id) })?.value ?: ""
+        val raw = if (snd.isEmpty() || snd == "none") 0 else c.resources.getIdentifier(snd, "raw", c.packageName)
+        val chan = "s2_" + id + "_" + (if (snd == "none") "none" else if (raw != 0) snd else "def")
         if (nm.getNotificationChannel(chan) == null) {
-            val imp = if (id == "security" || id == "msg") NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT
-            nm.createNotificationChannel(NotificationChannel(chan, Tr.t(c, chName(id)), imp))
+            val imp = if (id == "security" || id == "msg" || id == "call") NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT
+            val nc = NotificationChannel(chan, Tr.t(c, chName(id)) + (if (raw != 0) " · " + snd else ""), imp)
+            if (snd == "none") nc.setSound(null, null)
+            else if (raw != 0) nc.setSound(Uri.parse("android.resource://" + c.packageName + "/" + raw), AudioAttributes.Builder()
+                .setUsage(if (id == "call") AudioAttributes.USAGE_NOTIFICATION_RINGTONE else AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            if (id == "call") { nc.enableVibration(true); nc.vibrationPattern = longArrayOf(0, 800, 600, 800, 600, 800) }
+            nm.createNotificationChannel(nc)
         }
         val open = Intent(c, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -77,8 +96,14 @@ object Push {
             .setAutoCancel(true)
             .setContentIntent(pi)
         if (body.isNotEmpty()) b.setContentText(body).setStyle(Notification.BigTextStyle().bigText(body))
-        // messages from one person stack into one notification; everything else gets its own
-        val nid = if (id == "msg" && pa.isNotEmpty()) pa.hashCode() else n
-        try { nm.notify(nid, b.build()) } catch (_: SecurityException) {}
+        // a call: rings until answered (at most 45 s), shows over the lock screen
+        if (id == "call") {
+            b.setCategory(Notification.CATEGORY_CALL).setTimeoutAfter(45000).setOngoing(true)
+            try { b.setFullScreenIntent(pi, true) } catch (_: Throwable) {}
+        }
+        // messages from one person (or one group) stack into one notification; everything else gets its own
+        val nid = if ((id == "msg" || id == "call") && pa.isNotEmpty()) pa.hashCode() else n
+        val note = b.build(); if (id == "call") note.flags = note.flags or Notification.FLAG_INSISTENT
+        try { nm.notify(nid, note) } catch (_: SecurityException) {}
     }
 }
