@@ -1852,6 +1852,8 @@ html[data-theme=dark] .hstreak{background:#3A2A12;color:#FAC775}
 .pl-stplus{position:absolute;right:0;top:40px;width:22px;height:22px;border-radius:50%;background:#7F77DD;color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2.5px var(--pl-bg,#F4F1FF)}
 .pl-stplus svg{width:14px;height:14px;stroke-width:3}
 .pl-story{position:fixed;inset:0;z-index:2147481000;background:#120F24;color:#fff;display:flex;flex-direction:column;font-family:inherit}
+/* stories and Live on a computer: a phone-shaped column, the rest of the screen dimmed */
+@media(min-width:700px){.pl-story{left:calc(50% - min(240px,50%));right:auto;width:min(480px,100%);box-shadow:0 0 0 100vmax rgba(8,6,20,.88)}}
 .pl-story [hidden]{display:none!important}
 .pl-ststage{position:absolute;inset:0;display:grid;place-items:center;touch-action:none}
 .pl-ststage img,.pl-ststage video{max-width:100%;max-height:100%;object-fit:contain;-webkit-user-select:none;user-select:none}
@@ -1886,6 +1888,10 @@ html.plfull:has(#pulse.plreelsv:not([hidden])),html.plfull:has(#pulse.plreelsv:n
 .pl-reelside svg{width:30px;height:30px}.pl-reelside small{font:700 12px system-ui}
 .pl-reelside button.on{color:#E5484D}.pl-reelside button.on svg{fill:#E5484D}
 .pl-reelside button.saved svg{fill:#fff}
+/* on a computer: the 🎬 videos sit in a phone-shaped column in the middle, not stretched across the screen */
+@media(min-width:700px){.pl-reels{background:radial-gradient(120% 90% at 50% 0%,#2a2358,#0c0a1a)}
+.pl-reel{width:min(480px,100%);margin:0 auto;border-radius:0;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 80px -30px #000}
+.pl-reel video{background:#000}}
 .pl-reelinfo{position:absolute;left:14px;right:70px;bottom:calc(112px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .pl-reelwho{display:flex;align-items:center;gap:8px;border:0;background:none;color:#fff;padding:0;font:inherit}
 .pl-reelwho .pl-av{width:34px;height:34px}.pl-reelwho b{font-size:15px}
@@ -1896,7 +1902,11 @@ html.plfull:has(#pulse.plreelsv:not([hidden])),html.plfull:has(#pulse.plreelsv:n
 #pulse.plreelsv .pl-nav{z-index:8;background:rgba(18,15,36,.55);border-color:rgba(255,255,255,.12)}
 #pulse.plreelsv .pl-nav button{color:rgba(255,255,255,.75)}#pulse.plreelsv .pl-nav button.on{color:#fff}
 /* Pulse: live */
-.pl-live .pl-ststage video{width:100%;height:100%;object-fit:contain;background:#000}.pl-live video.mirror{transform:scaleX(-1)}
+.pl-live .pl-ststage{position:relative;overflow:hidden;background:#000}
+.pl-live .pl-ststage video{position:relative;width:100%;height:100%;object-fit:contain;background:transparent}.pl-live .pl-ststage video.fitc{object-fit:cover}
+.pl-live .pl-ststage video.pl-livebg{position:absolute;inset:0;object-fit:cover;filter:blur(26px) brightness(.5) saturate(1.2);transform:scale(1.18)}.pl-live .pl-ststage video.pl-livebg.mirror{transform:scale(1.18) scaleX(-1)}
+.pl-unmute{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;border:0;border-radius:999px;padding:12px 18px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:#1E1A3A;font:800 14px system-ui;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}.pl-unmute svg{width:20px;height:20px}
+.pl-nosound{position:absolute;left:50%;top:calc(60px + var(--top,0px));transform:translateX(-50%);z-index:6;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font:700 12px system-ui}.pl-live video.mirror{transform:scaleX(-1)}
 .pl-livebadge{padding:4px 10px;border-radius:8px;background:#E24B4A;color:#fff;font:900 12px system-ui;letter-spacing:1px}
 .pl-livecnt{padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.45);font:700 12px system-ui}
 .pl-livecnt::before{content:"👁 "}
@@ -1935,6 +1945,82 @@ html.plfull:has(#pulse.plreelsv:not([hidden])),html.plfull:has(#pulse.plreelsv:n
 .mfa-steps{text-align:start;margin:4px 0 12px;padding-inline-start:22px;color:var(--muted);font-size:13.5px;line-height:1.8}
 .mfa-key{font:800 17px/1.5 ui-monospace,Menlo,monospace;letter-spacing:1px;padding:12px;border-radius:14px;background:var(--soft);word-break:break-all;user-select:all}
 :root[data-theme=dark] .mfa-link{color:#C4B5FD}
+/* ===== 10.77: groups, calls, voice rooms, sounds ===== */
+.pl-toast{z-index:2147482500}.pl-ovr .pl-sheet{z-index:2147482000}
+.pl-newrow{display:flex;gap:8px;padding:0 14px}.pl-newrow .pl-newmsg{flex:1;margin:0}
+.pl-av.pl-gav{border-radius:30%;background-color:#534AB7;color:#fff}
+#plTitle .pl-chdt{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.15}#plTitle .pl-chdt small{font-size:11.5px;font-weight:600;color:var(--muted)}
+.pl-msys{align-self:center;margin:8px auto;padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12.5px;font-weight:600;max-width:85%;text-align:center}
+.pl-bwho{display:flex;align-items:center;gap:6px;margin:8px 0 2px 2px;font-size:12px;color:var(--muted)}.pl-bwho .pl-av{width:20px;height:20px;font-size:9px}.pl-bwho b{font-weight:700}
+.pl-gnew{display:flex;align-items:center;gap:12px;margin:4px 0 6px}.pl-gnew .pl-tin{flex:1}
+.pl-gpick{width:58px;height:58px;flex:none;border:2px dashed var(--line);border-radius:30%;background:var(--soft) center/cover;color:var(--act);display:grid;place-items:center;cursor:pointer}.pl-gpick svg{width:22px;height:22px}
+.pl-gchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.pl-gchips:empty{display:none}
+.pl-gchip{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--soft);color:var(--ink);font:700 13px system-ui;padding:3px 10px 3px 3px}.pl-gchip .pl-av{width:24px;height:24px;font-size:10px}.pl-gchip i{font-style:normal;color:var(--muted);font-size:15px}
+.pl-pick .pl-ck{margin-inline-start:auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}.pl-pick .pl-ck svg{width:14px;height:14px}
+.pl-pick.on .pl-ck{background:var(--act);border-color:var(--act);color:#fff}
+.pl-ginfo{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 12px;text-align:center}.pl-ginfo b{font-size:18px}.pl-ginfo small{color:var(--muted);font-size:12.5px}
+.pl-btn.pl-wide{width:100%;margin-top:12px}.pl-btn.pl-red{color:#c2364a;border-color:#f3c9d1}
+.pl-sndl .pl-tg .pl-sndck{margin-inline-start:auto;width:22px;height:22px;color:transparent;display:grid;place-items:center}.pl-sndl .pl-tg.on .pl-sndck{color:var(--act)}.pl-sndl .pl-tg.on{background:var(--soft)}
+/* the call screen */
+.pl-call,.pl-room{position:fixed;inset:0;z-index:2147481200;color:#fff;display:flex;flex-direction:column;align-items:center;font-family:inherit;overflow:hidden;padding:calc(18px + var(--top,0px)) 16px calc(26px + var(--bot,0px));animation:plCallIn .35s cubic-bezier(.2,.8,.3,1)}
+@keyframes plCallIn{from{opacity:0;transform:scale(1.03)}}
+.pl-callbg{position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 70% at 50% 0%,#3A2F7A 0%,#1E1844 55%,#110E26 100%)}
+.pl-callbg::after{content:"";position:absolute;inset:-20%;background:radial-gradient(40% 30% at 30% 30%,rgba(127,119,221,.35),transparent 70%),radial-gradient(35% 25% at 75% 70%,rgba(93,202,165,.18),transparent 70%);animation:plDrift 14s ease-in-out infinite alternate}
+@keyframes plDrift{to{transform:translate(4%,-3%) rotate(8deg)}}
+.pl-call .pl-av.pl-callav{width:128px;height:128px;font-size:46px;margin-top:12vh;box-shadow:0 0 0 8px rgba(255,255,255,.06),0 0 0 18px rgba(255,255,255,.035)}
+.pl-ring .pl-callav{animation:plRingPulse 1.6s ease-out infinite}
+@keyframes plRingPulse{0%{box-shadow:0 0 0 0 rgba(175,169,236,.55),0 0 0 0 rgba(175,169,236,.25)}100%{box-shadow:0 0 0 22px rgba(175,169,236,0),0 0 0 44px rgba(175,169,236,0)}}
+.pl-callnm{margin-top:22px;font-size:26px;font-weight:800;text-align:center}.pl-callst{margin:6px 0 0;color:#CECBF6;font-size:15px}
+.pl-callrow{display:flex;gap:28px;justify-content:center;align-items:flex-end;margin-top:auto}
+.pl-cbw{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#CECBF6}
+.pl-cbtn{width:64px;height:64px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s,background .2s}
+.pl-cbtn:active{transform:scale(.92)}.pl-cbtn svg{width:27px;height:27px}
+.pl-cbtn.go{background:#1D9E75;box-shadow:0 10px 30px -8px rgba(29,158,117,.8)}.pl-cbtn.end{background:#E24B4A;box-shadow:0 10px 30px -8px rgba(226,75,74,.8)}
+.pl-cbtn.off{background:#fff;color:#1E1A3A}
+.pl-ring .pl-cbtn.go{animation:plWig 1.2s ease-in-out infinite}@keyframes plWig{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}}
+.pl-callctr{gap:18px;padding-top:14px}
+.pl-callhead{display:flex;flex-direction:column;align-items:center;gap:3px;z-index:2}.pl-callhead b{font-size:19px;font-weight:800}.pl-callhead small{font-size:13.5px;color:#CECBF6;font-variant-numeric:tabular-nums}
+.pl-cgrid{flex:1;width:100%;max-width:860px;display:grid;gap:10px;margin:14px 0 0;align-content:center;grid-template-columns:1fr}
+.pl-cgrid[data-n="2"]{grid-template-columns:1fr}.pl-cgrid[data-n="3"],.pl-cgrid[data-n="4"]{grid-template-columns:1fr 1fr}
+.pl-cgrid[data-n="5"],.pl-cgrid[data-n="6"],.pl-cgrid[data-n="7"],.pl-cgrid[data-n="8"],.pl-cgrid[data-n="9"]{grid-template-columns:1fr 1fr 1fr}
+.pl-ctile{position:relative;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.06);min-height:120px;aspect-ratio:3/4;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:box-shadow .15s}
+.pl-cgrid[data-n="1"] .pl-ctile,.pl-cgrid[data-n="2"] .pl-ctile{aspect-ratio:auto;height:100%;max-height:calc(50dvh - 70px)}
+.pl-cgrid[data-n="1"] .pl-ctile{height:calc(100dvh - 250px);max-height:none}
+.pl-callwho{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+.pl-callwho .pl-av{width:108px;height:108px;font-size:40px;animation:plRingPulse 1.6s ease-out infinite}.pl-callwho[hidden]{display:none}
+.pl-ctile .pl-av{width:78px;height:78px;font-size:30px}
+.pl-ctile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}.pl-ctile.hasv video{opacity:1}.pl-ctile video.mirror{transform:scaleX(-1)}
+.pl-ctile small{position:absolute;left:10px;bottom:9px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.4);font:700 12px system-ui}
+.pl-ctile.talk{box-shadow:inset 0 0 0 3px #5DCAA5,0 0 24px -6px rgba(93,202,165,.7)}
+.pl-ctile.muted small::after{content:" · muted";color:#F4B7CC}
+.pl-call:not(.vid) .pl-ctile{aspect-ratio:1;background:rgba(255,255,255,.05)}.pl-call:not(.vid) .pl-cgrid[data-n="1"] .pl-ctile,.pl-call:not(.vid) .pl-cgrid[data-n="2"] .pl-ctile{aspect-ratio:auto}
+.pl-call.vid .pl-ctile.me{order:9}
+.pl-call.vid .pl-cgrid[data-n="2"]{position:relative;display:block}.pl-call.vid .pl-cgrid[data-n="2"] .pl-ctile:not(.me){position:absolute;inset:0;max-height:none;height:100%}
+.pl-call.vid .pl-cgrid[data-n="2"] .pl-ctile.me{position:absolute;right:6px;top:6px;width:30%;max-width:170px;height:auto;aspect-ratio:3/4;z-index:2;border-radius:16px;box-shadow:0 10px 26px -8px #000}
+.pl-call.bye{animation:plCallOut 1.3s ease forwards}@keyframes plCallOut{60%{opacity:1}to{opacity:0}}
+.pl-call .pl-unmute,.pl-room .pl-unmute{top:50%}
+/* voice rooms */
+.pl-roomhead{width:100%;max-width:640px;display:flex;align-items:flex-start;gap:10px;z-index:2}.pl-roomhd{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pl-roomtag{align-self:flex-start;font:800 10.5px system-ui;letter-spacing:1.4px;padding:4px 9px;border-radius:8px;background:rgba(93,202,165,.18);color:#9FE1CB}
+.pl-roomt{font-size:21px;font-weight:800}.pl-roomsub{color:#CECBF6;font-size:13px}
+.pl-rlbl{width:100%;max-width:640px;margin:22px 0 8px;font:800 11.5px system-ui;letter-spacing:1.3px;color:#AFA9EC}
+.pl-rstage{width:100%;max-width:640px;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:18px 10px}
+.pl-rsp{position:relative;border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;padding:0}
+.pl-rsp .pl-av{width:76px;height:76px;font-size:28px;box-shadow:0 0 0 3px rgba(255,255,255,.08);transition:box-shadow .12s}
+.pl-rsp.talk .pl-av{box-shadow:0 0 0 3px #5DCAA5,0 0 22px 2px rgba(93,202,165,.55)}
+.pl-rsp small{font:700 12.5px system-ui;max-width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-rsp.host small::before{content:"★ ";color:#F3DC9C}
+.pl-rmic{position:absolute;top:52px;left:calc(50% + 22px);width:24px;height:24px;border-radius:50%;background:#E24B4A;display:none;box-shadow:0 0 0 3px #1E1844}
+.pl-rmic::after{content:"";position:absolute;inset:6px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 3l18 18M9 9v2a3 3 0 0 0 5 2M15 11V6a3 3 0 0 0-6-1'/%3E%3C/svg%3E")}
+.pl-rsp.muted .pl-rmic{display:block}
+.pl-rsp audio{display:none}
+.pl-rnote{width:100%;max-width:640px;margin-top:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px;border-radius:18px;background:rgba(93,202,165,.14);box-shadow:inset 0 0 0 1px rgba(93,202,165,.35)}.pl-rnote span{flex:1 1 100%;font-weight:800}.pl-rnote[hidden]{display:none}.pl-roomsub bdi{font-weight:700}
+.pl-rctr{margin-top:auto;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%;max-width:640px;padding-top:16px}
+.pl-rbtn{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 18px;background:rgba(255,255,255,.12);color:#fff;font:800 14px system-ui;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pl-rbtn svg{width:20px;height:20px}.pl-rbtn.end{background:#E24B4A}.pl-rbtn.on{background:#F3DC9C;color:#2A1F05}.pl-rbtn.off{background:#fff;color:#1E1A3A}
+.pl-stroom .pl-roomtg{display:grid;place-items:center;background:#1D9E75;width:22px;height:22px;padding:0;border-radius:50%}.pl-stroom .pl-roomtg svg{width:13px;height:13px;color:#fff}
+@media(min-width:700px){.pl-call,.pl-room{padding-left:max(16px,calc(50% - 440px));padding-right:max(16px,calc(50% - 440px))}}
+@media(prefers-reduced-motion:reduce){.pl-callbg::after,.pl-ring .pl-callav,.pl-ring .pl-cbtn.go{animation:none}}
 /* ===== 10.73: code-entry animations, one per purpose (v: verify/PIN, s: staff, d: delete, p: PIN change) ===== */
 .cfx{position:relative;display:block;width:120px;height:100px;margin:0 auto;direction:ltr;pointer-events:none}
 .cfx .cfx-b{position:absolute;left:60px;top:50px;width:6px;height:6px;margin:-3px;border-radius:50%;background:#5DCAA5;opacity:0}
@@ -2154,6 +2240,9 @@ html[dir=ltr] .pl-wm{text-align:left}
 
 .pl-media{position:relative;margin:4px 0 2px;border-radius:18px;overflow:hidden;background:var(--soft)}
 .pl-media img,.pl-media video{display:block;width:100%;height:100%;object-fit:contain;background:#120d1c}
+/* never taller than the screen: on a computer a tall video stays inside the window, letterboxed */
+.pl-media{max-height:min(78vh,720px)}
+@media(min-width:700px){#pulse .pl-post .pl-media,#plSheet .pl-post .pl-media{max-height:min(72vh,640px);background:#120d1c}.pl-media img{object-fit:contain;background:#120d1c}}
 .pl-media img{object-fit:cover;background:var(--soft)}
 .pl-mtag{position:absolute;top:10px;inset-inline-start:10px;font-size:11.5px;font-weight:800;color:#fff;background:rgba(33,26,48,.6);padding:3px 10px;border-radius:99px;pointer-events:none}
 .pl-mrow{display:flex;gap:8px;margin:2px 0 4px}
@@ -3423,7 +3512,7 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
     <button type="button" class="pl-ib pl-back" id="plBack" aria-label="Back to Silvo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
     <div class="pl-brand"><span class="pl-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><i class="pl-mbadge"></i></span><b class="pl-wm" id="plTitle">Silvo <em>Pulse</em></b></div>
     <div class="pl-sky" id="plSky" aria-hidden="true"><svg class="pl-ln"><path class="b0"/><path class="b1"/></svg><i class="pl-lheart"></i><i class="pl-walker"></i></div>
-<span class="pl-rt"><button type="button" class="pl-ib" id="plSearchBtn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>    <button type="button" class="pl-ib" id="plChatMore" aria-label="Chat options" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button><button type="button" class="pl-ib pl-bell" id="plBell" aria-label="Activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="pl-badge" id="plBellN" hidden>0</span></button></span>
+<span class="pl-rt"><button type="button" class="pl-ib" id="plSearchBtn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>    <button type="button" class="pl-ib" id="plCallA" aria-label="Voice call" hidden></button><button type="button" class="pl-ib" id="plCallV" aria-label="Video call" hidden></button><button type="button" class="pl-ib" id="plChatMore" aria-label="Chat options" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button><button type="button" class="pl-ib pl-bell" id="plBell" aria-label="Activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="pl-badge" id="plBellN" hidden>0</span></button></span>
   </header>
   <div class="pl-search" id="plSearch" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="plQ" dir="auto" placeholder="Search people, words or #hashtags" aria-label="Search Pulse"></div>
   <div class="pl-stories" id="plStories" hidden></div>
@@ -7386,6 +7475,7 @@ const Cloud = (() => {
      pulse_blocks (uid_other), pulse_people (each person's public card), pulse_reports (seen by the team only). */
   const pulse = (() => {
     const C = n => fs.collection(n), uid = () => user ? user.uid : "";
+    const colOf = id => /^grp_/.test(String(id)) ? "pulse_groups" : "pulse_chats";
     const FV = () => (window.firebase && firebase.firestore && firebase.firestore.FieldValue) || {};
     const one = s => s.docs.map(d => Object.assign({ id: d.id }, d.data()));
     async function bump(ref, key, n, extra) {          // +1 / -1 on a counter (the rules allow nothing else)
@@ -7528,7 +7618,7 @@ const Cloud = (() => {
         return () => { live = false; };
       },
       watchMsgs(id, cb) {
-        const q = C("pulse_chats").doc(id).collection("m").orderBy("t", "desc").limit(80);
+        const q = C(colOf(id)).doc(id).collection("m").orderBy("t", "desc").limit(80);
         const conv = sn => { const out = []; sn.forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); return out.sort((a, b) => a.t - b.t); };
         if (q.onSnapshot) return q.onSnapshot(sn => cb(conv(sn)), () => {});
         let live = true; const tick = async () => { if (!live) return; try { cb(conv(await q.get())); } catch (e) {} setTimeout(tick, 3000); }; tick();
@@ -7555,7 +7645,81 @@ const Cloud = (() => {
       },
       async readChat(id, cur) { try { await C("pulse_chats").doc(id).update({ rd: Object.assign({}, (cur && cur.rd) || {}, { [uid()]: Date.now() }) }); } catch (e) {} },
       async acceptChat(id, cur) { await C("pulse_chats").doc(id).update({ acc: ((cur && cur.acc) || []).concat([uid()]), rd: Object.assign({}, (cur && cur.rd) || {}, { [uid()]: Date.now() }) }); },
-      async unsend(id, mid) { await C("pulse_chats").doc(id).collection("m").doc(mid).delete(); },
+      async unsend(id, mid) { await C(colOf(id)).doc(id).collection("m").doc(mid).delete(); },
+      // ---- groups (ids start with "grp_"): a name, a photo, up to 50 members, admins
+      watchGroups(cb) {
+        const q = C("pulse_groups").where("u", "array-contains", uid()).limit(100);
+        const conv = sn => { const out = []; sn.forEach(d => out.push(Object.assign({ id: d.id, g: true }, d.data()))); return out; };
+        if (q.onSnapshot) return q.onSnapshot(sn => cb(conv(sn)), () => {});
+        let live = true; const tick = async () => { if (!live) return; try { cb(conv(await q.get())); } catch (e) {} setTimeout(tick, 6000); }; tick();
+        return () => { live = false; };
+      },
+      async group(id) { try { const d = await C("pulse_groups").doc(id).get(); return d.exists ? Object.assign({ id, g: true }, d.data()) : null; } catch (e) { return null; } },
+      async newGroup(name, members, photo) {
+        const me = uid(), now = Date.now(), id = "grp_" + Math.random().toString(36).slice(2, 10) + now.toString(36);
+        const u = [me].concat(members.filter(x => x && x !== me)).slice(0, 50);
+        const d = { name: String(name).slice(0, 60), photo: photo || "", by: me, adm: [me], u, rd: { [me]: now }, last: { text: "created the group", by: me, t: now, k: "sys" }, t: now };
+        await C("pulse_groups").doc(id).set(d);
+        try { await C("pulse_groups").doc(id).collection("m").add({ by: me, text: "created the group", t: now, sys: true }); } catch (e) {}
+        return Object.assign({ id, g: true }, d);
+      },
+      async sendGroupMsg(id, d) {
+        const me = uid(), now = Date.now(), ref = C("pulse_groups").doc(id), m = ref.collection("m").doc();
+        const cur = await this.group(id); if (!cur || !(cur.u || []).includes(me)) throw new Error("left");
+        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sys) msg.sys = true;
+        const b = fs.batch();
+        b.set(m, msg);
+        b.update(ref, { last: { text: String(d.text || "").slice(0, 120), by: me, t: now, k: d.sys ? "sys" : d.media ? d.media.k : "" }, t: now, rd: Object.assign({}, cur.rd || {}, { [me]: now }) });
+        await b.commit();
+        if (!d.sys) this.push({ gid: id, mid: m.id });
+        return Object.assign({ id: m.id }, msg);
+      },
+      async readGroup(id, cur) { try { await C("pulse_groups").doc(id).update({ rd: Object.assign({}, (cur && cur.rd) || {}, { [uid()]: Date.now() }) }); } catch (e) {} },
+      async setGroup(id, ch) { await C("pulse_groups").doc(id).update(ch); },
+      async leaveGroup(id, cur) {
+        const me = uid(); let adm = (cur.adm || []).filter(x => x !== me); const u = (cur.u || []).filter(x => x !== me);
+        try { await this.sendGroupMsg(id, { text: "left the group", sys: true }); } catch (e) {}
+        await C("pulse_groups").doc(id).update({ u, adm });
+        // the last admin leaving: the next member becomes admin (done by them when they open it, as only admins can change admins)
+      },
+      // ---- calls: a ringing document; each person adds their own part (their connection) when they join
+      async startCall(to, kind, g) {
+        const ref = C("pulse_calls").doc(), d = { by: uid(), to: to.slice(0, 15), g: g || "", kind, st: "ring", t: Date.now(), p: {}, d: {} };
+        await ref.set(d);
+        // each person called has one small "ringing" note (no database index needed to find it)
+        await Promise.all(d.to.map(u => C("pulse_ring").doc(u).set({ c: ref.id, by: d.by, t: d.t }).catch(() => {})));
+        this.push({ call: ref.id }); return Object.assign({ id: ref.id }, d);
+      },
+      async callDoc(id) { try { const d = await C("pulse_calls").doc(id).get(); return d.exists ? Object.assign({ id }, d.data()) : null; } catch (e) { return null; } },
+      watchCall(id, cb) {
+        const ref = C("pulse_calls").doc(id);
+        if (ref.onSnapshot) return ref.onSnapshot(d => cb(d.exists ? Object.assign({ id }, d.data()) : null), () => {});
+        let live = true; const tick = async () => { if (!live) return; cb(await this.callDoc(id)); setTimeout(tick, 1500); }; tick();
+        return () => { live = false; };
+      },
+      watchRinging(cb) {
+        const ref = C("pulse_ring").doc(uid()); let last = "";
+        const got = async d => { if (!d || !d.c || Date.now() - (d.t || 0) > 60000 || d.c + d.t === last) return; last = d.c + d.t; const c = await this.callDoc(d.c); if (c) cb([c]); };
+        if (ref.onSnapshot) return ref.onSnapshot(sn => got(sn.exists ? sn.data() : null), () => {});
+        let live = true; const tick = async () => { if (!live) return; try { const sn = await ref.get(); await got(sn.exists ? sn.data() : null); } catch (e) {} setTimeout(tick, 2500); }; tick();
+        return () => { live = false; };
+      },
+      async callMe(id, part) { await C("pulse_calls").doc(id).update({ ["p." + uid()]: part }); },
+      async callSet(id, ch) { await C("pulse_calls").doc(id).update(ch); },
+      async rtc(q) { if (!cfg || !cfg.script || !user) return { ok: false, error: "noscript" }; return await script(Object.assign({ a: "rtc", tok: await user.getIdToken() }, q)); },
+      // ---- voice rooms: one per host
+      async rooms() { try { const r = await C("pulse_rooms").where("on", "==", true).limit(30).get(); const out = []; r.forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); return out; } catch (e) { return []; } },
+      async roomDoc(id) { try { const d = await C("pulse_rooms").doc(id).get(); return d.exists ? Object.assign({ id }, d.data()) : null; } catch (e) { return null; } },
+      watchRoom(id, cb) {
+        const ref = C("pulse_rooms").doc(id);
+        if (ref.onSnapshot) return ref.onSnapshot(d => cb(d.exists ? Object.assign({ id }, d.data()) : null), () => {});
+        let live = true; const tick = async () => { if (!live) return; cb(await this.roomDoc(id)); setTimeout(tick, 1500); }; tick();
+        return () => { live = false; };
+      },
+      async openRoom(d) { await C("pulse_rooms").doc(uid()).set(d); },
+      async roomSet(id, ch) { await C("pulse_rooms").doc(id).update(ch); },
+      async roomHere(id) { await C("pulse_rooms").doc(id).collection("r").doc(uid()).set({ t: Date.now() }); },
+      async roomCount(id) { try { const r = await C("pulse_rooms").doc(id).collection("r").where("t", ">", Date.now() - 60000).get(); let n = 0; r.forEach(() => n++); return n; } catch (e) { return 0; } },
       async uidOfName(n) { try { const d = await C("names").doc(String(n).toLowerCase()).get(); return d.exists ? (d.data().uid || "") : ""; } catch (e) { return ""; } },
       async report(kind, id, owner, reason, note) { await C("pulse_reports").add({ by: uid(), kind, id, owner: owner || "", reason, note: (note || "").slice(0, 500), t: Date.now(), status: "open" }); }
     };
@@ -8014,6 +8178,32 @@ const Streak = (() => {
   addEventListener("hashchange", () => { if (location.hash === "#home" || location.hash === "") paint(); });
   return { mark, paint, get };
 })();
+
+/* ---------- the sounds of Silvo: one for each kind of alert, chosen in Settings → Notifications ----------
+   The same short sounds play inside the app and (on Android) with the phone's notifications. Files: sounds/<name>.wav */
+const Snd = (() => {
+  const LIST = [["pulse", "Silvo heartbeat"], ["pop", "Pop"], ["chime", "Chime"], ["ding", "Ding"], ["bubble", "Bubbles"], ["harp", "Harp"], ["soft", "Soft"], ["spark", "Spark"], ["none", "Silent"]];
+  const RINGS = [["ring", "Silvo ring"], ["ring2", "Classic"], ["ring3", "Marimba"], ["none", "Silent"]];
+  // what each kind of alert plays until the person chooses
+  const DEF = { msg: "pop", grp: "bubble", call: "ring", live: "spark", room: "harp", heart: "pulse", wave: "pulse", cmt: "chime", men: "chime", fol: "ding", post: "soft", security: "ding" };
+  let mine = {};
+  try { mine = JSON.parse(localStorage.getItem("silvo-snd") || "{}") || {}; } catch (e) {}
+  const ok = n => /^[a-z0-9]{2,12}$/.test(n || "");
+  function play(n, o) {
+    o = o || {}; if (!ok(n) || n === "none") return null;
+    try { const a = new Audio("sounds/" + n + ".wav"); a.volume = o.vol != null ? o.vol : .9; a.loop = !!o.loop; const p = a.play(); if (p && p.catch) p.catch(() => {}); return a; } catch (e) { return null; }
+  }
+  const get = k => (mine[k] && ok(mine[k])) ? mine[k] : (DEF[k] || "pop");
+  let quietTill = 0;
+  return {
+    LIST, RINGS, DEF, get, play,
+    // an alert inside the app (not more than one every 1.2 s, never while a call rings)
+    kind(k, o) { if (o && o.loop) return play(get(k), o); const now = Date.now(); if (now < quietTill) return null; quietTill = now + 1200; return play(get(k), o); },
+    set(p) { mine = Object.assign({}, p || {}); try { localStorage.setItem("silvo-snd", JSON.stringify(mine)); } catch (e) {} },
+    all: () => Object.assign({}, DEF, mine)
+  };
+})();
+window.Snd = Snd;
 
 /* ---------- phone notifications: this phone's address is kept under the account, so the Silvo script can reach it ----------
    In the Android app they come through the app itself. Outside it (a browser, or on iPhone the app added to the Home Screen)
@@ -13879,6 +14069,18 @@ const PulseUI = (() => {
   const MAX = 1000, CMAX = 500;
   // one icon set, drawn on the same 24px grid with the same stroke
   const SV = {
+    sound: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    micoff: '<path d="M3 3l18 18"/><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 11V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/>',
+    hang: '<path d="M10.7 13.3a16 16 0 0 0 3.4 2.6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-3.2-2.6M5.2 15.6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9"/><path d="M22 2 2 22"/>',
+    vcam: '<rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10 6-3.5v11L16 14"/>',
+    vcamoff: '<path d="M2 2l20 20"/><path d="M16 16v.5A2.5 2.5 0 0 1 13.5 19H4.5A2.5 2.5 0 0 1 2 16.5v-9A2.5 2.5 0 0 1 4.5 5H5M9 5h4.5A2.5 2.5 0 0 1 16 7.5v3l6-3.5v11"/>',
+    flip: '<path d="M3 7h13l-3-3M21 17H8l3 3"/><circle cx="12" cy="12" r="2"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+    room: '<rect x="8.5" y="2.5" width="7" height="11" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/><path d="M2.5 8.5v4M21.5 8.5v4"/>',
+    hand: '<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
     cmt: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
     save: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
@@ -14000,11 +14202,14 @@ const PulseUI = (() => {
   const vio = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && !e.target.paused) e.target.pause(); }), { threshold: .2 }) : null;
   document.addEventListener("play", e => { if (e.target.closest && e.target.closest("#pulse, #plSheet")) document.querySelectorAll("#pulse video, #plSheet video").forEach(v => { if (v !== e.target) v.pause(); }); }, true);
   function mediaEl(m) {
-    const w = mk("div", "pl-media"); if (m.w && m.h) w.style.aspectRatio = m.w + " / " + Math.min(m.h, m.w * 1.6);
+    // the shape: from the post, else from the file once it's known (never 0 tall, never taller than the screen)
+    const w = mk("div", "pl-media"); w.style.aspectRatio = m.w && m.h ? m.w + " / " + Math.min(m.h, m.w * 1.6) : m.k === "video" ? "4 / 5" : "1 / 1";
+    const fit = (ww, hh) => { if (!m.w && ww && hh) w.style.aspectRatio = ww + " / " + Math.min(hh, ww * 1.6); };
     if (m.k === "video") {
       const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "none";
+      v.addEventListener("loadedmetadata", () => fit(v.videoWidth, v.videoHeight));
       v.poster = mBase(m) + "_p.jpg"; v.src = mUrl(m); w.appendChild(v); if (vio) vio.observe(v);   // only the cover loads; the video when played
-    } else { const im = document.createElement("img"); im.loading = "lazy"; im.alt = ""; im.src = mUrl(m); w.appendChild(im); }
+    } else { const im = document.createElement("img"); im.loading = "lazy"; im.alt = ""; im.onload = () => fit(im.naturalWidth, im.naturalHeight); im.src = mUrl(m); w.appendChild(im); }
     if (m.sign) { const t = mk("span", "pl-mtag", "Sign language"); w.appendChild(t); }
     return w;
   }
@@ -14102,7 +14307,7 @@ const PulseUI = (() => {
     avatar($p("plMe"), meId(), myName());
     watchInbox(); watchNotes();
     if (!loaded) await load();
-    else render();
+    else { render(); if (liveReady) { loadLives(); loadRooms(); } }
     const pn = PushReg.opened(); if (pn) route(pn);
   }
   async function load() {
@@ -14110,7 +14315,7 @@ const PulseUI = (() => {
     try {
       publishCard().catch(() => {});
       const [f, l, sv, fo, bl, wv] = await Promise.all([P().feed(), P().myLikes().catch(() => new Set()), P().saved().catch(() => []), P().following().catch(() => []), P().blocked().catch(() => []), P().myWaves().catch(() => new Set())]);
-      items = f; likes = l; waves = wv; saves = new Set(sv); follows = new Set(fo); blocks = new Set(bl); savedList = null; loadMyCard(); loadStories(); checkLive().then(loadLives);
+      items = f; likes = l; waves = wv; saves = new Set(sv); follows = new Set(fo); blocks = new Set(bl); savedList = null; loadMyCard(); loadStories(); checkLive().then(() => { loadLives(); loadRooms(); });
       oldest = items.length ? items[items.length - 1].t : 0; loaded = true;
       Object.assign(people, await P().people(items.map(x => x.uid)));
       render();
@@ -14146,6 +14351,7 @@ const PulseUI = (() => {
     prof.hidden = !isProf; feedEl.hidden = isProf || isMsg; chatEl.hidden = !isMsg;
     $p("pulse").classList.toggle("plchatv", view === "chat");
     $p("plChatMore").hidden = view !== "chat";
+    $p("plCallA").hidden = $p("plCallV").hidden = view !== "chat";
     $p("pulse").classList.toggle("plhome", view === "home");
     try { if (view === "home") Beat.soon(); else Beat.stop(); } catch (e) {}
     $p("plTitle").innerHTML = view === "home" ? "Silvo <em>Pulse</em>" : "";
@@ -14533,6 +14739,14 @@ const PulseUI = (() => {
       const t = own("small", "", (L.name || "Member").split(" ")[0]); t.dir = "auto"; b.appendChild(t);
       b.addEventListener("click", () => watchLive(L.uid)); row.appendChild(b);
     }
+    for (const R of rooms) {
+      const b = mk("button", "pl-st fresh pl-stlive pl-stroom"); b.type = "button";
+      const av = mk("span", "pl-av"); avatar(av, R.uid, R.name); av.style.setProperty("--ring", "#1D9E75"); b.appendChild(av);
+      const tg = mk("i", "pl-stlivetag pl-roomtg"); tg.innerHTML = ic("mic"); b.appendChild(tg);
+      const t = own("small", "", (R.name || "Member").split(" ")[0]); t.dir = "auto"; b.appendChild(t);
+      b.setAttribute("aria-label", (R.name || "Member") + "'s voice room");
+      b.addEventListener("click", () => { if (roomCur) return; runRoom(R.uid, R.title); }); row.appendChild(b);
+    }
     for (const g of rest) one2(g.uid, g.name, (g.name || "Member").split(" ")[0], g, false);
   }
   // make one: camera, photo or video; a few words if you like; then share
@@ -14546,8 +14760,9 @@ const PulseUI = (() => {
       row("camera", "Camera", () => { closeSheet(); camera((f, k) => storyEdit(f, k)); });
       row("photo", "Photo", () => { closeSheet(); fileOf("image"); });
       row("video", "Video", () => { closeSheet(); fileOf("video"); });
-      if (liveReady) row("live", "Go live", () => goLive());
-      else checkLive().then(() => { if (liveReady && m.isConnected) row("live", "Go live", () => goLive()); });
+      const roomRow = () => row("room", "Start a voice room", () => { closeSheet(); startRoom(); });
+      if (liveReady) { row("live", "Go live", () => goLive()); roomRow(); }
+      else checkLive().then(() => { if (liveReady && m.isConnected) { row("live", "Go live", () => goLive()); roomRow(); } });
       b.appendChild(m);
     }, "Add to your story");
   }
@@ -14661,6 +14876,13 @@ const PulseUI = (() => {
     const ov = mk("div", "pl-story pl-live"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", label); ov.setAttribute("translate", "no"); ov.dir = "ltr";
     const vid = document.createElement("video"); vid.playsInline = true; vid.autoplay = true;
     const stage = mk("div", "pl-ststage"); stage.appendChild(vid);
+    // the picture fills the screen when its shape is close to the screen's (a little crop, never a big zoom);
+    // otherwise it is shown whole, over a soft blurred copy of itself (never small in the middle of black)
+    const bgv = document.createElement("video"); bgv.className = "pl-livebg"; bgv.muted = true; bgv.playsInline = true; bgv.autoplay = true; bgv.setAttribute("aria-hidden", "true"); stage.prepend(bgv);
+    const fit = () => { const vw = vid.videoWidth, vh = vid.videoHeight, bw = stage.clientWidth, bh = stage.clientHeight; if (!vw || !vh || !bw || !bh) return;
+      const d = Math.abs(vw / vh - bw / bh) / (bw / bh); vid.classList.toggle("fitc", d < .34);
+      if (bgv.srcObject !== vid.srcObject) { bgv.srcObject = vid.srcObject; bgv.play().catch(() => {}); } bgv.classList.toggle("mirror", vid.classList.contains("mirror")); };
+    vid.addEventListener("loadedmetadata", fit); vid.addEventListener("resize", fit); addEventListener("resize", fit);
     const head = mk("div", "pl-sthead"), badge = mk("span", "pl-livebadge", "LIVE"), cnt = mk("span", "pl-livecnt"), sp = mk("span", "sp");
     const x = mk("button", "pl-camb"); x.type = "button"; x.innerHTML = ic("x"); x.setAttribute("aria-label", "Close");
     badge.hidden = true; cnt.hidden = true; head.append(badge, cnt, sp, x);
@@ -14748,8 +14970,9 @@ const PulseUI = (() => {
         if (!r || !r.ok) throw new Error(r && r.error || "net");
         await pc.setRemoteDescription({ type: "answer", sdp: r.sdp });
         const now = Date.now();
-        await P().setLive({ uid: meId(), name: myName().slice(0, 60), title: ti.value.trim().slice(0, 80), lang: myLang(), sid: r.sid, t: now, hb: now, on: true, pin: "", n: 0 });
+        await P().setLive({ uid: meId(), name: myName().slice(0, 60), title: ti.value.trim().slice(0, 80), lang: myLang(), sid: r.sid, t: now, hb: now, on: true, pin: "", n: 0, a: !!at });
         on = true; hp("success");
+        P().push({ live: 1 });                                   // followers get "… is live now"
         // now live: the bottom becomes comments, a pinned caption, and End
         ui.badge.hidden = false; ui.cnt.hidden = false; ui.cnt.textContent = "0";
         if (ti.value.trim()) { const t2 = own("b", "", ti.value.trim()); t2.dir = "auto"; ui.info.appendChild(t2); }
@@ -14789,12 +15012,17 @@ const PulseUI = (() => {
       if (!r || !r.ok) { sp.remove(); if (r && r.error === "ended") return ended(); throw new Error(r && r.error || "net"); }
       pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" });
       const ms = new MediaStream();
-      pc.ontrack = e => { ms.addTrack(e.track); ui.vid.srcObject = ms; ui.vid.play().catch(() => { ui.vid.muted = true; ui.vid.play().catch(() => {}); }); };
+      let um = null;
+      const soundBtn = () => { if (um || !ms.getAudioTracks().length) return; um = mk("button", "pl-unmute"); um.type = "button"; um.innerHTML = ic("sound"); um.appendChild(mk("span", "", "Tap for sound"));
+        um.onclick = () => { ui.vid.muted = false; ui.vid.volume = 1; ui.vid.play().catch(() => {}); um.remove(); um = null; hp("tick"); }; ui.ov.appendChild(um); };
+      pc.ontrack = e => { ms.addTrack(e.track); ui.vid.srcObject = ms; ui.vid.muted = false;
+        ui.vid.play().catch(() => { ui.vid.muted = true; ui.vid.play().catch(() => {}); soundBtn(); }); };
       await pc.setRemoteDescription({ type: "offer", sdp: r.sdp });
       await pc.setLocalDescription(await pc.createAnswer());
       const a = await P().live({ op: "answer", sid: r.sid, sdp: pc.localDescription.sdp });
       if (!a || !a.ok) throw new Error("net");
       sp.remove();
+      if (L.a === false) ui.ov.appendChild(mk("span", "pl-nosound", "This live has no sound"));
     } catch (e) { sp.remove(); toast("Couldn't open the live. Try again."); return close(); }
     // comments, a heart, a wave
     feed = liveFeed(host, ui);
@@ -14862,17 +15090,20 @@ const PulseUI = (() => {
   let notes = [], prefs = null, notesTimer = 0, actF = "all";
   const seenKey = () => "silvo-pulse-seen-" + meId();
   const PREF0 = { heart: "all", cmt: true, fol: true, men: true, posts: true, msg: true, pause: false };
-  async function loadPrefs() { if (prefs) return prefs; try { prefs = Object.assign({}, PREF0, await P().prefs()); } catch (e) { prefs = Object.assign({}, PREF0); } return prefs; }
+  async function loadPrefs() { if (prefs) return prefs; try { prefs = Object.assign({}, PREF0, await P().prefs()); } catch (e) { prefs = Object.assign({}, PREF0); } try { if (prefs.snd) Snd.set(prefs.snd); } catch (e) {} return prefs; }
   function keepNote(n) {
     const pf = prefs || PREF0; if (n.k === "signin") return true; if (blocks.has(n.by)) return false;
     if (n.k === "heart" || n.k === "wave") return pf.heart === "all" || (pf.heart === "fol" && follows.has(n.by));
     return pf[n.k] !== false;
   }
   function friendPosts() { const pf = prefs || PREF0; if (!pf.posts) return []; const since = Date.now() - 3 * 864e5; return items.filter(x => follows.has(x.uid) && x.uid !== meId() && x.t > since && !blocks.has(x.uid)); }
+  let notesPrimed = false;
   async function pullNotes() {
     if (!Cloud.user) return;
     try {
-      await loadPrefs(); notes = (await P().notes()).filter(keepNote);
+      await loadPrefs(); const old = new Set(notes.map(n => n.id)), first = !notesPrimed; notes = (await P().notes()).filter(keepNote); notesPrimed = true;
+      // a new heart, comment, follow or mention while the app is open: its own sound
+      if (!first && !prefs.pause && !callCur) { const nw = notes.find(n => !old.has(n.id) && Date.now() - (n.t || 0) < 120000); if (nw) Snd.kind(nw.k === "wave" ? "wave" : nw.k); }
       const need = [...new Set(notes.map(n => n.by))].filter(u => u && !people[u]); if (need.length) Object.assign(people, await P().people(need));
     } catch (e) {}
     bell(); if (view === "act") paintAct();
@@ -15001,6 +15232,10 @@ const PulseUI = (() => {
         const sw = (k, t, i, get, set) => { const r = mk("button", "pl-tg"); r.type = "button"; r.setAttribute("role", "switch"); r.innerHTML = ic(i); r.appendChild(mk("span", "", t)); r.appendChild(mk("i", "pl-sw"));
           const paintSw = () => r.setAttribute("aria-checked", String(get())); paintSw(); r.addEventListener("click", () => { set(!get()); paintSw(); }); g2.appendChild(r); return r; };
         sw("msg", "Messages and requests", "send", () => prefs.msg !== false, v => { prefs.msg = v; save(); });
+        sw("grp", "Group messages", "users", () => prefs.grp !== false, v => { prefs.grp = v; save(); });
+        sw("call", "Calls", "phone", () => prefs.call !== false, v => { prefs.call = v; save(); });
+        sw("live", "Someone you follow goes live", "live", () => prefs.live !== false, v => { prefs.live = v; save(); });
+        sw("room", "Someone you follow opens a voice room", "room", () => prefs.room !== false, v => { prefs.room = v; save(); });
         if (PushReg.native()) sw("sod", "Silvo: sign of the day", "sign", () => PushReg.sodOn(), v => { PushReg.sod(v); hp("tick"); });
         sw("pause", "Pause all for now", "bell", () => !!prefs.pause, v => { prefs.pause = v; save(); });
         // quiet hours: no sound or buzz at night (security alerts still come)
@@ -15016,7 +15251,40 @@ const PulseUI = (() => {
         g2.appendChild(tst);
         b.appendChild(g2);
       }
+      // ---- a sound for each kind of alert (in the app, and on Android with phone notifications too)
+      b.appendChild(mk("p", "pl-sgh", "SOUNDS"));
+      const g3 = mk("div", "pl-menu pl-sg");
+      const KINDS = [["msg", "Messages", "send"], ["grp", "Group messages", "users"], ["call", "Calls (ringtone)", "phone"], ["live", "Live", "live"], ["room", "Voice rooms", "room"],
+        ["heart", "Hearts and waves", "heart"], ["cmt", "Comments", "cmt"], ["men", "Mentions", "at"], ["fol", "New followers", "user"], ["post", "New posts", "photo"]];
+      const nameOf = (k, n) => ((k === "call" ? Snd.RINGS : Snd.LIST).find(x => x[0] === n) || [n, n])[1];
+      for (const [k, t, i] of KINDS) {
+        const r = mk("button", "pl-tg"); r.type = "button"; r.innerHTML = ic(i); r.appendChild(mk("span", "", t));
+        const v = mk("small", "pl-sv", nameOf(k, Snd.get(k))); r.appendChild(v);
+        r.addEventListener("click", () => soundPick(k, t, v)); g3.appendChild(r);
+      }
+      b.appendChild(g3);
+      if (!PushReg.native()) b.appendChild(mk("p", "pl-note pl-pad", "On iPhone and in a browser, notifications outside the app use the phone's own sound. Your sounds play inside Silvo."));
     }, "Notifications"));
+  }
+  // choose one sound for one kind of alert: tap to hear it, tap Done to keep it
+  function soundPick(k, title, label) {
+    const list = k === "call" ? Snd.RINGS : Snd.LIST; let cur = Snd.get(k), playing = null;
+    const stop = () => { try { if (playing) { playing.pause(); playing.src = ""; } } catch (e) {} playing = null; };
+    openSheet(b => {
+      b.appendChild(mk("h3", "", title));
+      const m = mk("div", "pl-menu pl-sg pl-sndl");
+      for (const [n, t] of list) {
+        const r = mk("button", "pl-tg" + (n === cur ? " on" : "")); r.type = "button"; r.setAttribute("role", "radio"); r.setAttribute("aria-checked", String(n === cur));
+        r.innerHTML = ic(n === "none" ? "bell" : "music"); r.appendChild(mk("span", "", t)); const ck = mk("i", "pl-sndck"); ck.innerHTML = ic("check"); r.appendChild(ck);
+        r.addEventListener("click", () => { cur = n; [...m.children].forEach(x => { x.classList.toggle("on", x === r); x.setAttribute("aria-checked", String(x === r)); }); stop(); playing = Snd.play(n, { vol: .9 }); hp("tick"); });
+        m.appendChild(r);
+      }
+      const done = mk("button", "pl-btn pl-wide", "Done"); done.type = "button";
+      done.addEventListener("click", async () => { stop(); await loadPrefs(); prefs.snd = Object.assign({}, prefs.snd || {}, { [k]: cur }); Snd.set(prefs.snd);
+        if (label) label.textContent = (list.find(x => x[0] === cur) || [cur, cur])[1];
+        try { await P().setPrefs(prefs); hp("success"); } catch (e) { toast("Saved on this phone only. Try again later."); } closeSheet(); setTimeout(notifSettings, 60); });
+      b.append(m, done);
+    }, title);
   }
   // ---- pull down to refresh: the heartbeat line draws while it loads
   async function refresh() {
@@ -15047,7 +15315,519 @@ const PulseUI = (() => {
     root.addEventListener("touchend", end); root.addEventListener("touchcancel", end);
   })();
 
+  // =====================================================================================================
+  // ==================== groups: a name, a photo, up to 50 members, admins ====================
+  // =====================================================================================================
+  function grpAvatar(el, g) {
+    const ph = g && g.photo; el.classList.add("pl-gav");
+    el.textContent = ph ? "" : (((g && g.name) || "G").trim()[0] || "G").toUpperCase();
+    el.style.backgroundImage = ph ? "url(" + JSON.stringify(ph) + ")" : "";
+  }
+  const pname = u => u === meId() ? "You" : ((people[u] || {}).name || "Member");
+  function groupRow(g) {
+    const r = mk("button", "pl-crow" + (gUnread(g) ? " un" : "")); r.type = "button";
+    const av = mk("span", "pl-av"); grpAvatar(av, g);
+    const mid = mk("span", "pl-cmid"), nm = own("b", "", g.name || "Group"); nm.dir = "auto";
+    const lt = g.last || {}, who = lt.by === meId() ? "You" : ((people[lt.by] || {}).name || "").split(" ")[0];
+    const tx = lt.k === "sys" ? (who || "Someone") + " " + (lt.text || "") : (who ? who + ": " : "") + (lt.text || (lt.k === "video" ? "Sent a video" : lt.k === "image" ? "Sent a photo" : ""));
+    const pv = own("small", "", tx); pv.dir = "auto"; mid.append(nm, pv);
+    r.append(av, mid, mk("span", "pl-ct", g.t ? ago(g.t) : ""));
+    if (gUnread(g)) r.appendChild(mk("i", "pl-udot"));
+    r.addEventListener("click", () => openGroup(g.id));
+    return r;
+  }
+  function openGroup(id) {
+    pending = null; chatWith = ""; chatId = id;
+    chatDocNow = groups.find(g => g.id === id) || null;
+    go("chat");
+    if (!chatDocNow) P().group(id).then(g => { if (g && chatId === id) { chatDocNow = g; groupHead(); paintSeen(); } else if (!g && chatId === id) { toast("This group isn't available"); go("inbox"); } });
+  }
+  function groupHead() {
+    const g = grpNow(); if (!g || view !== "chat") return;
+    const t = $p("plTitle"); t.textContent = "";
+    const hb = mk("button", "pl-chd"); hb.type = "button"; const hav = mk("span", "pl-av"); grpAvatar(hav, g);
+    const tx = mk("span", "pl-chdt"), hn = own("b", "", g.name || "Group"); hn.dir = "auto"; tx.append(hn, mk("small", "", (g.u || []).length + " members"));
+    hb.append(hav, tx); hb.addEventListener("click", () => groupInfo()); t.appendChild(hb);
+    // the last admin left: the first member takes over, so the group can still be managed
+    if (!(g.adm || []).length && (g.u || [])[0] === meId()) P().setGroup(g.id, { adm: [meId()] }).catch(() => {});
+  }
+  // a small square picture kept inside the group itself (a few KB)
+  function tinyOf(file) {
+    return new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 112; const g = c.getContext("2d"), s = Math.min(im.width, im.height);
+        g.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 112, 112); URL.revokeObjectURL(u);
+        let q = .8, d = c.toDataURL("image/jpeg", q); while (d.length > 11000 && q > .3) { q -= .1; d = c.toDataURL("image/jpeg", q); } ok(d); };
+      im.onerror = () => { URL.revokeObjectURL(u); no(new Error("img")); }; im.src = u; });
+  }
+  // choose several people: the ones you know first, then anyone by name, @username or link
+  function pickMany(b, chosen, skip) {
+    const inp = mk("input", "pl-pinp"); inp.type = "search"; inp.dir = "auto"; inp.placeholder = "Name, @username or profile link"; inp.setAttribute("aria-label", "Search people");
+    const chips = mk("div", "pl-gchips"), list = mk("div", "pl-plist");
+    b.append(chips, inp, list);
+    const pool = () => { const ids = new Set([...follows, ...chats.map(other), ...items.map(x => x.uid)]); ids.delete(meId()); blocks.forEach(x => ids.delete(x)); (skip || []).forEach(x => ids.delete(x)); return [...ids]; };
+    const paintChips = () => { chips.textContent = ""; for (const u of chosen) { const c = mk("button", "pl-gchip"); c.type = "button"; const av = mk("span", "pl-av"); avatar(av, u, pname(u)); const n = own("span", "", pname(u).split(" ")[0]); c.append(av, n, mk("i", "", "×")); c.onclick = () => { chosen.delete(u); paintChips(); draw(); }; chips.appendChild(c); } };
+    let run = 0;
+    async function draw() {
+      const r = ++run, raw = inp.value.trim(), qq = raw.toLowerCase().replace(/^@/, ""), lk = linkUser(raw);
+      let ids = lk ? [] : pool().filter(u => !qq || pname(u).toLowerCase().includes(qq) || ((people[u] || {}).uname || "").includes(qq));
+      if (lk) { const u = await uidOfLink(lk); if (r !== run) return; if (u && u !== meId() && !blocks.has(u)) { if (!people[u]) { try { Object.assign(people, await P().people([u])); } catch (e) {} } ids = [u]; } }
+      else if (qq.length >= 2) { let f = []; try { f = await P().findPeople(raw); } catch (e) {} if (r !== run) return; for (const x of f) { if (x.uid === meId() || blocks.has(x.uid) || ids.includes(x.uid) || (skip || []).includes(x.uid)) continue; people[x.uid] = Object.assign({}, people[x.uid], x); ids.push(x.uid); } }
+      if (r !== run) return; list.textContent = "";
+      if (!ids.length) { list.appendChild(mk("p", "pl-note", qq ? "No one found." : "Search by name, @username or a profile link.")); return; }
+      ids.slice(0, 40).forEach(u => { const row = mk("button", "pl-crow pl-pick" + (chosen.has(u) ? " on" : "")); row.type = "button"; const av = mk("span", "pl-av"); avatar(av, u, pname(u));
+        const mid = mk("span", "pl-cmid"), nm = own("b", "", pname(u)); nm.dir = "auto"; mid.appendChild(nm); if ((people[u] || {}).uname) mid.appendChild(own("small", "", "@" + people[u].uname));
+        const ck = mk("span", "pl-ck"); ck.innerHTML = ic("check"); row.append(av, mid, ck);
+        row.onclick = () => { if (chosen.has(u)) chosen.delete(u); else if (chosen.size < 49) chosen.add(u); hp("tick"); paintChips(); draw(); }; list.appendChild(row); });
+    }
+    inp.addEventListener("input", draw); paintChips(); draw();
+    return inp;
+  }
+  function newGroup() {
+    const chosen = new Set(); let photo = "";
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "New group"));
+      const top = mk("div", "pl-gnew"), av = mk("button", "pl-av pl-gpick"); av.type = "button"; av.setAttribute("aria-label", "Group photo"); av.innerHTML = ic("camera");
+      const fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*"; fi.hidden = true;
+      av.onclick = () => fi.click(); fi.onchange = async () => { const f = fi.files && fi.files[0]; fi.value = ""; if (!f) return; try { photo = await tinyOf(f); av.innerHTML = ""; av.style.backgroundImage = "url(" + JSON.stringify(photo) + ")"; } catch (e) { toast("That picture didn't work"); } };
+      const ni = mk("input", "pl-tin"); ni.type = "text"; ni.dir = "auto"; ni.maxLength = 60; ni.placeholder = "Group name";
+      top.append(av, fi, ni); b.appendChild(top);
+      b.appendChild(mk("p", "pl-lbl", "Add people"));
+      pickMany(b, chosen);
+      const err = mk("p", "pl-err"), go2 = mk("button", "pl-btn pl-wide", "Create group"); go2.type = "button";
+      go2.onclick = async () => {
+        const name = ni.value.replace(/\s+/g, " ").trim();
+        if (!name) { err.textContent = "Give the group a name."; ni.focus(); return; }
+        if (!chosen.size) { err.textContent = "Add at least one person."; return; }
+        go2.disabled = true; err.textContent = "";
+        try { const g = await P().newGroup(name, [...chosen], photo); if (!groups.some(x => x.id === g.id)) groups.unshift(g); closeSheet(); hp("success"); openGroup(g.id); }
+        catch (e) { go2.disabled = false; err.textContent = "Couldn't create the group. Try again."; }
+      };
+      b.append(err, go2);
+      setTimeout(() => ni.focus(), 120);
+    }, "New group", true);
+  }
+  function groupInfo() {
+    const g = grpNow(); if (!g) return;
+    const admin = (g.adm || []).includes(meId());
+    openSheet(b => {
+      const top = mk("div", "pl-ginfo"), av = mk("span", "pl-av pl-avbig"); grpAvatar(av, g);
+      const nm = own("b", "", g.name || "Group"); nm.dir = "auto";
+      top.append(av, nm, mk("small", "", (g.u || []).length + " members"));
+      b.appendChild(top);
+      const m = mk("div", "pl-menu");
+      const row = (k, t, f, red) => { const x = mk("button", red ? "r" : ""); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", t)); x.onclick = f; m.appendChild(x); };
+      row("phone", "Voice call", () => { closeSheet(); callStart("audio"); });
+      row("vcam", "Video call", () => { closeSheet(); callStart("video"); });
+      if (admin) {
+        row("edit", "Change name", () => { const n = prompt("Group name", g.name || ""); if (n == null) return; const v = n.replace(/\s+/g, " ").trim().slice(0, 60); if (!v) return;
+          P().setGroup(g.id, { name: v }).then(() => { g.name = v; P().sendGroupMsg(g.id, { text: "renamed the group to " + v, sys: true }).catch(() => {}); closeSheet(); groupHead(); hp("success"); }).catch(() => toast("Didn't work. Try again.")); });
+        row("camera", "Change photo", () => { const fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*";
+          fi.onchange = async () => { const f = fi.files && fi.files[0]; if (!f) return; try { const ph = await tinyOf(f); await P().setGroup(g.id, { photo: ph }); g.photo = ph; closeSheet(); groupHead(); hp("success"); } catch (e) { toast("Didn't work. Try again."); } }; fi.click(); });
+        row("plus", "Add people", () => addToGroup(g));
+      }
+      // this group's alerts
+      const muted = !!((prefs && prefs.mg) || {})[g.id];
+      row("bell", muted ? "Turn on alerts for this group" : "Mute this group", async () => { await loadPrefs(); prefs.mg = Object.assign({}, prefs.mg || {}); if (muted) delete prefs.mg[g.id]; else prefs.mg[g.id] = 1;
+        try { await P().setPrefs(prefs); toast(muted ? "Alerts on" : "Group muted"); closeSheet(); } catch (e) { toast("Didn't work. Try again."); } });
+      b.appendChild(m);
+      b.appendChild(mk("p", "pl-lbl", "Members"));
+      const ml = mk("div", "pl-plist");
+      for (const u of g.u || []) {
+        const r = mk("div", "pl-crow"), a = mk("span", "pl-av"); avatar(a, u, u === meId() ? myName() : pname(u));
+        const mid = mk("span", "pl-cmid"), n = own("b", "", pname(u)); n.dir = "auto"; mid.appendChild(n); if ((g.adm || []).includes(u)) mid.appendChild(mk("small", "", "Admin"));
+        r.append(a, mid);
+        if (u !== meId()) {
+          const more = mk("button", "pl-ib"); more.type = "button"; more.setAttribute("aria-label", "Options"); more.innerHTML = ic("dots");
+          more.onclick = () => memberMenu(g, u, admin); r.appendChild(more);
+        }
+        ml.appendChild(r);
+      }
+      b.appendChild(ml);
+      const lv = mk("button", "pl-btn o pl-wide pl-red", "Leave group"); lv.type = "button";
+      lv.onclick = async () => { if (!confirm("Leave " + (g.name || "this group") + "?")) return; try { await P().leaveGroup(g.id, g); groups = groups.filter(x => x.id !== g.id); closeSheet(); go("inbox"); toast("You left the group"); } catch (e) { toast("Didn't work. Try again."); } };
+      b.appendChild(lv);
+    }, g.name || "Group", true);
+  }
+  function memberMenu(g, u, admin) {
+    openSheet(b => {
+      b.appendChild(own("h3", "", pname(u)));
+      const m = mk("div", "pl-menu");
+      const row = (k, t, f, red) => { const x = mk("button", red ? "r" : ""); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", t)); x.onclick = f; m.appendChild(x); };
+      row("user", "View profile", () => { closeSheet(); openProfile(u); });
+      row("send", "Message", () => { closeSheet(); openChat(u); });
+      if (admin && !(g.adm || []).includes(u)) row("check", "Make admin", async () => { try { const adm = (g.adm || []).concat([u]); await P().setGroup(g.id, { adm }); g.adm = adm; closeSheet(); toast(pname(u) + " is now an admin"); } catch (e) { toast("Didn't work. Try again."); } });
+      if (admin) row("trash", "Remove from group", async () => { try { const nu = (g.u || []).filter(x => x !== u), adm = (g.adm || []).filter(x => x !== u);
+        await P().setGroup(g.id, { u: nu, adm }); g.u = nu; g.adm = adm; P().sendGroupMsg(g.id, { text: "removed " + pname(u), sys: true }).catch(() => {}); closeSheet(); groupHead(); } catch (e) { toast("Didn't work. Try again."); } }, true);
+      b.appendChild(m);
+    }, pname(u));
+  }
+  function addToGroup(g) {
+    const chosen = new Set();
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Add people"));
+      pickMany(b, chosen, g.u || []);
+      const go2 = mk("button", "pl-btn pl-wide", "Add"); go2.type = "button";
+      go2.onclick = async () => { if (!chosen.size) return; go2.disabled = true;
+        try { const nu = [...new Set((g.u || []).concat([...chosen]))].slice(0, 50); await P().setGroup(g.id, { u: nu }); g.u = nu;
+          const names = [...chosen].map(x => pname(x).split(" ")[0]).join(", ");
+          P().sendGroupMsg(g.id, { text: "added " + names, sys: true }).catch(() => {}); closeSheet(); groupHead(); hp("success"); }
+        catch (e) { go2.disabled = false; toast("Didn't work. Try again."); } };
+      b.appendChild(go2);
+    }, "Add people", true);
+  }
+
+  // =====================================================================================================
+  // ==================== calls: voice and video, two people or a group (Cloudflare Realtime) ====================
+  // Each person sends from one connection ("pub") and receives each other person on its own connection ("pull").
+  // The call document says who is in it; each person writes only their own part.
+  // =====================================================================================================
+  let callCur = null, unRing = null, ringingId = "";
+  const CALL_RING_MS = 45000;
+  function callStart(kind) {
+    if (callCur) return toast("You're already in a call");
+    let to = [], g = "";
+    if (isGrp(chatId)) { const gg = grpNow(); if (!gg) return; to = (gg.u || []).filter(u => u !== meId() && !blocks.has(u)).slice(0, 15); g = gg.id; }
+    else { if (!chatWith || blocks.has(chatWith)) return; to = [chatWith]; }
+    if (!to.length) return toast("No one else is in this group");
+    runCall(null, { to, g, kind });
+  }
+  function ringWatch() {
+    if (unRing || !Cloud.user) return;
+    unRing = P().watchRinging(list => {
+      const now = Date.now();
+      const c = list.find(x => x.st === "ring" && now - (x.t || 0) < CALL_RING_MS && !(x.d || {})[meId()] && !((x.p || {})[meId()]) && !blocks.has(x.by));
+      if (c && !callCur && ringingId !== c.id) incoming(c);
+    });
+  }
+  try { Cloud.onChange(() => { if (Cloud.user) setTimeout(ringWatch, 1500); else { if (unRing) unRing(); unRing = null; } }); Cloud.ready.then(() => setTimeout(ringWatch, 2500)); } catch (e) {}
+  // a call opened from a notification
+  async function callFromPush(id) {
+    const c = await P().callDoc(id);
+    if (!c || c.st !== "ring" || Date.now() - (c.t || 0) > CALL_RING_MS) { toast("Missed call"); return; }
+    if (!callCur && ringingId !== c.id) incoming(c);
+  }
+  function callTitle(c) {
+    if (c.g) { const gg = groups.find(x => x.id === c.g); return (gg && gg.name) || "Group call"; }
+    const o = c.by === meId() ? (c.to || [])[0] : c.by; return pname(o);
+  }
+  function incoming(c) {
+    ringingId = c.id;
+    const ov = mk("div", "pl-call pl-ring"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Incoming call"); ov.setAttribute("translate", "no"); ov.dir = "ltr";
+    const av = mk("span", "pl-av pl-callav"); if (c.g) grpAvatar(av, groups.find(x => x.id === c.g) || { name: "G" }); else avatar(av, c.by, pname(c.by));
+    const nm = own("b", "pl-callnm", callTitle(c)); nm.dir = "auto";
+    const st = mk("p", "pl-callst", (c.g ? pname(c.by) + " · " : "") + (c.kind === "video" ? "Incoming video call" : "Incoming voice call"));
+    const row = mk("div", "pl-callrow");
+    const no = mk("button", "pl-cbtn end"); no.type = "button"; no.innerHTML = ic("hang"); no.setAttribute("aria-label", "Decline");
+    const yes = mk("button", "pl-cbtn go"); yes.type = "button"; yes.innerHTML = ic(c.kind === "video" ? "vcam" : "phone"); yes.setAttribute("aria-label", "Accept");
+    row.append(lbl(no, "Decline"), lbl(yes, "Accept"));
+    ov.append(mk("div", "pl-callbg"), av, nm, st, row); document.body.appendChild(ov); document.body.classList.add("pl-ovr");
+    const tone = Snd.kind("call", { loop: true }); hp("warn");
+    let un = null;
+    const stop = () => { try { if (tone) { tone.pause(); tone.src = ""; } } catch (e) {} try { const A = window.NabistanApp; if (A && A.pushClear) A.pushClear(c.id); } catch (e) {} if (un) un(); un = null; ov.remove(); if (!document.querySelector(".pl-call,.pl-room")) document.body.classList.remove("pl-ovr"); clearTimeout(tm); };
+    const tm = setTimeout(() => { stop(); ringingId = ""; }, Math.max(3000, CALL_RING_MS - (Date.now() - (c.t || Date.now()))));
+    un = P().watchCall(c.id, d => { if (!d || d.st === "end" || (d.p || {})[meId()] || (d.d || {})[meId()]) stop(); });   // ended, or answered / declined on another device
+    no.onclick = async () => { stop(); hp("tick"); try { await P().callSet(c.id, c.g ? { ["d." + meId()]: Date.now() } : { ["d." + meId()]: Date.now(), st: "end" }); } catch (e) {} };
+    yes.onclick = () => { stop(); runCall(c, null); };
+  }
+  function lbl(btn, t) { const w = mk("div", "pl-cbw"); w.append(btn, mk("small", "", t)); return w; }
+  async function getMedia(kind, face) {
+    try { const A = window.NabistanApp; if (A && A.sttStop) A.sttStop(); } catch (e) {}
+    const v = kind === "video" ? { facingMode: face || "user", width: { ideal: 960 }, height: { ideal: 540 }, frameRate: { ideal: 24 } } : false;
+    const a = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    const tries = [{ video: v, audio: a }, { video: kind === "video" ? { facingMode: face || "user" } : false, audio: true }];
+    let err = null;
+    for (const c of tries) { try { return await navigator.mediaDevices.getUserMedia(c); } catch (e) { err = e; if (e && e.name === "NotAllowedError") break; } }
+    if (kind === "video" && !(err && err.name === "NotAllowedError")) { try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face || "user" } }); toast("Your microphone isn't available"); return s; } catch (e) { err = e; } }
+    throw err || new Error("media");
+  }
+  const mediaErr = e => { const n = e && e.name; return n === "NotAllowedError" || n === "SecurityError" ? "Allow the microphone" + " and camera for Silvo, then try again." : n === "NotReadableError" ? "The microphone or camera is busy in another app." : "Couldn't start the call. Try again."; };
+  async function runCall(c, start) {
+    const kind = c ? c.kind : start.kind, video = kind === "video";
+    const S = callCur = { id: c ? c.id : "", kind, pub: null, peers: new Map(), stream: null, un: null, hb: 0, t0: 0, ended: false, mute: false, cam: video, face: "user", caller: !c, title: "", ringback: null, joinedAny: false };
+    // the screen
+    const ov = mk("div", "pl-call" + (video ? " vid" : "")); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", video ? "Video call" : "Voice call"); ov.setAttribute("translate", "no"); ov.dir = "ltr";
+    const head = mk("div", "pl-callhead"), ttl = own("b", "", c ? callTitle(c) : (start.g ? ((grpNow() || {}).name || "Group") : pname(start.to[0]))), st = mk("small", "", c ? "Connecting…" : "Calling…");
+    ttl.dir = "auto"; head.append(ttl, st);
+    const grid = mk("div", "pl-cgrid"), ctr = mk("div", "pl-callrow pl-callctr");
+    const bMic = mk("button", "pl-cbtn"); bMic.type = "button"; bMic.innerHTML = ic("mic"); bMic.setAttribute("aria-label", "Mute");
+    const bCam = mk("button", "pl-cbtn"); bCam.type = "button"; bCam.innerHTML = ic("vcam"); bCam.setAttribute("aria-label", "Camera");
+    const bFlip = mk("button", "pl-cbtn"); bFlip.type = "button"; bFlip.innerHTML = ic("flip"); bFlip.setAttribute("aria-label", "Switch camera");
+    const bEnd = mk("button", "pl-cbtn end"); bEnd.type = "button"; bEnd.innerHTML = ic("hang"); bEnd.setAttribute("aria-label", "End call");
+    ctr.append(bMic); if (video) ctr.append(bCam, bFlip); ctr.append(bEnd);
+    const whoEl = mk("div", "pl-callwho"), whoAv = mk("span", "pl-av");
+    if (c ? c.g : start.g) grpAvatar(whoAv, groups.find(x => x.id === (c ? c.g : start.g)) || { name: "G" }); else { const o = c ? (c.by === meId() ? (c.to || [])[0] : c.by) : start.to[0]; avatar(whoAv, o, pname(o)); }
+    whoEl.appendChild(whoAv);
+    ov.append(mk("div", "pl-callbg"), head, whoEl, grid, ctr); document.body.appendChild(ov); document.body.classList.add("pl-ovr");
+    const status = t => { st.textContent = t; };
+    // tiles: a picture, or the person's photo with a ring that lights while they speak
+    function tile(uid, stream, mine) {
+      let t = grid.querySelector('[data-u="' + uid + '"]');
+      if (!t) { t = mk("div", "pl-ctile" + (mine ? " me" : "")); t.dataset.u = uid; const av = mk("span", "pl-av"); avatar(av, uid, mine ? myName() : pname(uid)); const nm = own("small", "", mine ? "You" : pname(uid)); nm.dir = "auto";
+        const vEl = document.createElement("video"); vEl.playsInline = true; vEl.autoplay = true; if (mine) vEl.muted = true;
+        t.append(av, vEl, nm); grid.appendChild(t); }
+      const vEl = t.querySelector("video");
+      if (stream) { vEl.srcObject = stream; vEl.play().catch(() => { vEl.muted = true; vEl.play().catch(() => {}); soundTap(); });
+        const hasV = stream.getVideoTracks().some(x => x.readyState === "live" && x.enabled); t.classList.toggle("hasv", hasV); if (mine) vEl.classList.toggle("mirror", S.face === "user"); speak(t, stream); }
+      grid.dataset.n = grid.children.length; return t;
+    }
+    function soundTap() { if (ov.querySelector(".pl-unmute")) return; const um = mk("button", "pl-unmute"); um.type = "button"; um.innerHTML = ic("sound"); um.appendChild(mk("span", "", "Tap for sound"));
+      um.onclick = () => { grid.querySelectorAll(".pl-ctile:not(.me) video").forEach(v => { v.muted = false; v.play().catch(() => {}); }); um.remove(); }; ov.appendChild(um); }
+    let actx = null;
+    function speak(t, stream) {
+      if (!stream.getAudioTracks().length || t._sp) return; t._sp = 1;
+      try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const an = actx.createAnalyser(); an.fftSize = 256; actx.createMediaStreamSource(stream).connect(an);
+        const d = new Uint8Array(an.frequencyBinCount); const loop = () => { if (!t.isConnected) return; an.getByteFrequencyData(d); let s = 0; for (const x of d) s += x; t.classList.toggle("talk", s / d.length > 18); requestAnimationFrame(loop); }; loop(); } catch (e) {}
+    }
+    // end: for me (and for everyone when it was the two of us, or nobody answered)
+    async function finish(msg, endAll) {
+      if (S.ended) return; S.ended = true; callCur = null; ringingId = "";
+      clearInterval(S.hb); clearTimeout(S.noAns); if (S.un) S.un(); stopRingback();
+      if (S.stream) S.stream.getTracks().forEach(x => x.stop());
+      try { if (S.pub) S.pub.close(); } catch (e) {} S.peers.forEach(p => { try { p.pc.close(); } catch (e) {} });
+      try { if (actx) actx.close(); } catch (e) {}
+      if (S.id) { try { await P().callMe(S.id, { left: true, t: Date.now() }); } catch (e) {} if (endAll) { try { await P().callSet(S.id, { st: "end" }); } catch (e) {} } }
+      ov.classList.add("bye"); status(msg || "Call ended"); if (S.t0) status((msg || "Call ended") + " · " + dur());
+      setTimeout(() => { ov.remove(); if (!document.querySelector(".pl-call,.pl-room")) document.body.classList.remove("pl-ovr"); }, 1300);
+    }
+    const dur = () => { const s = Math.floor((Date.now() - S.t0) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+    function stopRingback() { try { if (S.ringback) { S.ringback.pause(); S.ringback.src = ""; } } catch (e) {} S.ringback = null; }
+    bEnd.onclick = () => { hp("tick"); const others = [...S.peers.keys()]; finish(S.caller && !S.joinedAny ? "Call cancelled" : "Call ended", !c || !c.g ? true : others.length === 0 && S.caller && !S.joinedAny); };
+    bMic.onclick = () => { S.mute = !S.mute; (S.stream ? S.stream.getAudioTracks() : []).forEach(x => x.enabled = !S.mute); bMic.classList.toggle("off", S.mute); bMic.innerHTML = ic(S.mute ? "micoff" : "mic"); hp("tick");
+      if (S.id) P().callMe(S.id, { sid: S.sid, a: !!S.hasA, v: S.cam, m: S.mute, hb: Date.now() }).catch(() => {}); };
+    bCam.onclick = () => { S.cam = !S.cam; (S.stream ? S.stream.getVideoTracks() : []).forEach(x => x.enabled = S.cam); bCam.classList.toggle("off", !S.cam); bCam.innerHTML = ic(S.cam ? "vcam" : "vcamoff"); tile(meId(), S.stream, true).classList.toggle("hasv", S.cam); hp("tick"); };
+    bFlip.onclick = async () => { if (!S.stream) return; S.face = S.face === "user" ? "environment" : "user";
+      try { const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: S.face } }); const nt = ns.getVideoTracks()[0], ot = S.stream.getVideoTracks()[0];
+        const snd = S.pub && S.pub.getSenders().find(x => x.track && x.track.kind === "video"); if (snd) await snd.replaceTrack(nt);
+        if (ot) { S.stream.removeTrack(ot); ot.stop(); } S.stream.addTrack(nt); nt.enabled = S.cam; tile(meId(), S.stream, true); } catch (e) { toast("Couldn't switch the camera"); } };
+    // 1) my camera / microphone
+    try { S.stream = await getMedia(kind, S.face); } catch (e) { toast(mediaErr(e)); return finish("Call ended", false); }
+    S.hasA = S.stream.getAudioTracks().length > 0;
+    tile(meId(), S.stream, true);
+    // 2) ring them (as the caller)
+    if (!c) {
+      try { const d = await P().startCall(start.to, kind, start.g); S.id = d.id; c = d; } catch (e) { toast("Couldn't start the call. Try again."); return finish("Call ended", false); }
+      S.ringback = Snd.play("ring3", { loop: true, vol: .35 });
+      S.noAns = setTimeout(() => { if (!S.joinedAny) { finish("No answer", true); if (!start.g && start.to[0]) P().sendMsg(start.to[0], { text: (kind === "video" ? "📹 Missed video call" : "📞 Missed voice call") }).catch(() => {}); } }, CALL_RING_MS);
+    }
+    // 3) send
+    try {
+      const pc = S.pub = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" });
+      const tracks = [];
+      for (const t of S.stream.getTracks()) { const tr = pc.addTransceiver(t, { direction: "sendonly" }); tracks.push({ tr, name: t.kind }); }
+      await pc.setLocalDescription(await pc.createOffer());
+      const r = await P().rtc({ op: "pub", sdp: pc.localDescription.sdp, tracks: tracks.map(x => ({ mid: x.tr.mid, name: x.name })) });
+      if (!r || !r.ok) throw new Error(r && r.error || "net");
+      await pc.setRemoteDescription({ type: "answer", sdp: r.sdp });
+      S.sid = r.sid;
+      await P().callMe(S.id, { sid: r.sid, a: S.hasA, v: video, m: false, hb: Date.now() });
+      if (c && !S.caller && c.st === "ring" && !c.g) P().callSet(S.id, { st: "on" }).catch(() => {});
+      if (c && !S.caller && c.g && c.st === "ring") P().callSet(S.id, { st: "on" }).catch(() => {});
+    } catch (e) { toast(e && e.message === "nolive" ? "Calls aren't set up yet." : "Couldn't connect the call. Try again."); return finish("Call ended", S.caller); }
+    status(S.caller ? "Ringing…" : "Connecting…");
+    S.hb = setInterval(() => { if (S.sid) P().callMe(S.id, { sid: S.sid, a: S.hasA, v: S.cam, m: S.mute, hb: Date.now() }).catch(() => {}); }, 10000);
+    // 4) receive everyone else, and follow the call
+    async function pull(u, part) {
+      const P2 = { pc: null, sid: part.sid, busy: true }; S.peers.set(u, P2);
+      try {
+        const r = await P().rtc({ op: "pull", ctx: "call", id: S.id, peer: u });
+        if (!r || !r.ok) throw new Error(r && r.error || "net");
+        const pc = P2.pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" }), ms = new MediaStream();
+        pc.ontrack = e => { ms.addTrack(e.track); tile(u, ms, false); };
+        await pc.setRemoteDescription({ type: "offer", sdp: r.sdp });
+        await pc.setLocalDescription(await pc.createAnswer());
+        const a = await P().rtc({ op: "answer", sid: r.sid, sdp: pc.localDescription.sdp });
+        if (!a || !a.ok) throw new Error("net");
+        tile(u, null, false); P2.busy = false;
+      } catch (e) { S.peers.delete(u); try { if (P2.pc) P2.pc.close(); } catch (er) {} setTimeout(() => { S.retry = (S.retry || 0) + 1; }, 0); }
+    }
+    function drop(u) { const p = S.peers.get(u); if (!p) return; try { if (p.pc) p.pc.close(); } catch (e) {} S.peers.delete(u); const t = grid.querySelector('[data-u="' + u + '"]'); if (t) t.remove(); grid.dataset.n = grid.children.length; }
+    S.un = P().watchCall(S.id, d => {
+      if (S.ended) return;
+      if (!d || d.st === "end") { return finish("Call ended", false); }
+      const now = Date.now(), parts = d.p || {};
+      for (const [u, part] of Object.entries(parts)) {
+        if (u === meId() || !part) continue;
+        const gone = part.left || !part.sid || now - (part.hb || 0) > 35000;
+        if (gone) { if (S.peers.has(u)) drop(u); continue; }
+        const have = S.peers.get(u);
+        if (!have || (have.sid !== part.sid && !have.busy)) { if (have) drop(u); pull(u, part); }
+        const t = grid.querySelector('[data-u="' + u + '"]'); if (t) t.classList.toggle("muted", !!part.m);
+        if (!S.joinedAny) { S.joinedAny = true; S.t0 = Date.now(); stopRingback(); clearTimeout(S.noAns); hp("success"); whoEl.hidden = true; }
+      }
+      // everyone else declined (two people), or left
+      const others = new Set([d.by].concat(d.to || [])); others.delete(meId());
+      const declined = [...others].every(u => (d.d || {})[u]);
+      if (S.caller && !S.joinedAny && declined) return finish(d.g ? "No one answered" : "Declined", true);
+      if (S.joinedAny && !S.peers.size && ![...others].some(u => parts[u] && !parts[u].left && now - (parts[u].hb || 0) < 35000)) return finish("Call ended", !d.g);
+      if (S.joinedAny) status(dur());
+    });
+    S.clock = setInterval(() => { if (S.ended) return clearInterval(S.clock); if (S.joinedAny) status(dur()); }, 1000);
+  }
+
+  // =====================================================================================================
+  // ==================== voice rooms: people talk, everyone else listens; the host invites speakers ====================
+  // =====================================================================================================
+  let rooms = [], roomCur = null;
+  // lives and rooms come and go: look again every 30 s while the feed is on screen
+  setInterval(() => { try { if (loaded && liveReady && view === "home" && !$p("pulse").hidden && !document.hidden) { loadLives(); loadRooms(); } } catch (e) {} }, 30000);
+  async function loadRooms() {
+    try { const now = Date.now(); rooms = (await P().rooms()).filter(x => x.on && now - (x.hb || x.t || 0) < 90000 && !blocks.has(x.uid)); } catch (e) { rooms = []; }
+    paintStories();
+  }
+  function startRoom() {
+    if (roomCur || callCur) return toast("Finish what you're in first");
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Start a voice room"));
+      b.appendChild(mk("p", "pl-sub", "People who follow you are told. Anyone on Pulse can listen; you choose who speaks."));
+      const ti = mk("input", "pl-tin"); ti.type = "text"; ti.dir = "auto"; ti.maxLength = 80; ti.placeholder = "What's the room about?";
+      const go2 = mk("button", "pl-btn pl-wide", "Start the room"); go2.type = "button";
+      go2.onclick = () => { closeSheet(); runRoom(meId(), ti.value.trim().slice(0, 80)); };
+      b.append(ti, go2); setTimeout(() => ti.focus(), 120);
+    }, "Start a voice room");
+  }
+  async function runRoom(host, title) {
+    const mine = host === meId();
+    const R = roomCur = { host, pub: null, sid: "", stream: null, peers: new Map(), un: null, hb: 0, here: 0, ended: false, mute: false, onStage: false, doc: null };
+    const ov = mk("div", "pl-room"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Voice room"); ov.setAttribute("translate", "no"); ov.dir = "ltr";
+    const head = mk("div", "pl-roomhead"), x = mk("button", "pl-camb"); x.type = "button"; x.innerHTML = ic("x"); x.setAttribute("aria-label", "Leave");
+    const tt = own("b", "pl-roomt", title || "Voice room"); tt.dir = "auto";
+    const sub = mk("small", "pl-roomsub", "");
+    const hd = mk("div", "pl-roomhd"); hd.append(mk("span", "pl-roomtag", "VOICE ROOM"), tt, sub);
+    head.append(hd, x);
+    const stage = mk("div", "pl-rstage"), lbl2 = mk("p", "pl-rlbl", "SPEAKERS");
+    const note = mk("div", "pl-rnote"); note.hidden = true;
+    const ctr = mk("div", "pl-rctr");
+    ov.append(mk("div", "pl-callbg"), head, lbl2, stage, note, ctr); document.body.appendChild(ov); document.body.classList.add("pl-ovr");
+    const btn = (k, t, cls) => { const b = mk("button", "pl-rbtn " + (cls || "")); b.type = "button"; b.innerHTML = ic(k); b.appendChild(mk("span", "", t)); return b; };
+    let actx = null;
+    function speak(el, stream) { if (!stream.getAudioTracks().length || el._sp) return; el._sp = 1;
+      try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const an = actx.createAnalyser(); an.fftSize = 256; actx.createMediaStreamSource(stream).connect(an);
+        const d = new Uint8Array(an.frequencyBinCount); const loop = () => { if (!el.isConnected) return; an.getByteFrequencyData(d); let s = 0; for (const v of d) s += v; el.classList.toggle("talk", s / d.length > 16); requestAnimationFrame(loop); }; loop(); } catch (e) {} }
+    function spk(uid, info) {
+      let el = stage.querySelector('[data-u="' + uid + '"]');
+      if (!el) { el = mk("button", "pl-rsp"); el.type = "button"; el.dataset.u = uid; const av = mk("span", "pl-av"); avatar(av, uid, (info && info.n) || pname(uid)); const nm = own("small", "", uid === meId() ? "You" : ((info && info.n) || pname(uid)).split(" ")[0]); nm.dir = "auto";
+        const au = document.createElement("audio"); au.autoplay = true; el.append(av, nm, au, mk("i", "pl-rmic"));
+        el.onclick = () => { if (mine && uid !== meId()) spkMenu(uid, info); else if (uid !== meId()) openProfile(uid); };
+        stage.appendChild(el); }
+      el.classList.toggle("host", uid === host); el.classList.toggle("muted", !!(info && info.m));
+      return el;
+    }
+    async function leave(msg) {
+      if (R.ended) return; R.ended = true; roomCur = null;
+      clearInterval(R.hb); clearInterval(R.here); if (R.un) R.un();
+      if (R.stream) R.stream.getTracks().forEach(t => t.stop());
+      try { if (R.pub) R.pub.close(); } catch (e) {} R.peers.forEach(p => { try { p.pc.close(); } catch (e) {} });
+      try { if (actx) actx.close(); } catch (e) {}
+      if (mine) { try { await P().roomSet(host, { on: false }); } catch (e) {} }
+      else if (R.onStage) { try { await P().roomSet(host, { ["sp." + meId()]: null }); } catch (e) {} }
+      if (msg) toast(msg);
+      ov.remove(); if (!document.querySelector(".pl-call,.pl-room")) document.body.classList.remove("pl-ovr"); loadRooms();
+    }
+    x.onclick = () => leave("");
+    // speak: my microphone on the stage
+    async function goOnStage() {
+      try { R.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+      catch (e) { toast(mediaErr(e)); return false; }
+      try {
+        const pc = R.pub = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" });
+        const tr = pc.addTransceiver(R.stream.getAudioTracks()[0], { direction: "sendonly" });
+        await pc.setLocalDescription(await pc.createOffer());
+        const r = await P().rtc({ op: "pub", sdp: pc.localDescription.sdp, tracks: [{ mid: tr.mid, name: "audio" }] });
+        if (!r || !r.ok) throw new Error(r && r.error || "net");
+        await pc.setRemoteDescription({ type: "answer", sdp: r.sdp });
+        R.sid = r.sid; R.onStage = true; R.mute = false;
+        await P().roomSet(host, { ["sp." + meId()]: { sid: r.sid, n: myName().slice(0, 60), m: false } });
+        speak(spk(meId(), { n: myName() }), R.stream);
+        return true;
+      } catch (e) { toast(e && e.message === "nolive" ? "Voice rooms aren't set up yet." : "Couldn't join the speakers. Try again."); if (R.stream) R.stream.getTracks().forEach(t => t.stop()); R.stream = null; return false; }
+    }
+    async function offStage() { R.onStage = false; if (R.stream) R.stream.getTracks().forEach(t => t.stop()); R.stream = null; try { if (R.pub) R.pub.close(); } catch (e) {} R.pub = null;
+      try { await P().roomSet(host, { ["sp." + meId()]: null }); } catch (e) {} const el = stage.querySelector('[data-u="' + meId() + '"]'); if (el) el.remove(); paintCtr(); }
+    function toggleMute() { R.mute = !R.mute; (R.stream ? R.stream.getAudioTracks() : []).forEach(t => t.enabled = !R.mute); hp("tick");
+      P().roomSet(host, mine ? { ["sp." + meId()]: { sid: R.sid, n: myName().slice(0, 60), m: R.mute } } : { ["sp." + meId()]: { sid: R.sid, n: myName().slice(0, 60), m: R.mute } }).catch(() => {}); paintCtr(); }
+    function spkMenu(uid, info) {
+      openSheet(b => { b.appendChild(own("h3", "", (info && info.n) || pname(uid))); const m = mk("div", "pl-menu");
+        const row = (k, t, f, red) => { const xx = mk("button", red ? "r" : ""); xx.type = "button"; xx.innerHTML = ic(k); xx.appendChild(mk("span", "", t)); xx.onclick = f; m.appendChild(xx); };
+        row("user", "View profile", () => { closeSheet(); openProfile(uid); });
+        row("micoff", "Move to listeners", async () => { closeSheet(); try { await P().roomSet(host, { ["sp." + uid]: null, ["inv." + uid]: null }); } catch (e) { toast("Didn't work. Try again."); } }, true);
+        b.appendChild(m); }, "Speaker");
+    }
+    function handsSheet() {
+      const hs = Object.entries((R.doc && R.doc.hands) || {}).filter(([u, v]) => v);
+      openSheet(b => { b.appendChild(mk("h3", "", "Raised hands"));
+        if (!hs.length) b.appendChild(mk("p", "pl-note", "No one has raised a hand yet."));
+        for (const [u, v] of hs) { const r = mk("div", "pl-crow"), av = mk("span", "pl-av"); avatar(av, u, v.n); const mid = mk("span", "pl-cmid"), n = own("b", "", v.n || pname(u)); n.dir = "auto"; mid.appendChild(n);
+          const inv = mk("button", "pl-btn", "Invite to speak"); inv.type = "button";
+          inv.onclick = async () => { inv.disabled = true; try { await P().roomSet(host, { ["inv." + u]: Date.now(), ["hands." + u]: null }); hp("success"); r.remove(); } catch (e) { inv.disabled = false; toast("Didn't work. Try again."); } };
+          r.append(av, mid, inv); b.appendChild(r); }
+      }, "Raised hands");
+    }
+    function paintCtr() {
+      ctr.textContent = "";
+      const d = R.doc || {}, hands = Object.values(d.hands || {}).filter(Boolean).length;
+      if (R.onStage) { const m = btn(R.mute ? "micoff" : "mic", R.mute ? "Unmute" : "Mute", R.mute ? "off" : ""); m.onclick = toggleMute; ctr.appendChild(m); }
+      if (mine) { const h = btn("hand", "Hands" + (hands ? " · " + hands : "")); h.onclick = handsSheet; ctr.appendChild(h);
+        const e = btn("hang", "End room", "end"); e.onclick = () => { if (confirm("End the room for everyone?")) leave("Room ended"); }; ctr.appendChild(e); }
+      else {
+        if (R.onStage) { const o = btn("micoff", "Leave stage"); o.onclick = offStage; ctr.appendChild(o); }
+        else { const up = !!((d.hands || {})[meId()]); const h = btn("hand", up ? "Hand raised" : "Raise hand", up ? "on" : "");
+          h.onclick = async () => { hp("tick"); try { await P().roomSet(host, { ["hands." + meId()]: up ? null : { t: Date.now(), n: myName().slice(0, 60) } }); } catch (e) { toast("Didn't work. Try again."); } }; ctr.appendChild(h); }
+        const l = btn("logout", "Leave", "end"); l.onclick = () => leave(""); ctr.appendChild(l);
+      }
+    }
+    // start (the host) or come in (everyone else)
+    if (mine) {
+      try { await P().openRoom({ uid: meId(), name: myName().slice(0, 60), title: title || "", lang: myLang(), t: Date.now(), hb: Date.now(), on: true, sp: {}, inv: {}, hands: {}, n: 0 }); }
+      catch (e) { toast("Couldn't start the room. Try again."); return leave(""); }
+      if (!(await goOnStage())) return leave("");
+      P().push({ room: 1 });
+      R.hb = setInterval(async () => { try { const n = await P().roomCount(host); await P().roomSet(host, { hb: Date.now(), n }); } catch (e) {} }, 15000);
+      hp("success");
+    }
+    const here = () => P().roomHere(host).catch(() => {}); here(); R.here = setInterval(here, 20000);
+    async function pull(u, info) {
+      const p = { pc: null, sid: info.sid, busy: true }; R.peers.set(u, p);
+      try {
+        const r = await P().rtc({ op: "pull", ctx: "room", id: host, peer: u });
+        if (!r || !r.ok) throw new Error(r && r.error || "net");
+        const pc = p.pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" }), ms = new MediaStream();
+        pc.ontrack = e => { ms.addTrack(e.track); const el = spk(u, info), au = el.querySelector("audio"); au.srcObject = ms; au.play().catch(() => { soundTap(); }); speak(el, ms); };
+        await pc.setRemoteDescription({ type: "offer", sdp: r.sdp });
+        await pc.setLocalDescription(await pc.createAnswer());
+        const a = await P().rtc({ op: "answer", sid: r.sid, sdp: pc.localDescription.sdp });
+        if (!a || !a.ok) throw new Error("net");
+        p.busy = false;
+      } catch (e) { R.peers.delete(u); try { if (p.pc) p.pc.close(); } catch (er) {} }
+    }
+    function soundTap() { if (ov.querySelector(".pl-unmute")) return; const um = mk("button", "pl-unmute"); um.type = "button"; um.innerHTML = ic("sound"); um.appendChild(mk("span", "", "Tap to listen"));
+      um.onclick = () => { stage.querySelectorAll("audio").forEach(a => a.play().catch(() => {})); um.remove(); }; ov.appendChild(um); }
+    R.un = P().watchRoom(host, d => {
+      if (R.ended) return;
+      if (!d || !d.on || Date.now() - (d.hb || d.t || 0) > 120000) { return leave(mine ? "" : "The room has ended"); }
+      R.doc = d; tt.textContent = d.title || "Voice room"; sub.textContent = ""; const hn = document.createElement("bdi"); hn.textContent = d.name || ""; sub.append(hn, document.createTextNode(d.n ? " · " + d.n + " listening" : ""));
+      const sp = d.sp || {};
+      for (const [u, info] of Object.entries(sp)) {
+        if (!info || u === meId()) continue;
+        spk(u, info);
+        const have = R.peers.get(u); if (!have || (have.sid !== info.sid && !have.busy)) { if (have) { try { have.pc.close(); } catch (e) {} R.peers.delete(u); } pull(u, info); }
+      }
+      for (const u of [...R.peers.keys()]) if (!sp[u]) { const p = R.peers.get(u); try { p.pc.close(); } catch (e) {} R.peers.delete(u); const el = stage.querySelector('[data-u="' + u + '"]'); if (el) el.remove(); }
+      // taken off the stage by the host
+      if (!mine && R.onStage && !sp[meId()]) { R.onStage = false; if (R.stream) R.stream.getTracks().forEach(t => t.stop()); R.stream = null; try { if (R.pub) R.pub.close(); } catch (e) {} R.pub = null; const el = stage.querySelector('[data-u="' + meId() + '"]'); if (el) el.remove(); toast("You're a listener again"); }
+      // invited to speak
+      const inv = (d.inv || {})[meId()];
+      note.hidden = !(inv && !R.onStage && !mine && R.notNow !== inv); note.textContent = "";
+      if (!note.hidden) { const t2 = mk("span", "", "You're invited to speak"), ok = mk("button", "pl-btn", "Join speakers"), no = mk("button", "pl-btn o", "Not now"); ok.type = no.type = "button";
+        ok.onclick = async () => { ok.disabled = true; if (await goOnStage()) { note.hidden = true; paintCtr(); hp("success"); } else ok.disabled = false; };
+        no.onclick = () => { note.hidden = true; R.notNow = inv; };
+        note.append(t2, ok, no); }
+      paintCtr();
+    });
+  }
+
   function route(o) { if (!o || !Cloud.user) return; if (o.pv === "chat" && o.pa) openChat(o.pa); else if (o.pv === "act") go("act");
+    else if (o.pv === "group" && o.pa) openGroup(o.pa); else if (o.pv === "call" && o.pa) callFromPush(o.pa);
+    else if (o.pv === "live" && o.pa) { go("home"); loadLives().then(() => watchLive(o.pa)); } else if (o.pv === "room" && o.pa) { go("home"); if (!roomCur) runRoom(o.pa, ""); }
     else if (o.pv === "u" && o.pa) openQr("silvo://u/" + o.pa); else if (o.pv === "id" && o.pa) openQr("silvo://id/" + o.pa); }
   window.__nabPushOpen = o => { try { if (typeof o === "string") o = JSON.parse(o); } catch (e) { return; } if (location.hash !== "#pulse") { location.hash = "pulse"; setTimeout(() => route(o), 900); } else route(o); };
   // ---- settings and account: everything about your account in one place
@@ -15417,6 +16197,17 @@ const PulseUI = (() => {
   let chats = [], unChats = null, unMsgs = null, chatWith = "", chatId = "", chatDocNow = null, msgs = [], inboxTab = "chats", pending = null;
   const hiddenReq = new Set((() => { try { return JSON.parse(localStorage.getItem("silvo-pulse-hidden") || "[]"); } catch (e) { return []; } })());
   const saveHidden = () => { try { localStorage.setItem("silvo-pulse-hidden", JSON.stringify([...hiddenReq])); } catch (e) {} };
+  let groups = [], unGroups = null, inboxPrimed = false, groupsPrimed = false;
+  // a short sound when a new message arrives (not for the chat already on screen, not for my own)
+  function newSound(list, before, k) {
+    const old = new Map(before.map(c => [c.id, (c.last || {}).t || 0]));
+    const fresh = list.some(c => c.last && c.last.by !== meId() && c.last.k !== "sys" && (c.last.t || 0) > (old.get(c.id) || 0) && Date.now() - c.last.t < 60000
+      && !(view === "chat" && chatId === c.id && document.visibilityState === "visible") && !(k === "grp" && ((prefs && prefs.mg) || {})[c.id]));
+    if (fresh && !(prefs && prefs.pause) && !callCur) Snd.kind(k);
+  }
+  const isGrp = id => /^grp_/.test(String(id || ""));
+  const grpNow = () => groups.find(g => g.id === chatId) || (chatDocNow && chatDocNow.g ? chatDocNow : null);
+  const gUnread = g => g.last && g.last.by !== meId() && g.last.t > ((g.rd || {})[meId()] || 0);
   const other = c => (c.u || []).find(x => x !== meId()) || "";
   const isReq = c => !(c.acc || []).includes(meId());
   const unread = c => c.last && c.last.by !== meId() && c.last.t > ((c.rd || {})[meId()] || 0);
@@ -15425,16 +16216,27 @@ const PulseUI = (() => {
   function watchInbox() {
     if (unChats || !Cloud.user) return;
     unChats = P().watchChats(async list => {
-      chats = list;
+      const before = chats; chats = list;
+      if (before.length || inboxPrimed) newSound(list.filter(c => !isReq(c) && !blocks.has(other(c))), before, "msg"); inboxPrimed = true;
       const need = list.map(other).filter(u => u && !people[u]);
       if (need.length) { try { Object.assign(people, await P().people(need)); } catch (e) {} }
       badge();
       if (view === "inbox") paintInbox();
-      if (view === "chat") { const c = chats.find(x => x.id === chatId); if (c) { chatDocNow = c; paintSeen(); paintReq(); } }
+      if (view === "chat" && !isGrp(chatId)) { const c = chats.find(x => x.id === chatId); if (c) { chatDocNow = c; paintSeen(); paintReq(); } }
+    });
+    // groups
+    unGroups = P().watchGroups(async list => {
+      const before = groups; groups = list;
+      if (groupsPrimed) newSound(list, before, "grp"); groupsPrimed = true;
+      const need = [...new Set(list.flatMap(g => g.u || []))].filter(u => u && u !== meId() && !people[u]).slice(0, 80);
+      if (need.length) { try { Object.assign(people, await P().people(need)); } catch (e) {} }
+      badge();
+      if (view === "inbox") paintInbox();
+      if (view === "chat" && isGrp(chatId)) { const g = groups.find(x => x.id === chatId); if (g) { chatDocNow = g; paintSeen(); groupHead(); } else { toast("You're no longer in this group"); go("inbox"); } }
     });
   }
   function badge() {
-    const n = myChats().filter(unread).length + myReqs().length, b = $p("plMsgN");
+    const n = myChats().filter(unread).length + myReqs().length + groups.filter(gUnread).length, b = $p("plMsgN");
     b.textContent = n > 9 ? "9+" : String(n); b.hidden = !n;
   }
   function chatRow(c) {
@@ -15456,11 +16258,13 @@ const PulseUI = (() => {
     t1.addEventListener("click", () => { inboxTab = "chats"; paintInbox(); }); t2.addEventListener("click", () => { inboxTab = "req"; paintInbox(); });
     tabs.append(t1, t2);
     const nb = mk("button", "pl-newmsg"); nb.type = "button"; nb.innerHTML = ic("edit"); nb.appendChild(mk("span", "", "New message")); nb.addEventListener("click", () => pickPerson());
-    chatEl.append(nb, tabs);
-    const list = inboxTab === "chats" ? myChats() : reqs;
+    const ng = mk("button", "pl-newmsg"); ng.type = "button"; ng.innerHTML = ic("users"); ng.appendChild(mk("span", "", "New group")); ng.addEventListener("click", () => newGroup());
+    const nr = mk("div", "pl-newrow"); nr.append(nb, ng);
+    chatEl.append(nr, tabs);
+    const list = inboxTab === "chats" ? myChats().concat(groups).sort((a, b) => (b.t || 0) - (a.t || 0)) : reqs;
     if (!list.length) {
       chatEl.appendChild(inboxTab === "chats" ? empty("No messages yet", "Start a chat from someone's profile, or tap New message.") : empty("No requests", "Messages from people you don't follow show up here first."));
-    } else list.forEach(c => chatEl.appendChild(chatRow(c)));
+    } else list.forEach(c => chatEl.appendChild(c.g ? groupRow(c) : chatRow(c)));
     if (inboxTab === "req" && list.length) chatEl.appendChild(mk("p", "pl-note pl-pad", "Requests come from people you don't follow. They won't know you've seen them until you reply or accept."));
   }
   // choose who to write to: people you follow, people you've talked with, people in the feed, or an exact @username
@@ -15508,11 +16312,15 @@ const PulseUI = (() => {
   function paintChat() {
     chatEl.textContent = "";
     if (unMsgs) { unMsgs(); unMsgs = null; }
+    const G = isGrp(chatId);
     const pp = people[chatWith] || {}, nm = pp.name || (items.find(x => x.uid === chatWith) || {}).name || "Member";
-    // the top bar: their picture and name (to their profile), and a menu
-    const t = $p("plTitle"); t.textContent = "";
-    const hb = mk("button", "pl-chd"); hb.type = "button"; const hav = mk("span", "pl-av"); avatar(hav, chatWith, nm); const hn = own("b", "", nm); hn.dir = "auto"; hb.append(hav, hn);
-    hb.addEventListener("click", () => openProfile(chatWith)); t.appendChild(hb);
+    // the top bar: their picture and name (to their profile), or the group's (to its members and settings), and a menu
+    if (G) groupHead();
+    else {
+      const t = $p("plTitle"); t.textContent = "";
+      const hb = mk("button", "pl-chd"); hb.type = "button"; const hav = mk("span", "pl-av"); avatar(hav, chatWith, nm); const hn = own("b", "", nm); hn.dir = "auto"; hb.append(hav, hn);
+      hb.addEventListener("click", () => openProfile(chatWith)); t.appendChild(hb);
+    }
     reqEl = mk("div", "pl-req"); chatEl.appendChild(reqEl);
     msgBox = mk("div", "pl-msgs"); chatEl.appendChild(msgBox);
     msgBox.appendChild(mk("div", "pl-skel pl-skm"));
@@ -15534,7 +16342,7 @@ const PulseUI = (() => {
     ta.addEventListener("input", upd);
     send.addEventListener("click", async () => {
       const tx = ta.value.trim(); if (!tx && !file) return;
-      if (blocks.has(chatWith)) return toast("Unblock them to send a message.");
+      if (!G && blocks.has(chatWith)) return toast("Unblock them to send a message.");
       send.disabled = true; att.disabled = true;
       let media = null;
       try {
@@ -15543,11 +16351,11 @@ const PulseUI = (() => {
           catch (e) { toast(merr(e)); send.disabled = false; att.disabled = false; send.removeAttribute("data-p"); return; }
           if (pending && pending.sign && kind === "video") media.sign = true;
         }
-        const m = await P().sendMsg(chatWith, { text: tx, media });
-        ta.value = ""; file = null; kind = ""; pending = null; showPv(); upd(); hp("tick");
+        const m = G ? await P().sendGroupMsg(chatId, { text: tx, media }) : await P().sendMsg(chatWith, { text: tx, media });
+        ta.value = ""; file = null; kind = ""; pending = null; showPv(); upd(); hp("tick"); Snd.play("sent");
         if (!msgs.some(x => x.id === m.id)) { msgs.push(m); paintMsgs(); }
-        chatDocNow = await P().chatDoc(chatId);
-      } catch (e) { toast("Couldn't send. They may not accept messages from you."); }
+        chatDocNow = G ? await P().group(chatId) : await P().chatDoc(chatId);
+      } catch (e) { toast(G ? "Couldn't send. Try again." : "Couldn't send. They may not accept messages from you."); }
       send.disabled = !ta.value.trim() && !file; att.disabled = false; send.removeAttribute("data-p");
     });
     bar.append(att, inp, ta, send);
@@ -15558,7 +16366,9 @@ const PulseUI = (() => {
     msgs = [];
     // "Seen" is sent only while this chat is on screen and the app is in front (not in the background, not with the screen off)
     const looking = () => view === "chat" && document.visibilityState === "visible" && (!document.hasFocus || document.hasFocus());
-    const markRead = () => { if (looking() && chatDocNow && unread(chatDocNow) && !isReq(chatDocNow)) { P().readChat(chatId, chatDocNow); chatDocNow.rd = Object.assign({}, chatDocNow.rd, { [meId()]: Date.now() }); badge(); } };
+    const markRead = () => { if (!looking() || !chatDocNow) return;
+      if (G) { if (gUnread(chatDocNow)) { P().readGroup(chatId, chatDocNow); chatDocNow.rd = Object.assign({}, chatDocNow.rd, { [meId()]: Date.now() }); badge(); } return; }
+      if (unread(chatDocNow) && !isReq(chatDocNow)) { P().readChat(chatId, chatDocNow); chatDocNow.rd = Object.assign({}, chatDocNow.rd, { [meId()]: Date.now() }); badge(); } };
     unMsgs = P().watchMsgs(chatId, list => {
       const fresh = list.length !== msgs.length || (list.length && msgs.length && list[list.length - 1].id !== msgs[msgs.length - 1].id);
       msgs = list; if (fresh || msgBox.querySelector(".pl-skm")) paintMsgs();
@@ -15571,7 +16381,7 @@ const PulseUI = (() => {
   }
   // a request: theirs until you accept (or reply); you can also block them or hide it
   function paintReq() {
-    if (!reqEl) return; reqEl.textContent = "";
+    if (!reqEl) return; reqEl.textContent = ""; if (isGrp(chatId)) return;
     const c = chatDocNow; if (!c || !isReq(c) || !c.last || c.last.by === meId()) return;
     const pp = people[chatWith] || {};
     const p = mk("p", "", ""); const n = own("b", "", pp.name || "Member"); n.dir = "auto"; p.append(n, document.createTextNode(" wants to send you a message. They won't know you've seen it until you accept."));
@@ -15584,6 +16394,11 @@ const PulseUI = (() => {
   }
   function paintSeen() {
     if (!seenEl) return;
+    if (isGrp(chatId)) {   // a group: how many have seen your last message
+      const mine = msgs.filter(m => m.by === meId() && !m.sys), last = mine[mine.length - 1], g = chatDocNow || {};
+      const n = last && msgs[msgs.length - 1] === last ? Object.entries(g.rd || {}).filter(([u, t]) => u !== meId() && t >= last.t).length : 0;
+      seenEl.textContent = n ? "Seen by " + n : ""; return;
+    }
     const mine = msgs.filter(m => m.by === meId()), last = mine[mine.length - 1];
     const r = chatDocNow && (chatDocNow.rd || {})[chatWith];
     seenEl.textContent = last && r && r >= last.t && msgs[msgs.length - 1] === last ? "Seen" : "";
@@ -15596,7 +16411,9 @@ const PulseUI = (() => {
     let prevT = 0, prevBy = "";
     for (const m of msgs) {
       if (m.t - prevT > 3600e3) msgBox.appendChild(mk("div", "pl-mday", ago(m.t) === "now" ? "Now" : new Date(m.t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })));
+      if (m.sys) { const who = m.by === meId() ? "You" : ((people[m.by] || {}).name || "Someone"); const sy = own("div", "pl-msys", who + " " + (m.text || "")); sy.dir = "auto"; msgBox.appendChild(sy); prevT = m.t; prevBy = ""; continue; }
       const mine = m.by === meId(), b = mk("div", "pl-bub " + (mine ? "me" : "they") + (prevBy === m.by && m.t - prevT < 120e3 ? " cont" : ""));
+      if (isGrp(chatId) && !mine && prevBy !== m.by) { const who = mk("div", "pl-bwho"), av = mk("span", "pl-av"); avatar(av, m.by, (people[m.by] || {}).name); const wn = own("b", "", (people[m.by] || {}).name || "Member"); wn.dir = "auto"; who.append(av, wn); msgBox.appendChild(who); }
       if (m.media && m.media.c && m.media.id) { const md = mediaEl(m.media); md.classList.add("pl-bmed"); b.appendChild(md); }
       if (m.text) { const t = own("div", "pl-btx"); t.dir = "auto"; t.textContent = m.text; b.appendChild(t); }
       b.title = new Date(m.t).toLocaleString("en-GB");
@@ -15615,6 +16432,7 @@ const PulseUI = (() => {
       b.appendChild(mm); }, "Message");
   }
   function chatMenu() {
+    if (isGrp(chatId)) return groupInfo();
     const pp = people[chatWith] || {};
     openSheet(b => { const m = mk("div", "pl-menu");
       const a = (k, l, f, red) => { const x = mk("button", red ? "r" : ""); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", l)); x.addEventListener("click", f); m.appendChild(x); };
@@ -15635,6 +16453,9 @@ const PulseUI = (() => {
     }, "Share to Pulse");
   }
   $p("plChatMore").addEventListener("click", () => chatMenu());
+  $p("plCallA").innerHTML = ic("phone"); $p("plCallV").innerHTML = ic("vcam");
+  $p("plCallA").addEventListener("click", () => { hp("tick"); callStart("audio"); });
+  $p("plCallV").addEventListener("click", () => { hp("tick"); callStart("video"); });
   // ---- wiring
   function syncTabs() { document.querySelectorAll("#pulse .pl-tabs button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.setAttribute("aria-selected", String(b.dataset.t === tab)); }); }
   document.querySelectorAll("#pulse .pl-tabs button").forEach(b => b.addEventListener("click", () => { hp("tick"); tab = b.dataset.t; syncTabs(); if (loaded) render(); }));
