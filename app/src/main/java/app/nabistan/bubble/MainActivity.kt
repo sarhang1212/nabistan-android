@@ -91,7 +91,7 @@ class MainActivity : Activity() {
         Push.onToken = { runOnUiThread { try { web.evaluateJavascript("window.__nabPushToken&&window.__nabPushToken()", null) } catch (_: Exception) {} } }
         Push.start(this)
         if (savedInstanceState == null) {
-            val h = intent?.getStringExtra("hash")?.filter { it.isLetterOrDigit() || it == '-' }
+            val h = if (intent?.data?.scheme == "silvo") "pulse" else intent?.getStringExtra("hash")?.filter { it.isLetterOrDigit() || it == '-' }
             web.loadUrl("https://appassets.androidplatform.net/assets/web/index.html" + if (h.isNullOrEmpty()) "" else "#$h")
         } else {
             web.restoreState(savedInstanceState)
@@ -101,6 +101,14 @@ class MainActivity : Activity() {
     /** What a tapped notification should open: {"pv":"act"} or {"pv":"chat","pa":uid}. */
     private fun pushJson(i: Intent?): String? {
         if (i == null) return null
+        // a Silvo QR code: silvo://u/<username> or silvo://id/<account>
+        val d = i.data
+        if (d != null && d.scheme == "silvo") {
+            val kind = d.host ?: ""
+            val who = (d.pathSegments?.firstOrNull() ?: "").filter { it.isLetterOrDigit() || it == '.' || it == '_' }.take(40)
+            if ((kind == "u" || kind == "id") && who.isNotEmpty()) return org.json.JSONObject().put("pv", kind).put("pa", who).toString()
+            return null
+        }
         val pv = i.getStringExtra("pv")?.filter { it.isLetterOrDigit() } ?: return null
         if (pv.isEmpty()) return null
         val pa = i.getStringExtra("pa")?.filter { it.isLetterOrDigit() } ?: ""
