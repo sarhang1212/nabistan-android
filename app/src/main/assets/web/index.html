@@ -1559,6 +1559,9 @@ html.plfull main{padding-top:0}
 .pl-newmsg svg{width:20px;height:20px}
 .pl-itabs{justify-content:flex-start!important;padding:0 8px}
 .pl-crow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;background:none;font:inherit;text-align:left;color:var(--ink)}
+.pl-pfind{margin:4px 0 12px;background:var(--card);border-radius:20px;padding:6px 0;box-shadow:0 0 0 1px var(--line)}.pl-pfind:empty{display:none}
+.pl-pfind>h4{margin:6px 16px 2px;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.3px}
+.pl-pfind .pl-crow .pl-fol{margin-inline-start:auto;font-size:12px;font-weight:800;color:var(--act)}
 .pl-crow:active{background:var(--soft)}
 .pl-crow .pl-av{width:52px;height:52px;font-size:18px}
 .pl-cmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -1893,7 +1896,7 @@ html.plfull:has(#pulse.plreelsv:not([hidden])),html.plfull:has(#pulse.plreelsv:n
 #pulse.plreelsv .pl-nav{z-index:8;background:rgba(18,15,36,.55);border-color:rgba(255,255,255,.12)}
 #pulse.plreelsv .pl-nav button{color:rgba(255,255,255,.75)}#pulse.plreelsv .pl-nav button.on{color:#fff}
 /* Pulse: live */
-.pl-live .pl-ststage video{width:100%;height:100%;object-fit:cover}.pl-live video.mirror{transform:scaleX(-1)}
+.pl-live .pl-ststage video{width:100%;height:100%;object-fit:contain;background:#000}.pl-live video.mirror{transform:scaleX(-1)}
 .pl-livebadge{padding:4px 10px;border-radius:8px;background:#E24B4A;color:#fff;font:900 12px system-ui;letter-spacing:1px}
 .pl-livecnt{padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.45);font:700 12px system-ui}
 .pl-livecnt::before{content:"👁 "}
@@ -7394,6 +7397,16 @@ const Cloud = (() => {
     return {
       get me() { return uid(); },
       async card(d) { if (!user) return; await C("pulse_people").doc(user.uid).set(Object.assign({}, d, { at: Date.now() }), { merge: true }); people.delete(user.uid); },
+      async findPeople(q) {
+        q = String(q || "").trim().replace(/\s+/g, " "); const lo = q.toLowerCase().replace(/^@/, "");
+        if (lo.length < 2) return [];
+        const out = new Map();
+        const run = async (f, v) => { if (!v) return; try { const r = await C("pulse_people").where(f, ">=", v).where(f, "<=", v + "\uf8ff").limit(12).get(); r.forEach(d => out.set(d.id, d.data())); } catch (e) {} };
+        const cap = q.charAt(0).toUpperCase() + q.slice(1), words = q.split(" ").map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+        await Promise.all([/^[a-z0-9._]+$/.test(lo) ? run("uname", lo) : null, run("name", q.replace(/^@/, "")), run("name", cap), run("name", words), run("name", q.toLowerCase())].filter(Boolean));
+        out.forEach((v, k) => people.set(k, v));
+        return [...out].map(([id, d]) => Object.assign({ uid: id }, d));
+      },
       async people(ids) {
         const need = [...new Set(ids)].filter(x => x && !people.has(x));
         await Promise.all(need.map(async x => { try { const d = await C("pulse_people").doc(x).get(); people.set(x, d.exists ? d.data() : {}); } catch (e) { people.set(x, {}); } }));
@@ -8073,7 +8086,14 @@ const PushReg = (() => {
   const settings = () => { if (native()) try { A().pushSettings(); } catch (e) {} };   // a browser has no settings page to open
   const opened = () => {
     if (native()) { try { return JSON.parse(A().pushOpen() || "null"); } catch (e) { return null; } }
-    try { const u = new URL(location.href), pn = u.searchParams.get("pn"); if (!pn) return null; u.searchParams.delete("pn"); history.replaceState(null, "", u.pathname + u.search + u.hash); return JSON.parse(pn); } catch (e) { return null; }
+    // a tapped alert (?pn=…) or a shared profile link (?u=name, ?id=account)
+    try { const u = new URL(location.href), sp = u.searchParams, pn = sp.get("pn"), un = sp.get("u"), id = sp.get("id");
+      if (!pn && !un && !id) return null;
+      ["pn", "u", "id"].forEach(k => sp.delete(k)); history.replaceState(null, "", u.pathname + u.search + u.hash);
+      if (pn) return JSON.parse(pn);
+      if (un && /^@?[A-Za-z0-9._]{3,20}$/.test(un)) return { pv: "u", pa: un.replace(/^@/, "").toLowerCase() };
+      if (id && /^[A-Za-z0-9]{6,40}$/.test(id)) return { pv: "id", pa: id };
+      return null; } catch (e) { return null; }
   };
   // "sign of the day": one message each morning, in the app's language (Android only for now)
   const sodOn = () => { try { return localStorage.getItem("silvo-sod") !== "0"; } catch (e) { return true; } };
@@ -8083,6 +8103,8 @@ const PushReg = (() => {
     for (const x of ["ckb", "en", "ar"]) try { A().pushTopic("sod_" + x, !!on && x === l); } catch (e) {}
   }
   try { Cloud.onChange(() => setTimeout(save, 1500)); Cloud.ready.then(() => setTimeout(save, 2500)); } catch (e) {}
+  // a link to a profile or an alert opens Pulse first
+  try { if (!native() && /[?&](pn|u|id)=/.test(location.search) && location.hash !== "#pulse") location.hash = "pulse"; } catch (e) {}
   return { has, native, needsHome, save, forget, allowed, ask, settings, opened, sod, sodOn };
 })();
 window.PushReg = PushReg;
@@ -14158,7 +14180,11 @@ const PulseUI = (() => {
     feedEl.textContent = "";
     const v = visible();
     // a hashtag has its own page: the tag and how many posts carry it
+    // people first: by name, @username or a pasted profile link
+    const lkq = view === "explore" && q ? linkUser(q) : null;
+    if (view === "explore" && q && !/^#/.test(q)) { const box = mk("div", "pl-pfind"); feedEl.appendChild(box); peopleInto(box, q); }
     if (view === "explore" && /^#[\p{L}\p{N}_]+$/u.test(q || "")) { const th = mk("div", "pl-taghd"), tb = own("b", "", q); tb.dir = "auto"; th.append(tb, mk("small", "", v.length + (v.length === 1 ? " post" : " posts"))); feedEl.appendChild(th); }
+    if (lkq) { more.hidden = true; return; }
     if (!v.length) {
       feedEl.appendChild(view === "explore" ? (q ? empty("No results", "Try another word or hashtag.") : empty("Nothing to explore yet", "New posts from everyone show up here."))
         : tab === "fol" ? empty("You're not following anyone yet", "Tap a name in the feed to visit their profile and follow them.")
@@ -14380,13 +14406,47 @@ const PulseUI = (() => {
       const sc = mk("button", "pl-btn"); sc.type = "button"; sc.innerHTML = ic("scan"); sc.appendChild(mk("span", "", "Scan a code")); sc.addEventListener("click", () => { closeSheet(); scanQr(); });
       const sh = mk("button", "pl-btn o"); sh.type = "button"; sh.innerHTML = ic("share"); sh.appendChild(mk("span", "", "Share"));
       sh.addEventListener("click", async () => {
-        const t = "Follow me on Silvo Pulse" + (myUname ? ": @" + myUname : "");
-        try { if (navigator.share) { await navigator.share({ title: "Silvo Pulse", text: t }); return; } } catch (e) { return; }
-        try { await navigator.clipboard.writeText(t); toast("Copied"); } catch (e) { toast("Couldn't share here"); }
+        const t = "Follow me on Silvo Pulse" + (myUname ? ": @" + myUname : ""), url = profileLink();
+        try { if (navigator.share) { await navigator.share({ title: "Silvo Pulse", text: t, url }); return; } } catch (e) { return; }
+        try { await navigator.clipboard.writeText(t + "\n" + url); toast("Link copied"); } catch (e) { toast("Couldn't share here"); }
       });
       row.append(sc, sh); b.appendChild(row);
     }, "Your QR code");
   }
+  // search: the people part (each new search replaces the last)
+  let pfRun = 0;
+  async function peopleInto(box, text) {
+    const r = ++pfRun, lk = linkUser(text);
+    await new Promise(z => setTimeout(z, 250)); if (r !== pfRun) return;     // wait for a pause in typing
+    let list = [];
+    if (lk) { const u = await uidOfLink(lk); if (u) { try { Object.assign(people, await P().people([u])); } catch (e) {} list = [Object.assign({ uid: u }, people[u] || {})]; } }
+    else if (text.replace(/^@/, "").trim().length >= 2) { try { list = await P().findPeople(text); } catch (e) {} }
+    if (r !== pfRun || !box.isConnected) return;
+    list = list.filter(x => x.uid && x.uid !== meId() && !blocks.has(x.uid));
+    box.textContent = "";
+    if (!list.length) { if (lk) { box.appendChild(mk("p", "pl-note pl-pad", "That link isn't a Silvo profile.")); } return; }
+    box.appendChild(mk("h4", "", "PEOPLE"));
+    for (const x of list.slice(0, 8)) {
+      people[x.uid] = Object.assign({}, people[x.uid], x);
+      const row = mk("button", "pl-crow"); row.type = "button"; const av = mk("span", "pl-av"); avatar(av, x.uid, x.name || "Member");
+      const mid = mk("span", "pl-cmid"), nm = own("b", "", x.name || "Member"); nm.dir = "auto"; mid.appendChild(nm); if (x.uname) mid.appendChild(own("small", "", "@" + x.uname));
+      row.append(av, mid); if (follows.has(x.uid)) row.appendChild(mk("span", "pl-fol", "Following"));
+      row.addEventListener("click", () => openProfile(x.uid)); box.appendChild(row);
+    }
+  }
+  // a profile link anyone can open: the web app with ?u=<username> (or ?id=<account>)
+  const WEB_BASE = "https://silvo-app.netlify.app/";
+  const profileLink = () => myUname ? WEB_BASE + "?u=" + myUname : WEB_BASE + "?id=" + meId();
+  // a pasted link, a QR text or an @username → { k: "u" | "id", v }
+  function linkUser(t) {
+    t = String(t || "").trim();
+    let m = t.match(/^silvo:\/\/(u|id)\/([A-Za-z0-9._]{2,40})/); if (m) return { k: m[1], v: m[2] };
+    if (/^https?:\/\//i.test(t)) { try { const u = new URL(t), p = u.searchParams;
+      if (p.get("u")) return { k: "u", v: p.get("u").replace(/^@/, "") }; if (p.get("id")) return { k: "id", v: p.get("id") };
+      m = (u.pathname + u.hash).match(/(?:\/u\/|#@|\/@)([A-Za-z0-9._]{3,20})$/); if (m) return { k: "u", v: m[1] }; } catch (e) {} }
+    return null;
+  }
+  async function uidOfLink(l) { if (!l) return ""; if (l.k === "id") return /^[A-Za-z0-9]{6,40}$/.test(l.v) ? l.v : ""; try { return await P().uidOfName(l.v.toLowerCase()); } catch (e) { return ""; } }
   // what a scanned code says: a Silvo profile, or something else
   async function openQr(t) {
     const m = String(t || "").trim().match(/^silvo:\/\/(u|id)\/([A-Za-z0-9._]{2,40})$/);
@@ -14646,8 +14706,26 @@ const PulseUI = (() => {
     ui.x.addEventListener("click", close);
     const cam = async () => {
       if (stream) stream.getTracks().forEach(t => t.stop());
-      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 720 }, height: { ideal: 1280 } }, audio: true }); }
-      catch (e) { toast("Camera or microphone permission is off."); close(); return false; }
+      stream = null;
+      try { const A = window.NabistanApp; if (A && A.sttStop) A.sttStop(); } catch (e) {}   // Silvo's own listening lets go of the microphone
+      // the camera's own shape (no portrait crop, which made it look zoomed in); then simpler asks if a phone refuses
+      const tries = [
+        { video: { facingMode: face, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } },
+        { video: { facingMode: face }, audio: true },
+        { video: true, audio: true }
+      ];
+      let err = null;
+      for (const c of tries) { try { stream = await navigator.mediaDevices.getUserMedia(c); break; } catch (e) { err = e; if (e && e.name === "NotAllowedError") break; } }
+      if (!stream && !(err && err.name === "NotAllowedError")) {
+        try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face } }); toast("The microphone isn't available, so your live will have no sound."); } catch (e) { err = e; }
+      }
+      if (!stream) {
+        const n = err && err.name;
+        toast(n === "NotAllowedError" || n === "SecurityError" ? "Allow the camera and microphone for Silvo, then try again."
+          : n === "NotReadableError" || n === "AbortError" ? "The camera or microphone is busy in another app. Close it and try again."
+          : n === "NotFoundError" ? "No camera found on this phone." : "Couldn't open the camera. Try again.");
+        close(); return false;
+      }
       ui.vid.srcObject = stream; ui.vid.muted = true; ui.vid.classList.toggle("mirror", face === "user"); ui.vid.play().catch(() => {}); return true;
     };
     if (!(await cam())) return;
@@ -15389,7 +15467,7 @@ const PulseUI = (() => {
   function pickPerson(onPick) {
     openSheet(b => {
       b.appendChild(mk("h3", "", onPick ? "Send to" : "New message"));
-      const inp = mk("input", "pl-pinp"); inp.type = "search"; inp.dir = "auto"; inp.placeholder = "Search name or @username"; inp.setAttribute("aria-label", "Search people");
+      const inp = mk("input", "pl-pinp"); inp.type = "search"; inp.dir = "auto"; inp.placeholder = "Name, @username or profile link"; inp.setAttribute("aria-label", "Search people");
       const list = mk("div", "pl-plist");
       b.append(inp, list);
       const pool = () => { const ids = new Set([...follows, ...chats.map(other), ...items.map(x => x.uid)]); ids.delete(meId()); blocks.forEach(x => ids.delete(x)); return [...ids]; };
@@ -15398,14 +15476,21 @@ const PulseUI = (() => {
       let run = 0;
       async function draw() {
         const r = ++run, qq = inp.value.trim().toLowerCase().replace(/^@/, "");
-        let ids = pool().filter(u => !qq || nameOf(u).toLowerCase().includes(qq) || unameOf(u).toLowerCase().includes(qq));
-        if (qq && /^[a-z0-9._]{3,20}$/.test(qq) && !ids.some(u => unameOf(u).toLowerCase() === qq)) {
-          const u = await P().uidOfName(qq); if (r !== run) return;
-          if (u && u !== meId() && !blocks.has(u)) { if (!people[u]) { try { Object.assign(people, await P().people([u])); } catch (e) {} } ids.unshift(u); }
+        const lk = linkUser(inp.value);
+        let ids = lk ? [] : pool().filter(u => !qq || nameOf(u).toLowerCase().includes(qq) || unameOf(u).toLowerCase().includes(qq));
+        if (lk) { const u = await uidOfLink(lk); if (r !== run) return; if (u && u !== meId() && !blocks.has(u)) { if (!people[u]) { try { Object.assign(people, await P().people([u])); } catch (e) {} } ids = [u]; } }
+        else if (qq.length >= 2) {
+          // everyone on Pulse whose name or @username starts with it
+          let found = []; try { found = await P().findPeople(inp.value.trim()); } catch (e) {} if (r !== run) return;
+          for (const x of found) { if (x.uid === meId() || blocks.has(x.uid) || ids.includes(x.uid)) continue; people[x.uid] = Object.assign({}, people[x.uid], x); ids.push(x.uid); }
+          if (/^[a-z0-9._]{3,20}$/.test(qq) && !ids.some(u => unameOf(u).toLowerCase() === qq)) {
+            const u = await P().uidOfName(qq); if (r !== run) return;
+            if (u && u !== meId() && !blocks.has(u)) { if (!people[u]) { try { Object.assign(people, await P().people([u])); } catch (e) {} } ids.unshift(u); }
+          }
         }
         if (r !== run) return;
         list.textContent = "";
-        if (!ids.length) { list.appendChild(mk("p", "pl-note", qq ? "No one found. Try their exact @username." : "Follow people to message them quickly.")); return; }
+        if (!ids.length) { list.appendChild(mk("p", "pl-note", lk ? "That link isn't a Silvo profile." : qq ? "No one found. Try the start of their name, their @username or their profile link." : "Search by name, @username or a profile link.")); return; }
         ids.slice(0, 40).forEach(u => { const row = mk("button", "pl-crow"); row.type = "button"; const av = mk("span", "pl-av"); avatar(av, u, nameOf(u));
           const mid = mk("span", "pl-cmid"), nm = own("b", "", nameOf(u)); nm.dir = "auto"; mid.appendChild(nm); if (unameOf(u)) mid.appendChild(own("small", "", "@" + unameOf(u)));
           row.append(av, mid); row.addEventListener("click", () => { closeSheet(); onPick ? onPick(u) : openChat(u); }); list.appendChild(row); });
