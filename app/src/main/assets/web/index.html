@@ -1699,6 +1699,7 @@ html.plfull,html.plfull body,html.plfull main{background:var(--pl-bg)!important}
 #pulse .pl-mbar{background:var(--pl-glass);border:1px solid var(--pl-edge)}
 #pulse .pl-msend{background:var(--pl-acc)}
 #pulse .pl-empty b{color:var(--pl-ink)}
+
 /* ===== 10.68: the account PIN and deleting an account ===== */
 html.axopen{overflow:hidden}
 #accx [hidden]{display:none!important}
@@ -2257,6 +2258,74 @@ html[dir=ltr] .pl-wm{text-align:left}
 .pl-prev .pl-chip{position:absolute;bottom:8px;inset-inline-start:8px}
 .pl-px{position:absolute;top:8px;inset-inline-end:8px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
 @media (prefers-reduced-motion:reduce){.pl-panel,.pl-skel{animation:none}}
+
+/* ===== 10.79: links, edit and delete, chat themes, the "new messages" line and the go-down button ===== */
+.pl-link{color:inherit;font-weight:650;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px;word-break:break-all;cursor:pointer}
+#pulse .pl-tx .pl-link,#pulse .pl-bio .pl-link,#pulse .pl-bub.they .pl-link{color:var(--c-acc,var(--pl-deep))}
+.pl-livepin .pl-link,.pl-livec .pl-link{color:#fff}
+.pl-bed{display:inline-block;margin-inline-start:8px;font-size:10.5px;font-weight:600;opacity:.62;letter-spacing:.2px;white-space:nowrap}
+.pl-mwhen{margin:-4px 0 10px;font-size:12.5px;color:var(--muted);text-align:center}
+.pl-unr{align-self:stretch;display:flex;align-items:center;gap:10px;margin:12px 4px 6px;font-size:12px;font-weight:700;color:var(--c-acc,var(--pl-deep,#534AB7))}
+.pl-unr::before,.pl-unr::after{content:"";flex:1;height:1px;background:currentColor;opacity:.35}
+.pl-unr span{padding:4px 12px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);white-space:nowrap}
+.pl-jump{position:fixed;z-index:22;right:calc(50% - min(215px,50% - 13px));bottom:calc(72px + var(--bot));width:44px;height:44px;border-radius:50%;border:1px solid var(--pl-edge,var(--line));background:var(--pl-glass,var(--card));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:var(--c-acc,var(--pl-acc,#7F77DD));display:grid;place-items:center;box-shadow:0 10px 26px -12px rgba(20,12,60,.5);cursor:pointer;animation:plJumpIn .22s cubic-bezier(.2,.9,.3,1.3)}
+.pl-jump[hidden]{display:none}
+.pl-jump svg{width:20px;height:20px}
+.pl-jumpn{position:absolute;top:-7px;left:50%;transform:translateX(-50%);min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--c-acc,var(--pl-acc,#7F77DD));color:var(--c-accInk,#fff);font:800 11px/20px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--pl-bg,#fff)}
+.pl-jumpn[hidden]{display:none}
+@keyframes plJumpIn{from{opacity:0;transform:translateY(10px) scale(.8)}to{opacity:1;transform:none}}
+.pl-ebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(68px + var(--bot));width:min(430px,calc(100% - 26px));z-index:21;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:16px;background:var(--pl-glass,var(--card));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--pl-edge,var(--line));animation:plJumpIn .2s ease}
+.pl-ebar[hidden]{display:none}
+.pl-ebi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c-acc,var(--pl-acc,#7F77DD)) 16%,transparent);color:var(--c-acc,var(--pl-acc,#7F77DD));flex:none}.pl-ebi svg{width:16px;height:16px}
+.pl-ebt{flex:1;min-width:0;display:flex;flex-direction:column;border-inline-start:2px solid var(--c-acc,var(--pl-acc,#7F77DD));padding-inline-start:9px}
+.pl-ebt b{font-size:12.5px;color:var(--c-acc,var(--pl-acc,#7F77DD))}.pl-ebt small{font-size:13px;color:var(--pl-ink,var(--ink));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-ebx{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--pl-sub,var(--muted));display:grid;place-items:center;flex:none;cursor:pointer}.pl-ebx svg{width:17px;height:17px}
+/* the look of a chat */
+.pl-thbg{position:fixed;inset:0;z-index:0;pointer-events:none}
+#pulse[data-cth] .pl-msgs,#pulse[data-cth] .pl-req{position:relative;z-index:1}
+#pulse[data-cth] .pl-bub.me{background:var(--c-me);background-attachment:fixed;color:var(--c-meInk);border:0}
+#pulse[data-cth] .pl-bub.they{background:var(--c-they);color:var(--c-theyInk);border:1px solid var(--c-theyEdge);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#pulse[data-cth] .pl-mday,#pulse[data-cth] .pl-seen,#pulse[data-cth] .pl-bwho,#pulse[data-cth] .pl-mempty{color:var(--c-muted)}
+#pulse[data-cth] .pl-msys{background:color-mix(in srgb,var(--c-they) 85%,transparent);color:var(--c-muted);border:1px solid var(--c-theyEdge);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#pulse[data-cth] .pl-msend{background:var(--c-acc);color:var(--c-accInk)}
+#pulse[data-cth] .pl-mbar .pl-att{color:var(--c-acc)}
+#pulse.cthglow .pl-bub.me{box-shadow:0 6px 22px -8px rgba(236,72,153,.7),0 0 0 1px rgba(255,255,255,.08) inset}
+#pulse.cthdark .pl-mbar,#pulse.cthdark .pl-ebar,#pulse.cthdark .pl-jump{background:rgba(10,10,22,.58);border-color:rgba(255,255,255,.12)}
+#pulse.cthdark .pl-mbar textarea{background:rgba(255,255,255,.08);color:#fff}
+#pulse.cthdark .pl-mbar textarea::placeholder{color:rgba(255,255,255,.5)}
+#pulse.cthdark .pl-ebt small{color:#fff}
+#pulse.cthdark .pl-req:not(:empty){background:rgba(10,10,22,.6);color:#fff}
+#pulse[data-cth] .pl-top{background:color-mix(in srgb,var(--c-they) 72%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);box-shadow:0 1px 0 var(--c-theyEdge)}
+#pulse.cthdark .pl-top{background:rgba(8,8,20,.5)!important}
+#pulse.cthdark .pl-top .pl-ib,#pulse.cthdark #plTitle b,#pulse.cthdark .pl-top button{color:#fff}
+/* the picker */
+.pl-thgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin-top:6px}
+.pl-thtile{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;color:var(--pl-ink,var(--ink));font:inherit}
+.pl-thtile b{font-size:12.5px;font-weight:700}
+.pl-thpv{position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 8px 18px -12px rgba(0,0,0,.45);transition:transform .18s}
+.pl-thtile:active .pl-thpv{transform:scale(.96)}
+.pl-thtile.on .pl-thpv{box-shadow:0 0 0 2.5px var(--pl-bg,#fff),0 0 0 5px var(--pl-acc,#7F77DD)}
+.pl-thpv i{position:absolute;height:13px;border-radius:8px;border:1px solid transparent}
+.pl-thpv .a{left:9%;top:18%;width:52%}.pl-thpv .c{left:9%;top:33%;width:38%}.pl-thpv .b{right:9%;top:52%;width:56%;height:17px;border:0}
+
+/* ===== 10.79: shared screens in voice rooms ===== */
+.pl-rscr{position:relative;z-index:2;width:100%;max-width:640px;aspect-ratio:16/9;margin:14px 0 6px;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 18px 40px -20px rgba(0,0,0,.8)}
+.pl-rscr[hidden]{display:none}
+.pl-rscr video{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+.pl-rscap{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:999px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:700 12px system-ui;color:#fff;max-width:calc(100% - 70px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-rscap i{display:grid;color:#5DCAA5}.pl-rscap svg{width:14px;height:14px}
+.pl-rsfull{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;cursor:pointer}.pl-rsfull svg{width:18px;height:18px}
+.pl-rscr.big{position:fixed;inset:0;max-width:none;width:auto;aspect-ratio:auto;margin:0;border-radius:0;z-index:20}
+.pl-rscr.big video{cursor:zoom-out}
+.pl-room.hasscr .pl-rstage{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:12px 8px}
+.pl-room.hasscr .pl-rsp .pl-av{width:56px;height:56px;font-size:20px}
+.pl-rsp.shares::before{content:"";position:absolute;top:-2px;right:calc(50% - 34px);width:18px;height:18px;border-radius:6px;background:#5DCAA5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23062b20' stroke-width='2.6' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='12' rx='2'/%3E%3C/svg%3E") center/12px no-repeat;z-index:2}
+.pl-rbtn.on{background:#5DCAA5;color:#062b20}
+/* the live: a shared screen is always shown whole */
+.pl-live .pl-ststage video.scr,.pl-live .pl-ststage video.scr.fitc{object-fit:contain!important}
+.pl-camb.on{background:#5DCAA5!important;color:#062b20!important}
+/* a computer: a shared screen gets the whole width */
+@media(min-width:700px){.pl-story.pl-live.wide{left:calc(50% - min(640px,50% - 12px));width:min(1280px,calc(100% - 24px))}}
 </style>
 <script>try{if(!/[?&]bubble\b/.test(location.search)&&!localStorage.getItem("nabistan-onboarded")&&!localStorage.getItem("nabistan-langpicked")&&!/"name":"[^"]/.test(localStorage.getItem("nabistan-settings")||"")||!/[?&]bubble\b/.test(location.search)&&localStorage.getItem("nabistan-ob-pending"))document.documentElement.classList.add("ob-first"),setTimeout(function(){document.documentElement.classList.remove("ob-first")},9000)}catch(e){}</script>
 <script>try{if(!/[?&]bubble\b/.test(location.search)&&localStorage.getItem("nabistan-guest")!=="1")document.documentElement.classList.add("ag-first"),setTimeout(function(){document.documentElement.classList.remove("ag-first")},12000)}catch(e){}</script>
@@ -7643,14 +7712,32 @@ const Cloud = (() => {
           if (!(cur.acc || []).includes(me)) up.acc = (cur.acc || []).concat([me]);   // answering a request accepts it
           b.update(ref, up);
         }
-        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media;
+        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sys) { msg.sys = true; last.k = "sys"; }
         b.set(m, msg); await b.commit();
-        this.push({ cid: id, mid: m.id });
+        if (!d.sys) this.push({ cid: id, mid: m.id });
         return Object.assign({ id: m.id }, msg);
       },
       async readChat(id, cur) { try { await C("pulse_chats").doc(id).update({ rd: Object.assign({}, (cur && cur.rd) || {}, { [uid()]: Date.now() }) }); } catch (e) {} },
       async acceptChat(id, cur) { await C("pulse_chats").doc(id).update({ acc: ((cur && cur.acc) || []).concat([uid()]), rd: Object.assign({}, (cur && cur.rd) || {}, { [uid()]: Date.now() }) }); },
       async unsend(id, mid) { await C(colOf(id)).doc(id).collection("m").doc(mid).delete(); },
+      // edit your own message (it shows "edited"); the chat list's preview follows when it was the last one
+      async editMsg(id, m, text) {
+        const ref = C(colOf(id)).doc(id), b = fs.batch(), now = Date.now();
+        b.update(ref.collection("m").doc(m.id), { text: String(text).slice(0, 1000), e: now });
+        let cur = null; try { const d = await ref.get(); cur = d.exists ? d.data() : null; } catch (e) {}
+        if (cur && cur.last && cur.last.t === m.t && cur.last.by === uid()) b.update(ref, { last: Object.assign({}, cur.last, { text: String(text).slice(0, 120) }) });
+        await b.commit();
+      },
+      // delete for everyone: your own message (or any message, for a group's admins)
+      async delMsg(id, m) {
+        const ref = C(colOf(id)).doc(id), b = fs.batch();
+        b.delete(ref.collection("m").doc(m.id));
+        let cur = null; try { const d = await ref.get(); cur = d.exists ? d.data() : null; } catch (e) {}
+        if (cur && cur.last && cur.last.t === m.t) b.update(ref, { last: { text: "", by: uid(), t: cur.last.t, k: "del" } });
+        await b.commit();
+      },
+      // the chat's look, shared by everyone in it
+      async setTheme(id, th) { await C(colOf(id)).doc(id).update({ th: String(th || "").slice(0, 20) }); },
       // ---- groups (ids start with "grp_"): a name, a photo, up to 50 members, admins
       watchGroups(cb) {
         const q = C("pulse_groups").where("u", "array-contains", uid()).limit(100);
@@ -14082,6 +14169,11 @@ const PulseUI = (() => {
     vcam: '<rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10 6-3.5v11L16 14"/>',
     vcamoff: '<path d="M2 2l20 20"/><path d="M16 16v.5A2.5 2.5 0 0 1 13.5 19H4.5A2.5 2.5 0 0 1 2 16.5v-9A2.5 2.5 0 0 1 4.5 5H5M9 5h4.5A2.5 2.5 0 0 1 16 7.5v3l6-3.5v11"/>',
     flip: '<path d="M3 7h13l-3-3M21 17H8l3 3"/><circle cx="12" cy="12" r="2"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>', down: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+    palette: '<circle cx="13.5" cy="6.5" r="1.2"/><circle cx="17.5" cy="10.5" r="1.2"/><circle cx="8.5" cy="7.5" r="1.2"/><circle cx="6.5" cy="12.5" r="1.2"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.9-4.5-8.6-10-8.6Z"/>',
+    screen: '<rect x="2" y="3.5" width="20" height="13" rx="2"/><path d="M8 20.5h8M12 16.5v4"/><path d="m9.5 10 2.5-2.5 2.5 2.5M12 7.5v5"/>',
+    screenoff: '<rect x="2" y="3.5" width="20" height="13" rx="2"/><path d="M8 20.5h8M12 16.5v4"/><path d="m9.5 7.5 5 5m0-5-5 5"/>',
+    crown: '<path d="m2 7 4.5 4L12 4l5.5 7L22 7l-2 12H4Z"/>', eyeoff: '<path d="M9.9 4.24A9 9 0 0 1 12 4c7 0 10 8 10 8a13 13 0 0 1-1.67 2.68M6.61 6.61A13.5 13.5 0 0 0 2 12s3 8 10 8a9.7 9.7 0 0 0 5.39-1.61"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
     room: '<rect x="8.5" y="2.5" width="7" height="11" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/><path d="M2.5 8.5v4M21.5 8.5v4"/>',
     hand: '<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>',
@@ -14339,7 +14431,7 @@ const PulseUI = (() => {
   function go(v, uid) {
     if (v === "new") return compose();
     hp("tick");
-    if (view === "chat" && v !== "chat") { if (unMsgs) { unMsgs(); unMsgs = null; } msgBox = seenEl = reqEl = null; chatEl.textContent = ""; }
+    if (view === "chat" && v !== "chat") { if (unMsgs) { unMsgs(); unMsgs = null; } msgBox = seenEl = reqEl = jumpEl = null; applyTheme(null); chatEl.textContent = ""; }
     if (view === "reels" && v !== "reels") { if (reelObs) reelObs.disconnect(); feedEl.querySelectorAll(".pl-reel video").forEach(x => x.pause()); }
     view = v; profUid = v === "user" ? uid : v === "me" ? meId() : "";
     document.querySelectorAll("#plNav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "chat" && b.dataset.v === "inbox")));
@@ -14413,13 +14505,39 @@ const PulseUI = (() => {
     if (!v.length) feedEl.appendChild(empty("Nothing saved yet", "Tap the bookmark on a post to keep it here."));
     else { Object.assign(people, await P().people(v.map(x => x.uid)).catch(() => ({}))); v.forEach(x => feedEl.appendChild(card(x))); }
   }
+  // ---- links: web addresses open (Silvo profile links open right here, in the app); everything else stays text
+  const URL_RE = /((?:https?:\/\/|www\.|\b(?:[a-z0-9-]+\.)+(?:com|net|org|app|io|me|co|dev|krd|iq|edu|gov|info|tv|ly|gg|uk|de|fr|tr|ir|ai|link|site|online|store|page)(?=[\/?#]|\b))(?:[^\s<>"']*[^\s<>"'.,;:!?)\]}»،؛؟])?)/i;
+  function openLink(u) {
+    hp("tick");
+    const href = /^https?:\/\//i.test(u) ? u : "https://" + u;
+    if (!/^https?:\/\//i.test(href)) return;
+    const l = linkUser(href);
+    if (l) { uidOfLink(l).then(id => { if (id) openProfile(id); else window.open(href, "_blank", "noopener"); }); return; }
+    try { if (window.NabistanApp && NabistanApp.openBrowser) { NabistanApp.openBrowser(href); return; } } catch (e) {}
+    const w = window.open(href, "_blank", "noopener"); if (!w) location.href = href;
+  }
+  function linkEl(u) {
+    const a = mk("a", "pl-link"); a.textContent = u.length > 60 ? u.slice(0, 57) + "…" : u; a.href = /^https?:\/\//i.test(u) ? u : "https://" + u;
+    a.rel = "noopener noreferrer"; a.target = "_blank"; a.dir = "ltr"; a.setAttribute("translate", "no");
+    a.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); openLink(u); });
+    return a;
+  }
+  // plain text with clickable links (messages, comments, live captions)
+  function linkText(el, t) {
+    el.textContent = "";
+    for (const part of String(t || "").split(URL_RE)) { if (!part) continue; el.appendChild(URL_RE.test(part) && new RegExp("^" + URL_RE.source + "$", "i").test(part) ? linkEl(part) : document.createTextNode(part)); }
+  }
   function text(el, t) {
     el.textContent = "";
-    for (const part of String(t).split(/(#[\p{L}\p{N}_]+|@[a-z0-9._]{3,20})/u)) {
+    for (const seg of String(t).split(URL_RE)) {
+     if (!seg) continue;
+     if (new RegExp("^" + URL_RE.source + "$", "i").test(seg)) { el.appendChild(linkEl(seg)); continue; }
+     for (const part of seg.split(/(#[\p{L}\p{N}_]+|@[a-z0-9._]{3,20})/u)) {
       if (/^#[\p{L}\p{N}_]+$/u.test(part)) { const s = mk("span", "ht", part); s.addEventListener("click", () => { q = part; $p("plQ").value = part; go("explore"); }); el.appendChild(s); }
       else if (/^@[a-z0-9._]{3,20}$/.test(part)) { const s = mk("span", "ht mn", part); s.setAttribute("translate", "no");
         s.addEventListener("click", async e => { e.stopPropagation(); const u = await P().uidOfName(part.slice(1)); if (u) openProfile(u); else toast("No such username"); }); el.appendChild(s); }
       else el.appendChild(document.createTextNode(part));
+     }
     }
   }
   function card(x) {
@@ -14927,6 +15045,7 @@ const PulseUI = (() => {
       if (z.onTrack) z.onTrack(z.out);
     }
     async function to(nv) {
+      if (z.off) return;
       nv = Math.max(z.min, Math.min(z.max, nv)); if (Math.abs(nv - z.v) < .01) return; z.v = nv; paint();
       if (z.hw) { try { await z.track.applyConstraints({ advanced: [{ zoom: nv }] }); } catch (e) {} return; }
       if (nv > 1.001) digital();
@@ -14977,7 +15096,7 @@ const PulseUI = (() => {
           last = Math.max(last, c.t);
           if (blocks.has(c.by)) continue;
           if (c.k === "heart" || c.k === "wave") { flyUp(c.k); continue; }
-          const r = mk("p", "pl-livec"), nm = own("b", "", (c.name || "Member") + " "), tx = own("span", "", c.text || ""); nm.dir = tx.dir = "auto";
+          const r = mk("p", "pl-livec"), nm = own("b", "", (c.name || "Member") + " "), tx = own("span", ""); linkText(tx, c.text || ""); nm.dir = tx.dir = "auto";
           r.append(nm, tx); ui.feed.appendChild(r); while (ui.feed.children.length > 7) ui.feed.firstChild.remove();
         }
       } catch (e) {}
@@ -14990,9 +15109,10 @@ const PulseUI = (() => {
   async function goLive() {
     closeSheet();
     const ui = liveShell("Go live");
-    let stream = null, pc = null, on = false, hbT = 0, feed = null, face = "user";
+    let stream = null, pc = null, on = false, hbT = 0, feed = null, face = "user", shareT = null;
     const stopAll = async () => {
       clearInterval(hbT); if (feed) feed.stop(); try { if (zm) zm.stop(); } catch (e) {}
+      if (shareT) { try { shareT.onended = null; shareT.stop(); } catch (e) {} shareT = null; }
       if (pc) try { pc.close(); } catch (e) {} pc = null;
       if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
       if (on) { on = false; await P().endLive(); }
@@ -15029,7 +15149,7 @@ const PulseUI = (() => {
     if (!(await cam())) return;
     zm = hostZoom(ui, cam); zm.reset(stream.getVideoTracks()[0]);
     // digital zoom: show and send the zoomed picture
-    zm.onTrack = t => { ui.vid.srcObject = new MediaStream([t]); ui.vid.play().catch(() => {});
+    zm.onTrack = t => { if (shareT) return; ui.vid.srcObject = new MediaStream([t]); ui.vid.play().catch(() => {});
       const snd = pc && pc.getSenders().find(x => x.track && x.track.kind === "video"); if (snd) snd.replaceTrack(t).catch(() => {}); };
     // before: a title, then Go live
     const ti = mk("input", "pl-stin"); ti.placeholder = "What's your live about?"; ti.maxLength = 80; ti.dir = "auto";
@@ -15062,6 +15182,30 @@ const PulseUI = (() => {
         const eb = mk("button", "pl-btn pl-endlive"); eb.type = "button"; eb.textContent = "End";
         eb.addEventListener("click", async () => { await stopAll(); hp("soft"); ui.bot.textContent = ""; ui.info.textContent = ""; ui.badge.hidden = true; ui.cnt.hidden = true;
           const done = mk("div", "pl-liveend"); done.append(mk("b", "", "Your live has ended"), mk("small", "", "Thanks for going live.")); ui.info.appendChild(done); });
+        // share my screen instead of the camera (a computer browser); only the host can, the microphone stays on
+        if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+          const sc = mk("button", "pl-camb"); sc.type = "button"; sc.setAttribute("aria-label", "Share screen"); sc.innerHTML = ic("screen");
+          const vSender = () => tv.sender;
+          const back = async () => {
+            const t = shareT; if (!t) return; shareT = null; try { t.onended = null; t.stop(); } catch (e) {}
+            zm.off = false; zm.box.hidden = false; const v = zm.sendTrack();
+            try { await vSender().replaceTrack(v); } catch (e) {}
+            ui.vid.srcObject = new MediaStream([v]); ui.vid.play().catch(() => {}); ui.vid.classList.remove("scr"); ui.ov.classList.remove("wide"); ui.vid.classList.toggle("mirror", face === "user");
+            sc.classList.remove("on"); sc.setAttribute("aria-label", "Share screen"); sc.innerHTML = ic("screen"); P().setLive({ scr: false }).catch(() => {});
+          };
+          sc.onclick = async () => {
+            hp("tick"); if (shareT) return back();
+            let ds = null;
+            try { ds = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 24, max: 30 }, width: { max: 1920 }, height: { max: 1080 } }, audio: false }); }
+            catch (e) { if (!(e && e.name === "NotAllowedError")) toast("Couldn't share the screen."); return; }
+            const t = ds.getVideoTracks()[0]; try { t.contentHint = "detail"; } catch (e) {}
+            try { await vSender().replaceTrack(t); } catch (e) { t.stop(); return toast("Couldn't share the screen."); }
+            shareT = t; t.onended = back; zm.off = true; zm.box.hidden = true;
+            ui.vid.srcObject = new MediaStream([t]); ui.vid.play().catch(() => {}); ui.vid.classList.remove("mirror"); ui.vid.classList.add("scr"); ui.ov.classList.add("wide");
+            sc.classList.add("on"); sc.setAttribute("aria-label", "Stop sharing"); sc.innerHTML = ic("screenoff"); P().setLive({ scr: true }).catch(() => {}); toast("Viewers see your screen now");
+          };
+          ui.bot.append(sc);
+        }
         ui.bot.append(pi, eb);
         feed = liveFeed(meId(), ui);
         hbT = setInterval(async () => { try { const n = await P().liveCount(meId()); ui.cnt.textContent = nf(n); await P().setLive({ hb: Date.now(), n }); } catch (e) {} }, 15000);
@@ -15116,7 +15260,7 @@ const PulseUI = (() => {
     const here = () => P().liveHere(host).catch(() => {}); here(); hereT = setInterval(here, 20000);
     // the host's pinned caption, viewer count, and the end
     docT = setInterval(async () => { try { const d = await P().liveDoc(host); if (!d || !d.on || Date.now() - (d.hb || d.t || 0) > 90000) return ended();
-      ui.cnt.textContent = nf(d.n || 0); ui.pin.textContent = d.pin || ""; ui.pin.hidden = !d.pin; } catch (e) {} }, 5000);
+      ui.cnt.textContent = nf(d.n || 0); linkText(ui.pin, d.pin || ""); ui.pin.hidden = !d.pin; ui.vid.classList.toggle("scr", !!d.scr); ui.ov.classList.toggle("wide", !!d.scr); } catch (e) {} }, 5000);
   }
 
   // ==================== 🎬 sign videos: full screen, one after another ====================
@@ -15410,7 +15554,7 @@ const PulseUI = (() => {
     const av = mk("span", "pl-av"); grpAvatar(av, g);
     const mid = mk("span", "pl-cmid"), nm = own("b", "", g.name || "Group"); nm.dir = "auto";
     const lt = g.last || {}, who = lt.by === meId() ? "You" : ((people[lt.by] || {}).name || "").split(" ")[0];
-    const tx = lt.k === "sys" ? (who || "Someone") + " " + (lt.text || "") : (who ? who + ": " : "") + (lt.text || (lt.k === "video" ? "Sent a video" : lt.k === "image" ? "Sent a photo" : ""));
+    const tx = lt.k === "del" ? "Message deleted" : lt.k === "sys" ? (who || "Someone") + " " + (lt.text || "") : (who ? who + ": " : "") + (lt.text || (lt.k === "video" ? "Sent a video" : lt.k === "image" ? "Sent a photo" : ""));
     const pv = own("small", "", tx); pv.dir = "auto"; mid.append(nm, pv);
     r.append(av, mid, mk("span", "pl-ct", g.t ? ago(g.t) : ""));
     if (gUnread(g)) r.appendChild(mk("i", "pl-udot"));
@@ -15499,6 +15643,7 @@ const PulseUI = (() => {
       const row = (k, t, f, red) => { const x = mk("button", red ? "r" : ""); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", t)); x.onclick = f; m.appendChild(x); };
       row("phone", "Voice call", () => { closeSheet(); callStart("audio"); });
       row("vcam", "Video call", () => { closeSheet(); callStart("video"); });
+      row("palette", "Chat theme", () => { closeSheet(); setTimeout(themeSheet, 260); });
       if (admin) {
         row("edit", "Change name", () => { const n = prompt("Group name", g.name || ""); if (n == null) return; const v = n.replace(/\s+/g, " ").trim().slice(0, 60); if (!v) return;
           P().setGroup(g.id, { name: v }).then(() => { g.name = v; P().sendGroupMsg(g.id, { text: "renamed the group to " + v, sys: true }).catch(() => {}); closeSheet(); groupHead(); hp("success"); }).catch(() => toast("Didn't work. Try again.")); });
@@ -15768,7 +15913,10 @@ const PulseUI = (() => {
   }
   async function runRoom(host, title) {
     const mine = host === meId();
-    const R = roomCur = { host, pub: null, sid: "", stream: null, peers: new Map(), un: null, hb: 0, here: 0, ended: false, mute: false, onStage: false, doc: null };
+    const R = roomCur = { host, pub: null, sid: "", stream: null, peers: new Map(), un: null, hb: 0, here: 0, ended: false, mute: false, onStage: false, doc: null, share: null, view: null };
+    // who runs the room now: the person who opened it, until they hand it to someone else
+    const hostId = () => (R.doc && (R.doc.h || R.doc.uid)) || host, amHost = () => hostId() === meId();
+    const canShare = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
     const ov = mk("div", "pl-room"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Voice room"); ov.setAttribute("translate", "no"); ov.dir = "ltr";
     const head = mk("div", "pl-roomhead"), x = mk("button", "pl-camb"); x.type = "button"; x.innerHTML = ic("x"); x.setAttribute("aria-label", "Leave");
     const tt = own("b", "pl-roomt", title || "Voice room"); tt.dir = "auto";
@@ -15778,7 +15926,15 @@ const PulseUI = (() => {
     const stage = mk("div", "pl-rstage"), lbl2 = mk("p", "pl-rlbl", "SPEAKERS");
     const note = mk("div", "pl-rnote"); note.hidden = true;
     const ctr = mk("div", "pl-rctr");
-    ov.append(mk("div", "pl-callbg"), head, lbl2, stage, note, ctr); document.body.appendChild(ov); document.body.classList.add("pl-ovr");
+    // a shared screen: shown above the speakers; tap it to see it full screen
+    const scr = mk("div", "pl-rscr"); scr.hidden = true;
+    const sv = document.createElement("video"); sv.playsInline = true; sv.autoplay = true; sv.muted = true;
+    const scap = mk("span", "pl-rscap"), sfull = mk("button", "pl-rsfull"); sfull.type = "button"; sfull.setAttribute("aria-label", "Full screen"); sfull.innerHTML = ic("screen");
+    scr.append(sv, scap, sfull);
+    const big = () => { hp("tick"); const on = !scr.classList.contains("big"); scr.classList.toggle("big", on); try { if (on && scr.requestFullscreen && matchMedia("(min-width:700px)").matches) scr.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} };
+    sfull.onclick = e => { e.stopPropagation(); big(); }; sv.onclick = big;
+    document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) scr.classList.remove("big"); });
+    ov.append(mk("div", "pl-callbg"), head, scr, lbl2, stage, note, ctr); document.body.appendChild(ov); document.body.classList.add("pl-ovr");
     const btn = (k, t, cls) => { const b = mk("button", "pl-rbtn " + (cls || "")); b.type = "button"; b.innerHTML = ic(k); b.appendChild(mk("span", "", t)); return b; };
     let actx = null;
     function speak(el, stream) { if (!stream.getAudioTracks().length || el._sp) return; el._sp = 1;
@@ -15788,18 +15944,23 @@ const PulseUI = (() => {
       let el = stage.querySelector('[data-u="' + uid + '"]');
       if (!el) { el = mk("button", "pl-rsp"); el.type = "button"; el.dataset.u = uid; const av = mk("span", "pl-av"); avatar(av, uid, (info && info.n) || pname(uid)); const nm = own("small", "", uid === meId() ? "You" : ((info && info.n) || pname(uid)).split(" ")[0]); nm.dir = "auto";
         const au = document.createElement("audio"); au.autoplay = true; el.append(av, nm, au, mk("i", "pl-rmic"));
-        el.onclick = () => { if (mine && uid !== meId()) spkMenu(uid, info); else if (uid !== meId()) openProfile(uid); };
+        el.onclick = () => { if (amHost() && uid !== meId()) spkMenu(uid, (R.doc && R.doc.sp || {})[uid] || info); else if (uid !== meId()) openProfile(uid); };
         stage.appendChild(el); }
-      el.classList.toggle("host", uid === host); el.classList.toggle("muted", !!(info && info.m));
+      el.classList.toggle("host", uid === hostId()); el.classList.toggle("muted", !!(info && info.m)); el.classList.toggle("shares", !!(info && info.ss));
       return el;
     }
     async function leave(msg) {
       if (R.ended) return; R.ended = true; roomCur = null;
       clearInterval(R.hb); clearInterval(R.here); if (R.un) R.un();
+      stopShare(true); dropView();
       if (R.stream) R.stream.getTracks().forEach(t => t.stop());
       try { if (R.pub) R.pub.close(); } catch (e) {} R.peers.forEach(p => { try { p.pc.close(); } catch (e) {} });
       try { if (actx) actx.close(); } catch (e) {}
-      if (mine) { try { await P().roomSet(host, { on: false }); } catch (e) {} }
+      if (amHost()) {
+        // the host leaving: the room goes on with the next speaker as host; with no one else on the stage, it ends
+        const next = msg === "Room ended" ? "" : Object.keys((R.doc && R.doc.sp) || {}).find(u => u !== meId() && R.doc.sp[u]);
+        try { await P().roomSet(host, next ? { h: next, ["sp." + meId()]: null } : { on: false }); } catch (e) {}
+      }
       else if (R.onStage) { try { await P().roomSet(host, { ["sp." + meId()]: null }); } catch (e) {} }
       if (msg) toast(msg);
       ov.remove(); if (!document.querySelector(".pl-call,.pl-room")) document.body.classList.remove("pl-ovr"); loadRooms();
@@ -15817,20 +15978,83 @@ const PulseUI = (() => {
         if (!r || !r.ok) throw new Error(r && r.error || "net");
         await pc.setRemoteDescription({ type: "answer", sdp: r.sdp });
         R.sid = r.sid; R.onStage = true; R.mute = false;
-        await P().roomSet(host, { ["sp." + meId()]: { sid: r.sid, n: myName().slice(0, 60), m: false } });
+        await P().roomSet(host, { ["sp." + meId()]: mySp() });
         speak(spk(meId(), { n: myName() }), R.stream);
         return true;
       } catch (e) { toast(e && e.message === "nolive" ? "Voice rooms aren't set up yet." : "Couldn't join the speakers. Try again."); if (R.stream) R.stream.getTracks().forEach(t => t.stop()); R.stream = null; return false; }
     }
-    async function offStage() { R.onStage = false; if (R.stream) R.stream.getTracks().forEach(t => t.stop()); R.stream = null; try { if (R.pub) R.pub.close(); } catch (e) {} R.pub = null;
+    // my place on the stage, as the others see it (my microphone, muted or not, and my shared screen)
+    const mySp = () => { const o = { sid: R.sid, n: myName().slice(0, 60), m: R.mute }; if (R.share && R.share.sid) o.ss = R.share.sid; return o; };
+    async function offStage() { stopShare(true); R.onStage = false; if (R.stream) R.stream.getTracks().forEach(t => t.stop()); R.stream = null; try { if (R.pub) R.pub.close(); } catch (e) {} R.pub = null;
       try { await P().roomSet(host, { ["sp." + meId()]: null }); } catch (e) {} const el = stage.querySelector('[data-u="' + meId() + '"]'); if (el) el.remove(); paintCtr(); }
     function toggleMute() { R.mute = !R.mute; (R.stream ? R.stream.getAudioTracks() : []).forEach(t => t.enabled = !R.mute); hp("tick");
-      P().roomSet(host, mine ? { ["sp." + meId()]: { sid: R.sid, n: myName().slice(0, 60), m: R.mute } } : { ["sp." + meId()]: { sid: R.sid, n: myName().slice(0, 60), m: R.mute } }).catch(() => {}); paintCtr(); }
+      P().roomSet(host, { ["sp." + meId()]: mySp() }).catch(() => {}); paintCtr(); }
+    // ---- sharing my screen (a computer browser; phones can watch it): the host, or a speaker the host allows
+    const mayShare = () => R.onStage && (amHost() || !!((R.doc && R.doc.ssa) || {})[meId()]);
+    async function startShare() {
+      if (R.share) return stopShare();
+      if (!canShare()) return toast("Screen sharing works from a computer browser. You can watch shared screens here.");
+      if (!mayShare()) return toast("The host hasn't allowed you to share your screen.");
+      const other = Object.entries((R.doc && R.doc.sp) || {}).find(([u, v]) => u !== meId() && v && v.ss);
+      if (other) return toast(pname(other[0]) + " is sharing their screen now.");
+      let ds = null;
+      try { ds = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 24, max: 30 }, width: { max: 1920 }, height: { max: 1080 } }, audio: false }); }
+      catch (e) { if (!(e && e.name === "NotAllowedError")) toast("Couldn't share the screen."); return; }
+      const tr0 = ds.getVideoTracks()[0]; try { tr0.contentHint = "detail"; } catch (e) {}
+      const S2 = R.share = { stream: ds, pc: null, sid: "" };
+      tr0.onended = () => { if (R.share === S2) stopShare(); };
+      try {
+        const pc = S2.pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" });
+        const tr = pc.addTransceiver(tr0, { direction: "sendonly" });
+        await pc.setLocalDescription(await pc.createOffer());
+        const r = await P().rtc({ op: "pub", sdp: pc.localDescription.sdp, tracks: [{ mid: tr.mid, name: "video" }] });
+        if (!r || !r.ok) throw new Error(r && r.error || "net");
+        await pc.setRemoteDescription({ type: "answer", sdp: r.sdp });
+        if (R.share !== S2) return;
+        S2.sid = r.sid; await P().roomSet(host, { ["sp." + meId()]: mySp() });
+        showView(meId(), ds, true); hp("success"); paintCtr();
+      } catch (e) { toast("Couldn't share the screen. Try again."); stopShare(); }
+    }
+    function stopShare(quiet) {
+      const S2 = R.share; if (!S2) return; R.share = null;
+      try { S2.stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { if (S2.pc) S2.pc.close(); } catch (e) {}
+      if (scr.classList.contains("mine")) dropView();
+      if (!quiet && R.onStage && !R.ended) P().roomSet(host, { ["sp." + meId()]: mySp() }).catch(() => {});
+      if (!R.ended) paintCtr();
+    }
+    // watching a shared screen
+    function showView(u, stream, local) {
+      sv.srcObject = stream; sv.play().catch(() => {}); scr.hidden = false; scr.classList.toggle("mine", !!local);
+      scap.textContent = ""; const b2 = document.createElement("bdi"); b2.textContent = u === meId() ? "You" : pname(u); scap.append(ic2("screen"), b2, document.createTextNode(u === meId() ? " are sharing your screen" : " is sharing their screen"));
+      ov.classList.add("hasscr");
+    }
+    const ic2 = k => { const i = mk("i"); i.innerHTML = ic(k); return i; };
+    function dropView() { if (R.view && R.view.pc) try { R.view.pc.close(); } catch (e) {} R.view = null; sv.srcObject = null; scr.hidden = true; scr.classList.remove("big"); ov.classList.remove("hasscr"); }
+    async function pullView(u, ss) {
+      dropView(); const V = R.view = { u, ss, pc: null };
+      try {
+        const r = await P().rtc({ op: "pull", ctx: "room", id: host, peer: u, scr: 1 });
+        if (!r || !r.ok) throw new Error(r && r.error || "net");
+        if (R.view !== V) return;
+        const pc = V.pc = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" }), ms = new MediaStream();
+        pc.ontrack = e => { ms.addTrack(e.track); if (R.view === V) showView(u, ms); };
+        await pc.setRemoteDescription({ type: "offer", sdp: r.sdp });
+        await pc.setLocalDescription(await pc.createAnswer());
+        const a = await P().rtc({ op: "answer", sid: r.sid, sdp: pc.localDescription.sdp });
+        if (!a || !a.ok) throw new Error("net");
+      } catch (e) { if (R.view === V) { R.view = null; V.failed = ss; R.viewFail = ss; } }
+    }
     function spkMenu(uid, info) {
       openSheet(b => { b.appendChild(own("h3", "", (info && info.n) || pname(uid))); const m = mk("div", "pl-menu");
         const row = (k, t, f, red) => { const xx = mk("button", red ? "r" : ""); xx.type = "button"; xx.innerHTML = ic(k); xx.appendChild(mk("span", "", t)); xx.onclick = f; m.appendChild(xx); };
         row("user", "View profile", () => { closeSheet(); openProfile(uid); });
-        row("micoff", "Move to listeners", async () => { closeSheet(); try { await P().roomSet(host, { ["sp." + uid]: null, ["inv." + uid]: null }); } catch (e) { toast("Didn't work. Try again."); } }, true);
+        row("crown", "Make host", async () => {
+          if (!confirm("Make " + ((info && info.n) || pname(uid)) + " the host? They'll run the room, and you'll stay on as a speaker.")) return;
+          closeSheet(); try { await P().roomSet(host, { h: uid }); hp("success"); toast((info && info.n || pname(uid)) + " is the host now"); } catch (e) { toast("Didn't work. Try again."); } });
+        const allowed = !!((R.doc && R.doc.ssa) || {})[uid];
+        row(allowed ? "screenoff" : "screen", allowed ? "Stop their screen sharing" : "Allow screen sharing", async () => { closeSheet();
+          try { await P().roomSet(host, allowed ? { ["ssa." + uid]: null, ["sp." + uid + ".ss"]: null } : { ["ssa." + uid]: Date.now() }); hp("tick"); toast(allowed ? "Screen sharing turned off for them" : "They can share their screen now"); } catch (e) { toast("Didn't work. Try again."); } }, allowed);
+        row("micoff", "Move to listeners", async () => { closeSheet(); try { await P().roomSet(host, { ["sp." + uid]: null, ["inv." + uid]: null, ["ssa." + uid]: null }); } catch (e) { toast("Didn't work. Try again."); } }, true);
         b.appendChild(m); }, "Speaker");
     }
     function handsSheet() {
@@ -15847,7 +16071,8 @@ const PulseUI = (() => {
       ctr.textContent = "";
       const d = R.doc || {}, hands = Object.values(d.hands || {}).filter(Boolean).length;
       if (R.onStage) { const m = btn(R.mute ? "micoff" : "mic", R.mute ? "Unmute" : "Mute", R.mute ? "off" : ""); m.onclick = toggleMute; ctr.appendChild(m); }
-      if (mine) { const h = btn("hand", "Hands" + (hands ? " · " + hands : "")); h.onclick = handsSheet; ctr.appendChild(h);
+      if (R.onStage && canShare() && mayShare()) { const sh = btn(R.share ? "screenoff" : "screen", R.share ? "Stop sharing" : "Share screen", R.share ? "on" : ""); sh.onclick = () => { hp("tick"); startShare(); }; ctr.appendChild(sh); }
+      if (amHost()) { const h = btn("hand", "Hands" + (hands ? " · " + hands : "")); h.onclick = handsSheet; ctr.appendChild(h);
         const e = btn("hang", "End room", "end"); e.onclick = () => { if (confirm("End the room for everyone?")) leave("Room ended"); }; ctr.appendChild(e); }
       else {
         if (R.onStage) { const o = btn("micoff", "Leave stage"); o.onclick = offStage; ctr.appendChild(o); }
@@ -15858,13 +16083,14 @@ const PulseUI = (() => {
     }
     // start (the host) or come in (everyone else)
     if (mine) {
-      try { await P().openRoom({ uid: meId(), name: myName().slice(0, 60), title: title || "", lang: myLang(), t: Date.now(), hb: Date.now(), on: true, sp: {}, inv: {}, hands: {}, n: 0 }); }
+      try { await P().openRoom({ uid: meId(), name: myName().slice(0, 60), title: title || "", lang: myLang(), t: Date.now(), hb: Date.now(), on: true, sp: {}, inv: {}, hands: {}, n: 0, h: "", ssa: {} }); }
       catch (e) { toast("Couldn't start the room. Try again."); return leave(""); }
       if (!(await goOnStage())) return leave("");
       P().push({ room: 1 });
-      R.hb = setInterval(async () => { try { const n = await P().roomCount(host); await P().roomSet(host, { hb: Date.now(), n }); } catch (e) {} }, 15000);
       hp("success");
     }
+    // whoever is the host keeps the room alive (and counts who is listening)
+    R.hb = setInterval(async () => { if (!amHost()) return; try { const n = await P().roomCount(host); await P().roomSet(host, { hb: Date.now(), n }); } catch (e) {} }, 15000);
     const here = () => P().roomHere(host).catch(() => {}); here(); R.here = setInterval(here, 20000);
     async function pull(u, info) {
       const p = { pc: null, sid: info.sid, busy: true }; R.peers.set(u, p);
@@ -15885,7 +16111,7 @@ const PulseUI = (() => {
     R.un = P().watchRoom(host, d => {
       if (R.ended) return;
       if (!d || !d.on || Date.now() - (d.hb || d.t || 0) > 120000) { return leave(mine ? "" : "The room has ended"); }
-      R.doc = d; tt.textContent = d.title || "Voice room"; sub.textContent = ""; const hn = document.createElement("bdi"); hn.textContent = d.name || ""; sub.append(hn, document.createTextNode(d.n ? " · " + d.n + " listening" : ""));
+      R.doc = d; tt.textContent = d.title || "Voice room"; sub.textContent = ""; const hn = document.createElement("bdi"); hn.textContent = (d.h && ((d.sp || {})[d.h] || {}).n) || d.name || ""; sub.append(hn, document.createTextNode(d.n ? " · " + d.n + " listening" : ""));
       const sp = d.sp || {};
       for (const [u, info] of Object.entries(sp)) {
         if (!info || u === meId()) continue;
@@ -15893,11 +16119,20 @@ const PulseUI = (() => {
         const have = R.peers.get(u); if (!have || (have.sid !== info.sid && !have.busy)) { if (have) { try { have.pc.close(); } catch (e) {} R.peers.delete(u); } pull(u, info); }
       }
       for (const u of [...R.peers.keys()]) if (!sp[u]) { const p = R.peers.get(u); try { p.pc.close(); } catch (e) {} R.peers.delete(u); const el = stage.querySelector('[data-u="' + u + '"]'); if (el) el.remove(); }
+      // a shared screen: show it (one at a time); mine stops if the host takes the permission away
+      const sharer = Object.keys(sp).find(u => sp[u] && sp[u].ss && (u === hostId() || ((d.ssa || {})[u])));
+      if (R.share && !mayShare()) { stopShare(); toast("The host turned off your screen sharing"); }
+      if (sharer && sharer !== meId()) { if (!R.view || R.view.ss !== sp[sharer].ss) { if (R.viewFail !== sp[sharer].ss) pullView(sharer, sp[sharer].ss); } }
+      else if (!sharer && R.view && R.view.u !== meId()) dropView();
+      // made the host, or no longer the host
+      if (R.wasHost !== undefined && R.wasHost !== amHost()) { toast(amHost() ? "You're the host now" : pname(hostId()) + " is the host now"); hp("success"); }
+      R.wasHost = amHost();
+      stage.querySelectorAll(".pl-rsp").forEach(el => el.classList.toggle("host", el.dataset.u === hostId()));
       // taken off the stage by the host
-      if (!mine && R.onStage && !sp[meId()]) { R.onStage = false; if (R.stream) R.stream.getTracks().forEach(t => t.stop()); R.stream = null; try { if (R.pub) R.pub.close(); } catch (e) {} R.pub = null; const el = stage.querySelector('[data-u="' + meId() + '"]'); if (el) el.remove(); toast("You're a listener again"); }
+      if (!amHost() && R.onStage && !sp[meId()]) { stopShare(true); R.onStage = false; if (R.stream) R.stream.getTracks().forEach(t => t.stop()); R.stream = null; try { if (R.pub) R.pub.close(); } catch (e) {} R.pub = null; const el = stage.querySelector('[data-u="' + meId() + '"]'); if (el) el.remove(); toast("You're a listener again"); }
       // invited to speak
       const inv = (d.inv || {})[meId()];
-      note.hidden = !(inv && !R.onStage && !mine && R.notNow !== inv); note.textContent = "";
+      note.hidden = !(inv && !R.onStage && !amHost() && R.notNow !== inv); note.textContent = "";
       if (!note.hidden) { const t2 = mk("span", "", "You're invited to speak"), ok = mk("button", "pl-btn", "Join speakers"), no = mk("button", "pl-btn o", "Not now"); ok.type = no.type = "button";
         ok.onclick = async () => { ok.disabled = true; if (await goOnStage()) { note.hidden = true; paintCtr(); hp("success"); } else ok.disabled = false; };
         no.onclick = () => { note.hidden = true; R.notNow = inv; };
@@ -16083,7 +16318,7 @@ const PulseUI = (() => {
       let cs = [];
       const row = c => {
         const r = mk("div", "pl-cm"), av = mk("span", "pl-av"); avatar(av, c.uid, c.name);
-        const d = mk("div"), nm = own("b", "", c.name || "Member"), tx = own("p", "", c.text); nm.dir = tx.dir = "auto";
+        const d = mk("div"), nm = own("b", "", c.name || "Member"), tx = own("p", ""); text(tx, c.text || ""); nm.dir = tx.dir = "auto";
         d.append(nm, mk("small", "", ago(c.t)), tx);
         if (c.uid === meId() || x.uid === meId()) { const del = mk("button", "x", "Delete"); del.type = "button"; del.addEventListener("click", async () => { try { await P().delComment(x.id, c.id); cs = cs.filter(z => z.id !== c.id); x.comments = Math.max(0, (x.comments || 0) - 1); draw(); refreshCard(x); } catch (e) { toast("Didn't work. Try again."); } }); d.appendChild(del); }
         else { const rp = mk("button", "x", "Report"); rp.type = "button"; rp.addEventListener("click", () => report("comment", c.id, c.uid)); d.appendChild(rp); }
@@ -16169,7 +16404,7 @@ const PulseUI = (() => {
       aw.append(cam, inp);
     }
     const nm = own("h2", "", name); nm.dir = "auto";
-    const bio = own("p", "pl-bio", pp.bio || ""); bio.dir = "auto"; bio.hidden = !pp.bio;
+    const bio = own("p", "pl-bio"); text(bio, pp.bio || ""); bio.dir = "auto"; bio.hidden = !pp.bio;
     const ll = langLabel(pp.lang, pp.dia), lab = mk("span", "pl-lab", ll); lab.hidden = !ll;
     const nums = mk("div", "pl-nums");
     const num = (v, l) => { const d = mk("div"); d.append(mk("b", "", v), mk("small", "", l)); return d; };
@@ -16282,16 +16517,16 @@ const PulseUI = (() => {
   // a short sound when a new message arrives (not for the chat already on screen, not for my own)
   function newSound(list, before, k) {
     const old = new Map(before.map(c => [c.id, (c.last || {}).t || 0]));
-    const fresh = list.some(c => c.last && c.last.by !== meId() && c.last.k !== "sys" && (c.last.t || 0) > (old.get(c.id) || 0) && Date.now() - c.last.t < 60000
+    const fresh = list.some(c => c.last && c.last.by !== meId() && c.last.k !== "sys" && c.last.k !== "del" && (c.last.t || 0) > (old.get(c.id) || 0) && Date.now() - c.last.t < 60000
       && !(view === "chat" && chatId === c.id && document.visibilityState === "visible") && !(k === "grp" && ((prefs && prefs.mg) || {})[c.id]));
     if (fresh && !(prefs && prefs.pause) && !callCur) Snd.kind(k);
   }
   const isGrp = id => /^grp_/.test(String(id || ""));
   const grpNow = () => groups.find(g => g.id === chatId) || (chatDocNow && chatDocNow.g ? chatDocNow : null);
-  const gUnread = g => g.last && g.last.by !== meId() && g.last.t > ((g.rd || {})[meId()] || 0);
+  const gUnread = g => g.last && g.last.by !== meId() && g.last.k !== "del" && g.last.t > ((g.rd || {})[meId()] || 0);
   const other = c => (c.u || []).find(x => x !== meId()) || "";
   const isReq = c => !(c.acc || []).includes(meId());
-  const unread = c => c.last && c.last.by !== meId() && c.last.t > ((c.rd || {})[meId()] || 0);
+  const unread = c => c.last && c.last.by !== meId() && c.last.k !== "del" && c.last.t > ((c.rd || {})[meId()] || 0);
   const myChats = () => chats.filter(c => !blocks.has(other(c)) && !isReq(c)).sort((a, b) => (b.t || 0) - (a.t || 0));
   const myReqs = () => chats.filter(c => !blocks.has(other(c)) && isReq(c) && !hiddenReq.has(c.id) && c.last && c.last.by !== meId()).sort((a, b) => (b.t || 0) - (a.t || 0));
   function watchInbox() {
@@ -16303,7 +16538,7 @@ const PulseUI = (() => {
       if (need.length) { try { Object.assign(people, await P().people(need)); } catch (e) {} }
       badge();
       if (view === "inbox") paintInbox();
-      if (view === "chat" && !isGrp(chatId)) { const c = chats.find(x => x.id === chatId); if (c) { chatDocNow = c; paintSeen(); paintReq(); } }
+      if (view === "chat" && !isGrp(chatId)) { const c = chats.find(x => x.id === chatId); if (c) { chatDocNow = c; paintSeen(); paintReq(); applyTheme(c.th); } }
     });
     // groups
     unGroups = P().watchGroups(async list => {
@@ -16313,7 +16548,7 @@ const PulseUI = (() => {
       if (need.length) { try { Object.assign(people, await P().people(need)); } catch (e) {} }
       badge();
       if (view === "inbox") paintInbox();
-      if (view === "chat" && isGrp(chatId)) { const g = groups.find(x => x.id === chatId); if (g) { chatDocNow = g; paintSeen(); groupHead(); } else { toast("You're no longer in this group"); go("inbox"); } }
+      if (view === "chat" && isGrp(chatId)) { const g = groups.find(x => x.id === chatId); if (g) { chatDocNow = g; paintSeen(); groupHead(); applyTheme(g.th); } else { toast("You're no longer in this group"); go("inbox"); } }
     });
   }
   function badge() {
@@ -16324,7 +16559,7 @@ const PulseUI = (() => {
     const o = other(c), pp = people[o] || {}, r = mk("button", "pl-crow" + (unread(c) ? " un" : "")); r.type = "button";
     const av = mk("span", "pl-av"); avatar(av, o, pp.name);
     const mid = mk("span", "pl-cmid"), nm = own("b", "", pp.name || "Member"); nm.dir = "auto";
-    const lt = c.last || {}, prevTx = lt.text ? (lt.by === meId() ? "You: " : "") + lt.text : lt.k === "video" ? (lt.by === meId() ? "You sent a video" : "Sent a video") : lt.k === "image" ? (lt.by === meId() ? "You sent a photo" : "Sent a photo") : "";
+    const lt = c.last || {}, prevTx = lt.k === "del" ? "Message deleted" : lt.k === "sys" ? (lt.by === meId() ? "You " : ((pp.name || "").split(" ")[0] || "They") + " ") + (lt.text || "") : lt.text ? (lt.by === meId() ? "You: " : "") + lt.text : lt.k === "video" ? (lt.by === meId() ? "You sent a video" : "Sent a video") : lt.k === "image" ? (lt.by === meId() ? "You sent a photo" : "Sent a photo") : "";
     const pv = own("small", "", prevTx); pv.dir = "auto";
     mid.append(nm, pv);
     r.append(av, mid, mk("span", "pl-ct", c.t ? ago(c.t) : ""));
@@ -16383,6 +16618,86 @@ const PulseUI = (() => {
       inp.addEventListener("input", draw); draw(); setTimeout(() => inp.focus(), 100);
     }, onPick ? "Send to" : "New message");
   }
+  // ==================== chat themes: one look per chat, shared by everyone in it ====================
+  const svgU = x => 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" ' + x + '</svg>') + '")';
+  const PAT = {
+    gold: svgU('width="28" height="28" viewBox="0 0 28 28"><path d="M0 28L28 0" stroke="#e8c15a" stroke-opacity=".07" stroke-width="1"/>'),
+    petals: svgU('width="120" height="120" viewBox="0 0 120 120"><g fill="#f9a8d4" fill-opacity=".35"><path d="M20 22c6-8 16-6 16 2s-10 12-16 6c-3-3-2-6 0-8z"/><path d="M84 70c7-6 16-2 14 6s-12 10-16 3c-2-3-1-7 2-9z"/><path d="M58 104c4-6 12-5 12 1s-8 9-12 4c-1-2-1-4 0-5z"/></g><g fill="#fbcfe8" fill-opacity=".5"><circle cx="96" cy="18" r="3"/><circle cx="12" cy="84" r="2.5"/><circle cx="64" cy="44" r="2"/></g>'),
+    waves: svgU('width="160" height="40" viewBox="0 0 160 40"><path d="M0 20c20-12 40-12 60 0s40 12 60 0 30-10 40-6" fill="none" stroke="#7dd3fc" stroke-opacity=".10" stroke-width="2"/>'),
+    topo: svgU('width="200" height="200" viewBox="0 0 200 200"><g fill="none" stroke="#6ee7b7" stroke-opacity=".08" stroke-width="1.2"><path d="M-10 60c40-30 80 10 120-10s70-40 100-10"/><path d="M-10 90c40-30 80 10 120-10s70-40 100-10"/><path d="M-10 140c50-20 90 20 130 0s60-30 90-10"/><path d="M-10 175c50-20 90 20 130 0s60-30 90-10"/><ellipse cx="150" cy="40" rx="18" ry="10"/><ellipse cx="150" cy="40" rx="32" ry="19"/></g>'),
+    dots: svgU('width="18" height="18" viewBox="0 0 18 18"><circle cx="2" cy="2" r="1.1" fill="#1c1b19" fill-opacity=".09"/>'),
+    grid: svgU('width="44" height="44" viewBox="0 0 44 44"><path d="M44 0H0v44" fill="none" stroke="#ec4899" stroke-opacity=".10" stroke-width="1"/>'),
+    mount: svgU('width="1200" height="320" viewBox="0 0 1200 320" preserveAspectRatio="none"><path d="M0 210L120 150L210 190L330 90L430 170L520 120L640 200L760 110L860 170L980 80L1100 160L1200 120V320H0Z" fill="#2a1b3d" fill-opacity=".75"/><path d="M0 250L150 200L260 240L380 170L520 240L650 190L790 250L900 200L1040 245L1200 205V320H0Z" fill="#160f24"/>'),
+    stars: svgU('width="140" height="140" viewBox="0 0 140 140"><g fill="#fff"><circle cx="12" cy="20" r=".9" fill-opacity=".7"/><circle cx="70" cy="8" r=".7" fill-opacity=".5"/><circle cx="118" cy="34" r="1" fill-opacity=".6"/><circle cx="40" cy="62" r=".6" fill-opacity=".4"/><circle cx="96" cy="80" r=".8" fill-opacity=".5"/><circle cx="24" cy="118" r=".7" fill-opacity=".45"/><circle cx="132" cy="124" r=".6" fill-opacity=".4"/></g>'),
+    blobs: svgU('width="240" height="240" viewBox="0 0 240 240"><circle cx="40" cy="50" r="46" fill="#c4b5fd" fill-opacity=".18"/><circle cx="200" cy="170" r="60" fill="#a78bfa" fill-opacity=".12"/>')
+  };
+  const THEMES = [
+    { id: "", name: "Silvo" },
+    { id: "aurora", name: "Aurora", dark: 1, bg: "radial-gradient(60% 40% at 12% 8%,rgba(45,212,191,.38),transparent 70%),radial-gradient(55% 38% at 92% 22%,rgba(139,92,246,.45),transparent 70%),radial-gradient(80% 45% at 50% 105%,rgba(16,185,129,.25),transparent 70%)," + PAT.stars + ",linear-gradient(180deg,#071226,#0b1533 60%,#0a0f24)",
+      me: "linear-gradient(135deg,#14b8a6,#7c3aed)", meInk: "#fff", they: "rgba(255,255,255,.09)", theyEdge: "rgba(255,255,255,.14)", theyInk: "#e6f1ff", acc: "#2dd4bf", accInk: "#04131f", muted: "rgba(230,241,255,.62)" },
+    { id: "noir", name: "Noir Gold", dark: 1, bg: PAT.gold + ",radial-gradient(70% 50% at 50% 0%,rgba(232,193,90,.12),transparent 70%),linear-gradient(160deg,#0c0b09,#17140e)",
+      me: "linear-gradient(135deg,#f7dc8a,#c8962e)", meInk: "#1a1408", they: "rgba(255,240,200,.06)", theyEdge: "rgba(245,215,122,.22)", theyInk: "#f3ead2", acc: "#e8c15a", accInk: "#1a1408", muted: "rgba(243,234,210,.55)" },
+    { id: "sakura", name: "Sakura", bg: PAT.petals + ",radial-gradient(70% 50% at 100% 0%,rgba(251,207,232,.9),transparent 70%),linear-gradient(180deg,#fff5f8,#ffe4ef)",
+      me: "linear-gradient(135deg,#f472b6,#fb7185)", meInk: "#fff", they: "#ffffff", theyEdge: "rgba(244,114,182,.18)", theyInk: "#4a2233", acc: "#ec4899", accInk: "#fff", muted: "#a15a7b" },
+    { id: "ocean", name: "Deep Ocean", dark: 1, bg: PAT.waves + ",radial-gradient(70% 40% at 50% 0%,rgba(34,211,238,.22),transparent 70%),linear-gradient(180deg,#031b34,#063a5c 70%,#08486e)",
+      me: "linear-gradient(135deg,#22d3ee,#2563eb)", meInk: "#fff", they: "rgba(255,255,255,.08)", theyEdge: "rgba(125,211,252,.18)", theyInk: "#e0f2fe", acc: "#38bdf8", accInk: "#031b34", muted: "rgba(224,242,254,.6)" },
+    { id: "forest", name: "Forest", dark: 1, bg: PAT.topo + ",radial-gradient(60% 40% at 0% 100%,rgba(52,211,153,.16),transparent 70%),linear-gradient(170deg,#0b1a13,#143024)",
+      me: "linear-gradient(135deg,#34d399,#059669)", meInk: "#03140c", they: "rgba(255,255,255,.07)", theyEdge: "rgba(110,231,183,.16)", theyInk: "#e7f7ef", acc: "#34d399", accInk: "#03140c", muted: "rgba(231,247,239,.55)" },
+    { id: "sunset", name: "Sunset", bg: "radial-gradient(60% 35% at 80% 5%,rgba(255,255,255,.55),transparent 70%),linear-gradient(180deg,#ffd6a5 0%,#ffadad 48%,#c99bf2 100%)",
+      me: "linear-gradient(135deg,#f97316,#db2777)", meInk: "#fff", they: "rgba(255,255,255,.78)", theyEdge: "rgba(255,255,255,.95)", theyInk: "#3b1430", acc: "#e8590c", accInk: "#fff", muted: "#6b2d4a" },
+    { id: "paper", name: "Paper", bg: PAT.dots + ",linear-gradient(180deg,#f8f4ea,#f1ebdc)",
+      me: "#1c1b19", meInk: "#f8f4ea", they: "#fffdf8", theyEdge: "#e4dcc8", theyInk: "#1c1b19", acc: "#1c1b19", accInk: "#f8f4ea", muted: "#857c69" },
+    { id: "neon", name: "Neon Night", dark: 1, bg: "radial-gradient(50% 35% at 10% 90%,rgba(236,72,153,.28),transparent 70%),radial-gradient(50% 35% at 95% 10%,rgba(6,182,212,.25),transparent 70%)," + PAT.grid + ",#07060d",
+      me: "linear-gradient(135deg,#ec4899,#8b5cf6 55%,#06b6d4)", meInk: "#fff", they: "rgba(255,255,255,.05)", theyEdge: "rgba(6,182,212,.42)", theyInk: "#f0f9ff", acc: "#ec4899", accInk: "#fff", muted: "rgba(240,249,255,.6)", glow: 1 },
+    { id: "lavender", name: "Lavender", bg: PAT.blobs + ",linear-gradient(180deg,#f6f3ff,#ebe4ff)",
+      me: "linear-gradient(135deg,#a78bfa,#7c3aed)", meInk: "#fff", they: "#ffffff", theyEdge: "rgba(167,139,250,.22)", theyInk: "#2e2357", acc: "#7c3aed", accInk: "#fff", muted: "#7a6db3" },
+    { id: "mono", name: "Mono", bg: "linear-gradient(180deg,#fafafa,#f0f0f0)",
+      me: "#0a0a0a", meInk: "#fff", they: "#ffffff", theyEdge: "#e2e2e2", theyInk: "#0a0a0a", acc: "#0a0a0a", accInk: "#fff", muted: "#7a7a7a" },
+    { id: "zagros", name: "Zagros Dusk", dark: 1, bg: PAT.mount + " bottom/100% 38% no-repeat," + PAT.stars + ",linear-gradient(180deg,#141b3a 0%,#3b2a5a 52%,#a8456a 82%,#e0784a 100%)",
+      me: "linear-gradient(135deg,#fb923c,#e11d48)", meInk: "#fff", they: "rgba(16,12,36,.55)", theyEdge: "rgba(255,255,255,.14)", theyInk: "#fff4ec", acc: "#fb923c", accInk: "#1d0f1f", muted: "rgba(255,244,236,.7)" }
+  ];
+  const themeOf = id => THEMES.find(t => t.id && t.id === id) || null;
+  // put a chat's look on the screen (or take it away when leaving the chat)
+  function applyTheme(id) {
+    const root = $p("pulse"), th = themeOf(id);
+    let bg = chatEl.querySelector(".pl-thbg");
+    if (!th) { delete root.dataset.cth; root.classList.remove("cthdark", "cthglow"); if (bg) bg.remove(); ["me", "meInk", "they", "theyEdge", "theyInk", "acc", "accInk", "muted"].forEach(k => root.style.removeProperty("--c-" + k)); return; }
+    root.dataset.cth = th.id; root.classList.toggle("cthdark", !!th.dark); root.classList.toggle("cthglow", !!th.glow);
+    for (const k of ["me", "meInk", "they", "theyEdge", "theyInk", "acc", "accInk", "muted"]) root.style.setProperty("--c-" + k, th[k]);
+    if (!bg) { bg = mk("div", "pl-thbg"); bg.setAttribute("aria-hidden", "true"); chatEl.prepend(bg); }
+    bg.style.background = th.bg;
+  }
+  // the picker: a small preview of every look
+  function themeSheet() {
+    const cur = (chatDocNow && chatDocNow.th) || "";
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Chat theme"));
+      b.appendChild(mk("p", "pl-sub", isGrp(chatId) ? "Everyone in the group sees the new look." : "You both see the new look."));
+      const g = mk("div", "pl-thgrid");
+      for (const t of THEMES) {
+        const tile = mk("button", "pl-thtile" + (t.id === cur ? " on" : "")); tile.type = "button"; tile.setAttribute("aria-label", t.name);
+        const pv = mk("span", "pl-thpv"); pv.style.background = t.bg || "var(--pl-bg)";
+        const a = mk("i", "a"), c = mk("i", "c"), d = mk("i", "b");
+        a.style.background = t.they || "var(--pl-glass)"; a.style.borderColor = t.theyEdge || "var(--pl-edge)";
+        c.style.background = t.they || "var(--pl-glass)"; c.style.borderColor = t.theyEdge || "var(--pl-edge)";
+        d.style.background = t.me || "var(--pl-acc)";
+        pv.append(a, c, d); tile.append(pv, mk("b", "", t.name));
+        tile.onclick = async () => {
+          if (t.id === cur) return closeSheet();
+          if (!chatDocNow) return toast("Send a message first, then choose a theme.");
+          tile.disabled = true;
+          try {
+            await P().setTheme(chatId, t.id); chatDocNow.th = t.id; applyTheme(t.id); hp("success"); closeSheet();
+            const line = "changed the chat theme to " + t.name;
+            const m = isGrp(chatId) ? await P().sendGroupMsg(chatId, { text: line, sys: true }) : await P().sendMsg(chatWith, { text: line, sys: true });
+            stickBottom = true; if (m && !msgs.some(x => x.id === m.id)) { msgs.push(m); paintMsgs(); } else toBottom();
+          } catch (e) { tile.disabled = false; toast("Didn't work. Try again."); }
+        };
+        g.appendChild(tile);
+      }
+      b.appendChild(g);
+    }, "Chat theme");
+  }
   function openChat(uid, pre) {
     if (!uid || uid === meId()) return;
     pending = pre || null; chatWith = uid; chatId = P().cid(uid);
@@ -16390,6 +16705,24 @@ const PulseUI = (() => {
     go("chat");
   }
   let msgBox = null, seenEl = null, reqEl = null;
+  // ---- reading position: where the chat opens, the "go down" button and its count
+  let unreadFrom = 0, seenUpTo = 0, jumpN = 0, jumpEl = null, stickBottom = false, pinnedBottom = true, startEdit = () => {};
+  const docH = () => document.documentElement.scrollHeight;
+  const nearEnd = () => innerHeight + scrollY >= docH() - 140;
+  function toBottom(smooth) { scrollTo({ top: docH(), behavior: smooth ? "smooth" : "auto" }); pinnedBottom = true; if (msgs.length) seenUpTo = Math.max(seenUpTo, msgs[msgs.length - 1].t); setTimeout(paintJump, smooth ? 450 : 30); }
+  function paintJump() {
+    if (!jumpEl || !msgBox) return;
+    const end = nearEnd();
+    if (end && msgs.length) seenUpTo = Math.max(seenUpTo, msgs[msgs.length - 1].t);
+    let n = 0;
+    if (!end) msgBox.querySelectorAll(".pl-bub.they").forEach(b => { if (+b.dataset.t > seenUpTo && b.getBoundingClientRect().top > innerHeight - 80) n++; });
+    jumpN = n; jumpEl.hidden = end; const c = jumpEl.querySelector(".pl-jumpn"); c.hidden = !n; c.textContent = n > 99 ? "99+" : String(n);
+  }
+  function onChatScroll() { if (view !== "chat") return; pinnedBottom = nearEnd(); paintJump(); }
+  // "delete for me": kept on this phone only
+  const hidKey = "silvo-hidmsg";
+  const hiddenFor = id => { try { return new Set((JSON.parse(localStorage.getItem(hidKey) || "{}")[id]) || []); } catch (e) { return new Set(); } };
+  function hideMsg(id, mid) { try { const o = JSON.parse(localStorage.getItem(hidKey) || "{}"); o[id] = (o[id] || []).concat([mid]).slice(-400); localStorage.setItem(hidKey, JSON.stringify(o)); } catch (e) {} }
   function paintChat() {
     chatEl.textContent = "";
     if (unMsgs) { unMsgs(); unMsgs = null; }
@@ -16403,6 +16736,9 @@ const PulseUI = (() => {
       hb.addEventListener("click", () => openProfile(chatWith)); t.appendChild(hb);
     }
     reqEl = mk("div", "pl-req"); chatEl.appendChild(reqEl);
+    applyTheme(chatDocNow && chatDocNow.th);
+    // where you stopped reading: the chat opens there, with a "new messages" line
+    unreadFrom = ((chatDocNow && chatDocNow.rd) || {})[meId()] || 0; seenUpTo = unreadFrom; jumpN = 0; pinnedBottom = true; stickBottom = false;
     msgBox = mk("div", "pl-msgs"); chatEl.appendChild(msgBox);
     msgBox.appendChild(mk("div", "pl-skel pl-skm"));
     seenEl = mk("div", "pl-seen");
@@ -16412,7 +16748,19 @@ const PulseUI = (() => {
     const ta = mk("textarea"); ta.rows = 1; ta.dir = "auto"; ta.maxLength = 1000; ta.placeholder = "Message…"; ta.setAttribute("aria-label", "Message");
     const send = mk("button", "pl-msend"); send.type = "button"; send.setAttribute("aria-label", "Send"); send.innerHTML = ic("send");
     const pv = mk("div", "pl-mprev"); pv.hidden = true;
-    let file = null, kind = "";
+    // editing one of your messages: a bar above the box, the text in the box, ✓ to save
+    const eb = mk("div", "pl-ebar"); eb.hidden = true;
+    let file = null, kind = "", editing = null;
+    const stopEdit = () => { editing = null; eb.hidden = true; ta.value = ""; send.innerHTML = ic("send"); send.setAttribute("aria-label", "Send"); att.hidden = false; upd(); };
+    startEdit = m => {
+      editing = m; file = null; kind = ""; showPv(); att.hidden = true;
+      eb.textContent = ""; const ei = mk("span", "pl-ebi"); ei.innerHTML = ic("edit");
+      const et = mk("span", "pl-ebt"), eh = mk("b", "", "Edit message"), ep = own("small", "", m.text); ep.dir = "auto"; et.append(eh, ep);
+      const ex = mk("button", "pl-ebx"); ex.type = "button"; ex.setAttribute("aria-label", "Cancel editing"); ex.innerHTML = ic("x"); ex.onclick = () => { hp("tick"); stopEdit(); };
+      eb.append(ei, et, ex); eb.hidden = false;
+      ta.value = m.text; send.innerHTML = ic("check"); send.setAttribute("aria-label", "Save"); upd(); ta.focus();
+      try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+    };
     const showPv = () => { pv.textContent = ""; pv.hidden = !file; if (!file) return;
       const el = document.createElement(kind === "video" ? "video" : "img"); el.src = URL.createObjectURL(file); if (kind === "video") { el.muted = true; el.playsInline = true; } pv.appendChild(el);
       const x = mk("button", "pl-px"); x.type = "button"; x.setAttribute("aria-label", "Remove"); x.innerHTML = ic("x"); x.addEventListener("click", () => { file = null; kind = ""; showPv(); upd(); }); pv.appendChild(x); };
@@ -16423,6 +16771,13 @@ const PulseUI = (() => {
     ta.addEventListener("input", upd);
     send.addEventListener("click", async () => {
       const tx = ta.value.trim(); if (!tx && !file) return;
+      if (editing) {
+        const m = editing; if (tx === m.text) return stopEdit();
+        send.disabled = true;
+        try { await P().editMsg(chatId, m, tx); const now = Date.now(); m.text = tx; m.e = now; msgs.forEach(x => { if (x.id === m.id) { x.text = tx; x.e = now; } }); hp("success"); stopEdit(); paintMsgs(); }
+        catch (e) { toast("Couldn't save the change. Try again."); send.disabled = false; }
+        return;
+      }
       if (!G && blocks.has(chatWith)) return toast("Unblock them to send a message.");
       send.disabled = true; att.disabled = true;
       let media = null;
@@ -16434,13 +16789,19 @@ const PulseUI = (() => {
         }
         const m = G ? await P().sendGroupMsg(chatId, { text: tx, media }) : await P().sendMsg(chatWith, { text: tx, media });
         ta.value = ""; file = null; kind = ""; pending = null; showPv(); upd(); hp("tick"); Snd.play("sent");
+        stickBottom = true;
         if (!msgs.some(x => x.id === m.id)) { msgs.push(m); paintMsgs(); }
         chatDocNow = G ? await P().group(chatId) : await P().chatDoc(chatId);
       } catch (e) { toast(G ? "Couldn't send. Try again." : "Couldn't send. They may not accept messages from you."); }
       send.disabled = !ta.value.trim() && !file; att.disabled = false; send.removeAttribute("data-p");
     });
+    ta.addEventListener("keydown", e => { if (e.key === "Escape" && editing) stopEdit(); });
     bar.append(att, inp, ta, send);
-    chatEl.append(pv, bar);
+    // the round button that takes you down to the newest message, with how many new ones are below
+    jumpEl = mk("button", "pl-jump"); jumpEl.type = "button"; jumpEl.setAttribute("aria-label", "Go to the newest message"); jumpEl.innerHTML = ic("down"); jumpEl.hidden = true;
+    const jn = mk("i", "pl-jumpn"); jn.hidden = true; jumpEl.appendChild(jn);
+    jumpEl.onclick = () => { hp("tick"); toBottom(true); };
+    chatEl.append(pv, eb, bar, jumpEl);
     if (pending && pending.file) { file = pending.file; kind = pending.kind || "video"; showPv(); }
     upd();
     paintReq();
@@ -16451,13 +16812,16 @@ const PulseUI = (() => {
       if (G) { if (gUnread(chatDocNow)) { P().readGroup(chatId, chatDocNow); chatDocNow.rd = Object.assign({}, chatDocNow.rd, { [meId()]: Date.now() }); badge(); } return; }
       if (unread(chatDocNow) && !isReq(chatDocNow)) { P().readChat(chatId, chatDocNow); chatDocNow.rd = Object.assign({}, chatDocNow.rd, { [meId()]: Date.now() }); badge(); } };
     unMsgs = P().watchMsgs(chatId, list => {
-      const fresh = list.length !== msgs.length || (list.length && msgs.length && list[list.length - 1].id !== msgs[msgs.length - 1].id);
+      // repaint when a message comes, goes, or is edited
+      const sig = l => l.map(m => m.id + ":" + (m.e || 0)).join(",");
+      const fresh = sig(list) !== sig(msgs);
       msgs = list; if (fresh || msgBox.querySelector(".pl-skm")) paintMsgs();
       markRead();
     });
     const back = () => { if (document.visibilityState === "visible") setTimeout(markRead, 400); };
     document.addEventListener("visibilitychange", back); addEventListener("focus", back);
-    const stopBack = unMsgs; unMsgs = () => { document.removeEventListener("visibilitychange", back); removeEventListener("focus", back); stopBack(); };
+    addEventListener("scroll", onChatScroll, { passive: true });
+    const stopBack = unMsgs; unMsgs = () => { document.removeEventListener("visibilitychange", back); removeEventListener("focus", back); removeEventListener("scroll", onChatScroll); startEdit = () => {}; stopBack(); };
     setTimeout(() => { if (!pending) ta.focus(); }, 150);
   }
   // a request: theirs until you accept (or reply); you can also block them or hide it
@@ -16486,30 +16850,53 @@ const PulseUI = (() => {
   }
   function paintMsgs() {
     if (!msgBox) return;
-    const atEnd = msgBox.scrollHeight - msgBox.scrollTop - msgBox.clientHeight < 80;
+    const first = msgBox.dataset.first !== "1", atEnd = stickBottom || pinnedBottom || nearEnd(), keepY = scrollY; stickBottom = false;
     msgBox.textContent = "";
-    if (!msgs.length) { msgBox.appendChild(mk("p", "pl-note pl-mempty", "Say hello. Messages here are only for the two of you.")); }
+    const hid = hiddenFor(chatId), list = msgs.filter(m => !hid.has(m.id));
+    if (!list.length) { msgBox.appendChild(mk("p", "pl-note pl-mempty", isGrp(chatId) ? "Say hello to the group." : "Say hello. Messages here are only for the two of you.")); }
+    // the first message you haven't read yet (only when the chat opens)
+    const newOnes = first ? list.filter(m => m.by !== meId() && !m.sys && m.t > unreadFrom) : [];
+    const firstNew = newOnes[0] || null; let divider = null;
     let prevT = 0, prevBy = "";
-    for (const m of msgs) {
+    for (const m of list) {
       if (m.t - prevT > 3600e3) msgBox.appendChild(mk("div", "pl-mday", ago(m.t) === "now" ? "Now" : new Date(m.t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })));
+      if (m === firstNew && m !== list[0]) { divider = mk("div", "pl-unr"); divider.appendChild(mk("span", "", newOnes.length + (newOnes.length === 1 ? " new message" : " new messages"))); msgBox.appendChild(divider); prevBy = ""; }
       if (m.sys) { const who = m.by === meId() ? "You" : ((people[m.by] || {}).name || "Someone"); const sy = own("div", "pl-msys", who + " " + (m.text || "")); sy.dir = "auto"; msgBox.appendChild(sy); prevT = m.t; prevBy = ""; continue; }
       const mine = m.by === meId(), b = mk("div", "pl-bub " + (mine ? "me" : "they") + (prevBy === m.by && m.t - prevT < 120e3 ? " cont" : ""));
+      b.dataset.t = m.t; b.dataset.id = m.id;
       if (isGrp(chatId) && !mine && prevBy !== m.by) { const who = mk("div", "pl-bwho"), av = mk("span", "pl-av"); avatar(av, m.by, (people[m.by] || {}).name); const wn = own("b", "", (people[m.by] || {}).name || "Member"); wn.dir = "auto"; who.append(av, wn); msgBox.appendChild(who); }
-      if (m.media && m.media.c && m.media.id) { const md = mediaEl(m.media); md.classList.add("pl-bmed"); b.appendChild(md); }
-      if (m.text) { const t = own("div", "pl-btx"); t.dir = "auto"; t.textContent = m.text; b.appendChild(t); }
-      b.title = new Date(m.t).toLocaleString("en-GB");
-      b.addEventListener("click", e => { if (e.target.closest("video")) return; msgMenu(m); });
+      if (m.media && m.media.c && m.media.id) { const md = mediaEl(m.media); md.classList.add("pl-bmed"); b.appendChild(md);
+        md.querySelectorAll("img,video").forEach(x => x.addEventListener(x.tagName === "IMG" ? "load" : "loadedmetadata", () => { if (pinnedBottom && view === "chat") toBottom(); }, { once: true })); }
+      if (m.text) { const t = own("div", "pl-btx"); t.dir = "auto"; text(t, m.text); if (m.e) { const ed = mk("small", "pl-bed", "edited"); t.appendChild(ed); } b.appendChild(t); }
+      b.title = new Date(m.t).toLocaleString("en-GB") + (m.e ? " · edited" : "");
+      b.addEventListener("click", e => { if (e.target.closest("video,a,.ht")) return; msgMenu(m); });
       msgBox.appendChild(b); prevT = m.t; prevBy = m.by;
     }
     msgBox.appendChild(seenEl); paintSeen();
-    if (atEnd || msgBox.dataset.first !== "1") { msgBox.scrollTop = msgBox.scrollHeight; msgBox.dataset.first = "1"; }
+    if (first && list.length) {
+      msgBox.dataset.first = "1";
+      if (firstNew) { const target = divider || (firstNew === list[0] ? null : msgBox.querySelector('[data-id="' + firstNew.id + '"]'));
+        pinnedBottom = false; requestAnimationFrame(() => { scrollTo(0, target ? target.getBoundingClientRect().top + scrollY - 96 : 0); pinnedBottom = nearEnd(); paintJump(); }); }
+      else toBottom();
+    } else if (atEnd) toBottom(); else scrollTo(0, keepY);
+    paintJump();
   }
   function msgMenu(m) {
-    openSheet(b => { const mm = mk("div", "pl-menu");
-      if (m.text && navigator.clipboard) { const c = mk("button"); c.type = "button"; c.innerHTML = ic("copy"); c.appendChild(mk("span", "", "Copy")); c.addEventListener("click", async () => { try { await navigator.clipboard.writeText(m.text); toast("Copied"); } catch (e) {} closeSheet(); }); mm.appendChild(c); }
-      if (m.text) { const sg = mk("button"); sg.type = "button"; sg.innerHTML = ic("sign"); sg.appendChild(mk("span", "", "See it in sign language")); sg.addEventListener("click", () => { closeSheet(); try { sayNow(m.text); } catch (e) {} }); mm.appendChild(sg); }
-      if (m.by === meId()) { const u = mk("button", "r"); u.type = "button"; u.innerHTML = ic("trash"); u.appendChild(mk("span", "", "Unsend")); u.addEventListener("click", async () => { try { await P().unsend(chatId, m.id); msgs = msgs.filter(x => x.id !== m.id); paintMsgs(); closeSheet(); if (m.media) P().delMedia(m.media); } catch (e) { toast("Couldn't unsend"); } }); mm.appendChild(u); }
-      else { const r = mk("button", "r"); r.type = "button"; r.innerHTML = ic("flag"); r.appendChild(mk("span", "", "Report message")); r.addEventListener("click", () => report("message", chatId + "/" + m.id, m.by)); mm.appendChild(r); }
+    const mine = m.by === meId(), G = isGrp(chatId), admin = G && chatDocNow && (chatDocNow.adm || []).includes(meId());
+    openSheet(b => {
+      const when = mk("p", "pl-mwhen", new Date(m.t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + (m.e ? " · edited" : "")); b.appendChild(when);
+      const mm = mk("div", "pl-menu");
+      const row = (k, l, f, red) => { const x = mk("button", red ? "r" : ""); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", l)); x.addEventListener("click", f); mm.appendChild(x); return x; };
+      if (mine && m.text) row("edit", "Edit", () => { closeSheet(); startEdit(m); });
+      if (m.text && navigator.clipboard) row("copy", "Copy", async () => { try { await navigator.clipboard.writeText(m.text); toast("Copied"); } catch (e) {} closeSheet(); });
+      if (m.text) row("sign", "See it in sign language", () => { closeSheet(); try { sayNow(m.text); } catch (e) {} });
+      row("eyeoff", "Delete for me", () => { hideMsg(chatId, m.id); closeSheet(); paintMsgs(); hp("tick"); toast("Deleted for you"); });
+      if (mine || admin) row("trash", "Delete for everyone", async e => {
+        const x = e.currentTarget; if (x.dataset.sure !== "1") { x.dataset.sure = "1"; x.querySelector("span").textContent = "Tap again to delete for everyone"; return; }
+        x.disabled = true;
+        try { await P().delMsg(chatId, m); msgs = msgs.filter(y => y.id !== m.id); paintMsgs(); closeSheet(); hp("success"); toast("Deleted for everyone"); if (m.media && mine) P().delMedia(m.media); }
+        catch (er) { x.disabled = false; toast("Couldn't delete. Try again."); } }, true);
+      if (!mine) row("flag", "Report message", () => report("message", chatId + "/" + m.id, m.by), true);
       b.appendChild(mm); }, "Message");
   }
   function chatMenu() {
@@ -16518,6 +16905,7 @@ const PulseUI = (() => {
     openSheet(b => { const m = mk("div", "pl-menu");
       const a = (k, l, f, red) => { const x = mk("button", red ? "r" : ""); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", l)); x.addEventListener("click", f); m.appendChild(x); };
       a("user", "View profile", () => { closeSheet(); openProfile(chatWith); });
+      a("palette", "Chat theme", () => { closeSheet(); setTimeout(themeSheet, 260); });
       a("flag", "Report", () => report("person", chatWith, chatWith), true);
       if (!blocks.has(chatWith)) a("block", "Block", () => block(chatWith, pp.name), true);
       b.appendChild(m); }, "Chat");
