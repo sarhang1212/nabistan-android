@@ -3396,6 +3396,40 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
 #addBtn{position:relative}
 #addBtn[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-3px;inset-inline-end:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#FF4D5E;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1}
 </style>
+<style>
+/* Silvo Surprise in Pulse */
+#pulse .pl-rvbox{margin:8px 0 6px;display:flex;flex-direction:column;gap:8px;cursor:default}
+#pulse .pl-rvcv{width:100%;max-width:280px;aspect-ratio:4/5;border-radius:18px;display:block;margin:0 auto;box-shadow:0 6px 22px -10px #0004}
+#pulse .pl-rvrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--soft)}
+#pulse .pl-rvgi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--pl-acc,var(--teal));flex:none}
+#pulse .pl-rvgi svg{width:18px;height:18px}
+#pulse .pl-rvtm{flex:1;min-width:0;display:flex;flex-direction:column}#pulse .pl-rvtm b{font-size:18px;font-variant-numeric:tabular-nums}#pulse .pl-rvtm small{color:var(--muted);font-size:12.5px}
+#pulse .pl-rvb2{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;flex:none}
+#pulse .pl-rvb2 svg{width:18px;height:18px}#pulse .pl-rvb2.on{background:var(--pl-acc,var(--teal));color:#fff;border-color:transparent}
+#pulse .pl-rvacts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#pulse .pl-rvacts .pl-btn{display:inline-flex;align-items:center;gap:6px}
+#pulse .pl-rvacts .pl-btn svg{width:16px;height:16px}#pulse .pl-rvrem.on{color:var(--ok)}
+#pulse .pl-rvcnt{color:var(--muted);font-size:12.5px}#pulse .pl-rvnote{color:var(--muted);font-size:12px}
+#pulse .pl-rvwait{padding:20px;text-align:center;color:var(--muted)}
+#pulse .pl-upc{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}#pulse .pl-upch{font-weight:700;font-size:13px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;padding:0 4px}
+#pulse .pl-surtag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#1D9E7522;color:#137a4b}#pulse .pl-surtag.live{background:#E24B4A22;color:#C62828}
+#pulse .pl-surt{font-weight:600;margin:2px 0 0}
+#pulse .pl-rvtool.on{color:var(--pl-acc,var(--teal));border-color:var(--pl-acc,var(--teal))}
+.pl-rvset{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border-radius:14px;background:var(--soft)}
+.pl-rvset .pl-rvgi{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--teal);flex:none}.pl-rvset .pl-rvgi svg{width:17px;height:17px}
+.pl-rvset .pl-rvtm{flex:1;min-width:0;display:flex;flex-direction:column}.pl-rvset .pl-rvtm small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-rvset .pl-rvx{position:static}
+.pl-rvsch{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}.pl-rvsch svg{width:18px;height:18px}
+#pulse .pl-gift svg{width:22px;height:22px}
+#pulse .pl-brv{min-width:150px}
+#pulse .pl-rvmini{position:relative;width:170px;max-width:100%;border-radius:14px;overflow:hidden;cursor:pointer}
+#pulse .pl-rvmini canvas{width:100%;aspect-ratio:4/5;display:block}
+#pulse .pl-rvl{position:absolute;left:6px;right:6px;bottom:6px;display:flex;align-items:center;gap:6px;justify-content:center;padding:5px 8px;border-radius:999px;background:#0008;color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+#pulse .pl-rvl svg{width:15px;height:15px}
+#pulse .pl-rvtag{display:flex;align-items:center;gap:5px;font-size:11.5px;opacity:.85;margin-bottom:3px}#pulse .pl-rvtag svg{width:14px;height:14px}
+.pl-rvppl{display:flex}.pl-rvppl .pl-av{width:34px;height:34px;margin-left:-8px;border:2px solid #0d0a18}.pl-rvppl .pl-av:first-child{margin-left:0}
+.pl-rvwn{opacity:.75;font-size:13px;text-align:center}
+.rvx-wait .pl-rvrem{background:#fff2;color:#fff;border-color:#fff4;display:inline-flex;gap:6px;align-items:center}.rvx-wait .pl-rvrem svg{width:16px;height:16px}
+</style>
 </head>
 <body>
 <header class="top">
@@ -6035,6 +6069,777 @@ const Avatar3D = (() => {
 
 </script>
 <script>
+/* Silvo Surprise: the looks, sounds and screens for surprises (posts, messages, voice rooms, lives) */
+window.SilvoReveal = (() => {
+'use strict';
+const TAU=Math.PI*2,E=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cl=v=>Math.max(0,Math.min(1,v)),rn=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+let ACC='#9878D0',BGC='#E9DFF8';
+const hx=(c,a)=>{const n=parseInt(c.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+function mixW(c,a){const n=parseInt(c.slice(1),16);const f=v=>Math.round(v+(255-v)*a);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+function isDk(){const n=parseInt(BGC.slice(1),16);return (.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))<120}
+function bg(g,W,H){const B=BGC;const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,mixW(B,.45));k.addColorStop(1,B);g.fillStyle=k;g.fillRect(0,0,W,H)}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function C(g,x,y,r){g.beginPath();g.arc(x,y,Math.max(0,r),0,TAU)}
+function fc(g,x,y,r,c){C(g,x,y,r);g.fillStyle=c;g.fill()}
+function sc(g,x,y,r,c,w,a0,a1){g.beginPath();g.arc(x,y,Math.max(0,r),a0||0,a1==null?TAU:a1);g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.stroke()}
+function content(g,W,H,a,k){if(a<=0)return;g.save();g.globalAlpha*=a;const m=W*.1,w=W-2*m,s=W/200;
+ if(k==='chat'){rr(g,m,H*.34,w*.8,H*.2,16*s);g.fillStyle='#fff';g.fill();g.fillStyle=hx(ACC,.35);rr(g,m+12*s,H*.4,w*.5,7*s,3*s);g.fill();rr(g,m+12*s,H*.46,w*.32,7*s,3*s);g.fill();g.restore();return}
+ rr(g,m,H*.12,w,H*.76,14*s);g.fillStyle='#fff';g.fill();
+ const ih=H*.36;rr(g,m+8*s,H*.12+8*s,w-16*s,ih,10*s);const k2=g.createLinearGradient(0,H*.12,W,H*.5);k2.addColorStop(0,hx(ACC,.9));k2.addColorStop(1,BGC);g.fillStyle=k2;g.fill();
+ const ty=H*.12+ih+18*s;g.fillStyle=hx(ACC,.45);rr(g,m+12*s,ty,w*.55,9*s,4*s);g.fill();
+ g.fillStyle=hx(ACC,.2);rr(g,m+12*s,ty+16*s,w*.7,6*s,3*s);g.fill();rr(g,m+12*s,ty+28*s,w*.5,6*s,3*s);g.fill();
+ if(k==='room'){for(let i=0;i<4;i++)fc(g,m+28*s+i*26*s,H*.12+ih*.6,10*s,['#AFA9EC','#5DCAA5','#ED93B1','#85B7EB'][i])}
+ if(k==='live'){rr(g,m+16*s,H*.12+16*s,30*s,13*s,4*s);g.fillStyle='#E24B4A';g.fill()}
+ g.restore()}
+function clip(g,f,d){g.save();f();g.clip();d();g.restore()}
+const W2=(g,x,y,w,amp,ph,t,f)=>{g.beginPath();g.moveTo(x,y);for(let i=0;i<=w;i+=3)g.lineTo(x+i,y+Math.sin(i/f+ph+t)*amp)};
+function parts(g,n,fx,col){for(let i=0;i<n;i++){const q=fx(i);if(q)fc(g,q[0],q[1],q[2],col||hx(ACC,q[3]==null?.8:q[3]))}}
+function curt(g,W,H,o,col,v){const k=E(o.r)*W*.55;for(const sd of[-1,1]){g.save();g.translate(sd*k,0);g.beginPath();const x0=sd<0?0:W/2,x1=sd<0?W/2:W;g.moveTo(x0,0);g.lineTo(x1,0);for(let y=0;y<=H;y+=8)g.lineTo((sd<0?x1:x0)+Math.sin(y/20+o.t*(v||1))*3,y);g.lineTo(x0,H);g.closePath();const k2=g.createLinearGradient(x0,0,x1,0);k2.addColorStop(0,col[0]);k2.addColorStop(.5,col[1]);k2.addColorStop(1,col[0]);g.fillStyle=k2;g.fill();g.globalAlpha=.15;for(let x=x0+6;x<x1;x+=12){g.fillStyle='#000';g.fillRect(x,0,2,H)}g.restore()}}
+function dig(g,W,H,o){if(o.r>0)return;const s=Math.ceil((1-o.p)*o.D);g.fillStyle=isDk()?'rgba(255,255,255,.85)':hx('#1E1450',.75);g.font=`500 ${W*.07}px sans-serif`;g.textAlign='center';g.fillText('00:0'+Math.max(0,s),W/2,H*.94);g.textAlign='left'}
+const R={},A=(id,n,grp,sub,f,kind)=>R[id]={id,n,grp,sub,f,kind:kind||({post:'post',live:'live',room:'room',inv:'inv',chat:'chat'})[grp]};
+// ---------- A signature
+A(1,'Silvo Flow','post','A',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o,Rd=S*.3;clip(g,()=>C(g,cx,cy,Rd+E(r)*S),()=>content(g,W,H,1,o.k));g.save();g.globalAlpha=1-r;fc(g,cx,cy,Rd,'rgba(255,255,255,.75)');clip(g,()=>C(g,cx,cy,Rd),()=>{const lv=cy+Rd-(1-p)*2*Rd;W2(g,cx-Rd,lv,2*Rd,3,0,t*3,9);g.lineTo(cx+Rd,cy+Rd);g.lineTo(cx-Rd,cy+Rd);g.fillStyle=hx(ACC,.85);g.fill()});sc(g,cx,cy,Rd,hx(ACC,.5),2);g.restore()});
+A(2,'Silvo Orbit','post','A',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o,Rd=S*.32;content(g,W,H,E(r),o.k);g.save();g.globalAlpha=1-r;fc(g,cx,cy,Rd*.8,'rgba(255,255,255,.6)');const sw=(1-p)*TAU;sc(g,cx,cy,Rd*(1+r),hx(ACC,.25),6);sc(g,cx,cy,Rd*(1+r),ACC,6,-Math.PI/2,-Math.PI/2+sw);const a=-Math.PI/2+sw;fc(g,cx+Math.cos(a)*Rd,cy+Math.sin(a)*Rd,6+Math.sin(t*6)*1.5,'#fff');g.restore()});
+A(3,'Silvo Silk','post','A',(g,W,H,o)=>{content(g,W,H,1,o.k);const k=E(o.r);for(const sd of[-1,1]){g.save();g.translate(sd*k*W*.6,0);g.beginPath();const x=W/2;g.moveTo(sd<0?-5:W+5,0);g.lineTo(x+sd*-2,0);for(let y=0;y<=H;y+=6)g.lineTo(x+Math.sin(y/30+o.t*1.5)*10*(1-o.p*.5)+sd*0,y);g.lineTo(sd<0?-5:W+5,H);g.closePath();const k2=g.createLinearGradient(0,0,W,H);k2.addColorStop(0,hx(ACC,.55));k2.addColorStop(1,'rgba(233,223,248,.9)');g.fillStyle=k2;g.fill();g.restore()}});
+A(4,'Silvo Crystal','post','A',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,E(r),o.k);for(let l=0;l<3;l++){g.save();g.globalAlpha=(1-cl(r*1.6-l*.3))*.7;g.translate(cx,cy);g.rotate(t*.2*(l%2?-1:1)+l);g.scale(1+r*(l+1)*.4,1+r*(l+1)*.4);g.beginPath();for(let i=0;i<6;i++){const a=i*TAU/6,d=S*(.34-l*.08);g.lineTo(Math.cos(a)*d,Math.sin(a)*d)}g.closePath();g.fillStyle=hx(ACC,.15+l*.1);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.5;g.stroke();g.restore()}});
+A(5,'Silvo Essence','post','A',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o;content(g,W,H,E(r),o.k);parts(g,46,i=>{const a=rn(i)*TAU+t*.4,d=S*(.45-.3*p)*(.5+rn(i+9)*.5)+E(r)*S*.8;return[cx+Math.cos(a)*d,cy+Math.sin(a)*d,1.5+rn(i+3)*2.5,(1-r)*.85]})});
+// ---------- B time
+A(6,'Chronos','post','B',(g,W,H,o)=>{const{cx,cy,S,p,r}=o;content(g,W,H,E(r),o.k);const s=Math.ceil((1-p)*o.D),d=['0',String(Math.max(0,s))];for(let i=0;i<2;i++){const x=cx-S*.29+i*S*.31,w=S*.27,h=S*.36;g.save();g.translate(x+w/2,cy);g.scale(1,1-E(r));g.translate(-x-w/2,-cy);rr(g,x,cy-h/2,w,h,8);g.fillStyle='#1E1450';g.fill();g.fillStyle='rgba(255,255,255,.1)';g.fillRect(x,cy-1,w,2);g.fillStyle='#fff';g.font=`500 ${S*.24}px sans-serif`;g.textAlign='center';g.fillText(d[i],x+w/2,cy+S*.085);g.restore()}g.textAlign='left'});
+A(7,'Hourglass','post','B',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o,h=S*.3,w=S*.2;content(g,W,H,E(r),o.k);g.save();g.globalAlpha=1-r;g.beginPath();g.moveTo(cx-w,cy-h);g.lineTo(cx+w,cy-h);g.lineTo(cx+3,cy);g.lineTo(cx+w,cy+h);g.lineTo(cx-w,cy+h);g.lineTo(cx-3,cy);g.closePath();g.fillStyle='rgba(255,255,255,.6)';g.fill();g.strokeStyle=hx(ACC,.6);g.lineWidth=2;g.stroke();g.fillStyle=ACC;const top=(1-p)*h;g.beginPath();g.moveTo(cx-w*top/h,cy-top);g.lineTo(cx+w*top/h,cy-top);g.lineTo(cx,cy);g.fill();const bot=p*h;g.beginPath();g.moveTo(cx-w,cy+h);g.lineTo(cx+w,cy+h);g.lineTo(cx+w*(1-bot/h)+0,cy+h-bot);g.lineTo(cx-w*(1-bot/h),cy+h-bot);g.fill();if(p<1)for(let i=0;i<5;i++)fc(g,cx,cy+((t*60+i*12)%h),1.2,ACC);g.restore()});
+A(8,'Time Dial','post','B',(g,W,H,o)=>{const{cx,cy,S,p,r}=o,Rd=S*.32;clip(g,()=>rr(g,cx-Rd-r*W,cy-Rd-r*H,2*(Rd+r*W),2*(Rd+r*H),Rd*(1-r)),()=>{content(g,W,H,r,o.k)});g.save();g.globalAlpha=1-r;fc(g,cx,cy,Rd,'#fff');for(let i=0;i<12;i++){const a=i*TAU/12;g.beginPath();g.moveTo(cx+Math.cos(a)*Rd*.82,cy+Math.sin(a)*Rd*.82);g.lineTo(cx+Math.cos(a)*Rd*.92,cy+Math.sin(a)*Rd*.92);g.strokeStyle=hx(ACC,.5);g.lineWidth=2;g.stroke()}const a=-Math.PI/2+p*TAU;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*Rd*.75,cy+Math.sin(a)*Rd*.75);g.strokeStyle='#1E1450';g.lineWidth=3;g.stroke();sc(g,cx,cy,Rd*.95,hx(ACC,.8),3,-Math.PI/2,a);fc(g,cx,cy,4,ACC);g.restore()});
+A(9,'Time Segments','post','B',(g,W,H,o)=>{const{cx,cy,S,p,r}=o,Rd=S*.3,n=12,k=Math.ceil((1-p)*n);content(g,W,H,E(r),o.k);for(let i=0;i<n;i++){const a0=-Math.PI/2+i*TAU/n+.06,a1=a0+TAU/n-.12,on=i<k;sc(g,cx,cy,Rd+(on?0:r*20),on?ACC:hx(ACC,.15),10*(1-r),a0,a1)}});
+A(10,'Timeline','post','B',(g,W,H,o)=>{const{p,r}=o;content(g,W,H,E(r),o.k);g.save();g.globalAlpha=1-r;const y=H*.5,x0=W*.15,x1=W*.85;g.fillStyle=hx(ACC,.2);g.fillRect(x0,y-1,x1-x0,2);g.fillStyle=ACC;g.fillRect(x0,y-1,(x1-x0)*p,2);fc(g,x0+(x1-x0)*p,y,5,ACC);fc(g,x0+(x1-x0)*p,y,10,hx(ACC,.2));g.restore()});
+// ---------- C luxury
+A(11,'Royal Seal','post','C',(g,W,H,o)=>{const{cx,cy,S,r,t}=o,w=S*.66,h=S*.44;content(g,W,H,cl(r*1.5-.4),o.k);g.save();g.globalAlpha=1-cl(r*1.4-.4);rr(g,cx-w/2,cy-h/2,w,h,6);g.fillStyle='#fff';g.fill();g.strokeStyle=hx(ACC,.3);g.stroke();g.beginPath();g.moveTo(cx-w/2,cy-h/2);g.lineTo(cx,cy+h*(.1-r*.7));g.lineTo(cx+w/2,cy-h/2);g.strokeStyle=hx(ACC,.5);g.stroke();const sr=S*.07*(1+Math.sin(t*2)*.03);g.save();g.translate(cx,cy+h*.1);g.rotate(r*2);for(const sd of[-1,1]){g.save();g.translate(sd*r*S*.2,r*S*.2);fc(g,0,0,sr,'#8a3a52');g.restore()}g.restore();g.restore()});
+A(12,'Velvet Reveal','post','C',(g,W,H,o)=>{content(g,W,H,1,o.k);curt(g,W,H,o,['#5b2a6e','#8f56a8'],.8)});
+A(13,'Pearl','post','C',(g,W,H,o)=>{const{cx,cy,S,r,t}=o,Rd=S*.18*(1+E(r)*2);content(g,W,H,E(r),o.k);g.save();g.globalAlpha=1-r;const k=g.createRadialGradient(cx-Rd*.4,cy-Rd*.4,1,cx,cy,Rd);k.addColorStop(0,'#fff');k.addColorStop(.6,'#efe8fb');k.addColorStop(1,'#cbbbe8');fc(g,cx,cy,Rd,k);fc(g,cx-Rd*.35+Math.sin(t)*2,cy-Rd*.4,Rd*.18,'rgba(255,255,255,.9)');g.restore()});
+A(14,'Golden Ribbon','post','C',(g,W,H,o)=>{const{cx,cy,S,r,t}=o,b=S*.5;content(g,W,H,cl(r*1.6-.5),o.k);g.save();g.globalAlpha=1-cl(r*1.6-.5);rr(g,cx-b/2,cy-b/2+S*.05,b,b*.8,8);g.fillStyle='#fff';g.fill();const u=E(cl(r*1.6));g.fillStyle='#D4A63A';g.fillRect(cx-6,cy-b/2+S*.05-u*b,12,b*.8);g.fillRect(cx-b/2-u*b,cy-6+S*.1,b,12);for(const sd of[-1,1]){g.save();g.translate(cx,cy-b/2+S*.05);g.rotate(sd*(.6+u*1.5+Math.sin(t*2)*.04));g.beginPath();g.ellipse(sd*S*.08,0,S*.08,S*.04,0,0,TAU);g.strokeStyle='#D4A63A';g.lineWidth=5;g.stroke();g.restore()}g.restore()});
+A(15,'Diamond Vault','post','C',(g,W,H,o)=>{const{cx,cy,S,r}=o,w=S*.6,h=S*.6;content(g,W,H,1,o.k);g.save();g.beginPath();g.rect(0,0,W,H);rr(g,cx-w/2,cy-h/2,w,h,10);g.fillStyle='#EDE6FA';g.fill('evenodd');g.restore();for(const sd of[-1,1]){g.save();g.translate(cx+sd*w/2,cy);g.scale(1-E(r)*.95,1);g.translate(-(cx+sd*w/2),-cy);g.beginPath();g.rect(sd<0?cx-w/2:cx,cy-h/2,w/2,h);g.fillStyle='rgba(205,190,240,.85)';g.fill();g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.beginPath();g.moveTo(cx+sd*w*.1,cy-h/2);g.lineTo(cx+sd*w*.4,cy);g.lineTo(cx+sd*w*.1,cy+h/2);g.stroke();g.restore()}});
+// ---------- D cosmic
+const night=(g,W,H,a)=>{g.save();g.globalAlpha=a;g.fillStyle='#1b1540';g.fillRect(0,0,W,H);parts(g,30,i=>[rn(i)*W,rn(i+5)*H,rn(i+7)*1.3+.3,.7],'#fff');g.restore()};
+A(16,'Eclipse','post','D',(g,W,H,o)=>{const{cx,cy,S,p,r}=o,Rd=S*.22;content(g,W,H,E(r),o.k);night(g,W,H,1-r);g.save();g.globalAlpha=1-r;fc(g,cx,cy,Rd*1.25,hx(ACC,.35));fc(g,cx,cy,Rd,'#F4F0FF');fc(g,cx+p*Rd*2.2,cy,Rd,'#1b1540');g.restore()});
+A(17,'Lunar Phase','post','D',(g,W,H,o)=>{const{cx,cy,S,p,r}=o,Rd=S*.2*(1+E(r)*2.5);content(g,W,H,E(r),o.k);night(g,W,H,1-r);g.save();g.globalAlpha=1-r*.9;fc(g,cx,cy,Rd,'#2c2560');clip(g,()=>C(g,cx,cy,Rd),()=>{g.beginPath();g.ellipse(cx,cy,Rd*Math.abs(1-2*p),Rd,0,0,TAU);g.fillStyle=p<.5?'#2c2560':'#efe9ff';g.beginPath();g.arc(cx,cy,Rd,-Math.PI/2,Math.PI/2);g.fillStyle='#efe9ff';g.fill();g.beginPath();g.ellipse(cx,cy,Rd*Math.abs(1-2*p),Rd,0,0,TAU);g.fillStyle=p<.5?'#2c2560':'#efe9ff';g.fill()});g.restore()});
+A(18,'Nebula','post','D',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,E(r),o.k);for(let i=0;i<7;i++){const a=i*.9+t*.15,d=S*.12*(1+E(r)*5);const x=cx+Math.cos(a)*d,y=cy+Math.sin(a*1.3)*d;const k=g.createRadialGradient(x,y,1,x,y,S*.35);k.addColorStop(0,`rgba(${[180,150,230,200,240,170,140][i]},${[140,170,200,150,180,210,120][i]},240,${.5*(1-r)})`);k.addColorStop(1,'rgba(200,180,240,0)');g.fillStyle=k;g.fillRect(0,0,W,H)}});
+A(19,'Constellation','post','D',(g,W,H,o)=>{const{p,r}=o;content(g,W,H,E(r),o.k);night(g,W,H,(1-r)*.9);const pts=[[.25,.3],[.42,.22],[.6,.3],[.72,.48],[.55,.62],[.36,.58],[.3,.75],[.62,.8]].map(q=>[q[0]*W,q[1]*H]);g.save();g.globalAlpha=1-r;const k=p*(pts.length-1);g.strokeStyle=hx('#ffffff',.7);g.lineWidth=1.2;for(let i=0;i<pts.length-1;i++){const f=cl(k-i);if(!f)break;g.beginPath();g.moveTo(...pts[i]);g.lineTo(pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f);g.stroke()}pts.forEach(q=>fc(g,q[0],q[1],3,'#fff'));g.restore()});
+A(20,'Gravity','post','D',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o;content(g,W,H,E(r),o.k);fc(g,cx,cy,S*.05*(1-r),'#1E1450');parts(g,24,i=>{const a=rn(i)*TAU+t*(1+rn(i+1))*(1+p*2),d=S*(.12+rn(i+2)*.25)*(1-p*.4)+E(r)*S*.9;return[cx+Math.cos(a)*d,cy+Math.sin(a)*d*.6,2.2,1-r]})});
+// ---------- E nature
+A(21,'Bloom','post','E',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o;content(g,W,H,E(r),o.k);g.save();g.globalAlpha=1-r;g.translate(cx,cy);g.scale(1+r*2,1+r*2);for(let i=0;i<8;i++){g.save();g.rotate(i*TAU/8+t*.05);g.rotate(0);const op=p*.9;g.beginPath();g.ellipse(0,-S*.13*(.4+op),S*.06*(.5+op),S*.14,0,0,TAU);g.fillStyle=hx(ACC,.35+i%2*.15);g.fill();g.restore()}fc(g,0,0,S*.05,'#FAC775');g.restore()});
+A(22,'Sunrise','post','E',(g,W,H,o)=>{const{cx,S,p,r}=o;const hy=H*.62;g.fillStyle=`rgb(${245},${230-p*10},${240-p*40})`;g.fillRect(0,0,W,H);const sy=hy+S*.1-p*S*.3;const k=g.createRadialGradient(cx,sy,1,cx,sy,S*(.2+p*.6));k.addColorStop(0,'rgba(255,214,150,.9)');k.addColorStop(1,'rgba(255,214,150,0)');g.fillStyle=k;g.fillRect(0,0,W,H);fc(g,cx,sy,S*.1,'#FFC27A');g.fillStyle='#cbbbe8';g.fillRect(0,hy,W,H-hy);content(g,W,H,E(r),o.k)});
+A(23,'Water Ripple','post','E',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,1,o.k);g.save();g.globalAlpha=1-E(r);g.fillStyle='#d8ccf2';g.fillRect(0,0,W,H);for(let i=0;i<5;i++){const q=(t*.4+i/5)%1;sc(g,cx,cy,q*S*.7,`rgba(255,255,255,${.8*(1-q)})`,2)}g.restore()});
+A(24,'Butterfly','post','E',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,1,o.k);g.save();g.globalAlpha=1-cl(r*1.3);g.fillStyle='#EDE6FA';g.fillRect(0,0,W,H);g.restore();const f=E(r),x=cx+f*W*.8,y=cy-f*H*.8,fl=Math.abs(Math.sin(t*(3+r*10)));g.save();g.translate(x,y);g.rotate(f*.6);for(const sd of[-1,1]){g.save();g.scale(sd*(.3+.7*fl),1);g.beginPath();g.ellipse(S*.1,-S*.06,S*.1,S*.08,-.4,0,TAU);g.fillStyle=hx(ACC,.8);g.fill();g.beginPath();g.ellipse(S*.07,S*.06,S*.06,S*.05,.4,0,TAU);g.fillStyle=hx(ACC,.55);g.fill();g.restore()}g.fillStyle='#1E1450';g.fillRect(-1.5,-S*.08,3,S*.16);g.restore()});
+A(25,'Cloud Reveal','post','E',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,1,o.k);g.fillStyle=`rgba(233,223,248,${1-r})`;g.fillRect(0,0,W,H);for(let i=0;i<8;i++){const sd=i%2?1:-1,x=cx+sd*(S*.05+E(r)*W*.7)+Math.sin(t+i)*4,y=cy+(i-4)*S*.08;[[0,0,.16],[.12,.03,.12],[-.12,.03,.11]].forEach(q=>fc(g,x+q[0]*S,y+q[1]*S,q[2]*S,'rgba(255,255,255,.95)'))}});
+// ---------- F digital
+A(26,'Hologram','post','F',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,E(r),o.k);for(let l=0;l<4;l++){const a=1-cl(r*2-l*.3);if(a<=0)continue;g.save();g.globalAlpha=a*.6;rr(g,cx-S*.3+l*4,cy-S*.3-l*8+Math.sin(t*2+l)*3,S*.6,S*.5,8);g.fillStyle=`rgba(140,200,255,${.12+l*.04})`;g.fill();g.strokeStyle='rgba(140,220,255,.8)';g.stroke();for(let y=0;y<S*.5;y+=5){g.fillStyle='rgba(255,255,255,.15)';g.fillRect(cx-S*.3+l*4,cy-S*.3-l*8+y,S*.6,1)}g.restore()}});
+A(27,'Energy Core','post','F',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o;content(g,W,H,E(r),o.k);const Rd=S*(.1+p*.06)*(1+Math.sin(t*5)*.05*p)+E(r)*S;const k=g.createRadialGradient(cx,cy,1,cx,cy,Rd*1.6);k.addColorStop(0,`rgba(255,255,255,${1-r})`);k.addColorStop(.4,hx(ACC,.8*(1-r)));k.addColorStop(1,hx(ACC,0));g.fillStyle=k;g.fillRect(0,0,W,H);for(let i=0;i<3;i++)sc(g,cx,cy,S*(.18+i*.06),hx(ACC,.3*(1-r)*p),1.5,t*(i+1),t*(i+1)+2)});
+A(28,'Pixel Reveal','post','F',(g,W,H,o)=>{const{p,r}=o;content(g,W,H,1,o.k);const n=8,cw=W/n,ch=H/10;for(let i=0;i<n;i++)for(let j=0;j<10;j++){const k=rn(i*10+j);if(k<r*1.05)continue;g.fillStyle=`rgba(${200+k*30},${185+k*25},240,1)`;g.fillRect(i*cw+.5,j*ch+.5,cw-1,ch-1);if(k<p*.15+.05&&!r){g.fillStyle=hx(ACC,.5);g.fillRect(i*cw+.5,j*ch+.5,cw-1,ch-1)}}});
+A(29,'Portal','post','F',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o,Rd=S*(.05+p*.15)+E(r)*S;g.fillStyle='#E9DFF8';g.fillRect(0,0,W,H);clip(g,()=>{g.beginPath();g.ellipse(cx,cy,Rd,Rd*1.3,0,0,TAU)},()=>content(g,W,H,.3+p*.7,o.k));for(let i=0;i<3;i++){g.beginPath();g.ellipse(cx,cy,Rd+i*4,(Rd+i*4)*1.3,t+i,0,TAU*.7);g.strokeStyle=hx(ACC,.6-i*.15);g.lineWidth=2;g.stroke()}});
+A(30,'Scanner','post','F',(g,W,H,o)=>{const{p,r,t}=o;content(g,W,H,1,o.k);g.save();g.globalAlpha=1-r;g.fillStyle='rgba(236,230,250,.88)';g.fillRect(0,0,W,H);const y=(Math.sin(t*2)*.5+.5)*H;const k=g.createLinearGradient(0,y-20,0,y+20);k.addColorStop(0,hx(ACC,0));k.addColorStop(.5,hx(ACC,.7));k.addColorStop(1,hx(ACC,0));g.fillStyle=k;g.fillRect(0,y-20,W,40);g.fillStyle=ACC;g.fillRect(W*.1,H*.88,W*.8*p,3);g.restore()});
+// ---------- G mystery
+A(31,'Mystery Box','post','G',(g,W,H,o)=>{const{cx,cy,S,r,t}=o,b=S*.42;content(g,W,H,cl(r*1.5-.4),o.k);g.save();g.globalAlpha=1-cl(r*1.6-.6);const wb=Math.sin(t*4)*.03*(1-r);g.translate(cx,cy+b*.3);g.rotate(wb);rr(g,-b/2,-b*.6,b,b*.7,6);g.fillStyle=ACC;g.fill();g.fillStyle='#fff';g.font=`500 ${b*.4}px sans-serif`;g.textAlign='center';g.fillText('?',0,-b*.12);g.save();g.translate(-b*.55,-b*.6);g.rotate(-E(r)*1.6);rr(g,0,-b*.18,b*1.1,b*.18,4);g.fillStyle='#7d5fb8';g.fill();g.restore();g.restore();g.textAlign='left'});
+A(32,'Secret Lock','post','G',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,cl(r*1.4-.3),o.k);g.save();g.globalAlpha=1-cl(r*1.4-.3);const sh=E(cl(r*2))*S*.1;g.beginPath();g.arc(cx,cy-S*.05-sh,S*.1,Math.PI,0);g.strokeStyle='#1E1450';g.lineWidth=6;g.stroke();rr(g,cx-S*.15,cy-S*.05,S*.3,S*.24,8);g.fillStyle=ACC;g.fill();fc(g,cx,cy+S*.06,S*.025,'#fff');g.restore()});
+A(33,'Hidden Letter','post','G',(g,W,H,o)=>{const{cx,cy,S,r}=o,w=S*.6,h=S*.4;g.save();const ly=cy-E(r)*S*.35;rr(g,cx-w*.42,ly-h*.4,w*.84,h*.8,4);g.fillStyle='#fff';g.fill();g.fillStyle='#d9cff0';for(let i=0;i<3;i++)g.fillRect(cx-w*.3,ly-h*.2+i*10,w*.6-i*14,4);g.restore();g.save();g.globalAlpha=1-cl(r*1.5-.5);g.beginPath();g.rect(cx-w/2,cy-h*.1,w,h*.6);g.fillStyle=hx(ACC,.85);g.fill();g.beginPath();g.moveTo(cx-w/2,cy-h*.1);g.lineTo(cx,cy+h*.25);g.lineTo(cx+w/2,cy-h*.1);g.strokeStyle='#fff';g.stroke();g.restore();content(g,W,H,cl(r*1.6-.6),o.k)});
+A(34,'Puzzle','post','G',(g,W,H,o)=>{const{p,r}=o;const m=W*.1,w=(W-2*m)/3,h=(H*.76)/3;for(let i=0;i<9;i++){const x=m+(i%3)*w,y=H*.12+Math.floor(i/3)*h,f=cl(p*1.3-rn(i)*.3),ox=(1-f)*(rn(i+20)-.5)*W*.9,oy=(1-f)*(rn(i+30)-.5)*H*.9;g.save();g.translate(ox,oy);clip(g,()=>rr(g,x+1,y+1,w-2,h-2,4),()=>content(g,W,H,1,o.k));if(r<1){rr(g,x+1,y+1,w-2,h-2,4);g.strokeStyle=hx(ACC,.6*(1-r));g.stroke()}g.restore()}});
+A(35,'Origami','post','G',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,E(r),o.k);g.save();g.globalAlpha=1-r;for(let i=0;i<4;i++){g.save();g.translate(cx,cy);g.rotate(i*Math.PI/2+E(r)*.8);const f=1+E(r)*2,b=Math.sin(t*1.5+i)*.04;g.beginPath();g.moveTo(0,0);g.lineTo(S*.25*f,-S*.25*f*(1+b));g.lineTo(S*.25*f,0);g.closePath();g.fillStyle=i%2?'#efe8fb':hx(ACC,.7);g.fill();g.restore()}g.restore()});
+// ---------- H cinematic
+A(36,'Spotlight','post','H',(g,W,H,o)=>{const{cx,p,r}=o;g.fillStyle='#120f24';g.fillRect(0,0,W,H);const w=W*(.08+p*.25+E(r)*.8);clip(g,()=>{g.beginPath();g.moveTo(cx-6,0);g.lineTo(cx+6,0);g.lineTo(cx+w,H);g.lineTo(cx-w,H);g.closePath()},()=>{bg(g,W,H);content(g,W,H,.4+p*.6,o.k)})});
+A(37,'Camera Aperture','post','H',(g,W,H,o)=>{const{cx,cy,S,p,r}=o;content(g,W,H,1,o.k);const op=(p*.25+E(r))*S*.8;g.save();g.beginPath();g.rect(0,0,W,H);for(let i=0;i<=6;i++){const a=i*TAU/6+p;g.lineTo(cx+Math.cos(a)*op,cy+Math.sin(a)*op)}g.fillStyle='#2a2440';g.fill('evenodd');for(let i=0;i<6;i++){const a=i*TAU/6+p;g.beginPath();g.moveTo(cx+Math.cos(a)*op,cy+Math.sin(a)*op);g.lineTo(cx+Math.cos(a+1.2)*S,cy+Math.sin(a+1.2)*S);g.strokeStyle='rgba(255,255,255,.12)';g.stroke()}g.restore()});
+A(38,'Mystic Mist','post','H',(g,W,H,o)=>{const{S,r,t}=o;content(g,W,H,1,o.k);for(let i=0;i<10;i++){const x=(rn(i)*W+t*12*(i%2?1:-1)+W)%(W*1.4)-W*.2,y=rn(i+4)*H,Rd=S*(.25+rn(i+8)*.2);const k=g.createRadialGradient(x,y,1,x,y,Rd);k.addColorStop(0,`rgba(245,240,255,${.85*(1-E(r))})`);k.addColorStop(1,'rgba(245,240,255,0)');g.fillStyle=k;g.fillRect(0,0,W,H)}g.fillStyle=`rgba(240,234,252,${.6*(1-E(r))})`;g.fillRect(0,0,W,H)});
+A(39,'Light Passage','post','H',(g,W,H,o)=>{const{cx,p,r}=o;g.fillStyle='#2a2148';g.fillRect(0,0,W,H);const w=W*(.01+p*.06+E(r)*.6);clip(g,()=>g.rect(cx-w,0,2*w,H),()=>{bg(g,W,H);content(g,W,H,1,o.k)});const k=g.createLinearGradient(cx-w-20,0,cx+w+20,0);k.addColorStop(0,'rgba(255,255,255,0)');k.addColorStop(.5,`rgba(255,255,255,${.5*(1-r)})`);k.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=k;g.fillRect(cx-w-20,0,2*w+40,H)});
+A(40,'Grand Opening','post','H',(g,W,H,o)=>{content(g,W,H,1,o.k);curt(g,W,H,o,['#7a1f3a','#b5405f'],.6);g.fillStyle='#4a1426';g.fillRect(0,0,W,H*.06);fc(g,o.cx,0,W*.3,`rgba(255,230,180,${.15*o.p})`)});
+// ---------- I emotion
+A(41,'Heartbeat','post','I',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,E(r),o.k);const b=1+Math.pow(Math.max(0,Math.sin(t*5)),8)*.12+E(r)*2;g.save();g.globalAlpha=(1-r)*.85;g.translate(cx,cy);g.scale(b,b);g.beginPath();const s=S*.012;g.moveTo(0,5*s);g.bezierCurveTo(-18*s,-6*s,-10*s,-20*s,0,-11*s);g.bezierCurveTo(10*s,-20*s,18*s,-6*s,0,5*s);g.scale(1,1);g.fillStyle=hx('#D4537E',.75);g.fill();g.restore()});
+A(42,'Birthday Wish','post','I',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,cl(r*1.5-.4),o.k);g.save();g.globalAlpha=1-cl(r*1.5-.4);rr(g,cx-S*.04,cy-S*.05,S*.08,S*.3,3);g.fillStyle='#fff';g.fill();g.fillStyle=hx(ACC,.5);for(let y=0;y<S*.3;y+=10)g.fillRect(cx-S*.04,cy-S*.05+y,S*.08,3);const f=1-cl(r*3);if(f>0){g.save();g.translate(cx,cy-S*.09);g.scale(f*(1+Math.sin(t*12)*.06),f);g.beginPath();g.ellipse(0,0,S*.025,S*.05,0,0,TAU);g.fillStyle='#FFB547';g.fill();g.restore()}else{for(let i=0;i<4;i++)fc(g,cx+Math.sin(t*2+i)*6,cy-S*.12-i*8-r*20,4+i,'rgba(150,140,170,.25)')}g.restore()});
+A(43,'Celebration','post','I',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o;content(g,W,H,E(r),o.k);if(!r){fc(g,cx,cy,S*.12*(1+Math.sin(t*3)*.04),hx(ACC,.25));sc(g,cx,cy,S*.12,ACC,2,-Math.PI/2,-Math.PI/2+p*TAU)}else for(let i=0;i<26;i++){const a=rn(i)*TAU,d=E(r)*S*(.3+rn(i+2)*.4),x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d+r*r*S*.3;g.save();g.translate(x,y);g.rotate(t*4+i);g.globalAlpha=1-r*.7;g.fillStyle=['#9878D0','#5DCAA5','#ED93B1','#FAC775'][i%4];g.fillRect(-3,-1.5,6,3);g.restore()}});
+A(44,'Floating Dreams','post','I',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,E(r),o.k);for(let i=0;i<5;i++){const x=cx+(i-2)*S*.13+Math.sin(t+i)*3,y=cy+Math.sin(t*1.3+i)*5-E(r)*H*1.2-(i%2)*S*.08;g.beginPath();g.moveTo(x,y+S*.09);g.lineTo(x+Math.sin(t+i)*4,y+S*.25);g.strokeStyle='rgba(120,100,160,.5)';g.lineWidth=1;g.stroke();g.beginPath();g.ellipse(x,y,S*.06,S*.08,0,0,TAU);g.fillStyle=['#C9B6F0','#F4C0D1','#B5D4F4','#9FE1CB','#FAC775'][i];g.fill();fc(g,x-S*.02,y-S*.03,S*.012,'rgba(255,255,255,.8)')}});
+A(45,'Achievement','post','I',(g,W,H,o)=>{const{cx,cy,S,p,r}=o;content(g,W,H,cl(r*1.4-.3),o.k);g.save();g.globalAlpha=1-cl(r*1.4-.3);g.fillStyle=hx(ACC,.6);g.beginPath();g.moveTo(cx-S*.08,cy-S*.3);g.lineTo(cx-S*.02,cy-S*.08);g.lineTo(cx+S*.02,cy-S*.08);g.lineTo(cx+S*.08,cy-S*.3);g.fill();const Rd=S*.13;fc(g,cx,cy+S*.02,Rd,'#d8ccef');clip(g,()=>C(g,cx,cy+S*.02,Rd),()=>{g.fillStyle='#E7B94A';g.fillRect(cx-Rd,cy+S*.02+Rd-2*Rd*p,2*Rd,2*Rd*p)});sc(g,cx,cy+S*.02,Rd,'#fff',2);g.restore()});
+// ---------- J community
+A(46,'Silent Countdown','post','J',(g,W,H,o)=>{const{p,r,t}=o;content(g,W,H,E(r),o.k);g.save();g.globalAlpha=1-r;const n=22,bw=W*.7/n;for(let i=0;i<n;i++){const on=i/n<1-p,h=(.2+Math.abs(Math.sin(t*3+i*.6))*.6)*H*.3*(on?1:.25);rr(g,W*.15+i*bw,H*.5-h/2,bw*.6,h,bw*.3);g.fillStyle=on?ACC:hx(ACC,.2);g.fill()}g.restore()});
+A(47,'Hands of Time','post','J',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,1,o.k);g.save();g.globalAlpha=1-cl(r*1.3-.3);g.fillStyle='#EDE6FA';g.fillRect(0,0,W,H);g.restore();for(const sd of[-1,1]){g.save();g.translate(cx+sd*(S*.08+E(r)*W*.6),cy+Math.sin(t*2)*2);g.scale(sd,1);g.fillStyle=hx(ACC,.75);rr(g,0,-S*.1,S*.14,S*.22,S*.05);g.fill();for(let k=0;k<4;k++){rr(g,S*.12,-S*.1+k*S*.055,S*.09,S*.04,S*.02);g.fill()}g.restore()}});
+A(48,'Human Connection','post','J',(g,W,H,o)=>{const{p,r}=o;content(g,W,H,E(r),o.k);g.save();g.globalAlpha=1-r;const pts=[...Array(9)].map((_,i)=>[W*(.18+rn(i)*.64),H*(.2+rn(i+40)*.6)]);let k=0;for(let i=0;i<9;i++)for(let j=i+1;j<9;j++){k++;if(k/36>p)continue;if(Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1])>W*.45)continue;g.beginPath();g.moveTo(...pts[i]);g.lineTo(...pts[j]);g.strokeStyle=hx(ACC,.4);g.stroke()}pts.forEach(q=>{fc(g,q[0],q[1]-6,3.5,ACC);fc(g,q[0],q[1]+3,5,hx(ACC,.6))});g.restore()});
+A(49,'Global Pulse','post','J',(g,W,H,o)=>{const{cx,cy,S,r,t}=o,Rd=S*.26;content(g,W,H,E(r),o.k);g.save();g.globalAlpha=1-r;fc(g,cx,cy,Rd,'#fff');sc(g,cx,cy,Rd,hx(ACC,.5),1.5);for(let i=0;i<6;i++){const a=(t*.4+i*Math.PI/6)%Math.PI;g.beginPath();g.ellipse(cx,cy,Rd*Math.abs(Math.cos(a)),Rd,0,0,TAU);g.strokeStyle=hx(ACC,.25);g.stroke()}for(let i=-2;i<=2;i++){g.beginPath();g.ellipse(cx,cy+i*Rd*.38,Rd*Math.sqrt(1-Math.pow(i*.38,2)),2,0,0,TAU);g.stroke()}for(let i=0;i<3;i++){const q=(t*.6+i/3)%1;sc(g,cx,cy,Rd*(1+q*.6),hx(ACC,.4*(1-q)),1.5)}g.restore()});
+A(50,'Silvo Signature','post','J',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o;content(g,W,H,E(r),o.k);g.save();g.globalAlpha=1-r;const pts=[];for(let i=0;i<60;i++){const a=i/60*TAU,x=16*Math.pow(Math.sin(a),3),y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));pts.push([cx+x*S*.012,cy+y*S*.012])}pts.forEach((q,i)=>{const f=cl(p*1.4-rn(i)*.4),sx=W*rn(i+3),sy=H*rn(i+5);fc(g,sx+(q[0]-sx)*E(f),sy+(q[1]-sy)*E(f),2,hx(ACC,.4+.6*f))});if(p>.85){g.fillStyle='#1E1450';g.font=`500 ${S*.08}px sans-serif`;g.textAlign='center';g.globalAlpha*=(p-.85)/.15;g.fillText('Silvo',cx,cy+S*.27);g.textAlign='left'}g.restore()});
+// ---------- live
+const liveBadge=(g,W,H,on,t)=>{const s=W/200;rr(g,W*.08,H*.06,46*s,18*s,9*s);g.fillStyle=on?'#E24B4A':'rgba(255,255,255,.85)';g.fill();fc(g,W*.08+10*s,H*.06+9*s,3*s*(on?1+Math.sin(t*6)*.2:1),on?'#fff':'#9878D0');g.fillStyle=on?'#fff':'#534AB7';g.font=`500 ${10*s}px sans-serif`;g.fillText(on?'LIVE':'SOON',W*.08+16*s,H*.06+13*s)};
+A(51,'Stage Lights','live','',(g,W,H,o)=>{const{p,r}=o;g.fillStyle='#16112e';g.fillRect(0,0,W,H);content(g,W,H,E(r),'live');for(const sd of[-1,1]){const x=W/2+sd*W*.45,tx=W/2+sd*W*(.35-p*.33);g.beginPath();g.moveTo(x-4,0);g.lineTo(x+4,0);g.lineTo(tx+W*.15,H);g.lineTo(tx-W*.15,H);g.fillStyle=`rgba(255,240,210,${.18*(1-r)})`;g.fill()}liveBadge(g,W,H,r>0,o.t)});
+A(52,'On Air Beacon','live','',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,E(r),'live');g.save();g.globalAlpha=1-r;for(let i=0;i<3;i++){const q=(t*.5+i/3)%1;sc(g,cx,cy,S*(.08+q*.3),hx(ACC,.5*(1-q)),2)}fc(g,cx,cy,S*.07,ACC);g.restore();liveBadge(g,W,H,r>0,t)});
+A(53,'Studio Curtain','live','',(g,W,H,o)=>{content(g,W,H,1,'live');g.save();g.globalAlpha=.85;curt(g,W,H,o,['#cbbbe8','#efe8fb'],1.2);g.restore();liveBadge(g,W,H,o.r>0,o.t)});
+A(54,'Focus Lens','live','',(g,W,H,o)=>{const{cx,cy,S,p,r}=o;g.save();g.filter=`blur(${(1-p)*8*(1-r)}px)`;content(g,W,H,1,'live');g.restore();g.save();g.globalAlpha=1-r;sc(g,cx,cy,S*.3,'rgba(255,255,255,.8)',2);for(let i=0;i<4;i++){const a=i*Math.PI/2+p*2;g.beginPath();g.moveTo(cx+Math.cos(a)*S*.26,cy+Math.sin(a)*S*.26);g.lineTo(cx+Math.cos(a)*S*.34,cy+Math.sin(a)*S*.34);g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}g.restore();liveBadge(g,W,H,r>0,o.t)});
+A(55,'Audience Wave','live','',(g,W,H,o)=>{const{cx,p,r,t}=o;content(g,W,H,E(r),'live');g.save();g.globalAlpha=1-r;for(let i=0;i<14;i++){const sd=i%2?1:-1,x=cx+sd*(W*.5-(Math.floor(i/2)*W*.06)*(.3+p)),y=H*.75+Math.sin(t*4+i)*4*p;fc(g,x,y-10,6,hx(ACC,.6));rr(g,x-8,y-3,16,14,6);g.fillStyle=hx(ACC,.35);g.fill()}g.restore();liveBadge(g,W,H,r>0,t)});
+A(56,'Premiere Gate','live','',(g,W,H,o)=>{const{cx,cy,S,p,r}=o;g.fillStyle='#E9DFF8';g.fillRect(0,0,W,H);const w=S*(.04+p*.12)+E(r)*W;clip(g,()=>{g.beginPath();g.moveTo(cx-w,H*.85);g.lineTo(cx-w,cy-w*.4);g.arc(cx,cy-w*.4,w,Math.PI,0);g.lineTo(cx+w,H*.85);g.closePath()},()=>content(g,W,H,.4+.6*p,'live'));g.strokeStyle=hx(ACC,.7*(1-r));g.lineWidth=2;g.beginPath();g.moveTo(cx-w,H*.85);g.lineTo(cx-w,cy-w*.4);g.arc(cx,cy-w*.4,w,Math.PI,0);g.lineTo(cx+w,H*.85);g.stroke();liveBadge(g,W,H,r>0,o.t)});
+A(57,'Glass Stage','live','',(g,W,H,o)=>{const{cx,S,p,r,t}=o;content(g,W,H,E(r),'live');g.save();g.globalAlpha=1-r;for(let i=0;i<4;i++){const y=H*.8-i*S*.08*p-Math.sin(t+i)*2;g.beginPath();g.ellipse(cx,y,S*(.4-i*.07),S*.06,0,0,TAU);g.fillStyle=`rgba(200,185,240,${.35+i*.1})`;g.fill();g.strokeStyle='rgba(255,255,255,.8)';g.stroke()}g.restore();liveBadge(g,W,H,r>0,t)});
+A(58,'Live Horizon','live','',(g,W,H,o)=>{const{cx,S,p,r}=o;const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,`rgb(${40+p*150},${30+p*120},${90+p*110})`);k.addColorStop(1,`rgb(${255},${150+p*60},${120+p*60})`);g.fillStyle=k;g.fillRect(0,0,W,H);fc(g,cx,H*.7-p*S*.15,S*.12,'#FFD08A');g.fillStyle='rgba(40,30,80,.6)';g.fillRect(0,H*.7,W,H*.3);content(g,W,H,E(r),'live');liveBadge(g,W,H,r>0,o.t)});
+A(59,'Silvo Broadcast','live','',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,E(r),'live');g.save();g.globalAlpha=1-r;for(let i=0;i<3;i++){const q=(t*.4+i/3)%1;sc(g,cx,cy,S*(.12+q*.3),hx(ACC,.5*(1-q)),1.5)}fc(g,cx,cy,S*.11,ACC);g.fillStyle='#fff';g.font=`500 ${S*.09}px sans-serif`;g.textAlign='center';g.fillText('S',cx,cy+S*.032);g.textAlign='left';g.restore();liveBadge(g,W,H,r>0,t)});
+// ---------- rooms
+const host=(g,x,y,s)=>{fc(g,x,y,s,'#fff');fc(g,x,y-s*.2,s*.35,hx(ACC,.7));g.beginPath();g.arc(x,y+s*.6,s*.55,Math.PI,0);g.fillStyle=hx(ACC,.7);g.fill()};
+A(60,'Voice Orbit','room','',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,E(r),'room');g.save();g.globalAlpha=1-r;host(g,cx,cy,S*.1);parts(g,14,i=>{const a=i/14*TAU+t*(i%2?.8:-.6),d=S*(.18+(i%3)*.04);return[cx+Math.cos(a)*d,cy+Math.sin(a)*d,2.5,.7]});g.restore()});
+A(61,'Conversation Wave','room','',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,E(r),'room');g.save();g.globalAlpha=1-r;for(let k=0;k<3;k++){W2(g,W*.1,cy,W*.8,S*(.05+k*.03)*Math.sin(t*1.5+k),k,t*2,10+k*4);g.strokeStyle=hx(ACC,.7-k*.2);g.lineWidth=2;g.stroke()}g.restore()});
+A(62,'Listening Circle','room','',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o;content(g,W,H,E(r),'room');g.save();g.globalAlpha=1-r;sc(g,cx,cy,S*.26,hx(ACC,.25),1);for(let i=0;i<8;i++){const a=i/8*TAU+t*.1,on=i/8<p;fc(g,cx+Math.cos(a)*S*.26,cy+Math.sin(a)*S*.26,S*.04,on?ACC:'#fff');sc(g,cx+Math.cos(a)*S*.26,cy+Math.sin(a)*S*.26,S*.04,hx(ACC,.5),1)}g.restore()});
+A(63,'Mic Pulse','room','',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o;content(g,W,H,E(r),'room');g.save();g.globalAlpha=1-r;for(let i=0;i<2;i++){const q=(t*.6+i/2)%1;sc(g,cx,cy,S*(.12+q*.2),hx(ACC,.4*(1-q)),2)}rr(g,cx-S*.045,cy-S*.12,S*.09,S*.16,S*.045);g.fillStyle=p>.9?ACC:'#1E1450';g.fill();g.beginPath();g.arc(cx,cy-S*.02,S*.075,0,Math.PI);g.strokeStyle='#1E1450';g.lineWidth=2;g.stroke();g.fillRect(cx-1,cy+S*.055,2,S*.05);g.restore()});
+A(64,'Voice Bridge','room','',(g,W,H,o)=>{const{cy,S,p,r,t}=o;content(g,W,H,E(r),'room');g.save();g.globalAlpha=1-r;const gap=(1-p)*W*.25;for(const sd of[-1,1]){g.beginPath();for(let i=0;i<=W*.35;i+=3){const x=sd<0?W*.1+i-gap*0:W*.9-i;g.lineTo(sd<0?x-gap:x+gap,cy+Math.sin(i/7+t*4)*S*.05*Math.sin(i/W*9))}g.strokeStyle=ACC;g.lineWidth=2;g.stroke()}g.restore()});
+A(65,'Talk Capsule','room','',(g,W,H,o)=>{const{cx,cy,S,p,r}=o,w=S*.6,h=S*.2;content(g,W,H,E(r),'room');g.save();g.globalAlpha=1-r;rr(g,cx-w/2,cy-h/2,w,h,h/2);g.fillStyle='rgba(255,255,255,.7)';g.fill();clip(g,()=>rr(g,cx-w/2,cy-h/2,w,h,h/2),()=>{g.fillStyle=hx(ACC,.75);g.fillRect(cx-w/2,cy-h/2,w*p,h)});g.strokeStyle=hx(ACC,.5);rr(g,cx-w/2,cy-h/2,w,h,h/2);g.stroke();g.restore()});
+A(66,'Sound Garden','room','',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o;content(g,W,H,E(r),'room');g.save();g.globalAlpha=1-r;parts(g,36,i=>{const pet=i%6,k=Math.floor(i/6)/6,a=pet*TAU/6+t*.1,d=S*(.05+k*.25*(.4+p*.6));return[cx+Math.cos(a+k*.4)*d,cy+Math.sin(a+k*.4)*d,2.5-k*1.2,.8-k*.4]});g.restore()});
+A(67,'Quiet Spectrum','room','',(g,W,H,o)=>{const{p,r,t}=o;content(g,W,H,E(r),'room');g.save();g.globalAlpha=1-r;const cols=['#AFA9EC','#9FE1CB','#B5D4F4','#F4C0D1','#FAC775'];for(let i=0;i<5;i++){const h=H*(.1+.08*Math.sin(t*.8+i)+.1*p);rr(g,W*.17+i*W*.14,H*.55-h,W*.09,h,W*.045);g.fillStyle=cols[i];g.fill()}g.restore()});
+A(68,'Open Mic Room','room','',(g,W,H,o)=>{const{cx,cy,S,p,r}=o,w=S*.3,h=S*.48;g.fillStyle='#fff';g.fillRect(cx-w/2,cy-h/2,w,h);clip(g,()=>g.rect(cx-w/2,cy-h/2,w,h),()=>content(g,W,H,1,'room'));const op=p*.25+E(r)*.75;g.save();g.translate(cx-w/2,cy);g.scale(1-op,1);rr(g,0,-h/2,w,h,3);g.fillStyle=ACC;g.fill();fc(g,w*.82,0,3,'#fff');g.restore();content(g,W,H,cl(r*2-1),'room')});
+// ---------- invitations
+A(69,'Invitation Envelope','inv','',(g,W,H,o)=>{const{cx,cy,S,r}=o,w=S*.66,h=S*.44;content(g,W,H,cl(r*1.6-.6),'inv');g.save();g.globalAlpha=1-cl(r*1.6-.6);rr(g,cx-w/2,cy-h/2,w,h,6);g.fillStyle='#fff';g.fill();g.strokeStyle=hx(ACC,.3);g.stroke();g.beginPath();g.moveTo(cx-w/2,cy-h/2);g.lineTo(cx,cy-h/2+h*.55*(1-2*E(cl(r*1.5))));g.lineTo(cx+w/2,cy-h/2);g.closePath();g.fillStyle='#EDE6FA';g.fill();g.stroke();g.restore()});
+A(70,'Digital Pass','inv','',(g,W,H,o)=>{const{cx,cy,S,p,r}=o,w=S*.7,h=S*.34;content(g,W,H,E(r),'inv');g.save();g.globalAlpha=1-r;g.translate(0,-E(r)*H*.3);rr(g,cx-w/2,cy-h/2,w,h,8);g.fillStyle='#fff';g.fill();g.strokeStyle=hx(ACC,.4);g.stroke();for(let y=cy-h/2+6;y<cy+h/2;y+=8)fc(g,cx+w*.2,y,1.4,hx(ACC,.5));g.fillStyle='#1E1450';g.font=`500 ${S*.05}px sans-serif`;g.fillText('ADMIT ONE',cx-w*.42,cy);g.fillStyle=hx(ACC,.8);g.fillRect(cx-w*.42,cy+8,w*.5*p,4);g.restore()});
+A(71,'Silvo Link','inv','',(g,W,H,o)=>{const{cx,cy,S,p,r}=o;content(g,W,H,E(r),'inv');g.save();g.globalAlpha=1-r;const d=(1-p)*S*.15;for(const sd of[-1,1]){g.save();g.translate(cx+sd*(S*.07+d),cy);g.rotate(-.6);rr(g,-S*.12,-S*.05,S*.24,S*.1,S*.05);g.strokeStyle=sd<0?ACC:'#1E1450';g.lineWidth=5;g.stroke();g.restore()}g.restore()});
+A(72,'Glass Key','inv','',(g,W,H,o)=>{const{cx,cy,S,p,r}=o;content(g,W,H,cl(r*1.5-.3),'inv');g.save();g.globalAlpha=1-cl(r*1.5-.3);g.translate(cx-S*.25+p*S*.12,cy);g.rotate(E(cl(r*2))*Math.PI/2);sc(g,0,0,S*.08,'rgba(170,150,230,.9)',5);g.fillStyle='rgba(200,185,245,.9)';g.fillRect(S*.08,-3,S*.26,6);g.fillRect(S*.26,0,5,S*.06);g.fillRect(S*.31,0,5,S*.04);g.restore()});
+A(73,'Ribbon Pass','inv','',(g,W,H,o)=>{const{cx,cy,S,r,t}=o,w=S*.62,h=S*.4;content(g,W,H,cl(r*1.5-.4),'inv');g.save();g.globalAlpha=1-cl(r*1.5-.4);rr(g,cx-w/2,cy-h/2,w,h,8);g.fillStyle='#fff';g.fill();const u=E(cl(r*1.6));g.fillStyle=hx(ACC,.8);g.fillRect(cx-w/2-u*w,cy-4,w,8);g.save();g.translate(cx,cy);g.rotate(u*2+Math.sin(t*2)*.05);g.beginPath();g.ellipse(-10,0,10,6,.3,0,TAU);g.ellipse(10,0,10,6,-.3,0,TAU);g.fill();g.restore();g.restore()});
+A(74,'Calendar Drop','inv','',(g,W,H,o)=>{const{cx,cy,S,r,t}=o,w=S*.42;content(g,W,H,cl(r*1.5-.4),'inv');g.save();g.globalAlpha=1-cl(r*1.5-.4);const y=cy-w/2+E(cl(r*1.5))*H*.6+Math.sin(t*2)*2;rr(g,cx-w/2,y,w,w,8);g.fillStyle='#fff';g.fill();g.fillStyle='#E24B4A';rr(g,cx-w/2,y,w,w*.26,8);g.fill();g.fillRect(cx-w/2,y+w*.15,w,w*.11);g.fillStyle='#fff';g.font=`500 ${w*.14}px sans-serif`;g.textAlign='center';g.fillText((o.at?new Date(o.at):new Date()).toLocaleString('en',{month:'short'}).toUpperCase(),cx,y+w*.2);g.fillStyle='#1E1450';g.font=`500 ${w*.42}px sans-serif`;g.fillText(String((o.at?new Date(o.at):new Date()).getDate()),cx,y+w*.78);g.textAlign='left';g.restore()});
+A(75,'Invitation Seal','inv','',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;content(g,W,H,cl(r*1.4-.3),'inv');g.save();g.globalAlpha=1-cl(r*1.4-.3);rr(g,cx-S*.3,cy-S*.2,S*.6,S*.4,6);g.fillStyle='#fff';g.fill();g.translate(cx,cy);g.rotate(r*1.5);g.scale(1-r*.5,1-r*.5);for(let i=0;i<12;i++){g.save();g.rotate(i*TAU/12);fc(g,S*.07,0,S*.025,'#7d5fb8');g.restore()}fc(g,0,0,S*.075,'#7d5fb8');g.fillStyle='#fff';g.font=`500 ${S*.07}px serif`;g.textAlign='center';g.fillText('S',0,S*.025);g.textAlign='left';g.restore()});
+A(76,'Connection Portal','inv','',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o,Rd=S*(.1+p*.12)+E(r)*S;g.fillStyle='#EDE6FA';g.fillRect(0,0,W,H);clip(g,()=>C(g,cx,cy,Rd),()=>content(g,W,H,1,'inv'));for(let i=0;i<12;i++){const a=i/12*TAU+t;fc(g,cx+Math.cos(a)*Rd,cy+Math.sin(a)*Rd,2,hx(ACC,1-r))}sc(g,cx,cy,Rd,hx(ACC,.5*(1-r)),2)});
+A(77,'Shared Spark','inv','',(g,W,H,o)=>{const{cx,cy,S,p,r,t}=o;content(g,W,H,E(r),'inv');parts(g,30,i=>{const a=rn(i)*TAU,d=S*.5*(1-p)*rn(i+1)+S*.03;const x=cx+Math.cos(a+t*.3)*d,y=cy+Math.sin(a+t*.3)*d;return r>0?[x+Math.cos(a)*E(r)*S*.4,y+Math.sin(a)*E(r)*S*.4,1.8,1-r]:[x,y,1.8,.9]},null);if(!r)fc(g,cx,cy,S*.04*p,hx('#FAC775',.9))});
+// ---------- chat
+const bubble=(g,W,H,a,fill)=>{g.save();g.globalAlpha*=a;rr(g,W*.1,H*.34,W*.64,H*.2,16);g.fillStyle=fill||'#fff';g.fill();g.restore()};
+A(78,'Secret Message','chat','',(g,W,H,o)=>{const{r}=o;bg(g,W,H);content(g,W,H,cl(r*1.5-.4),'chat');g.save();g.globalAlpha=1-cl(r*1.5-.4);bubble(g,W,H,1,hx(ACC,.9));const x=W*.42,y=H*.44,s=W/200;g.beginPath();g.arc(x,y-4*s-E(cl(r*2))*6*s,6*s,Math.PI,0);g.strokeStyle='#fff';g.lineWidth=2.5*s;g.stroke();rr(g,x-8*s,y-4*s,16*s,12*s,3*s);g.fillStyle='#fff';g.fill();g.restore()});
+A(79,'Typing Bloom','chat','',(g,W,H,o)=>{const{r,t}=o;bg(g,W,H);content(g,W,H,cl(r*1.4-.3),'chat');g.save();g.globalAlpha=1-cl(r*1.4-.3);bubble(g,W,H,1);for(let i=0;i<3;i++){const x=W*.2+i*W*.07*(1+E(r)*3),y=H*.44-Math.max(0,Math.sin(t*5-i*.7))*4;fc(g,x,y,W*.022*(1+E(r)),hx(ACC,.8))}g.restore()});
+A(80,'Time Capsule','chat','',(g,W,H,o)=>{const{cx,cy,S,p,r}=o;bg(g,W,H);content(g,W,H,cl(r*1.4-.3),'chat');g.save();g.globalAlpha=1-cl(r*1.4-.3);const k=E(cl(r*1.6))*S*.18;for(const sd of[-1,1]){g.save();g.translate(sd*k,0);rr(g,sd<0?cx-S*.32:cx,cy-S*.09,S*.32,S*.18,sd<0?S*.09:S*.09);g.fillStyle=sd<0?ACC:'#fff';g.fill();g.strokeStyle=hx(ACC,.6);g.stroke();g.restore()}g.fillStyle=hx(ACC,.4);g.fillRect(cx-S*.28,cy+S*.11,S*.56*p,3);g.restore()});
+A(81,'Heart Letter','chat','',(g,W,H,o)=>{const{cx,cy,S,r,t}=o,w=S*.56,h=S*.36;bg(g,W,H);content(g,W,H,cl(r*1.5-.5),'chat');g.save();g.globalAlpha=1-cl(r*1.5-.5);rr(g,cx-w/2,cy-h/2,w,h,6);g.fillStyle='#fff';g.fill();g.beginPath();g.moveTo(cx-w/2,cy-h/2);g.lineTo(cx,cy+h*(.1-E(cl(r*1.6))*.6));g.lineTo(cx+w/2,cy-h/2);g.strokeStyle=hx(ACC,.5);g.stroke();const b=1+Math.sin(t*4)*.05,s=S*.006*b*(1-r);g.save();g.translate(cx,cy+h*.1);g.beginPath();g.moveTo(0,5*s);g.bezierCurveTo(-18*s,-6*s,-10*s,-20*s,0,-11*s);g.bezierCurveTo(10*s,-20*s,18*s,-6*s,0,5*s);g.fillStyle='#D4537E';g.fill();g.restore();g.restore()});
+A(82,'Soft Knock','chat','',(g,W,H,o)=>{const{cx,cy,S,r,t}=o,w=S*.26,h=S*.4;bg(g,W,H);g.fillStyle='#fff';g.fillRect(cx-w/2,cy-h/2,w,h);content(g,W,H,cl(r*1.6-.6),'chat');const kn=r?0:Math.max(0,Math.sin(t*6))*Math.max(0,Math.sin(t*1.2))*.04;g.save();g.translate(cx-w/2,cy);g.scale(1-E(cl(r*1.4))*.9,1);g.rotate(kn);rr(g,0,-h/2,w,h,3);g.fillStyle=hx(ACC,.85);g.fill();fc(g,w*.8,0,3,'#fff');g.restore()});
+A(83,'Echo Bubble','chat','',(g,W,H,o)=>{const{r,t}=o;bg(g,W,H);content(g,W,H,E(r),'chat');g.save();g.globalAlpha=1-r;bubble(g,W,H,1,hx(ACC,.25));for(let i=0;i<3;i++){const q=(t*.5+i/3)%1;g.save();g.globalAlpha=(1-r)*(1-q)*.6;rr(g,W*.1-q*14,H*.34-q*14,W*.64+q*28,H*.2+q*28,16+q*14);g.strokeStyle=ACC;g.lineWidth=1.5;g.stroke();g.restore()}g.restore()});
+A(84,'Memory Frame','chat','',(g,W,H,o)=>{const{cx,cy,S,p,r}=o;bg(g,W,H);content(g,W,H,1,'post');g.save();g.globalAlpha=1-E(r);g.fillStyle='rgba(240,234,252,.92)';g.fillRect(0,0,W,H);g.restore();const f=E(r)*W*.2;g.save();g.globalAlpha=1-r*.8;g.strokeStyle='#C9A86A';g.lineWidth=8*(1-r);g.strokeRect(W*.12-f,H*.12-f,W*.76+2*f,H*.76+2*f);g.restore();if(!r){g.fillStyle=hx(ACC,.6);g.font=`500 ${S*.08}px sans-serif`;g.textAlign='center';g.fillText(Math.round(p*100)+'%',cx,cy);g.textAlign='left'}});
+A(85,'Starlight Message','chat','',(g,W,H,o)=>{const{cx,cy,S,r,t}=o;bg(g,W,H);content(g,W,H,E(r),'chat');if(r<.1)bubble(g,W,H,1-r*10,hx(ACC,.15));parts(g,14,i=>{const a=i/14*TAU+t*.3,d=S*(.3+Math.sin(t*2+i)*.02)+E(r)*S;const x=cx+Math.cos(a)*d,y=cy-S*.05+Math.sin(a)*d*.6;return[x,y,1.5+rn(i)*2,(1-r)*(.5+.5*Math.sin(t*3+i))]},null)});
+A(86,'Silvo Whisper','chat','',(g,W,H,o)=>{const{r,t}=o;bg(g,W,H);content(g,W,H,1,'chat');const k=E(r)*H*.4;for(const sd of[-1,1]){g.save();g.translate(0,sd*k);g.beginPath();const y0=sd<0?0:H/2+H*.0,y1=sd<0?H*.45:H;g.moveTo(0,y0);g.lineTo(W,y0);for(let x=W;x>=0;x-=5)g.lineTo(x,(sd<0?y1:y0)+Math.sin(x/25+t)*4);g.lineTo(0,sd<0?y1:y1);g.closePath();g.fillStyle=sd<0?'rgba(215,200,245,.92)':'rgba(233,223,248,.92)';if(sd>0){g.beginPath();g.moveTo(0,y1);g.lineTo(W,y1);for(let x=W;x>=0;x-=5)g.lineTo(x,H*.55+Math.sin(x/25+t+1)*4);g.closePath()}g.fill();g.restore()}});
+let ctx,mBus,tBus,an,data,playing=false,t0=0,next=0,step=0,timer=0,lastSec=-1,D=8,FADE=4,RV=1.6;
+const PROG=[[[0,4,7,11],[-3,0,4,7],[-7,-3,0,4],[-5,-1,2,5]],[[0,3,7,10],[-4,0,3,7],[-2,2,5,9],[-5,-2,2,5]],[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],[[0,3,7],[-4,0,3],[-7,-4,0],[-5,-1,2]],[[0,7,12,16],[-2,5,10,14],[-4,3,8,12],[-5,2,7,11]],[[0,4,9],[2,5,9],[-1,2,7],[0,4,7]]];
+const STY=[
+['Calm piano','feather','arp','triangle',70,0],['Dreamy pads','cloud','pad','sine',62,4],['Celebration','confetti','pop','square',122,2],['Mystery','question-mark','pluck','triangle',84,3],
+['Cinematic','movie','drum','sawtooth',96,1],['Heartbeat','heart','beat','sine',66,3],['Lo-fi','headphones','lofi','triangle',78,1],['Music box','gift','box','sine',96,5],
+['Ambient bells','bell','bell','sine',58,4],['Synthwave','wave-sine','synth','sawtooth',108,1],['Marimba','circles','mar','triangle',112,5],['Warm strings','violin','str','sawtooth',60,0]];
+const ADJ=['Morning','Velvet','Silver','Amber','Midnight','Lavender','Ocean','Golden','Starlit'];
+const KEYS=[60,62,63,65,67,57,58,64,61],KN=['C','D','E♭','F','G','A','B♭','E','C♯'];
+const MUS=[{id:'none',n:'No music',fam:'All',ic:'volume-off'}];
+STY.forEach(([nm,ic,pat,wave,bpm,pr],si)=>ADJ.forEach((a,v)=>MUS.push({id:'m'+si+'_'+v,n:a+' '+nm.split(' ').pop().toLowerCase(),full:a+' · '+nm+' · '+KN[v],fam:nm,ic,pat,wave,bpm:bpm+(v%3-1)*6,root:KEYS[v]-(['beat','drum','str'].includes(pat)?12:0),prog:PROG[(pr+v)%PROG.length]})));
+const TF=[['Clock','clock'],['Soft click','hand-click'],['Wood','tree'],['Digital','device-watch'],['Bubble','circle-dot'],['Bell','bell'],['Water drop','droplet'],['Heartbeat','heart'],['Glass','glass'],['Marimba','circles']];
+const TICKS=[{id:'none',n:'No sound',fam:'All',ic:'volume-off'}];
+TF.forEach(([nm,ic],fi)=>[1,2,3,4,5].forEach(v=>TICKS.push({id:'t'+fi+'_'+v,n:nm+' '+v,fam:nm,ic,fi,v})));
+const f=m=>440*Math.pow(2,(m-69)/12);
+function ensure(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();uBus=ctx.createGain();uBus.connect(ctx.destination);an=ctx.createAnalyser();an.fftSize=256;data=new Uint8Array(an.frequencyBinCount);an.connect(ctx.destination);mBus=ctx.createGain();mBus.connect(an);tBus=ctx.createGain();tBus.connect(ctx.destination);vols()}
+let fading=false;
+function osc(bus,m,t,dur,type,vol,att,fr){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=fr||f(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(att||.008));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.05);return o}
+function kick(bus,t,v,hi){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(hi||140,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.3)}
+let nb=null;function noise(bus,t,dur,vol,fq,q){if(!nb){nb=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nb;fl.type='bandpass';fl.frequency.value=fq;fl.Q.value=q||1;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(g);g.connect(bus);s.start(t);s.stop(t+dur+.02)}
+function playStep(T,bus,t,s,c,sp){const r=T.root,n=i=>r+c[i%c.length];
+ switch(T.pat){
+ case'arp':osc(bus,n(s)+12,t,sp*3,T.wave,.12);break;
+ case'pad':if(s===0)c.forEach(x=>osc(bus,r+x,t,sp*8.5,'sine',.06,.6));if(s%2)osc(bus,n(s>>1)+24,t,sp*2,'sine',.03);break;
+ case'pop':if(s%2===0)osc(bus,n(s>>1)+12,t,sp*1.2,'square',.05);if(s%4===0)kick(bus,t,.5);if(s===0)c.forEach(x=>osc(bus,r+x,t,sp*4,'triangle',.05));break;
+ case'pluck':if([0,3,5].includes(s))osc(bus,n(s),t,sp*2,'triangle',.13);if(s===0)osc(bus,r+c[0]-12,t,sp*8,'sine',.12,.2);break;
+ case'drum':if(s===0||s===6)kick(bus,t,.7);if(s===0)c.forEach(x=>osc(bus,r+x,t,sp*8,'sawtooth',.022,.4));if(s%2)osc(bus,n(2)+12,t,sp,'triangle',.04);break;
+ case'beat':if(s===0||s===1)kick(bus,t,s?.4:.7);if(s===4)osc(bus,n(0),t,sp*4,'sine',.08,.3);break;
+ case'lofi':if(s===0||s===5)kick(bus,t,.45,110);if(s===2||s===6)noise(bus,t,.12,.15,2500,.8);if(s%2===0)osc(bus,n(s>>1)+12,t,sp*2.5,'triangle',.07,.03);break;
+ case'box':osc(bus,n(s*3)+24,t,sp*4,'sine',.09);if(s%4===2)osc(bus,n(s)+36,t,sp*2,'sine',.03);break;
+ case'bell':if(s%4===0){osc(bus,n(s>>2)+24,t,sp*8,'sine',.08);osc(bus,0,t,sp*6,'sine',.025,.01,f(n(s>>2)+24)*2.76)}if(s===0)osc(bus,r+c[0]-12,t,sp*8,'sine',.06,.8);break;
+ case'synth':osc(bus,n(s)+12,t,sp*.9,'sawtooth',.04);if(s%2===0)kick(bus,t,.5);if(s===0)osc(bus,r+c[0]-12,t,sp*8,'sawtooth',.03,.3);if(s%4===2)noise(bus,t,.08,.12,6000,.7);break;
+ case'mar':if(s!==7)osc(bus,n(s*2)+12,t,sp*1.5,'sine',.13,.003);if(s%4===0)osc(bus,r+c[0]-12,t,sp*3,'triangle',.08);break;
+ case'str':if(s===0)c.forEach(x=>osc(bus,r+x+12,t,sp*8.6,'sawtooth',.018,1));if(s===4)osc(bus,n(3)+24,t,sp*4,'triangle',.04,.5);break}}
+let upDone=false,MUL=1,nextTq=0,riser=null,uBus=null;
+const UPN=[['Crystal chime','diamond'],['Sparkle','sparkles'],['Soft whoosh','wind'],['Pop','circle'],['Gong','circle-dot'],['Harp sweep','music'],['Door opens','door'],['Fanfare','trumpet'],['Bell bloom','bell'],['Bubble burst','bubble'],['Magic rise','wand'],['Warm swell','sun'],['Drum hit','drum'],['Glass ping','glass'],['Heart thump','heart'],['Applause','hand-stop'],['Curtain up','theater'],['Spotlight','bulb'],['Radio on','radio'],['Mic on','microphone'],['Welcome tone','door-enter'],['Confetti','confetti'],['Star','star'],['Silvo signature','gift']];
+const UPS=[{id:'none',n:'No sound',ic:'volume-off'}].concat(UPN.map(([n,ic],i)=>({id:'u'+i,n,ic,i})));
+
+
+function upSnd(U,t){if(!U||U.id==='none')return;const b=uBus,i=U.i,ch=[72,76,79,84];
+ switch(i){
+ case 0:ch.forEach((m,k)=>osc(b,m+12,t+k*.06,1.6,'sine',.12));break;
+ case 1:for(let k=0;k<10;k++)osc(b,0,t+k*.04,.35,'sine',.07,.002,2000+Math.random()*3000);break;
+ case 2:noise(b,t,.9,.5,800,.6);break;
+ case 3:{const o=osc(b,0,t,.18,'sine',.5,.002,300);o.frequency.exponentialRampToValueAtTime(900,t+.08)}break;
+ case 4:osc(b,43,t,3,'sine',.35,.01);osc(b,0,t,2.5,'sine',.1,.01,f(43)*2.7);osc(b,0,t,2,'sine',.06,.01,f(43)*5.4);break;
+ case 5:[60,64,67,71,72,76,79,83,84].forEach((m,k)=>osc(b,m,t+k*.045,1.2,'triangle',.09));break;
+ case 6:noise(b,t,.5,.25,300,.7);kick(b,t+.05,.4,90);osc(b,67,t+.25,1,'triangle',.08);osc(b,72,t+.35,1.2,'triangle',.08);break;
+ case 7:[[60,0],[64,.12],[67,.24],[72,.36]].forEach(([m,d])=>osc(b,m,t+d,d>.3?1.2:.2,'sawtooth',.07));osc(b,76,t+.36,1.2,'square',.03);break;
+ case 8:osc(b,84,t,2.5,'sine',.15);osc(b,0,t,2,'sine',.05,.002,f(84)*2.76);break;
+ case 9:for(let k=0;k<6;k++){const o=osc(b,0,t+k*.05,.12,'sine',.18,.002,400+k*120);o.frequency.exponentialRampToValueAtTime(1400+k*200,t+k*.05+.1)}break;
+ case 10:{const o=osc(b,0,t,1.2,'triangle',.12,.3,300);o.frequency.exponentialRampToValueAtTime(2400,t+1);noise(b,t+.8,.6,.15,6000,1)}break;
+ case 11:[60,64,67,72].forEach(m=>osc(b,m,t,2.2,'sine',.08,.5));break;
+ case 12:kick(b,t,.9,160);noise(b,t,.25,.3,3000,.5);break;
+ case 13:osc(b,0,t,1,'sine',.15,.001,2637);osc(b,0,t,.8,'sine',.06,.001,3951);break;
+ case 14:kick(b,t,.8,80);kick(b,t+.22,.5,70);break;
+ case 15:for(let k=0;k<40;k++)noise(b,t+Math.random()*1.4,.04,.15+Math.random()*.2,1500+Math.random()*2500,2);break;
+ case 16:noise(b,t,1,.3,600,.5);[67,71,74,79].forEach((m,k)=>osc(b,m,t+.5+k*.08,1.2,'triangle',.07));break;
+ case 17:osc(b,0,t,1.5,'sine',.12,.05,220);noise(b,t,1.2,.15,5000,3);osc(b,76,t+.1,1.4,'sine',.07,.2);break;
+ case 18:noise(b,t,.3,.2,1800,1);osc(b,0,t+.25,.15,'square',.05,.002,880);osc(b,72,t+.4,1.2,'triangle',.09);break;
+ case 19:noise(b,t,.08,.4,200,1);osc(b,0,t+.1,.6,'sine',.12,.01,1000);break;
+ case 20:osc(b,67,t,.5,'sine',.14);osc(b,72,t+.18,.6,'sine',.14);osc(b,79,t+.36,1.2,'sine',.12);break;
+ case 21:kick(b,t,.5,200);for(let k=0;k<16;k++)osc(b,0,t+.05+Math.random()*.6,.2,'sine',.06,.002,1500+Math.random()*2500);break;
+ case 22:osc(b,88,t,1.4,'sine',.12);osc(b,91,t+.12,1.4,'sine',.1);osc(b,96,t+.24,1.6,'sine',.08);break;
+ case 23:[65,69,72,76,77].forEach((m,k)=>osc(b,m,t+k*.09,1.5,'sine',.1));osc(b,53,t,2,'triangle',.08,.2);break}}
+function sched(){const T=mSel;if(!T.pat)return;const sp=60/T.bpm/2/MUL;while(next<ctx.currentTime+.2){const c=T.prog[Math.floor(step/8)%4];playStep(T,mBus,next,step%8,c,sp);next+=sp;step++}}
+function tick(T,t,lv){if(T.id==='none')return;const v=T.v,up=1+lv*.7,last=lv>.5,b=tBus;
+ switch(T.fi){
+ case 0:noise(b,t,.04,.6,(lastSec%2?2400:1800)*up+v*200,6);break;
+ case 1:noise(b,t,.02,.5,4000*up+v*500,3);break;
+ case 2:osc(b,0,t,.08,'sine',.35,.002,(500+v*90)*up);noise(b,t,.03,.2,1200+v*200,2);break;
+ case 3:osc(b,0,t,.07,'square',.08,.002,(1000+v*220)*up);break;
+ case 4:{const o=osc(b,0,t,.12,'sine',.3,.002,(300+v*60)*up);o.frequency.exponentialRampToValueAtTime((900+v*150)*up,t+.1)}break;
+ case 5:osc(b,0,t,.6,'sine',.18,.002,(1200+v*180)*up);osc(b,0,t,.4,'sine',.05,.002,(1200+v*180)*up*2.7);break;
+ case 6:{const o=osc(b,0,t,.15,'sine',.3,.002,(1400+v*200)*up);o.frequency.exponentialRampToValueAtTime(500+v*60,t+.12)}break;
+ case 7:kick(b,t,.6,(90+v*12)*up);kick(b,t+.16,.35,(80+v*10)*up);break;
+ case 8:osc(b,0,t,.35,'sine',.12,.001,(2200+v*300)*up);osc(b,0,t,.25,'sine',.05,.001,(2200+v*300)*up*1.5);break;
+ case 9:osc(b,0,t,.3,'sine',.25,.002,f(72+v*2+(last?7:0)));osc(b,0,t,.15,'sine',.06,.002,f(72+v*2)*4);break}}
+function rise(dur){const t=ctx.currentTime,g=ctx.createGain(),n=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),o=ctx.createOscillator(),og=ctx.createGain();if(!nb)noise(tBus,t,.01,0,1000);n.buffer=nb;n.loop=true;fl.type='bandpass';fl.Q.value=2;fl.frequency.setValueAtTime(300,t);fl.frequency.exponentialRampToValueAtTime(7000,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.04);n.connect(fl);fl.connect(g);g.connect(tBus);o.type='sawtooth';o.frequency.setValueAtTime(f(mSel.root?mSel.root-12:48),t);o.frequency.exponentialRampToValueAtTime(f((mSel.root||48)+12),t+dur);og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.04,t+dur);og.gain.linearRampToValueAtTime(0,t+dur+.04);o.connect(og);og.connect(tBus);n.start(t);o.start(t);n.stop(t+dur+.05);o.stop(t+dur+.05);riser={g,og}}
+let mSel=MUS[1],tSel=TICKS[1],uS=UPS[2],eI=0,bump=0;
+function vols(){if(mBus&&!fading)mBus.gain.value=.7;if(tBus)tBus.gain.value=.65;if(uBus)uBus.gain.value=.85}
+const EN=[
+['Circle open',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);g.save();g.beginPath();g.rect(0,0,W,H);g.arc(W/2,H/2,E(r)*Math.hypot(W,H)*.6,0,TAU,true);g.clip();g.drawImage(cv,0,0);g.restore()}],
+['Soft fade',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);g.globalAlpha=1-E(r);g.drawImage(cv,0,0);g.globalAlpha=1}],
+['Zoom through',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const s=1+E(r)*3;g.save();g.globalAlpha=1-cl(r*1.3);g.translate(W/2,H/2);g.scale(s,s);g.drawImage(cv,-W/2,-H/2);g.restore()}],
+['Slide up',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);g.drawImage(cv,0,-E(r)*H)}],
+['Doors',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const d=E(r)*W/2;g.drawImage(cv,0,0,W/2,H,-d,0,W/2,H);g.drawImage(cv,W/2,0,W/2,H,W/2+d,0,W/2,H)}],
+['Split up and down',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const d=E(r)*H/2;g.drawImage(cv,0,0,W,H/2,0,-d,W,H/2);g.drawImage(cv,0,H/2,W,H/2,0,H/2+d,W,H/2)}],
+['Shatter',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const n=6,w=W/n,h=H/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const k=i*n+j,dx=(i-n/2+.5)*w*2.2*E(r)*(.6+rn(k)),dy=(j-n/2+.5)*h*2.2*E(r)*(.6+rn(k+50))+E(r)*H*.3;g.save();g.globalAlpha=1-cl(r*1.2);g.translate(i*w+w/2+dx,j*h+h/2+dy);g.rotate((rn(k+9)-.5)*4*r);g.drawImage(cv,i*w,j*h,w,h,-w/2,-h/2,w,h);g.restore()}}],
+['Pixel dissolve',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const n=12,w=W/n,h=H/(n*1.25);for(let i=0;i<n;i++)for(let j=0;j<n*1.25;j++)if(rn(i*31+j*7)>r)g.drawImage(cv,i*w,j*h,w+.5,h+.5,i*w,j*h,w+.5,h+.5)}],
+['Iris',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const R=E(r)*Math.hypot(W,H)*.6;g.save();g.beginPath();g.rect(0,0,W,H);for(let i=6;i>=0;i--){const a=i*TAU/6+r*2;g.lineTo(W/2+Math.cos(a)*R,H/2+Math.sin(a)*R)}g.clip('evenodd');g.drawImage(cv,0,0);g.restore()}],
+['Ripple',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);g.save();g.beginPath();g.rect(0,0,W,H);const M=Math.hypot(W,H)*.6;for(let i=0;i<4;i++){const R=cl(r*1.6-i*.2)*M;if(R>0){g.moveTo(W/2+R,H/2);g.arc(W/2,H/2,R,0,TAU,true)}}g.clip('evenodd');g.drawImage(cv,0,0);g.restore()}],
+['Flip card',(g,W,H,r,cv,cn)=>{const a=E(r)*Math.PI,s=Math.cos(a);g.fillStyle='#F4F0FF';g.fillRect(0,0,W,H);g.save();g.translate(W/2,0);g.scale(Math.abs(s),1);g.drawImage(s>0?cv:cn,-W/2,0);g.restore()}],
+['Burst',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);g.globalAlpha=1-cl(r*2);g.drawImage(cv,0,0);g.globalAlpha=1;for(let i=0;i<30;i++){const a=rn(i)*TAU,d=EO(r)*W*(.3+rn(i+3)*.5);g.save();g.globalAlpha=1-r;g.translate(W/2+Math.cos(a)*d,H/2+Math.sin(a)*d+r*r*H*.2);g.rotate(r*8+i);g.fillStyle=['#9878D0','#5DCAA5','#ED93B1','#FAC775'][i%4];g.fillRect(-W/60,-W/120,W/30,W/60);g.restore()}}],
+['Spiral',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const s=1-E(r);g.save();g.translate(W/2,H/2);g.rotate(E(r)*TAU);g.scale(s,s);g.globalAlpha=1-cl(r*1.4-.4);g.drawImage(cv,-W/2,-H/2);g.restore()}],
+['Blinds',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const n=10,h=H/n;for(let i=0;i<n;i++){const q=1-E(cl(r*1.5-i*.05));g.drawImage(cv,0,i*h,W,h,0,i*h,W,h*q)}}],
+['Diagonal wipe',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const d=E(r)*(W+H)*1.05;g.save();g.beginPath();g.moveTo(d,0);g.lineTo(W+H,0);g.lineTo(W+H,H);g.lineTo(d-H,H);g.closePath();g.clip();g.drawImage(cv,0,0);g.restore();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=W/40;g.beginPath();g.moveTo(d,0);g.lineTo(d-H,H);g.stroke()}],
+['Light flash',(g,W,H,r,cv,cn)=>{g.drawImage(r<.4?cv:cn,0,0);const f=r<.4?r/.4:1-(r-.4)/.6;g.fillStyle=`rgba(255,255,255,${cl(f)})`;g.fillRect(0,0,W,H)}],
+['Petals',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const n=8,M=Math.hypot(W,H);for(let i=0;i<n;i++){const a0=i*TAU/n,a1=a0+TAU/n,am=(a0+a1)/2;g.save();g.translate(Math.cos(am)*E(r)*W*.7,Math.sin(am)*E(r)*H*.7);g.translate(W/2,H/2);g.rotate(r*(i%2?1:-1));g.translate(-W/2,-H/2);g.beginPath();g.moveTo(W/2,H/2);g.arc(W/2,H/2,M,a0,a1);g.closePath();g.clip();g.globalAlpha=1-cl(r*1.3-.3);g.drawImage(cv,0,0);g.restore()}}],
+['Ink spread',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const R=E(r)*Math.hypot(W,H)*.65;g.save();g.beginPath();g.rect(0,0,W,H);for(let i=0;i<=40;i++){const a=i/40*TAU,rr2=R*(1+.18*Math.sin(a*5+r*6)+.1*Math.sin(a*9));const x=W/2+Math.cos(a)*rr2,y=H/2+Math.sin(a)*rr2;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.clip('evenodd');g.drawImage(cv,0,0);g.restore()}],
+['Fold open',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const q=E(r);g.save();g.globalAlpha=1-cl(q*1.2-.2);g.drawImage(cv,0,0,W,H/2,0,H/2*q*0,W,H/2*(1-q));g.drawImage(cv,0,H/2,W,H/2,0,H/2+H/2*q,W,H/2*(1-q));g.fillStyle=`rgba(30,20,80,${.25*q})`;g.fillRect(0,0,W,H/2*(1-q));g.restore()}],
+['Melt',(g,W,H,r,cv,cn)=>{g.drawImage(cn,0,0);const n=16,w=W/n;for(let i=0;i<n;i++){const d=Math.pow(cl(r*1.4-rn(i)*.4),2)*H*1.1;g.drawImage(cv,i*w,0,w+.5,H,i*w,d,w+.5,H)}}]];
+
+const BUF=[['Rising','trending-up',{acc:1,tempo:1,riser:1,shake:1,pulse:1}],['Calm','feather',{glow:.35}],['Heartbeat','heartbeat',{heart:1,pulse:1.4}],['Drumroll','drum',{roll:1,shake:.5,zoom:.5,tempo:.5}],['Glow','sun',{glow:1,riser:.6}],['Zoom in','zoom-in',{zoom:1,tempo:.6,acc:.5}],['Slow motion','hourglass',{slow:1,vig:.6}],['Breath','wind',{breath:1,glow:.2}],['Sparkle','sparkles',{spark:1,bell:1,acc:.4}],['Silence','volume-off',{silence:1,vig:1}],['3-2-1 pop','number-3',{pop:1,pulse:1}]];
+const BV=[['Soft',.4,3],['Gentle',.65,4],['Medium',.9,5],['Strong',1.15,5],['Epic',1.5,7]];
+const BU=[];BUF.forEach(([n,ic,o])=>BV.forEach(([v,k,w])=>BU.push({n:n+' · '+v,fam:n,ic,o,k,w})));
+let bI=0;
+function coverFx(g,W,H,T,p,h,B,bp,tN){const o=B.o,k=B.k,cv=off('fx',W,H),gv=cv.getContext('2d');
+ const tt=o.slow?tN-h*h*2.5*k:tN*(1+(o.tempo||0)*h*.6);
+ gv.save();bg(gv,W,H);T.f(gv,W,H,{p,r:0,t:tt,cx:W/2,cy:H/2-H*.03,S:Math.min(W,H),k:T.kind,D:8});gv.restore();gv.globalAlpha=1;
+ const sc=1+(o.pulse||0)*bp*.05*k+(o.zoom||0)*h*h*.3*k+(o.breath||0)*Math.sin(tN*TAU*(.45+h*.3))*.045*k*(.3+h);
+ const sh=(o.shake||0)*h*bp*7*k;
+ g.save();g.translate(W/2+(Math.random()-.5)*sh,H/2+(Math.random()-.5)*sh);g.scale(sc,sc);g.translate(-W/2,-H/2);g.drawImage(cv,0,0);g.restore();
+ if(o.glow&&h>0){g.fillStyle=`rgba(255,255,255,${cl(o.glow*h*.6*k)})`;g.fillRect(0,0,W,H)}
+ if(o.vig&&h>0){const rg=g.createRadialGradient(W/2,H/2,W*.2,W/2,H/2,W*.85);rg.addColorStop(0,'rgba(10,6,25,0)');rg.addColorStop(1,`rgba(10,6,25,${cl(o.vig*h*.7*k)})`);g.fillStyle=rg;g.fillRect(0,0,W,H)}
+ if(o.spark&&h>0){const n=Math.floor(46*h*k);for(let i=0;i<n;i++){const tw=Math.abs(Math.sin(tN*4+i));fc(g,rn(i)*W,rn(i+77)*H,(1+tw*2.5)*W/200,`rgba(255,255,255,${.4+tw*.6})`)}}}
+
+
+
+/* ===== Silvo Surprise: shared state, players and the setup screens ===== */
+const OFF = {}; function off(k, W, H) { const key = k + W + 'x' + H; if (!OFF[key]) { const c = document.createElement('canvas'); c.width = W; c.height = H; OFF[key] = c; } return OFF[key]; }
+const KD = { post: { th: 1, u: 2, e: 0, bu: 0 }, chat: { th: 78, u: 9, e: 2, bu: 6 }, room: { th: 60, u: 21, e: 9, bu: 12 }, live: { th: 51, u: 17, e: 4, bu: 3 } };
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+const ci = (v, n, d) => { v = Math.round(Number(v)); return v >= 0 && v < n ? v : d; };
+function norm(rv, kind) {
+  rv = rv || {}; const d = KD[kind] || KD.post;
+  const o = { at: Number(rv.at) || 0, th: R[rv.th] ? rv.th : d.th, col: HEX.test(rv.col || '') ? rv.col : '#9878D0', bg: HEX.test(rv.bg || '') ? rv.bg : '#E9DFF8',
+    m: ci(rv.m == null ? 1 : rv.m, MUS.length, 1), t: ci(rv.t == null ? 1 : rv.t, TICKS.length, 1), u: ci(rv.u == null ? d.u : rv.u, UPS.length, d.u),
+    e: ci(rv.e == null ? d.e : rv.e, EN.length, d.e), bu: ci(rv.bu == null ? d.bu : rv.bu, BU.length, d.bu), mx: rv.mx !== false };
+  if (rv.au && rv.au.c && rv.au.id) o.au = { c: String(rv.au.c), id: String(rv.au.id), x: String(rv.au.x || 'webm') };
+  return o;
+}
+const auUrl = au => au ? 'https://' + au.c + '.b-cdn.net/' + au.id + '.' + au.x : '';
+function use(rv) { ACC = rv.col; BGC = rv.bg; }
+function th(rv, kind) { return Object.assign({}, R[rv.th], { kind: kind === 'chat' ? 'chat' : kind || 'post' }); }
+const params = (W, H, p, r, t, kind, rv) => ({ p, r, t, cx: W / 2, cy: H / 2 - H * .03, S: Math.min(W, H), k: kind, D: 8, at: rv && rv.at });
+const reduce = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function fmtLeft(ms) {
+  if (ms <= 0) return 'Now';
+  const s = Math.ceil(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  if (d) return d + (d === 1 ? ' day' : ' days') + (h ? ' · ' + h + (h === 1 ? ' hour' : ' hours') : '');
+  if (h) return h + ':' + String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+}
+function fmtAt(at) { try { return new Date(at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+
+/* ---- animated canvases in the app (feed cards, chat bubbles, waiting rooms): one loop, only what is on screen ---- */
+const live = new Map(); let raf = 0;
+const vis = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const it = live.get(e.target); if (it) it.on = e.isIntersecting; })) : null;
+function mount(cv, rv, kind, opt) {
+  rv = norm(rv, kind); opt = opt || {};
+  const it = { rv, kind, on: !vis, t0: performance.now(), mode: opt.mode || 'wait', from: opt.from || 0 };
+  live.set(cv, it); if (vis) vis.observe(cv); if (!raf) raf = requestAnimationFrame(loop);
+  try { drawWait(cv, it, performance.now()); } catch (e) {}
+  return () => { live.delete(cv); if (vis) vis.unobserve(cv); };
+}
+function drawWait(cv, it, now) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, rv = it.rv, T = th(rv, it.kind);
+  use(rv);
+  let p;
+  if (it.mode === 'loop') { const q = ((now - it.t0) / 1000) % 6; const r = q < 3.6 ? 0 : cl((q - 3.6) / 1.2); g.save(); bg(g, W, H); T.f(g, W, H, params(W, H, cl(q / 3.6), r, now / 1000, T.kind, rv)); g.restore(); g.globalAlpha = 1; return; }
+  const tot = Math.max(1, rv.at - (it.from || rv.at - 864e5)), left = rv.at - Date.now();
+  p = .15 + cl(1 - left / tot) * .7;
+  g.save(); bg(g, W, H); T.f(g, W, H, params(W, H, p, 0, reduce() ? 0 : now / 1000, T.kind, rv)); g.restore(); g.globalAlpha = 1;
+}
+function loop(now) {
+  raf = 0; let any = false;
+  live.forEach((it, cv) => { if (!cv.isConnected) { live.delete(cv); return; } any = true; if (it.on && !document.hidden) try { drawWait(cv, it, now); } catch (e) {} });
+  if (any) raf = requestAnimationFrame(loop);
+}
+
+/* ---- sound while waiting: the chosen music (and the person's own sound), round and round ---- */
+let amb = null;
+function ambient(rv, kind) {
+  stopAmbient(); rv = norm(rv, kind);
+  ensure(); try { ctx.resume(); } catch (e) {}
+  const a = { rv, stop: null, el: null, timer: 0 };
+  const T = MUS[rv.m], useSynth = T && T.pat && (!rv.au || rv.mx);
+  mBus.gain.cancelScheduledValues(ctx.currentTime); mBus.gain.value = rv.au && rv.mx ? .22 : .7; fading = false;
+  if (useSynth) { mSel = T; MUL = 1; step = 0; next = ctx.currentTime + .05; a.timer = setInterval(sched, 50); sched(); }
+  if (rv.au) { const el = new Audio(auUrl(rv.au)); el.loop = true; el.play().catch(() => {}); a.el = el; }
+  a.stop = () => { clearInterval(a.timer); if (a.el) { a.el.pause(); a.el.src = ''; } try { mBus.disconnect(); mBus = ctx.createGain(); mBus.connect(an); vols(); } catch (e) {} };
+  amb = a; return () => { if (amb === a) stopAmbient(); };
+}
+function stopAmbient() { if (amb) { const a = amb; amb = null; a.stop(); } }
+
+/* ---- the opening: a full-screen layer that counts down the last seconds, then opens onto what is under it ---- */
+let css = false;
+function addCss() {
+  if (css) return; css = true;
+  const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+}
+const svgI = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const I = {
+  x: svgI('<path d="M18 6 6 18M6 6l12 12"/>'), back: svgI('<path d="M15 18l-6-6 6-6"/>'), play: svgI('<path d="M7 4v16l13-8z"/>'), stop: svgI('<rect x="6" y="6" width="12" height="12" rx="2"/>'),
+  pause: svgI('<path d="M8 5v14M16 5v14"/>'), mic: svgI('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'), trash: svgI('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  up: svgI('<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>'), off: svgI('<path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/>'), vol: svgI('<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
+  music: svgI('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'), clock: svgI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), bell: svgI('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>'),
+  open: svgI('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>'), check: svgI('<path d="M5 12l5 5L20 7"/>'), gift: svgI('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>'),
+  copy: svgI('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'), share: svgI('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>')
+};
+function el(t, c, h) { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.textContent = h; return e; }
+function btn(c, h, lab) { const b = el('button', c); b.type = 'button'; if (h) b.innerHTML = h; if (lab) b.setAttribute('aria-label', lab); return b; }
+
+// plays the last seconds (or a short opening when the time has already passed) and the opening; resolves when done
+function reveal(rv, kind, opt) {
+  addCss(); rv = norm(rv, kind); opt = opt || {};
+  return new Promise(done => {
+    const ov = el('div', 'rvx-ov'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Surprise opening');
+    const cv = el('canvas', 'rvx-full'); ov.appendChild(cv); document.body.appendChild(ov);
+    const fit = () => { const r = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(innerWidth * r); cv.height = Math.round(innerHeight * r); };
+    fit(); addEventListener('resize', fit);
+    stopAmbient(); ensure(); try { ctx.resume(); } catch (e) {}
+    const T = th(rv, kind), B = BU[rv.bu], o = B.o, k = B.k, rd = reduce();
+    const left0 = rv.at - Date.now(), quick = left0 <= 0;
+    const D0 = quick ? (rd ? .4 : 2.2) : Math.max(.5, left0 / 1000), w = quick ? Math.min(2, B.w) : B.w, RVd = rd ? .5 : 1.4;
+    const t0 = performance.now();
+    // music: the chosen tune (or the person's own sound) fading out by the time it opens
+    const T2 = MUS[rv.m]; let mt = 0, aud = null;
+    mBus.gain.cancelScheduledValues(ctx.currentTime); mBus.gain.value = rv.au && rv.mx ? .22 : .7; fading = false;
+    if (T2 && T2.pat && (!rv.au || rv.mx) && !quick) { mSel = T2; MUL = 1; step = 0; next = ctx.currentTime + .05; mt = setInterval(sched, 50); sched(); }
+    if (rv.au && !quick) { aud = new Audio(auUrl(rv.au)); aud.play().catch(() => {}); }
+    const tS = TICKS[rv.t], uS2 = UPS[rv.u];
+    let nextT = 0, bp = 0, rs = false, fd = false, up = false, fin = false;
+    const cnt = el('div', 'rvx-cnt'); ov.appendChild(cnt);
+    const frame2 = now => {
+      if (fin) return;
+      const q = (now - t0) / 1000, left = D0 - q, h = q < D0 && left < w ? (w - left) / w : 0, ct = ctx.currentTime;
+      if (q < D0) {
+        if (q >= nextT) { let iv = 1, snd = !quick;
+          if (h > 0 && !quick) { if (o.acc) { const lv = h < .4 ? 1 : h < .7 ? .5 : h < .9 ? .25 : .125; iv = 1 - (1 - lv) * Math.min(1, o.acc); }
+            if (o.slow) iv = 1 + h * .7 * k; if (o.heart) { iv = 1 - h * .45 * Math.min(1, k); if (tS.id !== 'none') { kick(tBus, ct + .01, .5 + .3 * h, 70); kick(tBus, ct + .2, .3 + .2 * h, 60); } snd = false; }
+            if (o.silence && left > 3.05) snd = false; }
+          if (snd && left < 11) tick(tS, ct + .01, cl(h)); nextT += iv; bp = 1; }
+        if (h > 0 && tS.id !== 'none' && !quick) { if (o.roll && Math.random() < (14 + h * 24) / 60) noise(tBus, ct + .01, .05, .1 + .3 * h * k / 1.5, 1400 + h * 800, 1);
+          if (o.bell && Math.random() < h * 4 / 60) osc(tBus, 0, ct + .01, .5, 'sine', .05, .002, 1800 + Math.random() * 2400); }
+        MUL = h > 0 ? (o.slow ? 1 - h * .35 : 1 + (o.tempo || 0) * h * .8 * k / 1.15) : 1;
+        if (h > 0 && o.riser && !rs && tS.id !== 'none' && !quick) { rs = true; rise(left); }
+        if (!fd && (o.silence ? h > 0 : left <= 4)) { fd = true; const g0 = mBus.gain; g0.cancelScheduledValues(ct); g0.setValueAtTime(g0.value, ct); g0.linearRampToValueAtTime(0, ct + (o.silence ? .6 : Math.max(.1, left)));
+          if (aud) { const a0 = aud, v0 = a0.volume, st0 = performance.now(), dur = (o.silence ? .6 : left) * 1000; const fdA = () => { const f = 1 - (performance.now() - st0) / dur; a0.volume = Math.max(0, v0 * f); if (f > 0) requestAnimationFrame(fdA); else a0.pause(); }; fdA(); } }
+      } else if (!up) { up = true; clearInterval(mt); upSnd(uS2, ct + .01); if (aud) aud.pause(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
+      bp *= .85;
+      const W = cv.width, H = cv.height, g = cv.getContext('2d'); use(rv); g.clearRect(0, 0, W, H);
+      if (q < D0) {
+        coverFx(g, W, H, T, quick ? .9 : cl(.5 + .5 * (1 - left / Math.max(D0, 10))), rd ? 0 : h, B, rd ? 0 : bp, now / 1000);
+        const l = Math.ceil(left); cnt.hidden = quick || left > 99;
+        if (!cnt.hidden) { cnt.textContent = o.pop && l <= 3 ? String(l) : '00:' + String(l).padStart(2, '0'); cnt.className = 'rvx-cnt' + (o.pop && l <= 3 ? ' pop' : '') + (isDk() ? ' dk' : '') + (l <= 3 && h > 0 ? ' red' : ''); cnt.style.transform = 'translateX(-50%) scale(' + (1 + bp * .25 * h) + ')'; }
+      } else {
+        cnt.hidden = true; const r = cl((q - D0) / RVd);
+        const cvv = off('rvc', W, H), cn = off('rvn', W, H);
+        coverFx(cvv.getContext('2d'), W, H, T, 1, 0, B, 0, now / 1000); cn.getContext('2d').clearRect(0, 0, W, H);
+        if (rd) { g.globalAlpha = 1 - r; g.drawImage(cvv, 0, 0); g.globalAlpha = 1; } else EN[rv.e][1](g, W, H, r, cvv, cn);
+        if (r >= 1) { fin = true; ov.classList.add('gone'); setTimeout(() => { ov.remove(); removeEventListener('resize', fit); }, 260); MUL = 1; vols(); done(true); return; }
+      }
+      requestAnimationFrame(frame2);
+    };
+    requestAnimationFrame(frame2);
+  });
+}
+
+/* ---- a waiting screen (rooms, lives, and a chat surprise before its time): picture, countdown, music, and what the caller adds ---- */
+function waitView(rv, kind, opt) {
+  addCss(); rv = norm(rv, kind); opt = opt || {};
+  const ov = el('div', 'rvx-wait'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', opt.label || 'Waiting');
+  const top = el('div', 'rvx-wtop'), x = btn('rvx-ib', I.x, 'Close'), snd = btn('rvx-ib', I.off, 'Sound on');
+  const ttl = el('b', 'rvx-wt', opt.title || ''); ttl.dir = 'auto';
+  top.append(x, ttl, snd);
+  const cv = el('canvas', 'rvx-wcv'); cv.width = 480; cv.height = 600;
+  const big = el('div', 'rvx-wbig'), sub = el('div', 'rvx-wsub', opt.sub || ''), extra = el('div', 'rvx-wx');
+  ov.append(top, cv, big, sub, extra); document.body.appendChild(ov);
+  const un = mount(cv, rv, kind, { from: opt.from });
+  let on = false, stopA = null, alive = true;
+  const setSnd = v => { on = v; snd.innerHTML = v ? I.vol : I.off; snd.setAttribute('aria-label', v ? 'Sound off' : 'Sound on'); if (v) stopA = ambient(rv, kind); else if (stopA) { stopA(); stopA = null; } };
+  snd.onclick = () => setSnd(!on);
+  if (opt.sound !== false) setSnd(true);
+  const tk = setInterval(() => { if (!alive) return; const l = rv.at - Date.now(); big.textContent = l > 0 ? fmtLeft(l) : (opt.after || 'Starting…'); if (opt.tick) opt.tick(l); }, 250);
+  big.textContent = fmtLeft(rv.at - Date.now());
+  const close = () => { if (!alive) return; alive = false; clearInterval(tk); un(); if (stopA) stopA(); ov.remove(); };
+  x.onclick = () => { close(); if (opt.onClose) opt.onClose(); };
+  return { el: ov, extra, sub, big, close, setTitle: t => ttl.textContent = t, sound: setSnd };
+}
+
+/* ---- the setup: when, the look, the colours, the sounds, the last seconds, then a look at all of it ---- */
+const SUBN = { A: 'Signature', B: 'Time', C: 'Luxury', D: 'Cosmic', E: 'Nature', F: 'Digital', G: 'Mystery', H: 'Cinematic', I: 'Emotion', J: 'Community' };
+const CHIPS = [['live', 'Live'], ['room', 'Voice room'], ['chat', 'Message'], ['inv', 'Invitation'], ...Object.entries(SUBN).map(([k, v]) => ['post:' + k, v])];
+const inChip = (x, c) => c.startsWith('post:') ? x.grp === 'post' && x.sub === c.slice(5) : x.grp === c;
+const COLS = ['#9878D0', '#7F77DD', '#534AB7', '#378ADD', '#2BB3C0', '#1D9E75', '#639922', '#C9A227', '#BA7517', '#D85A30', '#A8461F', '#D4537E', '#8E3A8E', '#5E5E5E'];
+const BGS = ['#E9DFF8', '#F6E7D8', '#F7DDE6', '#DDF0E6', '#DCE8F7', '#FFF2C8', '#E3F4F4', '#EDEDED', '#2A2148', '#1C2B3A', '#3A1F2B', '#2B2B2B', '#3D2A14', '#0F2A22'];
+const KNM = { post: 'Post', chat: 'Message', room: 'Voice room', live: 'Live' };
+const pad2 = n => String(n).padStart(2, '0');
+const localVal = t => { const d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+
+function setup(kind, init) {
+  addCss();
+  return new Promise(res => {
+    init = init || {};
+    const S = norm(Object.assign({ at: Date.now() + 36e5 }, init.rv || {}), kind);
+    if (!init.rv || !init.rv.at) { const d = new Date(Date.now() + 36e5); d.setMinutes(0, 0, 0); S.at = d.getTime(); }
+    let blob = null, blobExt = '', blobName = '', voiceEl = null, mixOn = S.mx, ttl = init.title || '', teaser = init.teaser || '';
+    let st = 0, chip = null, sTab = 'm', sChip = null, bChip = null, tgt = 'col';
+    const ov = el('div', 'rvx-set'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Surprise');
+    const hd = el('div', 'rvx-hd'), bk = btn('rvx-ib', I.back, 'Back'), hx2 = el('div', 'rvx-hdt'), xx = btn('rvx-ib', I.x, 'Cancel');
+    const hT = el('b', '', 'Surprise · ' + KNM[kind]), dots = el('div', 'rvx-dots'); hx2.append(hT, dots); hd.append(bk, hx2, xx);
+    const body = el('div', 'rvx-body'), cap = el('p', 'rvx-cap'), foot = el('div', 'rvx-foot'), nx = btn('rvx-next', '', '');
+    foot.appendChild(nx); ov.append(hd, body, foot); document.body.appendChild(ov);
+    const unm = []; let tiles = [], big = null, bigRun = null, raf2 = 0, eqT = 0;
+    const STEPS = ['when', 'look', 'color', 'sound', 'final', 'preview'];
+    const capT = {
+      when: kind === 'room' || kind === 'live' ? 'Choose the day and time. Your followers are told right away, and can wait or ask to be reminded.' : 'Choose when it opens. Until then, people see the countdown, not what is inside.',
+      look: 'Tap any animation to try it. All 86 are here, in groups.',
+      color: 'Pick the main colour and the background. Any colour works: use the colour boxes or type a code.',
+      sound: 'Tap a sound to hear it. Silent turns that sound off. You can upload your own sound or record your voice.',
+      final: 'How the last seconds feel. Some are calm, some speed up. Tap one to see and hear it.',
+      preview: 'Everything together, as people will see and hear it.'
+    };
+    const close = v => { cancelAnimationFrame(raf2); unm.forEach(f => f()); stopRun(); stopAmbient(); if (voiceEl) voiceEl.pause(); ov.remove(); res(v); };
+    xx.onclick = () => close(null);
+    bk.onclick = () => { if (st) { st--; paint(); } else close(null); };
+    nx.onclick = () => {
+      if (STEPS[st] === 'when') { if (S.at < Date.now() + 60000) return flash('Choose a time at least a minute from now.'); if ((kind === 'room' || kind === 'live') && !ttl.trim()) return flash('Write what it is about.'); }
+      if (st < STEPS.length - 1) { st++; paint(); body.scrollTop = 0; }
+      else { S.mx = mixOn; const out = Object.assign({}, S); res2(out); }
+    };
+    const res2 = out => { close(Object.assign(out, { _blob: blob, _ext: blobExt, title: ttl.trim().slice(0, 80), teaser: teaser.trim().slice(0, 300) })); };
+    const msg = el('div', 'rvx-msg');
+    function flash(t) { msg.textContent = t; msg.hidden = false; clearTimeout(flash.t); flash.t = setTimeout(() => msg.hidden = true, 3500); }
+    function stopRun() { if (bigRun) { bigRun.stop(); bigRun = null; } }
+    // ---- the small pictures: drawn only while on screen
+    function tilesLoop(now) {
+      raf2 = requestAnimationFrame(tilesLoop);
+      use(S); const T = th(S, kind);
+      for (const t of tiles) { if (!t.c.isConnected || !t.on) continue; try { t.draw(now, T); } catch (e) {} }
+      if (big && !bigRun && big.isConnected) { const g = big.getContext('2d'), W = big.width, H = big.height, q = ((now) / 1000) % 6, r = q < 3.6 ? 0 : cl((q - 3.6) / 1.2);
+        if (STEPS[st] === 'look' || STEPS[st] === 'color') { g.save(); bg(g, W, H); T.f(g, W, H, params(W, H, cl(q / 3.6), r, now / 1000, T.kind, S)); g.restore(); g.globalAlpha = 1; }
+        else { coverFx(g, W, H, T, .5, 0, BU[S.bu], 0, now / 1000); } }
+      const eq = ov.querySelector('.rvx-eq'); if (eq) eq.classList.toggle('on', performance.now() < eqT && !isMute());
+      const mv = ov.querySelector('.rvx-micv'); if (mv) drawMic(mv);
+    }
+    const tio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const t = tiles.find(x => x.c === e.target); if (t) t.on = e.isIntersecting; }), { root: body }) : null;
+    function addTile(c, draw) { const t = { c, draw, on: !tio }; tiles.push(t); if (tio) tio.observe(c); }
+    raf2 = requestAnimationFrame(tilesLoop);
+    // ---- playing everything together on the big picture (with sound)
+    function runBig(cv) {
+      stopRun(); stopAmbient(); ensure(); try { ctx.resume(); } catch (e) {}
+      const T = th(S, kind), B = BU[S.bu], o = B.o, k = B.k, D = 8, RVd = 1.4, t0 = performance.now(), tS = TICKS[S.t];
+      mBus.gain.cancelScheduledValues(ctx.currentTime); mBus.gain.value = (blob || S.au) && mixOn ? .22 : .7; fading = false;
+      const M = MUS[S.m]; let mt = 0, aud = null;
+      if (M && M.pat && (!(blob || S.au) || mixOn)) { mSel = M; MUL = 1; step = 0; next = ctx.currentTime + .05; mt = setInterval(sched, 50); sched(); }
+      const src = blob ? URL.createObjectURL(blob) : S.au ? auUrl(S.au) : ''; if (src) { aud = new Audio(src); aud.play().catch(() => {}); }
+      let nT = 0, bp = 0, rs = false, fd = false, up = false, stop = false, id = 0;
+      const run = { stop: () => { stop = true; cancelAnimationFrame(id); clearInterval(mt); if (aud) aud.pause(); try { mBus.disconnect(); mBus = ctx.createGain(); mBus.connect(an); fading = false; vols(); } catch (e) {} MUL = 1; } };
+      bigRun = run;
+      const f = now => {
+        if (stop) return;
+        const q = (now - t0) / 1000, left = D - q, h = q < D && left < B.w ? (B.w - left) / B.w : 0, ct = ctx.currentTime, W = cv.width, H = cv.height, g = cv.getContext('2d');
+        if (q < D) {
+          if (q >= nT) { let iv = 1, snd = true;
+            if (h > 0) { if (o.acc) { const lv = h < .4 ? 1 : h < .7 ? .5 : h < .9 ? .25 : .125; iv = 1 - (1 - lv) * Math.min(1, o.acc); }
+              if (o.slow) iv = 1 + h * .7 * k; if (o.heart) { iv = 1 - h * .45 * Math.min(1, k); if (tS.id !== 'none') { kick(tBus, ct + .01, .5 + .3 * h, 70); kick(tBus, ct + .2, .3 + .2 * h, 60); } snd = false; }
+              if (o.silence && left > 3.05) snd = false; }
+            if (snd) tick(tS, ct + .01, cl(h)); nT += iv; bp = 1; }
+          if (h > 0 && tS.id !== 'none') { if (o.roll && Math.random() < (14 + h * 24) / 60) noise(tBus, ct + .01, .05, .1 + .3 * h * k / 1.5, 1400 + h * 800, 1);
+            if (o.bell && Math.random() < h * 4 / 60) osc(tBus, 0, ct + .01, .5, 'sine', .05, .002, 1800 + Math.random() * 2400); }
+          MUL = h > 0 ? (o.slow ? 1 - h * .35 : 1 + (o.tempo || 0) * h * .8 * k / 1.15) : 1;
+          if (h > 0 && o.riser && !rs && tS.id !== 'none') { rs = true; rise(left); }
+          if (!fd && (o.silence ? h > 0 : left <= 4)) { fd = true; const g0 = mBus.gain; g0.cancelScheduledValues(ct); g0.setValueAtTime(g0.value, ct); g0.linearRampToValueAtTime(0, ct + (o.silence ? .6 : left)); if (aud) { const a0 = aud, s0 = performance.now(), du = (o.silence ? .6 : left) * 1000; const fa = () => { const z = 1 - (performance.now() - s0) / du; a0.volume = Math.max(0, z); if (z > 0 && !stop) requestAnimationFrame(fa); }; fa(); } }
+        } else if (!up) { up = true; clearInterval(mt); upSnd(UPS[S.u], ct + .01); if (aud) aud.pause(); }
+        bp *= .85; use(S); g.clearRect(0, 0, W, H);
+        if (q < D) { coverFx(g, W, H, T, cl(q / D), h, B, bp, now / 1000);
+          const l = Math.ceil(left); if (o.pop && l <= 3) { g.save(); g.globalAlpha = .85; g.fillStyle = hx(ACC, 1); g.font = '600 ' + Math.round(150 * (1 + bp * .35) * W / 400) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l, W / 2, H / 2); g.restore(); }
+          else { g.fillStyle = l <= 3 && h > 0 ? (isDk() ? '#FF8A80' : '#A32D2D') : (isDk() ? '#fff' : '#1E1450'); g.font = '500 ' + Math.round((32 + bp * 14 * h) * W / 400) + 'px sans-serif'; g.textAlign = 'center'; g.fillText('00:0' + l, W / 2, H * .94); g.textAlign = 'left'; } }
+        else { const r = cl((q - D) / RVd), cvv = off('pv', W, H), cn = off('pn', W, H), gn = cn.getContext('2d'); coverFx(cvv.getContext('2d'), W, H, T, 1, 0, B, 0, now / 1000); gn.save(); bg(gn, W, H); content(gn, W, H, 1, T.kind); gn.restore(); EN[S.e][1](g, W, H, r, cvv, cn); if (q > D + RVd + 2) { run.stop(); bigRun = null; return; } }
+        id = requestAnimationFrame(f);
+      };
+      id = requestAnimationFrame(f);
+    }
+    const isMute = () => sTab === 'm' ? S.m === 0 : sTab === 't' ? S.t === 0 : sTab === 'u' ? S.u === 0 : false;
+    // ---- the steps
+    function paint() {
+      stopRun(); tiles = []; if (tio) tio.disconnect(); big = null;
+      const k = STEPS[st]; body.textContent = ''; msg.hidden = true;
+      dots.innerHTML = STEPS.map((_, i) => '<i class="' + (i === st ? 'on' : i < st ? 'done' : '') + '"></i>').join('');
+      bk.setAttribute('aria-label', st ? 'Back' : 'Cancel');
+      nx.textContent = st < STEPS.length - 1 ? 'Next' : (kind === 'room' || kind === 'live' ? 'Schedule' : kind === 'chat' ? 'Send surprise' : 'Set surprise');
+      cap.textContent = capT[k];
+      body.append(cap, msg);
+      ({ when: pWhen, look: pLook, color: pColor, sound: pSound, final: pFinal, preview: pPrev })[k]();
+    }
+    function bigCanvas(play) {
+      const w = el('div', 'rvx-bigw'); big = el('canvas', 'rvx-big'); big.width = 400; big.height = 500; w.appendChild(big);
+      if (play) { const p = btn('rvx-play', I.play + '<span>Play with sound</span>'); p.onclick = () => runBig(big); w.appendChild(p); }
+      body.appendChild(w); return w;
+    }
+    function pWhen() {
+      if (kind === 'room' || kind === 'live') {
+        const l = el('label', 'rvx-lbl', kind === 'live' ? 'What is your live about?' : 'What is the room about?'), i = el('input', 'rvx-in'); i.maxLength = 80; i.dir = 'auto'; i.value = ttl; i.placeholder = 'Title';
+        i.oninput = () => ttl = i.value; body.append(l, i);
+      } else {
+        const l = el('label', 'rvx-lbl', 'What people see before it opens (optional)'), i = el('input', 'rvx-in'); i.maxLength = 300; i.dir = 'auto'; i.value = teaser; i.placeholder = kind === 'chat' ? 'Something for you…' : 'Something is coming…';
+        i.oninput = () => teaser = i.value; body.append(l, i);
+      }
+      const l2 = el('label', 'rvx-lbl', 'Day and time'), dt = el('input', 'rvx-in'); dt.type = 'datetime-local'; dt.value = localVal(S.at); dt.min = localVal(Date.now() + 60000);
+      const show = el('div', 'rvx-when');
+      const upd = () => { show.textContent = fmtAt(S.at) + ' · in ' + fmtLeft(S.at - Date.now()); };
+      dt.onchange = () => { const t = new Date(dt.value).getTime(); if (t) { S.at = t; upd(); } };
+      const qs = el('div', 'rvx-chips');
+      const q = (lab, f) => { const b = btn('', '', ''); b.textContent = lab; b.onclick = () => { S.at = f(); dt.value = localVal(S.at); upd(); }; qs.appendChild(b); };
+      q('In 1 hour', () => { const d = new Date(Date.now() + 36e5); d.setSeconds(0, 0); return d.getTime(); });
+      q('Tonight 20:00', () => { const d = new Date(); d.setHours(20, 0, 0, 0); if (d.getTime() < Date.now() + 60000) d.setDate(d.getDate() + 1); return d.getTime(); });
+      q('Tomorrow', () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(12, 0, 0, 0); return d.getTime(); });
+      q('In a week', () => { const d = new Date(); d.setDate(d.getDate() + 7); d.setHours(20, 0, 0, 0); return d.getTime(); });
+      body.append(l2, dt, qs, show); upd();
+    }
+    function tileGrid(list, on, onPick, drawFor, label) {
+      const g = el('div', 'rvx-tg');
+      for (const it of list) { const b = btn(it.v === on ? 'on' : '', '', label(it)); const c = el('canvas'); c.width = 150; c.height = 188; const s = el('span', '', label(it)); b.append(c, s);
+        b.onclick = () => { onPick(it); g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }; g.appendChild(b); addTile(c, drawFor(it, c)); }
+      body.appendChild(g); return g;
+    }
+    function chips(list, cur, onPick) { const c = el('div', 'rvx-chips'); for (const [k, l] of list) { const b = btn(k === cur ? 'on' : '', '', ''); b.textContent = l; b.onclick = () => onPick(k); c.appendChild(b); } body.appendChild(c); return c; }
+    function pLook() {
+      const w = bigCanvas(false), nm = el('div', 'rvx-bign', R[S.th].n); w.appendChild(nm);
+      const defC = { post: 'post:A', chat: 'chat', room: 'room', live: 'live' }[kind];
+      const c = chip || (() => { const x = R[S.th]; return x.grp === 'post' ? 'post:' + x.sub : x.grp; })() || defC;
+      chips(CHIPS, c, k2 => { chip = k2; paint(); });
+      const list = Object.values(R).filter(x => inChip(x, c)).map(x => ({ v: x.id, x }));
+      tileGrid(list, S.th, it => { S.th = it.v; nm.textContent = R[S.th].n; }, () => null, it => it.x.n);
+      tiles.forEach((t, i) => { const id = list[i].v;
+        t.draw = (now) => { const g = t.c.getContext('2d'), W = t.c.width, H = t.c.height, ph = (now / 1000 + rn(id) * 3) % 4.6, r = ph < 2.6 ? 0 : cl((ph - 2.6) / 1);
+          g.save(); bg(g, W, H); R[id].f(g, W, H, params(W, H, cl(ph / 2.6), r, now / 1000, kind === 'chat' ? 'chat' : R[id].kind, S)); g.restore(); g.globalAlpha = 1; }; });
+    }
+    function pColor() {
+      bigCanvas(false);
+      const sw = (lab, list, key) => { body.appendChild(el('div', 'rvx-lbl', lab)); const r = el('div', 'rvx-sw');
+        for (const c of list) { const b = btn(S[key] === c ? 'on' : '', '', key === 'col' ? 'Colour ' + c : 'Background ' + c); b.style.background = c; b.onclick = () => { S[key] = c; paint(); }; r.appendChild(b); }
+        const cu = el('label', 'rvx-cust'), inp = el('input'); inp.type = 'color'; inp.value = S[key]; inp.setAttribute('aria-label', key === 'col' ? 'Any main colour' : 'Any background colour'); cu.appendChild(inp);
+        inp.oninput = () => { S[key] = inp.value.toUpperCase(); hexI.value = S[key]; }; inp.onchange = () => paint(); r.appendChild(cu);
+        const row = el('div', 'rvx-hexr'), dot = el('span', 'rvx-dot'); dot.style.background = S[key];
+        const hexI = el('input', 'rvx-in rvx-hex'); hexI.value = S[key]; hexI.maxLength = 7; hexI.setAttribute('aria-label', 'Colour code');
+        hexI.oninput = () => { let v = hexI.value.trim(); if (v[0] !== '#') v = '#' + v; if (HEX.test(v)) { S[key] = v.toUpperCase(); dot.style.background = S[key]; inp.value = S[key]; } };
+        const cp = btn('rvx-sm', I.copy, 'Copy colour code'); cp.onclick = async () => { try { await navigator.clipboard.writeText(S[key]); flash('Copied ' + S[key]); } catch (e) { hexI.select(); } };
+        const sh = btn('rvx-sm', I.share, 'Share colour code'); sh.onclick = async () => { const t = 'My Silvo surprise colours: ' + S.col + ' / ' + S.bg; try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); flash('Copied'); } } catch (e) {} };
+        row.append(dot, hexI, cp, sh); body.append(r, row); };
+      sw('Main colour', COLS, 'col'); sw('Background', BGS, 'bg');
+    }
+    const STABS = [['m', I.music, 'Music'], ['t', I.clock, 'Countdown'], ['u', I.bell, { post: 'Post opens', chat: 'Message opens', room: 'Enter room', live: 'Enter live' }[kind]], ['e', I.open, 'How it opens']];
+    const sVal = () => sTab === 'm' ? S.m : sTab === 't' ? S.t : sTab === 'u' ? S.u : S.e;
+    function sItems() {
+      if (sTab === 'm') return MUS.map((x, i) => ({ v: i, n: x.n, fam: x.fam })).filter(x => x.v);
+      if (sTab === 't') return TICKS.map((x, i) => ({ v: i, n: x.n, fam: x.fam })).filter(x => x.v);
+      if (sTab === 'u') return UPS.map((x, i) => ({ v: i, n: x.n, fam: 'All' })).filter(x => x.v);
+      return EN.map((x, i) => ({ v: i, n: x[0], fam: 'All' }));
+    }
+    function pSound() {
+      const tb = el('div', 'rvx-stabs');
+      for (const [k2, ic2, l] of STABS) { const off2 = k2 !== 'e' && (k2 === 'm' ? S.m : k2 === 't' ? S.t : S.u) === 0; const b = btn(k2 === sTab ? 'on' : '', (off2 ? I.off : ic2) + '<span>' + l + '</span>'); b.onclick = () => { sTab = k2; sChip = null; paint(); }; tb.appendChild(b); }
+      body.appendChild(tb);
+      const its = sItems(), mute = isMute(), now = mute ? 'Silent' : (its.find(x => x.v === sVal()) || {}).n || '';
+      const cur = el('div', 'rvx-now'); cur.innerHTML = (mute ? I.off : STABS.find(x => x[0] === sTab)[1]); const nn = el('div', 'rvx-nowt'); nn.append(el('small', '', STABS.find(x => x[0] === sTab)[2]), el('b', '', now));
+      const eq = el('div', 'rvx-eq'); eq.innerHTML = '<i></i><i></i><i></i><i></i>'; cur.append(nn, eq); body.appendChild(cur);
+      if (sTab !== 'e') { const mb = btn('rvx-mute' + (mute ? ' on' : ''), (mute ? I.off : I.vol) + '<span>' + (mute ? 'Silent · tap a sound below to turn it on' : 'Make it silent') + '</span>'); mb.onclick = () => { if (sTab === 'm') S.m = 0; else if (sTab === 't') S.t = 0; else S.u = 0; stopAmbient(); paint(); }; body.appendChild(mb); }
+      const fams = [...new Set(its.map(x => x.fam))]; let c = sChip && fams.includes(sChip) ? sChip : ((its.find(x => x.v === sVal()) || its[0]).fam);
+      if (fams.length > 1) chips(fams.map(f => [f, f]), c, f => { sChip = f; paint(); });
+      const list = its.filter(x => x.fam === c);
+      if (sTab === 'e') {
+        tileGrid(list, S.e, it => { S.e = it.v; }, () => null, it => it.n);
+        tiles.forEach((t, i) => { const id = list[i].v; t.draw = (now, T) => { const W = t.c.width, H = t.c.height, g = t.c.getContext('2d'), cvv = off('tv', W, H), cn = off('tn', W, H), gn = cn.getContext('2d'), q2 = (now / 1000 + id * .13) % 3.2, r = cl((q2 - 1) / 1.4);
+          coverFx(cvv.getContext('2d'), W, H, T, .6, 0, BU[S.bu], 0, now / 1000); gn.save(); bg(gn, W, H); content(gn, W, H, 1, T.kind); gn.restore(); g.clearRect(0, 0, W, H); if (r > 0) EN[id][1](g, W, H, r, cvv, cn); else g.drawImage(cvv, 0, 0); }; });
+      } else {
+        const g = el('div', 'rvx-sg' + (mute ? ' dim' : ''));
+        for (const it of list) { const b = btn(it.v === sVal() ? 'on' : '', '', it.n); b.append(el('span', '', it.n)); if (it.v === sVal()) b.insertAdjacentHTML('beforeend', I.check);
+          b.onclick = () => { ensure(); try { ctx.resume(); } catch (e) {}
+            if (sTab === 'm') { S.m = it.v; previewMusic(MUS[it.v]); eqT = performance.now() + 7000; }
+            else if (sTab === 't') { S.t = it.v; [0, .5, 1, 1.3, 1.5, 1.62, 1.72, 1.8].forEach((d, j) => tick(TICKS[S.t], ctx.currentTime + .05 + d, j / 7)); eqT = performance.now() + 2000; }
+            else { S.u = it.v; upSnd(UPS[S.u], ctx.currentTime + .05); eqT = performance.now() + 2000; }
+            const y = body.scrollTop; paint(); body.scrollTop = y; };
+          g.appendChild(b); }
+        body.appendChild(g);
+      }
+      if (sTab === 'm') micCard();
+    }
+    let pg = null;
+    function previewMusic(T) { if (pg) { try { pg.disconnect(); } catch (e) {} pg = null; } if (!T || !T.pat) return; const g2 = ctx.createGain(); g2.gain.value = .7; g2.connect(an); pg = g2; const sp = 60 / T.bpm / 2; let t = ctx.currentTime + .05; for (let s = 0; s < 16; s++) { playStep(T, g2, t, s % 8, T.prog[Math.floor(s / 8)], sp); t += sp; } g2.gain.setValueAtTime(.7, t - 1); g2.gain.linearRampToValueAtTime(0, t + .5); }
+    // ---- your own sound: a file, or your voice from the microphone (up to a minute)
+    let recOn = false, recMR = null, recT0 = 0, recTm = 0, recAn = null, recBuf = null, recLv = [], recPeaks = null, recLen = 0;
+    const fmt = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+    function micCard() {
+      const has = !!(blob || S.au);
+      const up = el('label', 'rvx-opt'); const fi = el('input'); fi.type = 'file'; fi.accept = 'audio/*'; fi.hidden = true; up.innerHTML = I.up; const ut = el('div'); ut.append(el('b', '', 'Upload your own sound'), el('small', '', blobName || 'Up to 60 seconds')); up.append(fi, ut);
+      fi.onchange = async () => { const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return; if (f.size > 4 * 1024 * 1024) return flash('That file is too large (4 MB at most).');
+        const d = await durOf(f); if (d > 61) return flash('Sounds can be up to 60 seconds.');
+        blob = f; blobName = f.name.length > 28 ? f.name.slice(0, 26) + '…' : f.name; blobExt = extOf(f.type, f.name); delete S.au; recPeaks = null; paint(); };
+      body.appendChild(up);
+      const card = el('div', 'rvx-mic' + (recOn ? ' rec' : ''));
+      const row = el('div', 'rvx-micrw'), mb = btn('rvx-mbtn', (recOn ? I.stop : I.mic), recOn ? 'Stop recording' : 'Record your voice');
+      mb.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 48 48" class="rvx-ring"><circle cx="24" cy="24" r="22" pathLength="100"/></svg>');
+      const tx = el('div', 'rvx-mtx'); tx.append(el('b', '', recOn ? 'Recording…' : has ? (blobName && !recLen ? 'Your sound' : 'Your voice') : 'Record your voice'), el('small', 'rvx-rect', recOn ? '0:00 / 1:00' : has ? (recLen ? fmt(recLen) + ' · ready' : 'Ready') : 'Tap the microphone and talk · up to 1:00'));
+      row.append(mb, tx);
+      if (has && !recOn) {
+        const pl = btn('rvx-sm', voiceEl && !voiceEl.paused ? I.pause : I.play, 'Play'); pl.onclick = () => { if (voiceEl && !voiceEl.paused) { voiceEl.pause(); paint(); return; } voiceEl = new Audio(blob ? URL.createObjectURL(blob) : auUrl(S.au)); voiceEl.onended = () => paint(); voiceEl.play().catch(() => {}); paint(); };
+        const dl = btn('rvx-sm', I.trash, 'Remove'); dl.onclick = () => { if (voiceEl) voiceEl.pause(); blob = null; blobName = ''; delete S.au; recPeaks = null; recLen = 0; paint(); };
+        row.append(pl, dl);
+      }
+      mb.onclick = () => { if (recOn) recMR.stop(); else recStart(); };
+      const mv = el('canvas', 'rvx-micv'); mv.width = 560; mv.height = 80;
+      card.append(row, mv);
+      if (has && !recOn) {
+        const sg = el('div', 'rvx-seg2'), a1 = btn(mixOn ? 'on' : '', I.music + '<span>With music</span>'), a2 = btn(mixOn ? '' : 'on', I.mic + '<span>Only my sound</span>');
+        a1.onclick = () => { mixOn = true; paint(); }; a2.onclick = () => { mixOn = false; paint(); }; sg.append(a1, a2); card.appendChild(sg);
+        const ag = btn('rvx-lnk', '', ''); ag.textContent = 'Record again'; ag.onclick = recStart; card.appendChild(ag);
+      }
+      card.appendChild(el('small', 'rvx-note', 'Only use a sound that is yours, or that you have permission to use.'));
+      body.appendChild(card);
+    }
+    async function recStart() {
+      try {
+        if (voiceEl) voiceEl.pause();
+        try { const A = window.NabistanApp; if (A && A.sttStop) A.sttStop(); } catch (e) {}
+        const stm = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        ensure(); try { ctx.resume(); } catch (e) {}
+        recAn = ctx.createAnalyser(); recAn.fftSize = 512; ctx.createMediaStreamSource(stm).connect(recAn); recBuf = new Uint8Array(recAn.fftSize); recLv = [];
+        const ch = []; recMR = new MediaRecorder(stm);
+        recMR.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
+        recMR.onstop = () => { stm.getTracks().forEach(t => t.stop()); clearInterval(recTm); recOn = false; recAn = null;
+          const ty = recMR.mimeType || 'audio/webm'; blob = new Blob(ch, { type: ty }); blobExt = extOf(ty, ''); blobName = ''; delete S.au;
+          recLen = (performance.now() - recT0) / 1000; recPeaks = bars(recLv, 56); paint(); };
+        recMR.start(250); recOn = true; recT0 = performance.now(); paint();
+        recTm = setInterval(() => { const e = (performance.now() - recT0) / 1000; const t = ov.querySelector('.rvx-rect'); if (t) t.textContent = fmt(e) + ' / 1:00'; const rg = ov.querySelector('.rvx-ring circle'); if (rg) rg.style.strokeDashoffset = 100 - e / 60 * 100; if (e >= 60 && recMR.state === 'recording') recMR.stop(); }, 250);
+      } catch (e) { flash('Allow the microphone for Silvo, then try again.'); }
+    }
+    function bars(a, n) { const o = []; for (let i = 0; i < n; i++) { const s0 = Math.floor(i * a.length / n), s1 = Math.max(s0 + 1, Math.floor((i + 1) * a.length / n)); let m = 0; for (let j = s0; j < s1; j++) m = Math.max(m, a[j] || 0); o.push(m); } const mx = Math.max(...o, .01); return o.map(v => v / mx); }
+    function drawMic(c) {
+      const g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
+      if (recOn && recAn) { recAn.getByteTimeDomainData(recBuf); let m = 0; for (const v of recBuf) m = Math.max(m, Math.abs(v - 128) / 128); recLv.push(m);
+        const n = 56, bw = W / n, sl = recLv.slice(-n); for (let i = 0; i < n; i++) { const v = sl[i - (n - sl.length)] || 0, h = Math.max(3, Math.min(1, v * 2.2) * H * .9); g.fillStyle = i >= n - sl.length ? '#E24B4A' : 'rgba(128,128,128,.25)'; rr(g, i * bw + 2, (H - h) / 2, bw - 4, h, 2); g.fill(); }
+        const mb = ov.querySelector('.rvx-mbtn'); if (mb) mb.style.boxShadow = '0 0 0 ' + (4 + Math.min(1, m * 3) * 12) + 'px rgba(226,75,74,.18)'; return; }
+      const pk = recPeaks, n = 56, bw = W / n, pr = voiceEl && voiceEl.duration && isFinite(voiceEl.duration) ? voiceEl.currentTime / voiceEl.duration : 0;
+      for (let i = 0; i < n; i++) { const v = pk ? pk[i] : (blob || S.au) ? .35 + .3 * Math.abs(Math.sin(i * 1.7)) : .08 + .06 * Math.sin(i * .7 + performance.now() / 700), h = Math.max(3, v * H * .9);
+        g.fillStyle = pk || blob || S.au ? (i / n < pr ? S.col : 'rgba(128,128,128,.5)') : 'rgba(128,128,128,.22)'; rr(g, i * bw + 2, (H - h) / 2, bw - 4, h, 2); g.fill(); }
+    }
+    function pFinal() {
+      const w = bigCanvas(true), nm = el('div', 'rvx-bign', BU[S.bu].n); w.appendChild(nm);
+      const fams = BUF.map(x => x[0]), c = bChip && fams.includes(bChip) ? bChip : BU[S.bu].fam;
+      chips(fams.map(f => [f, f]), c, f => { bChip = f; paint(); });
+      const list = BU.map((x, i) => ({ v: i, x })).filter(o2 => o2.x.fam === c);
+      tileGrid(list, S.bu, it => { S.bu = it.v; nm.textContent = BU[S.bu].n; runBig(big); }, () => null, it => it.x.n.split(' · ')[1] + ' · ' + it.x.w + 's');
+      tiles.forEach((t, i) => { const id = list[i].v; t.draw = (now, T) => { const B = BU[id], W = t.c.width, H = t.c.height, g = t.c.getContext('2d'), ph = (now / 1000 + id * .37) % 4, h = cl(ph / 3.2), rate = B.o.acc || B.o.tempo ? 1 + h * 5 : B.o.slow ? 1 - h * .5 : 1, bp = Math.pow(Math.max(0, Math.sin(ph * rate * Math.PI * 1.3)), 10);
+        g.clearRect(0, 0, W, H); coverFx(g, W, H, T, .3 + h * .6, h, B, bp, now / 1000);
+        if (B.o.pop && h > .55) { g.fillStyle = hx(ACC, .85); g.font = '600 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(3 - Math.min(2, Math.floor((h - .55) / .15)), W / 2, H / 2); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; } }; });
+    }
+    function pPrev() {
+      bigCanvas(true);
+      const L = el('div', 'rvx-sum');
+      const row = (k2, v) => { const r = el('div'); r.append(el('small', '', k2), el('b', '', v)); L.appendChild(r); };
+      row('Opens', fmtAt(S.at)); row('Animation', R[S.th].n); row('Colours', S.col + ' · ' + S.bg);
+      row('Music', blob || S.au ? (mixOn && S.m ? 'Your sound + ' + MUS[S.m].n : 'Your sound') : S.m ? MUS[S.m].n : 'Silent');
+      row('Countdown', S.t ? TICKS[S.t].n : 'Silent'); row(STABS[2][2], S.u ? UPS[S.u].n : 'Silent'); row('How it opens', EN[S.e][0]); row('Last seconds', BU[S.bu].n);
+      body.appendChild(L);
+    }
+    paint();
+  });
+}
+function durOf(f) { return new Promise(r => { try { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => r(a.duration || 0); a.onerror = () => r(0); a.src = URL.createObjectURL(f); setTimeout(() => r(0), 4000); } catch (e) { r(0); } }); }
+function extOf(type, name) { const t = String(type || '') + ' ' + String(name || '').toLowerCase(); return /mpeg|mp3/.test(t) ? 'mp3' : /mp4|m4a|aac/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : /wav/.test(t) ? 'wav' : 'webm'; }
+
+const CSS = `
+.rvx-set,.rvx-wait,.rvx-ov{position:fixed;inset:0;z-index:2147483000;font-family:inherit}
+.rvx-ov{pointer-events:auto;transition:opacity .25s}.rvx-ov.gone{opacity:0}.rvx-full{width:100%;height:100%;display:block}
+.rvx-cnt{position:absolute;left:50%;bottom:calc(9% + env(safe-area-inset-bottom));transform:translateX(-50%);font:600 44px/1 system-ui,sans-serif;color:#1E1450;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px #fff8}
+.rvx-cnt.dk{color:#fff;text-shadow:0 1px 8px #0008}.rvx-cnt.red{color:#C62828}.rvx-cnt.dk.red{color:#FF8A80}.rvx-cnt.pop{bottom:42%;font-size:150px;opacity:.9}
+.rvx-set{background:#fff;color:#1E1450;display:flex;flex-direction:column}
+@media (prefers-color-scheme:dark){.rvx-set{background:#14111d;color:#F1EEFA}}
+.rvx-hd{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid #8882}
+.rvx-hdt{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}.rvx-hdt b{font-size:16px}
+.rvx-dots{display:flex;gap:5px}.rvx-dots i{width:7px;height:7px;border-radius:50%;background:#8884}.rvx-dots i.on{background:#7F5BD6;width:18px;border-radius:4px}.rvx-dots i.done{background:#7F5BD6aa}
+.rvx-ib{width:40px;height:40px;border-radius:50%;border:0;background:#8881;color:inherit;display:grid;place-items:center;padding:0;flex:none}.rvx-ib svg{width:20px;height:20px}
+.rvx-body>*{flex:none}.rvx-body{flex:1;overflow-y:auto;padding:12px 14px 24px;display:flex;flex-direction:column;gap:10px;max-width:560px;width:100%;margin:0 auto;box-sizing:border-box}
+.rvx-cap{margin:0;font-size:14px;line-height:1.5;opacity:.75}
+.rvx-msg{background:#E24B4A18;color:#C62828;border-radius:10px;padding:8px 10px;font-size:13px}
+.rvx-foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #8882;display:flex;justify-content:center}
+.rvx-next{width:100%;max-width:560px;border:0;border-radius:999px;padding:14px;font-size:16px;font-weight:600;background:#7F5BD6;color:#fff}
+.rvx-lbl{font-size:13px;font-weight:600;margin-top:4px}
+.rvx-in{width:100%;box-sizing:border-box;border:1px solid #8885;border-radius:12px;padding:11px 12px;font-size:16px;background:transparent;color:inherit}
+.rvx-when{font-size:14px;padding:10px 12px;border-radius:12px;background:#7F5BD612}
+.rvx-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.rvx-chips::-webkit-scrollbar{display:none}
+.rvx-chips button{flex:none;border:1px solid #8885;background:transparent;color:inherit;border-radius:999px;padding:7px 12px;font-size:13px}
+.rvx-chips button.on{background:#7F5BD6;border-color:#7F5BD6;color:#fff}
+.rvx-bigw{display:flex;flex-direction:column;align-items:center;gap:8px}.rvx-big{width:62%;max-width:240px;aspect-ratio:4/5;border-radius:16px;display:block;box-shadow:0 6px 24px #0002}
+.rvx-bign{font-size:13px;font-weight:600;opacity:.8}
+.rvx-play{display:flex;gap:6px;align-items:center;border:0;border-radius:999px;padding:9px 16px;background:#1E1450;color:#fff;font-size:14px}.rvx-play svg{width:16px;height:16px}
+.rvx-tg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rvx-tg button{border:1px solid #8883;background:transparent;color:inherit;border-radius:12px;padding:4px;display:flex;flex-direction:column;gap:4px}
+.rvx-tg button.on{border:2px solid #7F5BD6;padding:3px}.rvx-tg canvas{width:100%;aspect-ratio:4/5;border-radius:9px;display:block}
+.rvx-tg span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+.rvx-sw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rvx-sw button{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px #8886}
+.rvx-sw button.on{box-shadow:0 0 0 2px #7F5BD6}
+.rvx-cust{width:30px;height:30px;border-radius:50%;overflow:hidden;position:relative;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);box-shadow:0 0 0 1px #8886}
+.rvx-cust input{position:absolute;inset:-8px;width:46px;height:46px;opacity:0;cursor:pointer}
+.rvx-hexr{display:flex;gap:6px;align-items:center}.rvx-dot{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:0 0 0 1px #8886}.rvx-hex{font-family:ui-monospace,monospace;flex:1;padding:8px 10px}
+.rvx-sm{width:38px;height:38px;border-radius:50%;border:1px solid #8885;background:transparent;color:inherit;display:grid;place-items:center;padding:0;flex:none}.rvx-sm svg{width:17px;height:17px}
+.rvx-stabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.rvx-stabs button{border:1px solid #8884;background:transparent;color:inherit;border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}
+.rvx-stabs button svg{width:19px;height:19px}.rvx-stabs button.on{background:#7F5BD61f;border-color:#7F5BD6;color:#7F5BD6}
+.rvx-now{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:#7F5BD612}.rvx-now>svg{width:22px;height:22px;color:#7F5BD6;flex:none}
+.rvx-nowt{flex:1;display:flex;flex-direction:column}.rvx-nowt small{font-size:11px;opacity:.65}
+.rvx-eq{display:flex;gap:2px;align-items:flex-end;height:16px}.rvx-eq i{width:3px;height:4px;background:#7F5BD6;border-radius:2px}
+.rvx-eq.on i{animation:rvxeq .5s ease-in-out infinite alternate}.rvx-eq.on i:nth-child(2){animation-delay:.15s}.rvx-eq.on i:nth-child(3){animation-delay:.3s}
+@keyframes rvxeq{to{height:16px}}
+.rvx-mute{display:flex;gap:8px;align-items:center;justify-content:center;border:1px dashed #8886;background:transparent;color:inherit;border-radius:12px;padding:10px;font-size:13px}.rvx-mute svg{width:18px;height:18px}
+.rvx-mute.on{border:2px solid #7F5BD6;background:#7F5BD61a;color:#7F5BD6}
+.rvx-sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rvx-sg.dim{opacity:.55}
+.rvx-sg button{position:relative;border:1px solid #8884;background:transparent;color:inherit;border-radius:12px;padding:12px 4px;font-size:12px}
+.rvx-sg button span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rvx-sg button.on{border:2px solid #7F5BD6;background:#7F5BD61a}
+.rvx-sg button svg{position:absolute;top:4px;right:5px;width:13px;height:13px;color:#7F5BD6}
+.rvx-opt{display:flex;gap:10px;align-items:center;border:1px solid #8884;border-radius:12px;padding:10px;cursor:pointer}.rvx-opt>svg{width:20px;height:20px;color:#7F5BD6}
+.rvx-opt div{display:flex;flex-direction:column}.rvx-opt small{opacity:.65;font-size:12px}
+.rvx-mic{border:1px solid #8884;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#8880c}
+.rvx-micrw{display:flex;gap:10px;align-items:center}.rvx-mtx{flex:1;min-width:0;display:flex;flex-direction:column}.rvx-mtx small{opacity:.65;font-size:12px}
+.rvx-mbtn{position:relative;width:52px;height:52px;border-radius:50%;border:0;background:#1E1450;color:#fff;display:grid;place-items:center;padding:0;flex:none;transition:box-shadow .08s}
+.rvx-mbtn>svg:last-child{width:24px;height:24px}.rvx-mic.rec .rvx-mbtn{background:#E24B4A}
+.rvx-ring{position:absolute;inset:-4px;width:60px;height:60px;transform:rotate(-90deg);pointer-events:none}
+.rvx-ring circle{fill:none;stroke:#E24B4A;stroke-width:2.5;stroke-dasharray:100;stroke-dashoffset:100;opacity:0}.rvx-mic.rec .rvx-ring circle{opacity:1}
+.rvx-micv{width:100%;height:40px;display:block}
+.rvx-seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#8881;padding:3px;border-radius:999px}
+.rvx-seg2 button{border:0;border-radius:999px;font-size:13px;padding:8px;background:none;color:inherit;display:flex;gap:6px;align-items:center;justify-content:center}.rvx-seg2 svg{width:15px;height:15px}
+.rvx-seg2 button.on{background:#1E1450;color:#fff}
+.rvx-lnk{border:0;background:none;color:#7F5BD6;font-size:13px;align-self:center}
+.rvx-note{opacity:.6;font-size:11px}
+.rvx-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rvx-sum div{border:1px solid #8883;border-radius:10px;padding:8px;display:flex;flex-direction:column}.rvx-sum small{opacity:.6;font-size:11px}.rvx-sum b{font-size:13px}
+.rvx-wait{background:#0d0a18;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+.rvx-wtop{display:flex;align-items:center;gap:10px;width:100%;max-width:520px}.rvx-wtop .rvx-ib{background:#fff2}.rvx-wt{flex:1;text-align:center;font-size:16px}
+.rvx-wcv{width:min(72vw,320px);aspect-ratio:4/5;border-radius:18px;box-shadow:0 10px 40px #0006}
+.rvx-wbig{font:600 30px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.rvx-wsub{opacity:.7;font-size:14px;text-align:center}
+.rvx-wx{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:520px}
+`;
+
+return { setup, reveal, mount, waitView, ambient, stopAmbient, fmtLeft, fmtAt, norm, auUrl, lead: rv => BU[norm(rv).bu].w, names: { look: id => (R[id] || {}).n } };
+})();
+
+</script>
+<script>
 {
 /* the starter words stay in Kurdish (they are the signs' words); in English / Arabic a small meaning is shown next to them */
 const SUGGEST_GLOSS = { "سڵاو": ["Hello", "مرحباً"], "سوپاس": ["Thank you", "شكراً"], "بەڵێ": ["Yes", "نعم"], "نەخێر": ["No", "لا"], "بەیانی باش": ["Good morning", "صباح الخير"],
@@ -7585,12 +8390,48 @@ const Cloud = (() => {
       async post(d) {
         const ref = C("pulse_posts").doc();
         const doc = { uid: uid(), name: d.name || "", uname: d.uname || "", text: d.text, tags: d.tags || [], lang: d.lang || "", dia: d.dia || "", likes: 0, comments: 0, t: Date.now() };
+        if (d.rv) {                       // a surprise: the post shows only the countdown; what is inside waits in pulse_sealed until the time
+          doc.text = String(d.teaser || "").slice(0, 300); doc.tags = []; doc.rv = d.rv;
+          const inside = { uid: uid(), at: d.rv.at, text: d.text || "", tags: d.tags || [] }; if (d.media) inside.media = d.media;
+          const b = fs.batch(); b.set(ref, doc); b.set(C("pulse_sealed").doc(ref.id), inside);
+          b.set(C("pulse_sur").doc(ref.id), { uid: uid(), k: "post", at: d.rv.at, ttl: doc.text.slice(0, 120), name: d.name || "", st: "wait", t: doc.t });
+          await b.commit(); return Object.assign({ id: ref.id }, doc);
+        }
         if (d.media) doc.media = d.media;
         await ref.set(doc); return Object.assign({ id: ref.id }, doc);
       },
+      // ---- surprises: what is inside (readable once the time has come), and the schedule for rooms and lives
+      async sealed(id) { const d = await C("pulse_sealed").doc(id).get(); return d.exists ? d.data() : null; },
+      async finalize(x, s) {
+        const up = { text: String(s.text || ""), tags: s.tags || [], t: x.rv.at, rv: FV().delete ? FV().delete() : null }; if (s.media) up.media = s.media;
+        await C("pulse_posts").doc(x.id).update(up);
+        try { await C("pulse_sealed").doc(x.id).delete(); } catch (e) {}
+        try { await C("pulse_sur").doc(x.id).update({ st: "end" }); } catch (e) {}
+      },
+      async surs() { return one(await C("pulse_sur").where("at", ">", Date.now() - 6 * 36e5).orderBy("at").limit(80).get()); },
+      async addSur(d) { const ref = C("pulse_sur").doc(), doc = { uid: uid(), k: d.k, at: d.at, ttl: String(d.ttl || "").slice(0, 80), rv: d.rv, name: d.name || "", st: "wait", t: Date.now() }; await ref.set(doc); return Object.assign({ id: ref.id }, doc); },
+      async surOn(id) { await C("pulse_sur").doc(id).update({ st: "on" }); },
+      async delSur(id) { await C("pulse_sur").doc(id).delete(); },
+      watchSur(id, cb) {
+        const r = C("pulse_sur").doc(id), conv = d => d && d.exists ? Object.assign({ id: d.id }, d.data()) : null;
+        if (r.onSnapshot) return r.onSnapshot(d => cb(conv(d)), () => {});
+        let live = true; const tick = async () => { if (!live) return; try { cb(conv(await r.get())); } catch (e) {} setTimeout(tick, 5000); }; tick();
+        return () => { live = false; };
+      },
+      async remind(id, on) { const r = C("pulse_sur").doc(id).collection("r").doc(uid()); if (on) await r.set({ t: Date.now() }); else await r.delete(); },
+      async reminded(id) { return (await C("pulse_sur").doc(id).collection("r").doc(uid()).get()).exists; },
+      async waitHere(id) { await C("pulse_sur").doc(id).collection("w").doc(uid()).set({ t: Date.now() }); },
+      async unwait(id) { await C("pulse_sur").doc(id).collection("w").doc(uid()).delete(); },
+      async waiters(id) { return one(await C("pulse_sur").doc(id).collection("w").where("t", ">", Date.now() - 75000).limit(300).get()).map(x => x.id); },
+      async surCounts(id) {
+        const [r, w] = await Promise.all([C("pulse_sur").doc(id).collection("r").limit(500).get(), C("pulse_sur").doc(id).collection("w").where("t", ">", Date.now() - 75000).limit(500).get()]);
+        return { r: r.size != null ? r.size : r.docs.length, w: w.size != null ? w.size : w.docs.length };
+      },
+      async msgSealed(id, mid) { const d = await C(colOf(id)).doc(id).collection("s").doc(mid).get(); return d.exists ? d.data() : null; },
       async del(id) {
         const cs = one(await C("pulse_comments").where("p", "==", id).get()).filter(c => c.uid === uid());
         const b = fs.batch(); for (const c of cs) b.delete(C("pulse_comments").doc(c.id)); b.delete(C("pulse_posts").doc(id)); await b.commit();
+        try { await C("pulse_sealed").doc(id).delete(); } catch (e) {} try { await C("pulse_sur").doc(id).delete(); } catch (e) {}
       },
       async myLikes(ids) { const s = one(await C("pulse_likes").where("u", "==", uid()).limit(500).get()); return new Set(s.map(x => x.p)); },
       async like(id, on) {
@@ -7702,7 +8543,7 @@ const Cloud = (() => {
       async sendMsg(o, d) {
         const me = uid(), id = [me, o].sort().join("_"), ref = C("pulse_chats").doc(id), now = Date.now();
         const cur = await this.chatDoc(id);
-        const last = { text: String(d.text || "").slice(0, 120), by: me, t: now, k: d.media ? d.media.k : "" };
+        const last = { text: d.rv ? "🎁 Surprise" : String(d.text || "").slice(0, 120), by: me, t: now, k: d.rv ? "rv" : d.media ? d.media.k : "" };
         const b = fs.batch(), m = ref.collection("m").doc();
         if (!cur) {
           let fm = false; try { fm = (await C("pulse_follows").doc(o + "_" + me).get()).exists; } catch (e) {}   // they follow me: straight to their chats, else a request
@@ -7713,6 +8554,7 @@ const Cloud = (() => {
           b.update(ref, up);
         }
         const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sys) { msg.sys = true; last.k = "sys"; }
+        if (d.rv) { msg.rv = d.rv; const ins = { by: me, at: d.rv.at, text: String((d.inside || {}).text || "") }; if ((d.inside || {}).media) ins.media = d.inside.media; b.set(ref.collection("s").doc(m.id), ins); }
         b.set(m, msg); await b.commit();
         if (!d.sys) this.push({ cid: id, mid: m.id });
         return Object.assign({ id: m.id }, msg);
@@ -7731,7 +8573,7 @@ const Cloud = (() => {
       // delete for everyone: your own message (or any message, for a group's admins)
       async delMsg(id, m) {
         const ref = C(colOf(id)).doc(id), b = fs.batch();
-        b.delete(ref.collection("m").doc(m.id));
+        b.delete(ref.collection("m").doc(m.id)); if (m.rv) b.delete(ref.collection("s").doc(m.id));
         let cur = null; try { const d = await ref.get(); cur = d.exists ? d.data() : null; } catch (e) {}
         if (cur && cur.last && cur.last.t === m.t) b.update(ref, { last: { text: "", by: uid(), t: cur.last.t, k: "del" } });
         await b.commit();
@@ -7760,8 +8602,9 @@ const Cloud = (() => {
         const cur = await this.group(id); if (!cur || !(cur.u || []).includes(me)) throw new Error("left");
         const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sys) msg.sys = true;
         const b = fs.batch();
+        if (d.rv) { msg.rv = d.rv; const ins = { by: me, at: d.rv.at, text: String((d.inside || {}).text || "") }; if ((d.inside || {}).media) ins.media = d.inside.media; b.set(ref.collection("s").doc(m.id), ins); }
         b.set(m, msg);
-        b.update(ref, { last: { text: String(d.text || "").slice(0, 120), by: me, t: now, k: d.sys ? "sys" : d.media ? d.media.k : "" }, t: now, rd: Object.assign({}, cur.rd || {}, { [me]: now }) });
+        b.update(ref, { last: { text: d.rv ? "🎁 Surprise" : String(d.text || "").slice(0, 120), by: me, t: now, k: d.rv ? "rv" : d.sys ? "sys" : d.media ? d.media.k : "" }, t: now, rd: Object.assign({}, cur.rd || {}, { [me]: now }) });
         await b.commit();
         if (!d.sys) this.push({ gid: id, mid: m.id });
         return Object.assign({ id: m.id }, msg);
@@ -14161,6 +15004,8 @@ const PulseUI = (() => {
   const MAX = 1000, CMAX = 500;
   // one icon set, drawn on the same 24px grid with the same stroke
   const SV = {
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     sound: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
     micoff: '<path d="M3 3l18 18"/><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 11V6a3 3 0 0 0-5.7-1.3"/><path d="M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3"/>',
@@ -14413,6 +15258,7 @@ const PulseUI = (() => {
       publishCard().catch(() => {});
       const [f, l, sv, fo, bl, wv] = await Promise.all([P().feed(), P().myLikes().catch(() => new Set()), P().saved().catch(() => []), P().following().catch(() => []), P().blocked().catch(() => []), P().myWaves().catch(() => new Set())]);
       items = f; likes = l; waves = wv; saves = new Set(sv); follows = new Set(fo); blocks = new Set(bl); savedList = null; loadMyCard(); loadStories(); checkLive().then(() => { loadLives(); loadRooms(); });
+      loadSurs().then(() => { if (view === "home" && loaded) { const up = upcoming(); if (up.length) render(); } });
       oldest = items.length ? items[items.length - 1].t : 0; loaded = true;
       Object.assign(people, await P().people(items.map(x => x.uid)));
       render();
@@ -14494,6 +15340,7 @@ const PulseUI = (() => {
         : tab === "lang" ? empty("No posts in your sign language yet", "Be the first to post in it.", true)
         : empty("Pulse is waiting for its first post", "Be the first to share something.", true));
     } else v.forEach(x => feedEl.appendChild(card(x)));
+    if (view === "home" && Cloud.user) { const up = upcoming(); if (up.length) { const box = mk("div", "pl-upc"); box.appendChild(mk("div", "pl-upch", "Coming up")); up.forEach(s => box.appendChild(surCard(s))); feedEl.prepend(box); } }
     more.hidden = !oldest || !!q || items.length < 40;
   }
   async function paintSaved() {
@@ -14540,7 +15387,8 @@ const PulseUI = (() => {
      }
     }
   }
-  function card(x) {
+  function card(x) { return x && x.rv && x.rv.at ? rvCard(x) : cardPlain(x); }
+  function cardPlain(x) {
     const c = mk("article", "pl-post"); c.dataset.id = x.id;
     const hd = mk("div", "pl-hd"), av = mk("button", "pl-av pl-ring"); av.type = "button"; av.style.setProperty("--ring", lcol(x.lang)); av.setAttribute("aria-label", x.name || ""); avatar(av, x.uid, x.name);
     const who = mk("button", "pl-who"); who.type = "button";
@@ -14601,6 +15449,269 @@ const PulseUI = (() => {
     c.append(hd); if (med) c.appendChild(med); c.append(acts, cnt, tx);
     return c;
   }
+  // ---- Surprise: a post, a message, a voice room or a live that opens at a set time, with its own look and sounds.
+  // Until then people see the countdown; what is inside waits in a separate record the database opens only at that time.
+  const RVX = () => window.SilvoReveal;
+  const rvSeen = (() => { let s; try { s = new Set(JSON.parse(localStorage.getItem("silvo-rvseen") || "[]")); } catch (e) { s = new Set(); }
+    return { has: id => s.has(id), add: id => { s.add(id); try { localStorage.setItem("silvo-rvseen", JSON.stringify([...s].slice(-600))); } catch (e) {} } }; })();
+  const rvClean = rv => { const o = {}; for (const k of ["at", "th", "col", "bg", "m", "t", "u", "e", "bu", "mx"]) o[k] = rv[k]; o.mx = rv.mx !== false; if (rv.au) o.au = rv.au; return o; };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // the person's own sound (a file or their voice) goes to the media server first
+  async function rvAudio(rv) {
+    if (!rv._blob) return rv;
+    if (rv._blob.size > 4 * 1024 * 1024) throw new Error("big");
+    let r; try { r = await P().put({ kind: "audio", ext: rv._ext || "webm", data: await b64(rv._blob) }); } catch (e) { throw new Error("net"); }
+    if (!r || !r.ok) throw new Error(r && r.error === "limit" ? "limit" : r && r.error === "big" ? "big" : r && /^(nomedia|noscript|auth)$/.test(r.error) ? "nomedia" : "net");
+    rv.au = { c: r.c, id: r.id, x: r.x || rv._ext || "webm" }; return rv;
+  }
+  // what is inside: readable only once the time has come (the database's clock decides, so a few tries)
+  const sealedC = new Map();
+  async function rvInside(key, get) {
+    if (sealedC.has(key)) return sealedC.get(key);
+    for (let i = 0; i < 5; i++) { try { const s = await get(); if (s) { sealedC.set(key, s); return s; } } catch (e) {} await sleep(1200 + i * 600); }
+    return null;
+  }
+  const rvLead = rv => { try { return RVX().lead(rv) * 1000 + 400; } catch (e) { return 5400; } };
+  const onScreen = el => { const r = el.getBoundingClientRect(); return r.bottom > 70 && r.top < innerHeight - 70 && r.height > 0; };
+
+  // ---- a post with a surprise: the countdown card, then the post itself
+  function rvCard(x) {
+    const now = Date.now(), at = x.rv.at, mine = x.uid === meId();
+    const shell = Object.assign({}, x, { media: null, rv: null });
+    const c = cardPlain(shell); c.dataset.rvid = x.id; c._rvx = x; c.classList.add("pl-rvpost");
+    if (now >= at && (mine || rvSeen.has(x.id))) {             // its time has come and this person already saw it open: just the post
+      const sk = mk("div", "pl-rvwait", "…"); c.querySelector(".pl-hd").after(sk);
+      (mine ? rvFinal(x) : rvInside(x.id, () => P().sealed(x.id))).then(s => {
+        if (!c.isConnected) return;
+        if (s && !mine) c.replaceWith(cardPlain(Object.assign({}, x, { text: s.text || "", tags: s.tags || [], media: s.media || null, rv: null })));
+        else if (!s) sk.textContent = "Couldn't open it. Check your connection.";
+      });
+      return c;
+    }
+    const box = mk("div", "pl-rvbox"), cv = document.createElement("canvas"); cv.width = 480; cv.height = 600; cv.className = "pl-rvcv";
+    box.appendChild(cv); try { RVX().mount(cv, x.rv, "post", { from: x.t }); } catch (e) {}
+    const row = mk("div", "pl-rvrow"), gi = mk("span", "pl-rvgi"); gi.innerHTML = ic("gift");
+    const tm = mk("div", "pl-rvtm"), big = mk("b", "", ""), sm = mk("small", "", "");
+    tm.append(big, sm); row.append(gi, tm);
+    if (now < at) { big.dataset.rvat = at; big.dataset.rvafter = "Opening…"; big.textContent = RVX().fmtLeft(at - now); sm.textContent = "Opens " + RVX().fmtAt(at); }
+    else { big.textContent = mine ? "Opening…" : "Tap to open"; sm.textContent = "Opened " + RVX().fmtAt(at); }
+    const snd = mk("button", "pl-rvb2"); snd.type = "button"; snd.innerHTML = ic("sound"); snd.setAttribute("aria-label", "Play the music");
+    let stopM = null; snd.addEventListener("click", e => { e.stopPropagation(); hp("tick"); if (stopM) { stopM(); stopM = null; snd.classList.remove("on"); return; } stopM = RVX().ambient(x.rv, "post"); snd.classList.add("on"); });
+    row.appendChild(snd);
+    box.appendChild(row);
+    const acts2 = mk("div", "pl-rvacts");
+    if (mine) {
+      const pv = mk("button", "pl-btn o", "Preview"); pv.type = "button";
+      pv.addEventListener("click", () => { hp("tick"); RVX().reveal(Object.assign({}, x.rv, { at: Date.now() + Math.min(8000, rvLead(x.rv) + 2500) }), "post"); });
+      const nt = mk("small", "pl-rvnote", "Only you can see what's inside until then.");
+      const cnt = mk("small", "pl-rvcnt", ""); surCountsInto(x.id, cnt);
+      acts2.append(pv, cnt); box.append(acts2, nt);
+    } else if (now < at) {
+      const rm = remindBtn(x.id); const cnt = mk("small", "pl-rvcnt", ""); surCountsInto(x.id, cnt); acts2.append(rm, cnt); box.appendChild(acts2);
+    }
+    if (now >= at && !mine) box.addEventListener("click", e => { if (e.target.closest("button")) return; rvOpenPost(x, c); });
+    c.querySelector(".pl-hd").after(box);
+    return c;
+  }
+  async function rvOpenPost(x, c) {
+    if (c._rvBusy) return; c._rvBusy = 1; hp("soft");
+    const p = RVX().reveal(x.rv, "post");
+    const wait = Math.max(0, x.rv.at - Date.now()); await sleep(wait + 300);
+    const s = await rvInside(x.id, () => P().sealed(x.id));
+    if (s) { rvSeen.add(x.id); const n = cardPlain(Object.assign({}, x, { text: s.text || "", tags: s.tags || [], media: s.media || null, rv: null })); if (c.isConnected) c.replaceWith(n); }
+    await p;
+    if (!s) { c._rvBusy = 0; toast("Couldn't open it. Check your connection."); }
+  }
+  // the person who made it: once the time comes, it becomes an ordinary post (moved to that moment)
+  const finals = new Map();
+  function rvFinal(x) {
+    if (finals.has(x.id)) return finals.get(x.id);
+    const p = (async () => {
+      const s = await rvInside(x.id, () => P().sealed(x.id)); if (!s) { finals.delete(x.id); return null; }
+      try { await P().finalize(x, s); } catch (e) { finals.delete(x.id); return s; }
+      Object.assign(x, { text: s.text || "", tags: s.tags || [], media: s.media || null, t: x.rv.at }); delete x.rv; refreshCard(x); return s;
+    })();
+    finals.set(x.id, p); return p;
+  }
+  // reminders and how many are waiting
+  const remC = new Map();
+  function remindBtn(id) {
+    const b = mk("button", "pl-btn o pl-rvrem"); b.type = "button";
+    const paintB = on => { b.innerHTML = ic(on ? "check" : "bell"); b.appendChild(mk("span", "", on ? "You'll be told" : "Remind me")); b.classList.toggle("on", on); };
+    paintB(!!remC.get(id));
+    if (!remC.has(id)) P().reminded(id).then(v => { remC.set(id, v); paintB(v); }).catch(() => {});
+    b.addEventListener("click", async e => { e.stopPropagation(); const on = !remC.get(id); hp("tick"); remC.set(id, on); paintB(on);
+      try { await P().remind(id, on); if (on) toast("We'll tell you when it opens"); } catch (er) { remC.set(id, !on); paintB(!on); toast("Didn't work. Try again."); } });
+    return b;
+  }
+  const cntC = new Map();
+  async function surCountsInto(id, el, room) {
+    const c0 = cntC.get(id); if (c0 && Date.now() - c0.t < 30000) return show(c0);
+    try { const n = await P().surCounts(id); const v = { r: n.r, w: n.w, t: Date.now() }; cntC.set(id, v); show(v); } catch (e) {}
+    function show(v) { el.textContent = room ? nf(v.w) + " waiting · " + nf(v.r) + " will be told" : v.r ? nf(v.r) + (v.r === 1 ? " person will be told" : " people will be told") : ""; }
+  }
+
+  // ---- making one: the 🎁 in a new post, the gift in a chat, "Schedule" for rooms and lives
+  async function rvSetup(kind, init) {
+    if (!RVX()) { toast("Couldn't open. Update Silvo and try again."); return null; }
+    try { return await RVX().setup(kind, init || {}); } catch (e) { return null; }
+  }
+  let surs = [];
+  async function loadSurs() { try { surs = await P().surs(); } catch (e) { surs = []; } }
+  async function rvSchedule(kind, title) {
+    if (!Cloud.user) return open();
+    const rv = await rvSetup(kind, { title: title || "" }); if (!rv) return;
+    toast("Scheduling…");
+    try {
+      await rvAudio(rv);
+      const s = await P().addSur({ k: kind, at: rv.at, ttl: rv.title || "", rv: rvClean(rv), name: myName().slice(0, 60) });
+      P().push({ sur: s.id }); surs.push(s); surs.sort((a, b) => a.at - b.at); hp("success");
+      toast("Scheduled. Your followers were told.");
+      if (view !== "home") go("home"); else render();
+    } catch (e) { toast(e && e.message && MERR[e.message] ? MERR[e.message] : "Couldn't schedule. Check your connection and try again."); }
+  }
+  // upcoming voice rooms and lives, at the top of Home: from people you follow, and your own
+  function upcoming() {
+    const now = Date.now();
+    return surs.filter(s => (s.k === "room" || s.k === "live") && s.st !== "end" && !blocks.has(s.uid) && (follows.has(s.uid) || s.uid === meId())
+      && (s.st === "on" ? (s.k === "live" ? lives.some(l => l.uid === s.uid) : rooms.some(r => r.uid === s.uid)) || s.uid === meId() && now - s.at < 3 * 36e5 : now - s.at < 6 * 36e5));
+  }
+  function surCard(s) {
+    const c = mk("article", "pl-post pl-rvpost pl-surc"); c.dataset.sur = s.id;
+    const mine = s.uid === meId(), now = Date.now(), live = s.k === "live";
+    const hd = mk("div", "pl-hd"), av = mk("button", "pl-av pl-ring"); av.type = "button"; avatar(av, s.uid, s.name); av.style.setProperty("--ring", live ? "#E24B4A" : "#1D9E75");
+    const who = mk("button", "pl-who"); who.type = "button"; const nm = own("b", "", s.name || "Member"); nm.dir = "auto";
+    const sm = mk("small"); sm.appendChild(mk("span", "pl-surtag" + (live ? " live" : ""), live ? (s.st === "on" ? "LIVE" : "LIVE SOON") : "VOICE ROOM")); who.append(nm, sm);
+    [av, who].forEach(b => b.addEventListener("click", () => openProfile(s.uid)));
+    hd.append(av, who); c.appendChild(hd);
+    if (s.ttl) { const t = own("p", "pl-tx pl-surt", s.ttl); t.dir = "auto"; c.appendChild(t); }
+    const box = mk("div", "pl-rvbox"), cv = document.createElement("canvas"); cv.width = 480; cv.height = 600; cv.className = "pl-rvcv"; box.appendChild(cv);
+    try { RVX().mount(cv, s.rv, s.k, { from: s.t }); } catch (e) {}
+    const row = mk("div", "pl-rvrow"), gi = mk("span", "pl-rvgi"); gi.innerHTML = ic(live ? "live" : "room");
+    const tm = mk("div", "pl-rvtm"), big = mk("b", ""), sm2 = mk("small", "", (now < s.at ? "Starts " : "Was set for ") + RVX().fmtAt(s.at));
+    if (s.st === "on") big.textContent = live ? "Live now" : "Open now";
+    else if (now < s.at) { big.dataset.rvat = s.at; big.dataset.rvafter = mine ? "It's time" : "Waiting for " + (s.name || "the host").split(" ")[0]; big.textContent = RVX().fmtLeft(s.at - now); }
+    else big.textContent = mine ? "It's time" : "Waiting for " + (s.name || "the host").split(" ")[0];
+    tm.append(big, sm2); row.append(gi, tm); box.appendChild(row);
+    const cnt = mk("small", "pl-rvcnt", ""); surCountsInto(s.id, cnt, true);
+    const acts2 = mk("div", "pl-rvacts");
+    if (s.st === "on" && !mine) { const j = mk("button", "pl-btn", live ? "Watch" : "Listen"); j.type = "button"; j.onclick = () => rvJoin(s, false); acts2.append(j, cnt); }
+    else if (mine) {
+      const st = mk("button", "pl-btn" + (live ? " pl-golive" : ""), live ? "Go live now" : "Open the room"); st.type = "button"; st.onclick = () => rvStart(s);
+      const cx = mk("button", "pl-btn o", "Cancel"); cx.type = "button";
+      cx.onclick = async () => { if (cx.dataset.sure !== "1") { cx.dataset.sure = "1"; cx.textContent = "Tap again to cancel"; return; }
+        try { await P().delSur(s.id); surs = surs.filter(z => z.id !== s.id); c.remove(); toast("Cancelled"); } catch (e) { toast("Couldn't cancel. Try again."); } };
+      if (s.st !== "on") acts2.append(st, cx); acts2.appendChild(cnt);
+    } else { const w = mk("button", "pl-btn", "Wait here"); w.type = "button"; w.onclick = () => rvWait(s); acts2.append(w, remindBtn(s.id), cnt); }
+    box.appendChild(acts2); c.appendChild(box);
+    return c;
+  }
+  // waiting in the doorway: the picture, the countdown, the music, who else is waiting; in by itself when it starts
+  let waitCur = null;
+  function rvWait(s) {
+    if (waitCur || roomCur) return;
+    hp("soft");
+    const live = s.k === "live", first = (s.name || "the host").split(" ")[0];
+    const wv = RVX().waitView(s.rv, s.k, { title: s.ttl || (live ? "Live" : "Voice room"), from: s.t, after: "Waiting for " + first, label: "Waiting room" });
+    waitCur = wv;
+    wv.sub.textContent = "With " + (s.name || "Member");
+    const ppl = mk("div", "pl-rvppl"), n = mk("small", "pl-rvwn", ""), note = mk("small", "pl-rvwn", "Your microphone and camera stay off. You go in by yourself when it starts.");
+    wv.extra.append(ppl, n, remindBtn(s.id), note);
+    let alive = true, un = null;
+    const beat = () => { if (alive) P().waitHere(s.id).catch(() => {}); };
+    const counts = async () => { if (!alive) return; try { const w = await P().waiters(s.id); ppl.textContent = ""; Object.assign(people, await P().people(w.slice(0, 8)).catch(() => ({})));
+      w.slice(0, 8).forEach(u => { const a = mk("span", "pl-av"); avatar(a, u, (people[u] || {}).name); ppl.appendChild(a); });
+      n.textContent = w.length === 1 ? "1 person is waiting" : nf(w.length) + " people are waiting"; } catch (e) {} };
+    beat(); counts();
+    const tb = setInterval(beat, 30000), tc = setInterval(counts, 15000);
+    const end = () => { alive = false; clearInterval(tb); clearInterval(tc); if (un) un(); P().unwait(s.id).catch(() => {}); waitCur = null; };
+    const x0 = wv.el.querySelector(".rvx-ib"); x0.addEventListener("click", end);
+    un = P().watchSur(s.id, d => {
+      if (!alive) return;
+      if (!d || d.st === "end") { end(); wv.close(); toast(live ? "The live was cancelled" : "The room was cancelled"); return; }
+      if (d.st === "on") { end(); wv.close(); rvJoin(Object.assign({}, s, d), true); }
+    });
+  }
+  // in: the opening, then the room or the live
+  async function rvJoin(s, show) {
+    if (show) { try { await RVX().reveal(Object.assign({}, s.rv, { at: 0 }), s.k); } catch (e) {} }
+    if (s.k === "live") { await loadLives(); watchLive(s.uid); }
+    else if (!roomCur) runRoom(s.uid, s.ttl || "");
+  }
+  function rvStart(s) { if (s.k === "live") goLive({ title: s.ttl || "", sur: s.id }); else { if (roomCur || callCur) return toast("Finish what you're in first"); runRoom(meId(), s.ttl || "", { sur: s.id }); } }
+  function surOn(id) { if (!id) return; P().surOn(id).then(() => { P().push({ surgo: id }); const s = surs.find(z => z.id === id); if (s) s.st = "on"; }).catch(() => {}); }
+
+  // ---- a message with a surprise
+  const msgIn = new Map();
+  const msgKey = m => chatId + "/" + m.id;
+  function rvBubble(m, b, mine) {
+    const at = m.rv.at, now = Date.now(), key = msgKey(m), cid = chatId;
+    b.classList.add("pl-brv");
+    const fill = s => { b.querySelectorAll(".pl-rvin").forEach(e => e.remove());
+      if (s.media && s.media.c && s.media.id) { const md = mediaEl(s.media); md.classList.add("pl-bmed", "pl-rvin"); b.appendChild(md); }
+      if (s.text) { const t = own("div", "pl-btx pl-rvin"); t.dir = "auto"; text(t, s.text); b.appendChild(t); } };
+    if (mine || (now >= at && rvSeen.has(key))) {
+      const tag = mk("div", "pl-rvtag"); tag.innerHTML = ic("gift"); tag.appendChild(mk("span", "", now < at ? "Opens " + RVX().fmtAt(at) : "Surprise")); b.appendChild(tag);
+      const sk = mk("div", "pl-btx pl-rvin", "…"); b.appendChild(sk);
+      rvInside(key, () => P().msgSealed(cid, m.id)).then(s => { if (s) fill(s); else sk.textContent = "Couldn't open it"; });
+      return;
+    }
+    const box = mk("div", "pl-rvmini"), cv = document.createElement("canvas"); cv.width = 300; cv.height = 375; box.appendChild(cv);
+    try { RVX().mount(cv, m.rv, "chat", { from: m.t }); } catch (e) {}
+    const lab = mk("div", "pl-rvl"); lab.innerHTML = ic("gift");
+    const t2 = mk("b", "", now < at ? RVX().fmtLeft(at - now) : "Tap to open"); if (now < at) { t2.dataset.rvat = at; t2.dataset.rvafter = "Opening…"; }
+    lab.appendChild(t2); box.appendChild(lab); b.appendChild(box);
+    if (m.text) { const t = own("div", "pl-btx"); t.dir = "auto"; text(t, m.text); b.appendChild(t); }
+    b.dataset.rvchat = key; b._rvm = m;
+  }
+  async function rvOpenMsg(m, b) {
+    if (b._rvBusy) return; b._rvBusy = 1; const key = msgKey(m), cid = chatId;
+    const p = RVX().reveal(m.rv, "chat");
+    await sleep(Math.max(0, m.rv.at - Date.now()) + 300);
+    const s = await rvInside(key, () => P().msgSealed(cid, m.id));
+    if (s) { rvSeen.add(key); if (chatId === cid) paintMsgs(); }
+    await p; if (!s) { b._rvBusy = 0; toast("Couldn't open it. Check your connection."); }
+  }
+  function rvChatWait(m) {
+    const who = (people[m.by] || {}).name || "Someone";
+    const wv = RVX().waitView(m.rv, "chat", { title: "A surprise from " + who.split(" ")[0], from: m.t, after: "Opening…", label: "Surprise" });
+    wv.sub.textContent = "Opens " + RVX().fmtAt(m.rv.at);
+    const iv = setInterval(() => { if (!wv.el.isConnected) return clearInterval(iv); if (m.rv.at - Date.now() <= rvLead(m.rv)) { clearInterval(iv); wv.close(); const b = msgBox && msgBox.querySelector('[data-id="' + m.id + '"]'); if (b) rvOpenMsg(m, b); } }, 300);
+  }
+  async function rvSendMsg(G, tx, file, kind, ui) {
+    const rv = await rvSetup("chat", {}); if (!rv) return false;
+    let media = null;
+    ui(true);
+    try {
+      if (file) media = await upload(file, kind, () => {});
+      await rvAudio(rv);
+      const d = { text: rv.teaser || "", rv: rvClean(rv), inside: { text: tx, media } };
+      const m = G ? await P().sendGroupMsg(chatId, d) : await P().sendMsg(chatWith, d);
+      hp("success"); toast("Surprise sent");
+      stickBottom = true; if (!msgs.some(x => x.id === m.id)) { msgs.push(m); paintMsgs(); }
+      return true;
+    } catch (e) { toast(e && MERR[e.message] ? MERR[e.message] : "Couldn't send. Try again."); return false; }
+    finally { ui(false); }
+  }
+
+  // ---- one clock for all of it: the countdowns, and the last seconds starting by themselves when on screen
+  setInterval(() => {
+    if (document.hidden || !RVX()) return;
+    const now = Date.now();
+    document.querySelectorAll("#pulse [data-rvat]").forEach(e => { const l = +e.dataset.rvat - now; e.textContent = l > 0 ? RVX().fmtLeft(l) : (e.dataset.rvafter || "Now"); });
+    if ($p("pulse").hidden) return;
+    if (view === "home" || view === "me" || view === "user" || view === "saved") document.querySelectorAll("#pulse [data-rvid]").forEach(c => {
+      const x = c._rvx; if (!x || !x.rv || c._rvBusy) return; const l = x.rv.at - now;
+      if (x.uid === meId()) { if (l <= 0) rvFinal(x); return; }
+      if (!rvSeen.has(x.id) && l <= rvLead(x.rv) && l > -4000 && onScreen(c)) rvOpenPost(x, c);
+    });
+    if (view === "chat" && msgBox) msgBox.querySelectorAll("[data-rvchat]").forEach(b => {
+      const m = b._rvm; if (!m || b._rvBusy || rvSeen.has(b.dataset.rvchat)) return; const l = m.rv.at - now;
+      if (l <= rvLead(m.rv) && onScreen(b)) rvOpenMsg(m, b);
+    });
+    if (view === "home") document.querySelectorAll("#pulse [data-sur] [data-rvat]").forEach(e => { if (+e.dataset.rvat - now < 0 && !e._rr) { e._rr = 1; } });
+  }, 500);
+
   function burst(el) { if (!el) return; el.classList.remove("plgo"); void el.offsetWidth; el.classList.add("plgo"); }
   // a heart or a wave (one at a time): the screen answers at once, the database follows
   async function react(x, want) {
@@ -14883,11 +15994,22 @@ const PulseUI = (() => {
       row("camera", "Camera", () => { closeSheet(); camera((f, k) => storyEdit(f, k)); });
       row("photo", "Photo", () => { closeSheet(); fileOf("image"); });
       row("video", "Video", () => { closeSheet(); fileOf("video"); });
-      const roomRow = () => row("room", "Start a voice room", () => { closeSheet(); startRoom(); });
+      const roomRow = () => { row("room", "Start a voice room", () => { closeSheet(); startRoom(); }); row("clock", "Schedule a live or a voice room", () => { closeSheet(); schedPick(); }); };
       if (liveReady) { row("live", "Go live", () => goLive()); roomRow(); }
       else checkLive().then(() => { if (liveReady && m.isConnected) { row("live", "Go live", () => goLive()); roomRow(); } });
       b.appendChild(m);
     }, "Add to your story");
+  }
+  function schedPick() {
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Schedule"));
+      b.appendChild(mk("p", "pl-sub", "Choose the time and how it looks. Your followers are told right away, and can wait or ask to be reminded."));
+      const m = mk("div", "pl-menu");
+      const row = (k, t, f) => { const r = mk("button"); r.type = "button"; r.innerHTML = ic(k); r.appendChild(mk("span", "", t)); r.addEventListener("click", f); m.appendChild(r); };
+      row("live", "A live", () => { closeSheet(); rvSchedule("live", ""); });
+      row("room", "A voice room", () => { closeSheet(); rvSchedule("room", ""); });
+      b.appendChild(m);
+    }, "Schedule");
   }
   function storyEdit(file, kind) {
     const ov = mk("div", "pl-story"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "New story"); ov.setAttribute("translate", "no"); ov.dir = "ltr";
@@ -15106,7 +16228,8 @@ const PulseUI = (() => {
     return { stop() { stop = true; }, fly: flyUp };
   }
   // going live: camera and microphone to Cloudflare once; viewers pull it from there
-  async function goLive() {
+  async function goLive(opt) {
+    opt = opt && opt.sur ? opt : {};
     closeSheet();
     const ui = liveShell("Go live");
     let stream = null, pc = null, on = false, hbT = 0, feed = null, face = "user", shareT = null;
@@ -15152,7 +16275,7 @@ const PulseUI = (() => {
     zm.onTrack = t => { if (shareT) return; ui.vid.srcObject = new MediaStream([t]); ui.vid.play().catch(() => {});
       const snd = pc && pc.getSenders().find(x => x.track && x.track.kind === "video"); if (snd) snd.replaceTrack(t).catch(() => {}); };
     // before: a title, then Go live
-    const ti = mk("input", "pl-stin"); ti.placeholder = "What's your live about?"; ti.maxLength = 80; ti.dir = "auto";
+    const ti = mk("input", "pl-stin"); ti.placeholder = "What's your live about?"; ti.maxLength = 80; ti.dir = "auto"; if (opt.title) ti.value = opt.title;
     const fl = mk("button", "pl-camb"); fl.type = "button"; fl.setAttribute("aria-label", "Switch camera");
     fl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="m15 11-1.5-1.5L12 11"/><path d="M13.5 9.5V14a1.5 1.5 0 0 1-3 0"/></svg>';
     fl.onclick = async () => { face = face === "user" ? "environment" : "user"; await cam(); };
@@ -15173,6 +16296,7 @@ const PulseUI = (() => {
         await P().setLive({ uid: meId(), name: myName().slice(0, 60), title: ti.value.trim().slice(0, 80), lang: myLang(), sid: r.sid, t: now, hb: now, on: true, pin: "", n: 0, a: !!at });
         on = true; hp("success");
         P().push({ live: 1 });                                   // followers get "… is live now"
+        if (opt.sur) surOn(opt.sur);                             // a scheduled live: the people waiting come in
         // now live: the bottom becomes comments, a pinned caption, and End
         ui.badge.hidden = false; ui.cnt.hidden = false; ui.cnt.textContent = "0";
         if (ti.value.trim()) { const t2 = own("b", "", ti.value.trim()); t2.dir = "auto"; ui.info.appendChild(t2); }
@@ -15908,10 +17032,13 @@ const PulseUI = (() => {
       const ti = mk("input", "pl-tin"); ti.type = "text"; ti.dir = "auto"; ti.maxLength = 80; ti.placeholder = "What's the room about?";
       const go2 = mk("button", "pl-btn pl-wide", "Start the room"); go2.type = "button";
       go2.onclick = () => { closeSheet(); runRoom(meId(), ti.value.trim().slice(0, 80)); };
-      b.append(ti, go2); setTimeout(() => ti.focus(), 120);
+      const sc2 = mk("button", "pl-btn o pl-wide pl-rvsch"); sc2.type = "button"; sc2.innerHTML = ic("clock"); sc2.appendChild(mk("span", "", "Schedule for later"));
+      sc2.onclick = () => { const t = ti.value.trim().slice(0, 80); closeSheet(); rvSchedule("room", t); };
+      b.append(ti, go2, sc2); setTimeout(() => ti.focus(), 120);
     }, "Start a voice room");
   }
-  async function runRoom(host, title) {
+  async function runRoom(host, title, opt) {
+    opt = opt || {};
     const mine = host === meId();
     const R = roomCur = { host, pub: null, sid: "", stream: null, peers: new Map(), un: null, hb: 0, here: 0, ended: false, mute: false, onStage: false, doc: null, share: null, view: null };
     // who runs the room now: the person who opened it, until they hand it to someone else
@@ -16087,6 +17214,7 @@ const PulseUI = (() => {
       catch (e) { toast("Couldn't start the room. Try again."); return leave(""); }
       if (!(await goOnStage())) return leave("");
       P().push({ room: 1 });
+      if (opt.sur) surOn(opt.sur);
       hp("success");
     }
     // whoever is the host keeps the room alive (and counts who is listening)
@@ -16272,6 +17400,23 @@ const PulseUI = (() => {
       }
       lb.addEventListener("click", () => { hp("tick"); lpick.hidden = !lpick.hidden; if (!lpick.hidden) paintPick(); });
       paintLb(); tools.appendChild(lb);
+      // 🎁 a surprise: it opens at a time you choose, with its own look and sounds
+      let rv = null;
+      const gb = mk("button", "pl-tool pl-rvtool"); gb.type = "button";
+      const rvRow = mk("div", "pl-rvset"); rvRow.hidden = true;
+      const paintRv = () => {
+        gb.innerHTML = ic("gift"); gb.appendChild(mk("span", "", rv ? "Surprise ✓" : "Surprise")); gb.classList.toggle("on", !!rv);
+        rvRow.textContent = ""; rvRow.hidden = !rv; send.textContent = rv ? "Set surprise" : "Post";
+        note.textContent = rv ? "Until it opens, people see only the countdown, not what you wrote." : "Your post is public. Everyone on Pulse can see it.";
+        if (!rv) return;
+        const i0 = mk("span", "pl-rvgi"); i0.innerHTML = ic("gift");
+        const t0 = mk("div", "pl-rvtm"); t0.append(mk("b", "", "Opens " + window.SilvoReveal.fmtAt(rv.at)), mk("small", "", window.SilvoReveal.names.look(rv.th) + (rv.teaser ? " · “" + rv.teaser.slice(0, 40) + "”" : "")));
+        const ed = mk("button", "pl-tbtn", "Edit"); ed.type = "button"; ed.onclick = pickRv;
+        const rx = mk("button", "pl-px pl-rvx"); rx.type = "button"; rx.setAttribute("aria-label", "Remove the surprise"); rx.innerHTML = ic("x"); rx.onclick = () => { rv = null; paintRv(); };
+        rvRow.append(i0, t0, ed, rx);
+      };
+      async function pickRv() { hp("tick"); const r = await rvSetup("post", rv ? { rv, teaser: rv.teaser } : {}); if (r) { rv = r; paintRv(); } }
+      gb.addEventListener("click", pickRv); tools.appendChild(gb);
       function showPrev() {
         prev.textContent = ""; prev.hidden = !file; if (!file) return;
         const u = URL.createObjectURL(file), el = document.createElement(kind === "video" ? "video" : "img"); el.src = u; if (kind === "video") { el.muted = true; el.playsInline = true; el.controls = true; } prev.appendChild(el);
@@ -16279,6 +17424,7 @@ const PulseUI = (() => {
         if (kind === "video") { const sg = mk("button", "pl-chip pl-signchip" + (isSign ? " on" : "")); sg.type = "button"; sg.innerHTML = ic("sign"); sg.appendChild(mk("span", "", "Sign language video")); sg.addEventListener("click", () => { isSign = !isSign; sg.classList.toggle("on", isSign); }); prev.appendChild(sg); }
       }
       const note = mk("p", "pl-note", "Your post is public. Everyone on Pulse can see it.");
+      setTimeout(paintRv, 0);
       const upd = () => { const n = ta.value.trim().length; cnt.textContent = n ? n + " / " + MAX : ""; cnt.classList.toggle("bad", n > MAX); send.disabled = (!n && !file) || n > MAX; try { localStorage.setItem(DK, ta.value); } catch (e) {} };
       ta.addEventListener("input", upd); upd();
       cancel.addEventListener("click", closeSheet);
@@ -16286,6 +17432,7 @@ const PulseUI = (() => {
         const t = ta.value.trim(); if ((!t && !file) || t.length > MAX) return;
         send.disabled = true; send.textContent = "Posting…"; err.textContent = "";
         try {
+          if (rv && rv.at < Date.now() + 30000) { err.textContent = "The opening time has passed. Tap Edit and choose a new time."; send.disabled = false; send.textContent = "Set surprise"; return; }
           if (file && !done) {                    // the file first, with its real progress; kept if the post itself then fails
             try { done = await upload(file, kind, (f, l) => { send.textContent = (l || "Uploading…").replace("…", "") + " " + Math.round(f * 100) + "%"; }); }
             catch (e) { err.textContent = merr(e); send.disabled = false; send.textContent = "Try again"; return; }
@@ -16293,16 +17440,18 @@ const PulseUI = (() => {
           }
           if (done) done.sign = kind === "video" && isSign;
           if (!myUname) { try { myUname = (await Cloud.myName()) || ""; } catch (e) {} }
-          const x = await P().post({ name: myName().slice(0, 60), uname: myUname, text: t, tags: tagsOf(t), lang, dia, media: done || null });
+          if (rv) { if (rv.at < Date.now() + 30000) { err.textContent = "The opening time has passed. Tap Edit and choose a new time."; send.disabled = false; send.textContent = "Set surprise"; return; }
+            send.textContent = "Saving…"; try { await rvAudio(rv); } catch (e) { err.textContent = MERR[e.message] || MERR.net; send.disabled = false; send.textContent = "Try again"; return; } }
+          const x = await P().post({ name: myName().slice(0, 60), uname: myUname, text: t, tags: tagsOf(t), lang, dia, media: done || null, rv: rv ? rvClean(rv) : null, teaser: rv ? rv.teaser : "" });
           try { localStorage.removeItem(DK); } catch (e) {}
-          mentions(t, x.id, x.id); P().push({ post: x.id });
-          items.unshift(x); closeSheet(); hp("success"); toast("Posted");
+          if (!rv) mentions(t, x.id, x.id); P().push({ post: x.id });
+          items.unshift(x); closeSheet(); hp("success"); toast(rv ? "Surprise set. Your followers were told." : "Posted");
           if (view !== "home") { view = "home"; document.querySelectorAll("#plNav button").forEach(b => b.classList.toggle("on", b.dataset.v === "home")); }
           if (tab === "fol" || tab === "lang") { tab = "you"; syncTabs(); }
           render();
-        } catch (e) { err.textContent = "Couldn't post. Check your connection and try again."; send.disabled = false; send.textContent = "Try again"; }
+        } catch (e) { err.textContent = rv ? "Couldn't set the surprise. Check your connection and try again." : "Couldn't post. Check your connection and try again."; send.disabled = false; send.textContent = "Try again"; }
       });
-      b.append(top, wr, cnt, prev, err, tools, lpick, note);
+      b.append(top, wr, cnt, prev, rvRow, err, tools, lpick, note);
       if (file) { showPrev(); upd(); }
       setTimeout(() => ta.focus(), 120);
     }, "New post", true);
@@ -16796,7 +17945,15 @@ const PulseUI = (() => {
       send.disabled = !ta.value.trim() && !file; att.disabled = false; send.removeAttribute("data-p");
     });
     ta.addEventListener("keydown", e => { if (e.key === "Escape" && editing) stopEdit(); });
-    bar.append(att, inp, ta, send);
+    const gift = mk("button", "pl-ib pl-gift"); gift.type = "button"; gift.setAttribute("aria-label", "Send as a surprise"); gift.innerHTML = ic("gift");
+    gift.addEventListener("click", async () => {
+      hp("tick"); if (editing) return;
+      const tx = ta.value.trim(); if (!tx && !file) return toast("Write your message (or add a photo) first, then tap the gift to make it a surprise.");
+      if (!G && blocks.has(chatWith)) return toast("Unblock them to send a message.");
+      const ok = await rvSendMsg(G, tx, file, kind, on => { gift.disabled = send.disabled = att.disabled = on; });
+      if (ok) { ta.value = ""; file = null; kind = ""; pending = null; showPv(); upd(); try { chatDocNow = G ? await P().group(chatId) : await P().chatDoc(chatId); } catch (e) {} }
+    });
+    bar.append(att, inp, gift, ta, send);
     // the round button that takes you down to the newest message, with how many new ones are below
     jumpEl = mk("button", "pl-jump"); jumpEl.type = "button"; jumpEl.setAttribute("aria-label", "Go to the newest message"); jumpEl.innerHTML = ic("down"); jumpEl.hidden = true;
     const jn = mk("i", "pl-jumpn"); jn.hidden = true; jumpEl.appendChild(jn);
@@ -16865,11 +18022,14 @@ const PulseUI = (() => {
       const mine = m.by === meId(), b = mk("div", "pl-bub " + (mine ? "me" : "they") + (prevBy === m.by && m.t - prevT < 120e3 ? " cont" : ""));
       b.dataset.t = m.t; b.dataset.id = m.id;
       if (isGrp(chatId) && !mine && prevBy !== m.by) { const who = mk("div", "pl-bwho"), av = mk("span", "pl-av"); avatar(av, m.by, (people[m.by] || {}).name); const wn = own("b", "", (people[m.by] || {}).name || "Member"); wn.dir = "auto"; who.append(av, wn); msgBox.appendChild(who); }
-      if (m.media && m.media.c && m.media.id) { const md = mediaEl(m.media); md.classList.add("pl-bmed"); b.appendChild(md);
+      if (m.rv && m.rv.at) rvBubble(m, b, mine);
+      else if (m.media && m.media.c && m.media.id) { const md = mediaEl(m.media); md.classList.add("pl-bmed"); b.appendChild(md);
         md.querySelectorAll("img,video").forEach(x => x.addEventListener(x.tagName === "IMG" ? "load" : "loadedmetadata", () => { if (pinnedBottom && view === "chat") toBottom(); }, { once: true })); }
-      if (m.text) { const t = own("div", "pl-btx"); t.dir = "auto"; text(t, m.text); if (m.e) { const ed = mk("small", "pl-bed", "edited"); t.appendChild(ed); } b.appendChild(t); }
+      if (m.text && !m.rv) { const t = own("div", "pl-btx"); t.dir = "auto"; text(t, m.text); if (m.e) { const ed = mk("small", "pl-bed", "edited"); t.appendChild(ed); } b.appendChild(t); }
       b.title = new Date(m.t).toLocaleString("en-GB") + (m.e ? " · edited" : "");
-      b.addEventListener("click", e => { if (e.target.closest("video,a,.ht")) return; msgMenu(m); });
+      b.addEventListener("click", e => { if (e.target.closest("video,a,.ht")) return;
+        if (b._rvm && !rvSeen.has(b.dataset.rvchat)) { if (m.rv.at > Date.now() + rvLead(m.rv)) rvChatWait(m); else rvOpenMsg(m, b); return; }
+        msgMenu(m); });
       msgBox.appendChild(b); prevT = m.t; prevBy = m.by;
     }
     msgBox.appendChild(seenEl); paintSeen();
@@ -16887,9 +18047,9 @@ const PulseUI = (() => {
       const when = mk("p", "pl-mwhen", new Date(m.t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + (m.e ? " · edited" : "")); b.appendChild(when);
       const mm = mk("div", "pl-menu");
       const row = (k, l, f, red) => { const x = mk("button", red ? "r" : ""); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", l)); x.addEventListener("click", f); mm.appendChild(x); return x; };
-      if (mine && m.text) row("edit", "Edit", () => { closeSheet(); startEdit(m); });
-      if (m.text && navigator.clipboard) row("copy", "Copy", async () => { try { await navigator.clipboard.writeText(m.text); toast("Copied"); } catch (e) {} closeSheet(); });
-      if (m.text) row("sign", "See it in sign language", () => { closeSheet(); try { sayNow(m.text); } catch (e) {} });
+      if (mine && m.text && !m.rv) row("edit", "Edit", () => { closeSheet(); startEdit(m); });
+      if (m.text && !m.rv && navigator.clipboard) row("copy", "Copy", async () => { try { await navigator.clipboard.writeText(m.text); toast("Copied"); } catch (e) {} closeSheet(); });
+      if (m.text && !m.rv) row("sign", "See it in sign language", () => { closeSheet(); try { sayNow(m.text); } catch (e) {} });
       row("eyeoff", "Delete for me", () => { hideMsg(chatId, m.id); closeSheet(); paintMsgs(); hp("tick"); toast("Deleted for you"); });
       if (mine || admin) row("trash", "Delete for everyone", async e => {
         const x = e.currentTarget; if (x.dataset.sure !== "1") { x.dataset.sure = "1"; x.querySelector("span").textContent = "Tap again to delete for everyone"; return; }
