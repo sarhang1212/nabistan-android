@@ -2250,6 +2250,9 @@ html[dir=ltr] .pl-wm{text-align:left}
 .pl-media{max-height:min(78vh,720px)}
 @media(min-width:700px){#pulse .pl-post .pl-media,#plSheet .pl-post .pl-media{max-height:min(72vh,640px);background:#120d1c}.pl-media img{object-fit:contain;background:#120d1c}}
 .pl-media img{object-fit:cover;background:var(--soft)}
+/* a tall picture or video on a wide screen: as wide as its shape allows, in the middle of the post */
+#pulse .pl-post .pl-media,#plSheet .pl-post .pl-media{--mh:min(78vh,720px);--mw:min(calc(100% + 8px),calc(var(--mh) * var(--ar,1)));width:var(--mw);margin-left:calc((100% - var(--mw)) / 2);margin-right:0}
+@media(min-width:700px){#pulse .pl-post .pl-media,#plSheet .pl-post .pl-media{--mh:min(72vh,640px)}}
 .pl-mtag{position:absolute;top:10px;inset-inline-start:10px;font-size:11.5px;font-weight:800;color:#fff;background:rgba(33,26,48,.6);padding:3px 10px;border-radius:99px;pointer-events:none}
 .pl-mrow{display:flex;gap:8px;margin:2px 0 4px}
 .pl-mb{display:inline-flex;align-items:center;gap:6px}.pl-mb svg{width:18px;height:18px}
@@ -15587,14 +15590,22 @@ const PulseUI = (() => {
     return m;
   }
   // one video plays at a time, and a video that leaves the screen stops
-  const vio = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting && !e.target.paused) e.target.pause(); }), { threshold: .2 }) : null;
-  document.addEventListener("play", e => { if (e.target.closest && e.target.closest("#pulse, #plSheet")) document.querySelectorAll("#pulse video, #plSheet video").forEach(v => { if (v !== e.target) v.pause(); }); }, true);
+  // a video starts by itself (without sound, unless the person turned it on) when most of it is on screen, and stops when it leaves;
+  // one that the person paused stays paused
+  const vio = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { const v = e.target;
+    if (e.intersectionRatio >= .6) { if (v.paused && !v._up && !document.hidden) { if (!v._snd) v.muted = true; v._ap = 1; const p = v.play(); if (p && p.catch) p.catch(() => { v._ap = 0; v._up = false; }); } }
+    else if (e.intersectionRatio < .25 && !v.paused) { v._ap = 1; v.pause(); } }), { threshold: [0, .25, .6] }) : null;
+  document.addEventListener("play", e => { if (e.target.closest && e.target.closest("#pulse, #plSheet")) document.querySelectorAll("#pulse video, #plSheet video").forEach(v => { if (v !== e.target && !v.paused) { v._ap = 1; v.pause(); } }); }, true);
   function mediaEl(m) {
     // the shape: from the post, else from the file once it's known (never 0 tall, never taller than the screen)
-    const w = mk("div", "pl-media"); w.style.aspectRatio = m.w && m.h ? m.w + " / " + Math.min(m.h, m.w * 1.6) : m.k === "video" ? "4 / 5" : "1 / 1";
-    const fit = (ww, hh) => { if (!m.w && ww && hh) w.style.aspectRatio = ww + " / " + Math.min(hh, ww * 1.6); };
+    const w = mk("div", "pl-media"), shape = (ww, hh) => { w.style.aspectRatio = ww + " / " + hh; w.style.setProperty("--ar", (ww / hh).toFixed(4)); };
+    if (m.w && m.h) shape(m.w, Math.min(m.h, m.w * 1.6)); else if (m.k === "video") shape(4, 5); else shape(1, 1);
+    const fit = (ww, hh) => { if (!m.w && ww && hh) shape(ww, Math.min(hh, ww * 1.6)); };
     if (m.k === "video") {
-      const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "none";
+      const v = document.createElement("video"); v.controls = true; v.playsInline = true; v.preload = "none"; v.loop = true;
+      v.addEventListener("pause", () => { if (!v._ap && v.isConnected && !document.hidden) v._up = true; v._ap = 0; });
+      v.addEventListener("play", () => { v._ap = 0; v._up = false; });
+      v.addEventListener("volumechange", () => { if (!v.muted && !v._ap) v._snd = 1; });
       v.addEventListener("loadedmetadata", () => fit(v.videoWidth, v.videoHeight));
       v.poster = mBase(m) + "_p.jpg"; v.src = mUrl(m); w.appendChild(v); if (vio) vio.observe(v);   // only the cover loads; the video when played
     } else { const im = document.createElement("img"); im.loading = "lazy"; im.alt = ""; im.onload = () => fit(im.naturalWidth, im.naturalHeight); im.src = mUrl(m); w.appendChild(im); }
