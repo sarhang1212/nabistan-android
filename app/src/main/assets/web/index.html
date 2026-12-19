@@ -3397,9 +3397,26 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
 #addBtn[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-3px;inset-inline-end:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#FF4D5E;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;line-height:1}
 </style>
 <style>
+/* the countdown inside a room or a live */
+.pl-rvclk{position:absolute;left:50%;top:calc(var(--top,0px) + 64px);transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:999px;background:#0d0a18cc;color:#fff;font:600 14px system-ui,sans-serif;font-variant-numeric:tabular-nums;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 18px #0004;white-space:nowrap}
+.pl-rvclk>svg{width:16px;height:16px}
+.pl-room .pl-rvclk{position:relative;left:auto;top:auto;transform:none;align-self:center;margin-top:12px}.pl-rvclk.soon{background:#C62828dd}
+.pl-rvclkb{width:30px;height:30px;border-radius:50%;border:0;background:#fff2;color:#fff;display:grid;place-items:center;padding:0}.pl-rvclkb svg{width:16px;height:16px}
+#pulse .pl-rvwho{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px;font-size:13.5px;font-weight:600}
+#pulse .pl-rvwho .pl-rvppl .pl-av{width:28px;height:28px;font-size:11px}
+.pl-prow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:8px 2px;text-align:left;color:inherit}.pl-prow .pl-av{width:36px;height:36px}
+/* pins */
+#pulse .pl-pinbar{position:sticky;top:calc(var(--top) + 56px);z-index:4;display:flex;align-items:center;gap:10px;margin:6px 8px 4px;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 2px 10px #0001;border:1px solid var(--line);cursor:pointer}
+#pulse .pl-pini{color:var(--c-acc,var(--pl-acc,var(--teal)));display:grid;place-items:center}#pulse .pl-pini svg{width:18px;height:18px}
+#pulse .pl-pint{flex:1;min-width:0;display:flex;flex-direction:column}#pulse .pl-pint b{font-size:12.5px;color:var(--c-acc,var(--pl-acc,var(--teal)))}
+#pulse .pl-pint small{font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pulse .pl-pinx{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0}#pulse .pl-pinx svg{width:16px;height:16px}
+#pulse .pl-bub.pl-flash{animation:plflash 1.2s}@keyframes plflash{0%,40%{box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 45%,transparent)}100%{box-shadow:none}}
+#pulse .pl-tile{position:relative}#pulse .pl-tpin{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center}#pulse .pl-tpin svg{width:14px;height:14px}
 /* Silvo Surprise in Pulse */
 #pulse .pl-rvbox{margin:8px 0 6px;display:flex;flex-direction:column;gap:8px;cursor:default}
-#pulse .pl-rvcv{width:100%;max-width:280px;aspect-ratio:4/5;border-radius:18px;display:block;margin:0 auto;box-shadow:0 6px 22px -10px #0004}
+#pulse .pl-rvcv{width:calc(100% + 8px);margin:2px -4px 0;aspect-ratio:4/5;max-height:min(78vh,720px);object-fit:cover;border-radius:20px;display:block;background:var(--soft)}
+@media(min-width:700px){#pulse .pl-rvcv{max-height:min(72vh,640px)}}
 #pulse .pl-rvrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--soft)}
 #pulse .pl-rvgi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--pl-acc,var(--teal));flex:none}
 #pulse .pl-rvgi svg{width:18px;height:18px}
@@ -3426,9 +3443,9 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
 #pulse .pl-rvl{position:absolute;left:6px;right:6px;bottom:6px;display:flex;align-items:center;gap:6px;justify-content:center;padding:5px 8px;border-radius:999px;background:#0008;color:#fff;font-size:13px;font-variant-numeric:tabular-nums}
 #pulse .pl-rvl svg{width:15px;height:15px}
 #pulse .pl-rvtag{display:flex;align-items:center;gap:5px;font-size:11.5px;opacity:.85;margin-bottom:3px}#pulse .pl-rvtag svg{width:14px;height:14px}
-.pl-rvppl{display:flex}.pl-rvppl .pl-av{width:34px;height:34px;margin-left:-8px;border:2px solid #0d0a18}.pl-rvppl .pl-av:first-child{margin-left:0}
+.pl-rvppl{display:flex}.pl-rvppl .pl-av{width:34px;height:34px;margin-left:-8px;border:2px solid #fff}.pl-rvppl .pl-av:first-child{margin-left:0}
 .pl-rvwn{opacity:.75;font-size:13px;text-align:center}
-.rvx-wait .pl-rvrem{background:#fff2;color:#fff;border-color:#fff4;display:inline-flex;gap:6px;align-items:center}.rvx-wait .pl-rvrem svg{width:16px;height:16px}
+.rvx-wait .pl-rvrem{background:transparent;color:inherit;border:1px solid currentColor;display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:8px 14px}.rvx-wait .pl-rvrem svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -6386,6 +6403,22 @@ function ambient(rv, kind) {
 }
 function stopAmbient() { if (amb) { const a = amb; amb = null; a.stop(); } }
 
+/* ---- inside a voice room or a live: the last 5 minutes before the set time tick, faster and faster, then the opening sound ---- */
+function countdown(rv, at) {
+  rv = norm(rv); ensure(); try { ctx.resume(); } catch (e) {}
+  const tS = TICKS[rv.t], uS2 = UPS[rv.u]; let stop = false, tm = 0;
+  try { tBus.gain.value = .4; } catch (e) {}
+  const step = () => {
+    if (stop) return; const left = (at - Date.now()) / 1000;
+    if (left <= 0) { if (left > -3) upSnd(uS2, ctx.currentTime + .02); stop = true; try { tBus.gain.value = .65; } catch (e) {} return; }
+    const lv = cl(1 - left / 300), iv = left > 10 ? .3 + 1.7 * (left / 300) : left > 5 ? .25 : left > 2 ? .18 : .125;
+    if (left <= 300) tick(tS, ctx.currentTime + .02, lv);
+    tm = setTimeout(step, Math.max(100, Math.min(iv * 1000, left * 1000)));
+  };
+  step();
+  return () => { stop = true; clearTimeout(tm); try { tBus.gain.value = .65; } catch (e) {} };
+}
+
 /* ---- the opening: a full-screen layer that counts down the last seconds, then opens onto what is under it ---- */
 let css = false;
 function addCss() {
@@ -6463,13 +6496,17 @@ function reveal(rv, kind, opt) {
 /* ---- a waiting screen (rooms, lives, and a chat surprise before its time): picture, countdown, music, and what the caller adds ---- */
 function waitView(rv, kind, opt) {
   addCss(); rv = norm(rv, kind); opt = opt || {};
-  const ov = el('div', 'rvx-wait'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', opt.label || 'Waiting');
+  const n = parseInt(rv.bg.slice(1), 16), dark = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) < 140;
+  const ov = el('div', 'rvx-wait' + (dark ? ' dk' : '')); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', opt.label || 'Waiting');
+  const cv = el('canvas', 'rvx-wcv');
+  const fit = () => { const r = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(innerWidth * r); cv.height = Math.round(innerHeight * r); };
+  fit(); addEventListener('resize', fit);
   const top = el('div', 'rvx-wtop'), x = btn('rvx-ib', I.x, 'Close'), snd = btn('rvx-ib', I.off, 'Sound on');
   const ttl = el('b', 'rvx-wt', opt.title || ''); ttl.dir = 'auto';
   top.append(x, ttl, snd);
-  const cv = el('canvas', 'rvx-wcv'); cv.width = 480; cv.height = 600;
-  const big = el('div', 'rvx-wbig'), sub = el('div', 'rvx-wsub', opt.sub || ''), extra = el('div', 'rvx-wx');
-  ov.append(top, cv, big, sub, extra); document.body.appendChild(ov);
+  const foot = el('div', 'rvx-wfoot'), big = el('div', 'rvx-wbig'), sub = el('div', 'rvx-wsub', opt.sub || ''), extra = el('div', 'rvx-wx');
+  foot.append(big, sub, extra);
+  ov.append(cv, top, foot); document.body.appendChild(ov);
   const un = mount(cv, rv, kind, { from: opt.from });
   let on = false, stopA = null, alive = true;
   const setSnd = v => { on = v; snd.innerHTML = v ? I.vol : I.off; snd.setAttribute('aria-label', v ? 'Sound off' : 'Sound on'); if (v) stopA = ambient(rv, kind); else if (stopA) { stopA(); stopA = null; } };
@@ -6477,7 +6514,7 @@ function waitView(rv, kind, opt) {
   if (opt.sound !== false) setSnd(true);
   const tk = setInterval(() => { if (!alive) return; const l = rv.at - Date.now(); big.textContent = l > 0 ? fmtLeft(l) : (opt.after || 'Starting…'); if (opt.tick) opt.tick(l); }, 250);
   big.textContent = fmtLeft(rv.at - Date.now());
-  const close = () => { if (!alive) return; alive = false; clearInterval(tk); un(); if (stopA) stopA(); ov.remove(); };
+  const close = () => { if (!alive) return; alive = false; clearInterval(tk); un(); removeEventListener('resize', fit); if (stopA) stopA(); ov.remove(); };
   x.onclick = () => { close(); if (opt.onClose) opt.onClose(); };
   return { el: ov, extra, sub, big, close, setTitle: t => ttl.textContent = t, sound: setSnd };
 }
@@ -6828,14 +6865,18 @@ const CSS = `
 .rvx-lnk{border:0;background:none;color:#7F5BD6;font-size:13px;align-self:center}
 .rvx-note{opacity:.6;font-size:11px}
 .rvx-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rvx-sum div{border:1px solid #8883;border-radius:10px;padding:8px;display:flex;flex-direction:column}.rvx-sum small{opacity:.6;font-size:11px}.rvx-sum b{font-size:13px}
-.rvx-wait{background:#0d0a18;color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
-.rvx-wtop{display:flex;align-items:center;gap:10px;width:100%;max-width:520px}.rvx-wtop .rvx-ib{background:#fff2}.rvx-wt{flex:1;text-align:center;font-size:16px}
-.rvx-wcv{width:min(72vw,320px);aspect-ratio:4/5;border-radius:18px;box-shadow:0 10px 40px #0006}
-.rvx-wbig{font:600 30px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.rvx-wsub{opacity:.7;font-size:14px;text-align:center}
-.rvx-wx{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:520px}
+.rvx-wait{color:#1E1450;overflow:hidden}.rvx-wait.dk{color:#fff}
+.rvx-wcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rvx-wtop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;max-width:640px;margin:0 auto}
+.rvx-wtop .rvx-ib{background:#fff9;color:#1E1450;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.rvx-wait.dk .rvx-wtop .rvx-ib{background:#0006;color:#fff}
+.rvx-wt{flex:1;text-align:center;font-size:16px;text-shadow:0 1px 6px #fff8}.rvx-wait.dk .rvx-wt{text-shadow:0 1px 6px #0009}
+.rvx-wfoot{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border-radius:22px;background:#ffffffb8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px #0002}
+.rvx-wait.dk .rvx-wfoot{background:#0d0a1899}
+.rvx-wbig{font:600 30px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.rvx-wsub{opacity:.75;font-size:14px;text-align:center}
+.rvx-wx{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 `;
 
-return { setup, reveal, mount, waitView, ambient, stopAmbient, fmtLeft, fmtAt, norm, auUrl, lead: rv => BU[norm(rv).bu].w, names: { look: id => (R[id] || {}).n } };
+return { setup, reveal, mount, waitView, ambient, stopAmbient, fmtLeft, fmtAt, norm, auUrl, lead: rv => BU[norm(rv).bu].w, resume: () => { try { ensure(); ctx.resume(); } catch (e) {} }, countdown, names: { look: id => (R[id] || {}).n } };
 })();
 
 </script>
@@ -8411,6 +8452,9 @@ const Cloud = (() => {
       async surs() { return one(await C("pulse_sur").where("at", ">", Date.now() - 6 * 36e5).orderBy("at").limit(80).get()); },
       async addSur(d) { const ref = C("pulse_sur").doc(), doc = { uid: uid(), k: d.k, at: d.at, ttl: String(d.ttl || "").slice(0, 80), rv: d.rv, name: d.name || "", st: "wait", t: Date.now() }; await ref.set(doc); return Object.assign({ id: ref.id }, doc); },
       async surOn(id) { await C("pulse_sur").doc(id).update({ st: "on" }); },
+      async surCd(id, on) { await C("pulse_sur").doc(id).update({ cd: !!on }); },
+      async getSur(id) { const d = await C("pulse_sur").doc(id).get(); return d.exists ? Object.assign({ id: d.id }, d.data()) : null; },
+      async reminders(id) { return one(await C("pulse_sur").doc(id).collection("r").limit(300).get()).map(x => x.id); },
       async delSur(id) { await C("pulse_sur").doc(id).delete(); },
       watchSur(id, cb) {
         const r = C("pulse_sur").doc(id), conv = d => d && d.exists ? Object.assign({ id: d.id }, d.data()) : null;
@@ -8427,6 +8471,7 @@ const Cloud = (() => {
         const [r, w] = await Promise.all([C("pulse_sur").doc(id).collection("r").limit(500).get(), C("pulse_sur").doc(id).collection("w").where("t", ">", Date.now() - 75000).limit(500).get()]);
         return { r: r.size != null ? r.size : r.docs.length, w: w.size != null ? w.size : w.docs.length };
       },
+      async setPins(id, pins) { await C(colOf(id)).doc(id).update({ pins }); },
       async msgSealed(id, mid) { const d = await C(colOf(id)).doc(id).collection("s").doc(mid).get(); return d.exists ? d.data() : null; },
       async del(id) {
         const cs = one(await C("pulse_comments").where("p", "==", id).get()).filter(c => c.uid === uid());
@@ -15004,6 +15049,8 @@ const PulseUI = (() => {
   const MAX = 1000, CMAX = 500;
   // one icon set, drawn on the same 24px grid with the same stroke
   const SV = {
+    mute: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M22 9l-6 6M16 9l6 6"/>',
+    pin: '<path d="M12 17v5"/><path d="M9 3h6l-1 6 4 4H6l4-4z"/>',
     gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     sound: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
@@ -15488,16 +15535,14 @@ const PulseUI = (() => {
       });
       return c;
     }
-    const box = mk("div", "pl-rvbox"), cv = document.createElement("canvas"); cv.width = 480; cv.height = 600; cv.className = "pl-rvcv";
+    const box = mk("div", "pl-rvbox"), cv = document.createElement("canvas"); cv.width = 640; cv.height = 800; cv.className = "pl-rvcv";
     box.appendChild(cv); try { RVX().mount(cv, x.rv, "post", { from: x.t }); } catch (e) {}
     const row = mk("div", "pl-rvrow"), gi = mk("span", "pl-rvgi"); gi.innerHTML = ic("gift");
     const tm = mk("div", "pl-rvtm"), big = mk("b", "", ""), sm = mk("small", "", "");
     tm.append(big, sm); row.append(gi, tm);
     if (now < at) { big.dataset.rvat = at; big.dataset.rvafter = "Opening…"; big.textContent = RVX().fmtLeft(at - now); sm.textContent = "Opens " + RVX().fmtAt(at); }
     else { big.textContent = mine ? "Opening…" : "Tap to open"; sm.textContent = "Opened " + RVX().fmtAt(at); }
-    const snd = mk("button", "pl-rvb2"); snd.type = "button"; snd.innerHTML = ic("sound"); snd.setAttribute("aria-label", "Play the music");
-    let stopM = null; snd.addEventListener("click", e => { e.stopPropagation(); hp("tick"); if (stopM) { stopM(); stopM = null; snd.classList.remove("on"); return; } stopM = RVX().ambient(x.rv, "post"); snd.classList.add("on"); });
-    row.appendChild(snd);
+    if (now < at) row.appendChild(rvSnd(box, x.rv, "post"));
     box.appendChild(row);
     const acts2 = mk("div", "pl-rvacts");
     if (mine) {
@@ -15557,7 +15602,8 @@ const PulseUI = (() => {
     try { return await RVX().setup(kind, init || {}); } catch (e) { return null; }
   }
   let surs = [];
-  async function loadSurs() { try { surs = await P().surs(); } catch (e) { surs = []; } }
+  let sursAt = 0;
+  async function loadSurs() { try { surs = await P().surs(); sursAt = Date.now(); } catch (e) { surs = []; } }
   async function rvSchedule(kind, title) {
     if (!Cloud.user) return open();
     const rv = await rvSetup(kind, { title: title || "" }); if (!rv) return;
@@ -15585,14 +15631,14 @@ const PulseUI = (() => {
     [av, who].forEach(b => b.addEventListener("click", () => openProfile(s.uid)));
     hd.append(av, who); c.appendChild(hd);
     if (s.ttl) { const t = own("p", "pl-tx pl-surt", s.ttl); t.dir = "auto"; c.appendChild(t); }
-    const box = mk("div", "pl-rvbox"), cv = document.createElement("canvas"); cv.width = 480; cv.height = 600; cv.className = "pl-rvcv"; box.appendChild(cv);
+    const box = mk("div", "pl-rvbox"), cv = document.createElement("canvas"); cv.width = 640; cv.height = 800; cv.className = "pl-rvcv"; box.appendChild(cv);
     try { RVX().mount(cv, s.rv, s.k, { from: s.t }); } catch (e) {}
     const row = mk("div", "pl-rvrow"), gi = mk("span", "pl-rvgi"); gi.innerHTML = ic(live ? "live" : "room");
     const tm = mk("div", "pl-rvtm"), big = mk("b", ""), sm2 = mk("small", "", (now < s.at ? "Starts " : "Was set for ") + RVX().fmtAt(s.at));
     if (s.st === "on") big.textContent = live ? "Live now" : "Open now";
     else if (now < s.at) { big.dataset.rvat = s.at; big.dataset.rvafter = mine ? "It's time" : "Waiting for " + (s.name || "the host").split(" ")[0]; big.textContent = RVX().fmtLeft(s.at - now); }
     else big.textContent = mine ? "It's time" : "Waiting for " + (s.name || "the host").split(" ")[0];
-    tm.append(big, sm2); row.append(gi, tm); box.appendChild(row);
+    tm.append(big, sm2); row.append(gi, tm); if (s.st !== "on") row.appendChild(rvSnd(box, s.rv, s.k)); box.appendChild(row);
     const cnt = mk("small", "pl-rvcnt", ""); surCountsInto(s.id, cnt, true);
     const acts2 = mk("div", "pl-rvacts");
     if (s.st === "on" && !mine) { const j = mk("button", "pl-btn", live ? "Watch" : "Listen"); j.type = "button"; j.onclick = () => rvJoin(s, false); acts2.append(j, cnt); }
@@ -15602,9 +15648,58 @@ const PulseUI = (() => {
       cx.onclick = async () => { if (cx.dataset.sure !== "1") { cx.dataset.sure = "1"; cx.textContent = "Tap again to cancel"; return; }
         try { await P().delSur(s.id); surs = surs.filter(z => z.id !== s.id); c.remove(); toast("Cancelled"); } catch (e) { toast("Couldn't cancel. Try again."); } };
       if (s.st !== "on") acts2.append(st, cx); acts2.appendChild(cnt);
+      const who = mk("button", "pl-rvwho"); who.type = "button"; who.setAttribute("aria-label", "See who is waiting");
+      const avs = mk("span", "pl-rvppl"); who.append(avs, mk("span", "", "See who's waiting"));
+      who.onclick = () => surWho(s);
+      P().waiters(s.id).then(async w => { if (!w.length) return; Object.assign(people, await P().people(w.slice(0, 6)).catch(() => ({}))); w.slice(0, 6).forEach(u => { const a = mk("span", "pl-av"); avatar(a, u, (people[u] || {}).name); avs.appendChild(a); }); }).catch(() => {});
+      box.appendChild(who);
     } else { const w = mk("button", "pl-btn", "Wait here"); w.type = "button"; w.onclick = () => rvWait(s); acts2.append(w, remindBtn(s.id), cnt); }
     box.appendChild(acts2); c.appendChild(box);
     return c;
+  }
+  // the host: who is waiting right now, and who asked to be told
+  function surWho(s) {
+    openSheet(async b => {
+      b.appendChild(mk("h3", "", "Who's waiting"));
+      const list = mk("div"); list.appendChild(mk("div", "pl-skel")); b.appendChild(list);
+      try {
+        const [w, r] = await Promise.all([P().waiters(s.id), P().reminders(s.id)]);
+        Object.assign(people, await P().people([...new Set(w.concat(r))].slice(0, 300)).catch(() => ({})));
+        list.textContent = "";
+        const sec = (t, ids, none) => { list.appendChild(mk("p", "pl-lbl", t + " · " + nf(ids.length)));
+          if (!ids.length) list.appendChild(mk("p", "pl-note", none));
+          ids.forEach(u => { const row = mk("button", "pl-prow"); row.type = "button"; const a = mk("span", "pl-av"); avatar(a, u, (people[u] || {}).name); const n = own("b", "", (people[u] || {}).name || "Member"); n.dir = "auto"; row.append(a, n); row.onclick = () => openProfile(u); list.appendChild(row); }); };
+        sec("Waiting now", w, "Nobody is waiting yet.");
+        sec("Will be told when it starts", r.filter(u => !w.includes(u)), "Nobody else yet.");
+      } catch (e) { list.textContent = ""; list.appendChild(mk("p", "pl-err", "Couldn't load")); }
+    }, "Who's waiting");
+  }
+  // inside a voice room or a live: the last 5 minutes before the set time tick faster and faster (the host can turn it off for everyone)
+  function rvRoomClock(host, kind, where, isHost) {
+    const pill = mk("div", "pl-rvclk"); pill.hidden = true; where.appendChild(pill); let was = false;
+    setTimeout(() => { const h = where.querySelector(".pl-roomhead"); if (h) h.after(pill); }, 0);
+    const tx = mk("span", "pl-rvclkt"), tg = mk("button", "pl-rvclkb"); tg.type = "button";
+    pill.innerHTML = ic("clock"); pill.append(tx);
+    let s = null, stopS = null, lastF = 0, busy = false;
+    const find = async () => { if (busy) return; busy = true;
+      try { if (Date.now() - sursAt > 60000) await loadSurs();
+        const c = surs.filter(z => z.uid === host && z.k === kind && z.st !== "end" && z.at > Date.now() - 5000).sort((a, b) => a.at - b.at)[0];
+        s = c ? (await P().getSur(c.id).catch(() => null)) || c : null; } catch (e) {} busy = false; };
+    const mine = () => typeof isHost === "function" ? isHost() : isHost;
+    tg.onclick = async e => { e.stopPropagation(); if (!s) return; const on = s.cd === false; hp("tick"); s.cd = on; paint(); try { await P().surCd(s.id, on); toast(on ? "Countdown sound on for everyone" : "Countdown sound off for everyone"); } catch (er) { s.cd = !on; paint(); toast("Didn't work. Try again."); } };
+    const paint = () => { if (!s) return; const on = s.cd !== false; tg.innerHTML = ic(on ? "sound" : "mute"); tg.setAttribute("aria-label", on ? "Turn the countdown sound off" : "Turn the countdown sound on"); if (mine()) { if (!tg.isConnected) pill.appendChild(tg); } else if (tg.isConnected) tg.remove(); };
+    const tick = () => {
+      if (!pill.isConnected) { if (was) { clearInterval(iv); if (stopS) stopS(); } return; } was = true;
+      if (Date.now() - lastF > 20000) { lastF = Date.now(); find(); }
+      const left = s ? s.at - Date.now() : -1;
+      if (!s || left > 300e3 || left < -2500) { pill.hidden = true; if (stopS) { stopS(); stopS = null; } return; }
+      pill.hidden = false; tx.textContent = left > 0 ? (kind === "live" ? "The live starts in " : "The room starts in ") + RVX().fmtLeft(left) : "It's time!";
+      pill.classList.toggle("soon", left < 30000); paint();
+      const on = s.cd !== false && left > 0;
+      if (on && !stopS) { try { stopS = RVX().countdown(s.rv, s.at); } catch (e) {} } else if (!on && stopS && left > 0) { stopS(); stopS = null; }
+    };
+    const iv = setInterval(tick, 500); find().then(tick);
+    return () => { clearInterval(iv); if (stopS) stopS(); pill.remove(); };
   }
   // waiting in the doorway: the picture, the countdown, the music, who else is waiting; in by itself when it starts
   let waitCur = null;
@@ -15694,8 +15789,37 @@ const PulseUI = (() => {
     finally { ui(false); }
   }
 
+  // ---- the music of a surprise plays by itself while its card is on screen (like a video), and stops when it scrolls away; one mute for all
+  let rvMuted = (() => { try { return localStorage.getItem("silvo-rvmute") === "1"; } catch (e) { return false; } })();
+  let rvPlaying = null, rvStopAmb = null;
+  const rvIO = "IntersectionObserver" in window ? new IntersectionObserver(es => { es.forEach(e => { e.target._vis = e.isIntersecting && e.intersectionRatio >= .5; }); rvPick(); }, { threshold: [0, .5, .8] }) : null;
+  function rvPick() {
+    if (!RVX()) return;
+    const ok = !rvMuted && !document.hidden && !$p("pulse").hidden && (view === "home" || view === "me" || view === "user" || view === "saved") && !document.querySelector(".rvx-ov,.rvx-wait,.rvx-set") && sheet.hidden;
+    let best = null;
+    if (ok) for (const b of document.querySelectorAll("#pulse .pl-rvbox")) { if (b._vis && b._rv && b._rv.at > Date.now()) { best = b; break; } }
+    if (best === rvPlaying) return;
+    if (rvStopAmb) { try { rvStopAmb(); } catch (e) {} rvStopAmb = null; }
+    rvPlaying = best;
+    if (best) { try { rvStopAmb = RVX().ambient(best._rv, best._kind); } catch (e) {} }
+    rvPaintSnd();
+  }
+  function rvPaintSnd() { document.querySelectorAll("#pulse .pl-rvb2").forEach(b => { b.innerHTML = ic(rvMuted ? "mute" : "sound"); b.setAttribute("aria-label", rvMuted ? "Turn the sound on" : "Mute"); b.classList.toggle("on", !rvMuted && !!rvPlaying && b.closest(".pl-rvbox") === rvPlaying); }); }
+  function rvSnd(box, rv, kind) {
+    box._rv = rv; box._kind = kind; if (rvIO) rvIO.observe(box); else box._vis = true;
+    const b = mk("button", "pl-rvb2"); b.type = "button";
+    b.addEventListener("click", e => { e.stopPropagation(); hp("tick"); rvMuted = !rvMuted; try { localStorage.setItem("silvo-rvmute", rvMuted ? "1" : "0"); } catch (er) {}
+      try { RVX().resume(); } catch (er) {} rvPlaying = null; if (rvMuted && rvStopAmb) { rvStopAmb(); rvStopAmb = null; } rvPick(); rvPaintSnd(); });
+    setTimeout(rvPaintSnd, 0); return b;
+  }
+  // phones allow sound only after a first touch: the first touch anywhere lets the music start
+  addEventListener("pointerdown", () => { try { if (RVX()) RVX().resume(); } catch (e) {} }, { passive: true });
+  addEventListener("pointerdown", () => { setTimeout(() => { try { if (rvStopAmb) { rvStopAmb(); rvStopAmb = null; } rvPlaying = null; rvPick(); } catch (e) {} }, 60); }, { passive: true, once: true });
+  document.addEventListener("visibilitychange", () => { try { rvPick(); } catch (e) {} });
+
   // ---- one clock for all of it: the countdowns, and the last seconds starting by themselves when on screen
   setInterval(() => {
+    try { rvPick(); } catch (e) {}
     if (document.hidden || !RVX()) return;
     const now = Date.now();
     document.querySelectorAll("#pulse [data-rvat]").forEach(e => { const l = +e.dataset.rvat - now; e.textContent = l > 0 ? RVX().fmtLeft(l) : (e.dataset.rvafter || "Now"); });
@@ -16294,7 +16418,7 @@ const PulseUI = (() => {
         await pc.setRemoteDescription({ type: "answer", sdp: r.sdp });
         const now = Date.now();
         await P().setLive({ uid: meId(), name: myName().slice(0, 60), title: ti.value.trim().slice(0, 80), lang: myLang(), sid: r.sid, t: now, hb: now, on: true, pin: "", n: 0, a: !!at });
-        on = true; hp("success");
+        on = true; hp("success"); try { rvRoomClock(meId(), "live", ui.ov, true); } catch (e) {}
         P().push({ live: 1 });                                   // followers get "… is live now"
         if (opt.sur) surOn(opt.sur);                             // a scheduled live: the people waiting come in
         // now live: the bottom becomes comments, a pinned caption, and End
@@ -16344,7 +16468,7 @@ const PulseUI = (() => {
   // watching someone live
   async function watchLive(host) {
     const L = lives.find(x => x.uid === host) || {};
-    const ui = liveShell("Live");
+    const ui = liveShell("Live"); try { rvRoomClock(host, "live", ui.ov, false); } catch (e) {}
     ui.badge.hidden = false; ui.cnt.hidden = false; ui.cnt.textContent = nf(L.n || 0);
     const who = mk("button", "pl-livewho"); who.type = "button"; const av = mk("span", "pl-av"); avatar(av, host, L.name); const nm = own("b", "", L.name || "Member"); nm.dir = "auto";
     who.append(av, nm); who.onclick = () => { close(); openProfile(host); }; ui.head.insertBefore(who, ui.head.children[2]);
@@ -17050,6 +17174,7 @@ const PulseUI = (() => {
     const sub = mk("small", "pl-roomsub", "");
     const hd = mk("div", "pl-roomhd"); hd.append(mk("span", "pl-roomtag", "VOICE ROOM"), tt, sub);
     head.append(hd, x);
+    try { rvRoomClock(host, "room", ov, () => amHost()); } catch (e) {}
     const stage = mk("div", "pl-rstage"), lbl2 = mk("p", "pl-rlbl", "SPEAKERS");
     const note = mk("div", "pl-rnote"); note.hidden = true;
     const ctr = mk("div", "pl-rctr");
@@ -17492,6 +17617,8 @@ const PulseUI = (() => {
       const m = mk("div", "pl-menu");
       const add = (k, label, fn, red, who) => { const bt = mk("button", red ? "r" : ""); bt.type = "button"; bt.innerHTML = ic(k); bt.appendChild(mk("span", "", label)); if (who) { const w = own("span", "", who); w.dir = "auto"; bt.appendChild(w); } bt.addEventListener("click", fn); m.appendChild(bt); };
       add("user", "View profile", () => { closeSheet(); openProfile(x.uid); });
+      if (x.uid === meId() && !x.rv) { const pins = (people[meId()] || {}).pins || [], on = pins.includes(x.id);
+        add("pin", on ? "Unpin from your profile" : "Pin to your profile", () => { closeSheet(); pinPost(x, !on); }); }
       if (x.uid === meId()) add("trash", "Delete post", () => confirmDel(x), true);
       else {
         add("flag", "Report post", () => report("post", x.id, x.uid), true);
@@ -17597,17 +17724,27 @@ const PulseUI = (() => {
     const tile = x => { const d = mk("button", "pl-tile"); d.type = "button";
       if (x.media && x.media.c && x.media.id) { const im = document.createElement("img"); im.loading = "lazy"; im.alt = ""; im.src = x.media.k === "video" ? mBase(x.media) + "_p.jpg" : mUrl(x.media); d.appendChild(im); if (x.media.k === "video") d.insertAdjacentHTML("beforeend", '<i class="pl-tv">' + ic("play") + '</i>'); }
       else { const s = own("span", "", (x.text || "").slice(0, 120)); s.dir = "auto"; d.appendChild(s); }
+      if (x._pin) { const pi = mk("i", "pl-tpin"); pi.innerHTML = ic("pin"); pi.setAttribute("aria-label", "Pinned"); d.appendChild(pi); }
       d.addEventListener("click", () => openPost(x)); return d; };
     const show = (arr, none) => { grid.textContent = ""; if (!arr.length) { const e = mk("p", "pl-note pl-gnone", none); grid.appendChild(e); } arr.forEach(x => grid.appendChild(tile(x))); };
     try {
       const [ps, fr, fg] = await Promise.all([P().byUser(uid), P().followers(uid), P().following(uid)]);
       if (run !== profRun) return;
       nums.textContent = ""; nums.append(num(nf(ps.length), "Posts"), num(nf(fr.length), "Followers"), num(nf(fg.length), "Following"));
-      const mineList = ps.filter(x => !blocks.has(x.uid));
+      const pinIds = ((people[uid] || {}).pins || []).slice().reverse();
+      const mineList = ps.filter(x => !blocks.has(x.uid)).map(x => Object.assign(x, { _pin: pinIds.includes(x.id) })).sort((a, b) => (b._pin - a._pin) || (b._pin && a._pin ? pinIds.indexOf(a.id) - pinIds.indexOf(b.id) : 0));
       show(mineList, mine ? "Your posts will show up here." : "No posts yet.");
       t1.addEventListener("click", () => { t1.className = "on"; if (t2) t2.className = ""; show(mineList, mine ? "Your posts will show up here." : "No posts yet."); });
       if (t2) t2.addEventListener("click", async () => { t2.className = "on"; t1.className = ""; grid.textContent = ""; try { if (!savedList) savedList = await P().posts([...saves]); show(savedList.filter(x => saves.has(x.id)), "Nothing saved yet."); } catch (e) {} });
     } catch (e) { grid.textContent = ""; grid.appendChild(mk("p", "pl-err", "Couldn't load")); }
+  }
+  // pinned posts: up to three, first on your profile
+  async function pinPost(x, on) {
+    try { if (!people[meId()] || !people[meId()].name) Object.assign(people, await P().people([meId()])); } catch (e) {}
+    const pp = people[meId()] || (people[meId()] = {}), cur = (pp.pins || []).filter(id => id !== x.id);
+    const next = on ? cur.concat([x.id]).slice(-3) : cur;
+    try { await P().card({ pins: next }); pp.pins = next; hp("success"); toast(on ? (cur.length >= 3 ? "Pinned. The oldest pin was removed." : "Pinned to your profile") : "Unpinned");
+      if (view === "me") render(); } catch (e) { toast("Couldn't pin. Try again."); }
   }
   // one post, opened from a profile square
   function openPost(x) {
@@ -17687,7 +17824,7 @@ const PulseUI = (() => {
       if (need.length) { try { Object.assign(people, await P().people(need)); } catch (e) {} }
       badge();
       if (view === "inbox") paintInbox();
-      if (view === "chat" && !isGrp(chatId)) { const c = chats.find(x => x.id === chatId); if (c) { chatDocNow = c; paintSeen(); paintReq(); applyTheme(c.th); } }
+      if (view === "chat" && !isGrp(chatId)) { const c = chats.find(x => x.id === chatId); if (c) { chatDocNow = c; paintSeen(); paintReq(); applyTheme(c.th); paintPins(); } }
     });
     // groups
     unGroups = P().watchGroups(async list => {
@@ -17697,7 +17834,7 @@ const PulseUI = (() => {
       if (need.length) { try { Object.assign(people, await P().people(need)); } catch (e) {} }
       badge();
       if (view === "inbox") paintInbox();
-      if (view === "chat" && isGrp(chatId)) { const g = groups.find(x => x.id === chatId); if (g) { chatDocNow = g; paintSeen(); groupHead(); applyTheme(g.th); } else { toast("You're no longer in this group"); go("inbox"); } }
+      if (view === "chat" && isGrp(chatId)) { const g = groups.find(x => x.id === chatId); if (g) { chatDocNow = g; paintSeen(); groupHead(); applyTheme(g.th); paintPins(); } else { toast("You're no longer in this group"); go("inbox"); } }
     });
   }
   function badge() {
@@ -17814,8 +17951,11 @@ const PulseUI = (() => {
     root.dataset.cth = th.id; root.classList.toggle("cthdark", !!th.dark); root.classList.toggle("cthglow", !!th.glow);
     for (const k of ["me", "meInk", "they", "theyEdge", "theyInk", "acc", "accInk", "muted"]) root.style.setProperty("--c-" + k, th[k]);
     if (!bg) { bg = mk("div", "pl-thbg"); bg.setAttribute("aria-hidden", "true"); chatEl.prepend(bg); }
-    bg.style.background = th.bg;
+    bg.style.background = th.bg; fitThbg();
   }
+  // the chat's look stays inside the chat (on a wide screen, not across the whole window)
+  function fitThbg() { const bg = chatEl.querySelector(".pl-thbg"); if (!bg) return; const r = chatEl.getBoundingClientRect(); if (!r.width) return; bg.style.left = Math.round(r.left) + "px"; bg.style.width = Math.round(r.width) + "px"; bg.style.right = "auto"; }
+  addEventListener("resize", () => { try { fitThbg(); } catch (e) {} });
   // the picker: a small preview of every look
   function themeSheet() {
     const cur = (chatDocNow && chatDocNow.th) || "";
@@ -17888,7 +18028,8 @@ const PulseUI = (() => {
     applyTheme(chatDocNow && chatDocNow.th);
     // where you stopped reading: the chat opens there, with a "new messages" line
     unreadFrom = ((chatDocNow && chatDocNow.rd) || {})[meId()] || 0; seenUpTo = unreadFrom; jumpN = 0; pinnedBottom = true; stickBottom = false;
-    msgBox = mk("div", "pl-msgs"); chatEl.appendChild(msgBox);
+    pinEl = mk("div", "pl-pinbar"); pinEl.hidden = true; chatEl.appendChild(pinEl); pinAt = 0;
+    msgBox = mk("div", "pl-msgs"); chatEl.appendChild(msgBox); paintPins();
     msgBox.appendChild(mk("div", "pl-skel pl-skm"));
     seenEl = mk("div", "pl-seen");
     // the bar to write in
@@ -17994,6 +18135,30 @@ const PulseUI = (() => {
     del.addEventListener("click", () => { hiddenReq.add(chatId); saveHidden(); badge(); go("inbox"); });
     row.append(acc, bl, del); reqEl.append(p, row);
   }
+  // pinned messages: up to three, in a bar at the top of the chat; tap to go to one, × to unpin
+  let pinEl = null, pinAt = 0;
+  const pinsOf = () => ((chatDocNow && chatDocNow.pins) || []).filter(p => p && p.id);
+  function paintPins() {
+    if (!pinEl) return; const ps = pinsOf(); pinEl.textContent = ""; pinEl.hidden = !ps.length; if (!ps.length) return;
+    if (pinAt >= ps.length) pinAt = 0; const p = ps[ps.length - 1 - pinAt];
+    const i0 = mk("span", "pl-pini"); i0.innerHTML = ic("pin");
+    const tx = mk("div", "pl-pint"), h = mk("b", "", ps.length > 1 ? "Pinned message " + (pinAt + 1) + "/" + ps.length : "Pinned message"), t = own("small", "", p.x || "Photo"); t.dir = "auto"; tx.append(h, t);
+    const x = mk("button", "pl-pinx"); x.type = "button"; x.setAttribute("aria-label", "Unpin"); x.innerHTML = ic("x");
+    x.addEventListener("click", e => { e.stopPropagation(); setPin({ id: p.id }, false); });
+    pinEl.append(i0, tx, x);
+    pinEl.onclick = () => { hp("tick"); const b = msgBox && msgBox.querySelector('[data-id="' + p.id + '"]');
+      if (b) { b.scrollIntoView({ block: "center", behavior: "smooth" }); b.classList.remove("pl-flash"); void b.offsetWidth; b.classList.add("pl-flash"); } else toast("That message is further up in the chat.");
+      if (ps.length > 1) { pinAt = (pinAt + 1) % ps.length; setTimeout(paintPins, 400); } };
+  }
+  async function setPin(m, on) {
+    const G = isGrp(chatId), cur = pinsOf().filter(p => p.id !== m.id);
+    const x = m.rv ? "🎁 Surprise" : String(m.text || (m.media ? (m.media.k === "video" ? "Video" : "Photo") : "")).slice(0, 120);
+    const next = on ? cur.concat([{ id: m.id, x, by: meId(), t: Date.now() }]).slice(-3) : cur;
+    try { await P().setPins(chatId, next); if (chatDocNow) chatDocNow.pins = next; pinAt = 0; paintPins(); hp("success");
+      toast(on ? (cur.length >= 3 ? "Pinned. The oldest pin was removed." : "Pinned") : "Unpinned");
+      if (on) { try { await (G ? P().sendGroupMsg(chatId, { text: "pinned a message", sys: true }) : P().sendMsg(chatWith, { text: "pinned a message", sys: true })); } catch (e) {} } }
+    catch (e) { toast("Couldn't pin. Try again."); }
+  }
   function paintSeen() {
     if (!seenEl) return;
     if (isGrp(chatId)) {   // a group: how many have seen your last message
@@ -18050,6 +18215,7 @@ const PulseUI = (() => {
       if (mine && m.text && !m.rv) row("edit", "Edit", () => { closeSheet(); startEdit(m); });
       if (m.text && !m.rv && navigator.clipboard) row("copy", "Copy", async () => { try { await navigator.clipboard.writeText(m.text); toast("Copied"); } catch (e) {} closeSheet(); });
       if (m.text && !m.rv) row("sign", "See it in sign language", () => { closeSheet(); try { sayNow(m.text); } catch (e) {} });
+      { const pinned = pinsOf().some(p => p.id === m.id); row("pin", pinned ? "Unpin" : "Pin", () => { closeSheet(); setPin(m, !pinned); }); }
       row("eyeoff", "Delete for me", () => { hideMsg(chatId, m.id); closeSheet(); paintMsgs(); hp("tick"); toast("Deleted for you"); });
       if (mine || admin) row("trash", "Delete for everyone", async e => {
         const x = e.currentTarget; if (x.dataset.sure !== "1") { x.dataset.sure = "1"; x.querySelector("span").textContent = "Tap again to delete for everyone"; return; }
