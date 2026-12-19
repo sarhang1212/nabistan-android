@@ -3429,7 +3429,11 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
 #pulse .pl-rvbox{margin:8px 0 6px;display:flex;flex-direction:column;gap:8px;cursor:default}
 #pulse .pl-rvcv{width:calc(100% + 8px);margin:2px -4px 0;aspect-ratio:4/5;max-height:min(78vh,720px);object-fit:cover;border-radius:20px;display:block;background:var(--soft)}
 @media(min-width:700px){#pulse .pl-rvcv{max-height:min(72vh,640px)}}
-#pulse .pl-rvcw{position:relative;display:flex;justify-content:center}#pulse .pl-rvck{position:absolute;bottom:12px}#pulse .pl-rvck[hidden]{display:none}
+#pulse .pl-rvcw{position:relative;margin:2px -8px 0}#pulse .pl-rvcw>.pl-rvcv{width:100%;margin:0;aspect-ratio:1/1;max-height:min(78vh,720px)}
+#pulse .pl-rvcw>.pl-rvrow{position:absolute;left:8px;right:8px;bottom:8px;gap:8px;padding:5px;border-radius:999px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 16px rgba(0,0,0,.08);color:#1E1450}
+#pulse .pl-rvcw>.pl-rvrow .pl-rvgi{background:#fff;color:#7F5BD6}#pulse .pl-rvcw .pl-rvtm{align-items:center;gap:1px;text-align:center}
+#pulse .pl-rvcw .pl-rvtm b{font-size:16px;color:#1E1450}#pulse .pl-rvcw .pl-rvtm small{color:#4a4466;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#pulse .pl-rvck{box-shadow:none!important;max-width:100%}#pulse .pl-rvck[hidden]{display:none}
 #pulse .pl-rvrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--soft)}
 #pulse .pl-rvgi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--pl-acc,var(--teal));flex:none}
 #pulse .pl-rvgi svg{width:18px;height:18px}
@@ -3457,8 +3461,9 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
 #pulse .pl-rvl svg{width:15px;height:15px}
 #pulse .pl-rvtag{display:flex;align-items:center;gap:5px;font-size:11.5px;opacity:.85;margin-bottom:3px}#pulse .pl-rvtag svg{width:14px;height:14px}
 .pl-rvppl{display:flex}.pl-rvppl .pl-av{width:34px;height:34px;margin-left:-8px;border:2px solid #fff}.pl-rvppl .pl-av:first-child{margin-left:0}
-.pl-rvwn{opacity:.75;font-size:13px;text-align:center}
-.rvx-wait .pl-rvrem{background:transparent;color:inherit;border:1px solid currentColor;display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:8px 14px}.rvx-wait .pl-rvrem svg{width:16px;height:16px}
+.pl-rvwn{opacity:.75;font-size:12.5px;text-align:center}.pl-rvwn2{font-size:11.5px;opacity:.6}
+.pl-rvwk{display:flex;align-items:center;gap:8px}.pl-rvwk[hidden]{display:none}.rvx-wait .pl-rvppl .pl-av{width:26px;height:26px;font-size:10px;margin-left:-6px}.rvx-wait .pl-rvppl .pl-av:first-child{margin-left:0}
+.rvx-wait .pl-rvrem{background:transparent;color:inherit;border:1px solid currentColor;display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:6px 14px;font-size:13.5px}.rvx-wait .pl-rvrem svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -6723,7 +6728,7 @@ function btn(c, h, lab) { const b = el('button', c); b.type = 'button'; if (h) b
 function reveal(rv, kind, opt) {
   addCss(); rv = norm(rv, kind); opt = opt || {};
   return new Promise(done => {
-    const ov = el('div', 'rvx-ov'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Surprise opening');
+    const ov = el('div', 'rvx-ov'); ov.setAttribute('translate', 'no'); ov.dir = 'ltr'; ov.lang = 'en'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Surprise opening');
     const cv = el('canvas', 'rvx-full'); ov.appendChild(cv); document.body.appendChild(ov);
     const fit = () => { const r = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(innerWidth * r); cv.height = Math.round(innerHeight * r); };
     fit(); addEventListener('resize', fit);
@@ -6779,7 +6784,7 @@ function reveal(rv, kind, opt) {
 function waitView(rv, kind, opt) {
   addCss(); rv = norm(rv, kind); opt = opt || {};
   const n = parseInt(rv.bg.slice(1), 16), dark = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) < 140;
-  const ov = el('div', 'rvx-wait' + (dark ? ' dk' : '')); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', opt.label || 'Waiting');
+  const ov = el('div', 'rvx-wait' + (dark ? ' dk' : '')); ov.setAttribute('translate', 'no'); ov.dir = 'ltr'; ov.lang = 'en'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', opt.label || 'Waiting');
   const cv = el('canvas', 'rvx-wcv');
   const fit = () => { const r = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(innerWidth * r); cv.height = Math.round(innerHeight * r); };
   fit(); addEventListener('resize', fit);
@@ -6822,7 +6827,7 @@ function setup(kind, init) {
     if (!init.rv || !init.rv.at) { const d = new Date(Date.now() + 36e5); d.setMinutes(0, 0, 0); S.at = d.getTime(); }
     let blob = null, blobExt = '', blobName = '', voiceEl = null, mixOn = S.mx, ttl = init.title || '', teaser = init.teaser || '';
     let st = 0, chip = null, sTab = 'm', sChip = null, bChip = null, tgt = 'col';
-    const ov = el('div', 'rvx-set'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Surprise');
+    const ov = el('div', 'rvx-set'); ov.setAttribute('translate', 'no'); ov.dir = 'ltr'; ov.lang = 'en'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Surprise');
     const hd = el('div', 'rvx-hd'), bk = btn('rvx-ib', I.back, 'Back'), hx2 = el('div', 'rvx-hdt'), xx = btn('rvx-ib', I.x, 'Cancel');
     const hT = el('b', '', 'Surprise · ' + KNM[kind]), dots = el('div', 'rvx-dots'); hx2.append(hT, dots); hd.append(bk, hx2, xx);
     const body = el('div', 'rvx-body'), cap = el('p', 'rvx-cap'), foot = el('div', 'rvx-foot'), nx = btn('rvx-next', '', '');
@@ -7252,10 +7257,10 @@ const CSS = `
 .rvx-wtop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;max-width:640px;margin:0 auto}
 .rvx-wtop .rvx-ib{background:#fff9;color:#1E1450;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.rvx-wait.dk .rvx-wtop .rvx-ib{background:#0006;color:#fff}
 .rvx-wt{flex:1;text-align:center;font-size:16px;text-shadow:0 1px 6px #fff8}.rvx-wait.dk .rvx-wt{text-shadow:0 1px 6px #0009}
-.rvx-wfoot{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px;border-radius:22px;background:#ffffffb8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px #0002}
+.rvx-wfoot{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 12px;border-radius:20px;background:#ffffffb8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px #0002}
 .rvx-wait.dk .rvx-wfoot{background:#0d0a1899}
-.rvx-wbig{font:600 30px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.rvx-wsub{opacity:.75;font-size:14px;text-align:center}
-.rvx-wx{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.rvx-wbig{font:600 30px/1.1 system-ui,sans-serif;font-variant-numeric:tabular-nums}.rvx-wsub{opacity:.75;font-size:12.5px;text-align:center}
+.rvx-wx{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 `;
 
 return { clock: (rv, from, opt) => CK.strip(rv && rv.ck, Number(rv && rv.at) || Date.now(), from, Object.assign({ under: rv && rv.bg }, opt)), setup, reveal, mount, waitView, ambient, stopAmbient, fmtLeft, fmtAt, norm, auUrl, lead: rv => BU[norm(rv).bu].w, resume: () => { try { ensure(); ctx.resume(); } catch (e) {} }, countdown, names: { look: id => (R[id] || {}).n } };
@@ -8780,6 +8785,11 @@ const Cloud = (() => {
     const colOf = id => /^grp_/.test(String(id)) ? "pulse_groups" : "pulse_chats";
     const FV = () => (window.firebase && firebase.firestore && firebase.firestore.FieldValue) || {};
     const one = s => s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    // a random mark kept on this phone, so the number of people waiting can be counted without saying who they are
+    const anonId = (id, k) => { let m = {}; try { m = JSON.parse(localStorage.getItem("silvo-anon") || "{}") || {}; } catch (e) {}
+      const key = k + ":" + id; if (!m[key]) { const a = new Uint8Array(12); crypto.getRandomValues(a); m[key] = [...a].map(b => b.toString(16).padStart(2, "0")).join("");
+        const ks = Object.keys(m); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(x => delete m[x]); try { localStorage.setItem("silvo-anon", JSON.stringify(m)); } catch (e) {} }
+      return m[key]; };
     async function bump(ref, key, n, extra) {          // +1 / -1 on a counter (the rules allow nothing else)
       const inc = FV().increment;
       if (inc) return Object.assign({ [key]: inc(n) }, extra || {});
@@ -8844,13 +8854,20 @@ const Cloud = (() => {
         let live = true; const tick = async () => { if (!live) return; try { cb(conv(await r.get())); } catch (e) {} setTimeout(tick, 5000); }; tick();
         return () => { live = false; };
       },
-      async remind(id, on) { const r = C("pulse_sur").doc(id).collection("r").doc(uid()); if (on) await r.set({ t: Date.now() }); else await r.delete(); },
+      async remind(id, on) { const r = C("pulse_sur").doc(id).collection("r").doc(uid()); if (on) await r.set({ t: Date.now() }); else await r.delete();
+        try { await C("pulse_sur").doc(id).collection("nr").doc(anonId(id, "r")).set({ t: on ? Date.now() : 0 }); } catch (e) {} },
       async reminded(id) { return (await C("pulse_sur").doc(id).collection("r").doc(uid()).get()).exists; },
-      async waitHere(id) { await C("pulse_sur").doc(id).collection("w").doc(uid()).set({ t: Date.now() }); },
-      async unwait(id) { await C("pulse_sur").doc(id).collection("w").doc(uid()).delete(); },
+      // who waits is seen only by the host; people who follow each other also see you, only if you turned that on in Privacy
+      async waitHere(id, show) { await C("pulse_sur").doc(id).collection("w").doc(uid()).set(show ? { t: Date.now(), v: true } : { t: Date.now() });
+        try { await C("pulse_sur").doc(id).collection("nw").doc(anonId(id, "w")).set({ t: Date.now() }); } catch (e) {} },
+      async unwait(id) { await C("pulse_sur").doc(id).collection("w").doc(uid()).delete();
+        try { await C("pulse_sur").doc(id).collection("nw").doc(anonId(id, "w")).set({ t: 0 }); } catch (e) {} },
+      async waitersShown(id) { return one(await C("pulse_sur").doc(id).collection("w").where("v", "==", true).limit(300).get()).filter(x => x.t > Date.now() - 75000).map(x => x.id); },
+      async followsMe(id) { try { return (await C("pulse_follows").doc(id + "_" + uid()).get()).exists; } catch (e) { return false; } },
       async waiters(id) { return one(await C("pulse_sur").doc(id).collection("w").where("t", ">", Date.now() - 75000).limit(300).get()).map(x => x.id); },
-      async surCounts(id) {
-        const [r, w] = await Promise.all([C("pulse_sur").doc(id).collection("r").limit(500).get(), C("pulse_sur").doc(id).collection("w").where("t", ">", Date.now() - 75000).limit(500).get()]);
+      async surCounts(id, host) {
+        const S0 = C("pulse_sur").doc(id), [r, w] = await Promise.all(host ? [S0.collection("r").limit(500).get(), S0.collection("w").where("t", ">", Date.now() - 75000).limit(500).get()]
+          : [S0.collection("nr").where("t", ">", 0).limit(500).get(), S0.collection("nw").where("t", ">", Date.now() - 75000).limit(500).get()]);
         return { r: r.size != null ? r.size : r.docs.length, w: w.size != null ? w.size : w.docs.length };
       },
       async setPins(id, pins) { await C(colOf(id)).doc(id).update({ pins }); },
@@ -15904,7 +15921,7 @@ const PulseUI = (() => {
     return null;
   }
   // the host's countdown clock on its strip, over the picture; the plain text takes over once the time comes
-  function rvClock(cw, big, rv, from, word) { try { const k = RVX().clock(rv, from, { word }); k.el.classList.add("pl-rvck"); cw.appendChild(k.el); big.hidden = true; } catch (e) {} }
+  function rvClock(cw, big, rv, from, word) { try { const k = RVX().clock(rv, from, { word, h: Math.min(36, (rv && rv.ck && rv.ck.z) || 36) }); k.el.classList.add("pl-rvck"); big.before(k.el); big.hidden = true; } catch (e) {} }
   const rvLead = rv => { try { return RVX().lead(rv) * 1000 + 400; } catch (e) { return 5400; } };
   const onScreen = el => { const r = el.getBoundingClientRect(); return r.bottom > 70 && r.top < innerHeight - 70 && r.height > 0; };
 
@@ -15922,7 +15939,7 @@ const PulseUI = (() => {
       });
       return c;
     }
-    const box = mk("div", "pl-rvbox"), cv = document.createElement("canvas"); cv.width = 640; cv.height = 800; cv.className = "pl-rvcv";
+    const box = mk("div", "pl-rvbox"), cv = document.createElement("canvas"); cv.width = 720; cv.height = 720; cv.className = "pl-rvcv";
     const cw = mk("div", "pl-rvcw"); cw.appendChild(cv); box.appendChild(cw); try { RVX().mount(cv, x.rv, "post", { from: x.t }); } catch (e) {}
     const row = mk("div", "pl-rvrow"), gi = mk("span", "pl-rvgi"); gi.innerHTML = ic("gift");
     const tm = mk("div", "pl-rvtm"), big = mk("b", "", ""), sm = mk("small", "", "");
@@ -15930,13 +15947,13 @@ const PulseUI = (() => {
     if (now < at) { big.dataset.rvat = at; big.dataset.rvafter = "Opening…"; big.textContent = RVX().fmtLeft(at - now); sm.textContent = "Opens " + RVX().fmtAt(at); rvClock(cw, big, x.rv, x.t, "OPENS IN"); }
     else { big.textContent = mine ? "Opening…" : "Tap to open"; sm.textContent = "Opened " + RVX().fmtAt(at); }
     if (now < at) row.appendChild(rvSnd(box, x.rv, "post"));
-    box.appendChild(row);
+    cw.appendChild(row);
     const acts2 = mk("div", "pl-rvacts");
     if (mine) {
       const pv = mk("button", "pl-btn o", "Preview"); pv.type = "button";
       pv.addEventListener("click", () => { hp("tick"); RVX().reveal(Object.assign({}, x.rv, { at: Date.now() + Math.min(8000, rvLead(x.rv) + 2500) }), "post"); });
       const nt = mk("small", "pl-rvnote", "Only you can see what's inside until then.");
-      const cnt = mk("small", "pl-rvcnt", ""); surCountsInto(x.id, cnt);
+      const cnt = mk("small", "pl-rvcnt", ""); surCountsInto(x.id, cnt, false, true);
       acts2.append(pv, cnt); box.append(acts2, nt);
     } else if (now < at) {
       const rm = remindBtn(x.id); const cnt = mk("small", "pl-rvcnt", ""); surCountsInto(x.id, cnt); acts2.append(rm, cnt); box.appendChild(acts2);
@@ -15977,9 +15994,9 @@ const PulseUI = (() => {
     return b;
   }
   const cntC = new Map();
-  async function surCountsInto(id, el, room) {
+  async function surCountsInto(id, el, room, host) {
     const c0 = cntC.get(id); if (c0 && Date.now() - c0.t < 30000) return show(c0);
-    try { const n = await P().surCounts(id); const v = { r: n.r, w: n.w, t: Date.now() }; cntC.set(id, v); show(v); } catch (e) {}
+    try { const n = await P().surCounts(id, !!host); const v = { r: n.r, w: n.w, t: Date.now() }; cntC.set(id, v); show(v); } catch (e) {}
     function show(v) { el.textContent = room ? nf(v.w) + " waiting · " + nf(v.r) + " will be told" : v.r ? nf(v.r) + (v.r === 1 ? " person will be told" : " people will be told") : ""; }
   }
 
@@ -16018,7 +16035,7 @@ const PulseUI = (() => {
     [av, who].forEach(b => b.addEventListener("click", () => openProfile(s.uid)));
     hd.append(av, who); c.appendChild(hd);
     if (s.ttl) { const t = own("p", "pl-tx pl-surt", s.ttl); t.dir = "auto"; c.appendChild(t); }
-    const box = mk("div", "pl-rvbox"), cv = document.createElement("canvas"); cv.width = 640; cv.height = 800; cv.className = "pl-rvcv";
+    const box = mk("div", "pl-rvbox"), cv = document.createElement("canvas"); cv.width = 720; cv.height = 720; cv.className = "pl-rvcv";
     const cw = mk("div", "pl-rvcw"); cw.appendChild(cv); box.appendChild(cw);
     try { RVX().mount(cv, s.rv, s.k, { from: s.t }); } catch (e) {}
     const row = mk("div", "pl-rvrow"), gi = mk("span", "pl-rvgi"); gi.innerHTML = ic(live ? "live" : "room");
@@ -16026,8 +16043,8 @@ const PulseUI = (() => {
     if (s.st === "on") big.textContent = live ? "Live now" : "Open now";
     else if (now < s.at) { big.dataset.rvat = s.at; big.dataset.rvafter = mine ? "It's time" : "Waiting for " + (s.name || "the host").split(" ")[0]; big.textContent = RVX().fmtLeft(s.at - now); rvClock(cw, big, s.rv, s.t, "STARTS IN"); }
     else big.textContent = mine ? "It's time" : "Waiting for " + (s.name || "the host").split(" ")[0];
-    tm.append(big, sm2); row.append(gi, tm); if (s.st !== "on") row.appendChild(rvSnd(box, s.rv, s.k)); box.appendChild(row);
-    const cnt = mk("small", "pl-rvcnt", ""); surCountsInto(s.id, cnt, true);
+    tm.append(big, sm2); row.append(gi, tm); if (s.st !== "on") row.appendChild(rvSnd(box, s.rv, s.k)); cw.appendChild(row);
+    const cnt = mk("small", "pl-rvcnt", ""); surCountsInto(s.id, cnt, true, mine);
     const acts2 = mk("div", "pl-rvacts");
     if (s.st === "on" && !mine && now >= s.at) { const j = mk("button", "pl-btn", live ? "Watch" : "Listen"); j.type = "button"; j.onclick = () => rvJoin(s, false); acts2.append(j, cnt); }
     else if (mine) {
@@ -16097,14 +16114,21 @@ const PulseUI = (() => {
     const live = s.k === "live", first = (s.name || "the host").split(" ")[0];
     const wv = RVX().waitView(s.rv, s.k, { title: s.ttl || (live ? "Live" : "Voice room"), from: s.t, after: "Waiting for " + first, label: "Waiting room" });
     waitCur = wv;
-    wv.sub.textContent = "With " + (s.name || "Member");
-    const ppl = mk("div", "pl-rvppl"), n = mk("small", "pl-rvwn", ""), note = mk("small", "pl-rvwn", "Your microphone and camera stay off. You go in by yourself when it starts.");
-    wv.extra.append(ppl, n, remindBtn(s.id), note);
-    let alive = true, un = null;
-    const beat = () => { if (alive) P().waitHere(s.id).catch(() => {}); };
-    const counts = async () => { if (!alive) return; try { const w = await P().waiters(s.id); ppl.textContent = ""; Object.assign(people, await P().people(w.slice(0, 8)).catch(() => ({})));
-      w.slice(0, 8).forEach(u => { const a = mk("span", "pl-av"); avatar(a, u, (people[u] || {}).name); ppl.appendChild(a); });
-      n.textContent = w.length === 1 ? "1 person is waiting" : nf(w.length) + " people are waiting"; } catch (e) {} };
+    const withT = "With \u2068" + (s.name || "Member") + "\u2069"; wv.sub.textContent = withT;
+    const ppl = mk("div", "pl-rvppl"), kn = mk("small", "pl-rvwn", ""), note = mk("small", "pl-rvwn pl-rvwn2", "Your mic and camera stay off.");
+    const pw = mk("div", "pl-rvwk"); pw.append(ppl, kn); pw.hidden = true;
+    wv.extra.append(pw, remindBtn(s.id), note);
+    let alive = true, un = null; const mutual = new Map();
+    const beat = () => { if (alive) P().waitHere(s.id, !!(myCard && myCard.sw)).catch(() => {}); };
+    // only the number for everyone; by name only people who follow each other with you and chose to be seen
+    const counts = async () => { if (!alive) return;
+      try { const n = await P().surCounts(s.id, false); if (!/getting ready/.test(wv.sub.textContent)) wv.sub.textContent = withT + " · " + nf(Math.max(1, n.w)) + " waiting"; } catch (e) {}
+      try { const sh = (await P().waitersShown(s.id)).filter(u => u !== meId() && follows.has(u));
+        for (const u of sh) if (!mutual.has(u)) mutual.set(u, await P().followsMe(u));
+        const k = sh.filter(u => mutual.get(u)).slice(0, 6); ppl.textContent = ""; pw.hidden = !k.length; if (!k.length) return;
+        Object.assign(people, await P().people(k).catch(() => ({})));
+        k.forEach(u => { const a = mk("span", "pl-av"); avatar(a, u, (people[u] || {}).name); ppl.appendChild(a); });
+        kn.textContent = k.length === 1 ? ((people[k[0]] || {}).name || "A friend").split(" ")[0] + " is waiting too" : nf(k.length) + " people you know are waiting"; } catch (e) {} };
     beat(); counts();
     const tb = setInterval(beat, 30000), tc = setInterval(counts, 15000);
     const end = () => { alive = false; clearInterval(tb); clearInterval(tc); if (un) un(); P().unwait(s.id).catch(() => {}); waitCur = null; };
@@ -17930,6 +17954,7 @@ const PulseUI = (() => {
       row(g2, "lock", "Account PIN", "Change", () => { closeSheet(); AccSec.change({ en: true }); });
       const g3 = grp("PRIVACY");
       row(g3, "send", "Who can message you", DM[pp.dm || "all"], () => whoDm());
+      row(g3, "clock", "Who sees you waiting", (myCard && myCard.sw) ? "Friends" : "Only the host", () => whoWait());
       row(g3, "block", "Blocked accounts", String(blocks.size), () => blockedList());
       const g4 = grp("");
       row(g4, "logout", "Sign out", null, () => signOutAsk());
@@ -17954,6 +17979,24 @@ const PulseUI = (() => {
       }
       b.appendChild(m);
     }, "Who can message you");
+  }
+  // waiting for a surprise room or live: only the host sees you, unless you let people who follow each other with you see you too
+  function whoWait() {
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Who sees you waiting"));
+      b.appendChild(mk("p", "pl-sub", "When you wait for a surprise room or live. Others only see how many people are waiting."));
+      const m = mk("div", "pl-menu pl-sg"), cur = !!(myCard && myCard.sw);
+      for (const [k, t] of [[false, "Only the host"], [true, "The host and friends (you follow each other)"]]) {
+        const r = mk("button", k === cur ? "on" : ""); r.type = "button"; r.appendChild(mk("span", "", t));
+        if (k === cur) { const c = mk("i", "pl-chk"); c.innerHTML = ic("check"); r.appendChild(c); }
+        r.addEventListener("click", async () => {
+          try { await P().card({ sw: k }); myCard = Object.assign({}, myCard, { sw: k }); hp("success"); toast("Saved"); settings(); }
+          catch (e) { toast("Didn't work. Try again."); }
+        });
+        m.appendChild(r);
+      }
+      b.appendChild(m);
+    }, "Who sees you waiting");
   }
   async function blockedList() {
     const ids = [...blocks];
