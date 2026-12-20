@@ -2364,6 +2364,23 @@ html[dir=ltr] .pl-wm{text-align:left}
 .pl-spc{display:flex;flex-direction:column;border:0;padding:0;margin:4px 4px 0;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.9);color:#1E1450;text-align:left;font:inherit;position:relative;width:calc(100% - 8px);max-width:260px;cursor:pointer}
 .pl-spc img{width:100%;max-height:220px;object-fit:cover;display:block}.pl-spplay{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:#0006;display:grid;place-items:center;color:#fff}.pl-spplay svg{width:12px;height:12px;fill:#fff}
 .pl-spt{padding:8px 10px;display:flex;flex-direction:column;gap:4px}.pl-sph{display:flex;align-items:center;gap:6px;font-size:13px}.pl-sph .pl-av{width:22px;height:22px;font-size:10px}.pl-spt p{margin:0;font-size:13px;opacity:.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* calls in the chat's history; voice messages */
+.pl-callog{align-self:center;display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px 8px 8px;border-radius:16px;background:var(--pl-glass,#fff);border:1px solid var(--pl-edge,#e9e5f7);min-width:min(260px,86%);max-width:92%;color:var(--pl-ink,var(--ink))}
+#pulse[data-cth] .pl-callog{background:var(--c-they);color:var(--c-theyInk);border-color:var(--c-theyEdge)}
+.pl-cli{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 14%,transparent);color:var(--pl-acc,#7F5BD6)}.pl-cli svg{width:18px;height:18px}
+.pl-callog.miss .pl-cli{background:#E24B4A1f;color:#E24B4A}.pl-clt{flex:1;min-width:0;display:flex;flex-direction:column}.pl-clt b{font-size:14px}.pl-clt small{font-size:12px;opacity:.7}
+.pl-clb{border:0;border-radius:999px;padding:7px 11px;font:600 12px/1 inherit;background:var(--pl-acc,#7F5BD6);color:#fff;flex:none}
+.pl-vm{display:flex;align-items:center;gap:8px;padding:8px 10px;min-width:210px}.pl-vmp{width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;flex:none;background:#fff;color:var(--pl-acc,#7F5BD6)}
+.pl-bub.they .pl-vmp{background:var(--pl-acc,#7F5BD6);color:#fff}#pulse[data-cth] .pl-bub.me .pl-vmp{color:var(--c-acc)}.pl-vmp svg{width:14px;height:14px;fill:currentColor}
+.pl-vmw{flex:1;display:flex;align-items:center;gap:2px;height:30px;cursor:pointer}.pl-vmw i{flex:1;min-width:2px;border-radius:2px;background:currentColor;opacity:.35}.pl-vmw i.on{opacity:1}
+.pl-vmt{font-size:11.5px;opacity:.85;min-width:30px;font-variant-numeric:tabular-nums}.pl-vms{border:0;border-radius:8px;padding:3px 6px;font:700 11px/1 inherit;background:rgba(255,255,255,.22);color:inherit;flex:none}.pl-bub.they .pl-vms{background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 14%,transparent)}
+.pl-vmb{touch-action:none;-webkit-user-select:none;user-select:none}.pl-vmb.rec{background:#E24B4A!important;transform:scale(1.25);transition:transform .15s}.pl-vmb.busy{opacity:.6}
+.pl-mbar{position:fixed}.pl-mbar.recording>:not(.pl-recbar):not(.pl-vmb){visibility:hidden}
+.pl-recbar{position:absolute;left:6px;right:54px;top:6px;bottom:6px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:18px;background:var(--pl-glass,#fff);color:var(--pl-ink,var(--ink));font-size:14px;transition:opacity .15s}
+.pl-recbar[hidden]{display:none}.pl-recbar.cancel{opacity:.45}.pl-recdot{width:10px;height:10px;border-radius:50%;background:#E24B4A;animation:pl-recb 1s infinite}@keyframes pl-recb{50%{opacity:.2}}
+.pl-recbar b{font-variant-numeric:tabular-nums}.pl-rech{flex:1;text-align:center;opacity:.6;font-size:13px}.pl-recbar .pl-btn{padding:7px 14px;margin-left:auto}.pl-recbar .pl-ib svg{width:20px;height:20px}
+.pl-reclk{position:fixed;z-index:21;right:calc(50% - min(215px,calc(50% - 13px)) + 10px);bottom:calc(84px + var(--bot,0px));width:40px;padding:10px 0;border-radius:20px;background:var(--pl-glass,#fff);box-shadow:0 6px 18px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--pl-ink,var(--ink))}
+.pl-reclk[hidden]{display:none}.pl-reclk svg{width:18px;height:18px}
 .pl-thgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin-top:6px}
 .pl-thtile{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;color:var(--pl-ink,var(--ink));font:inherit}
 .pl-thtile b{font-size:12.5px;font-weight:700}
@@ -9161,7 +9178,7 @@ const Cloud = (() => {
       async sendMsg(o, d) {
         const me = uid(), id = [me, o].sort().join("_"), ref = C("pulse_chats").doc(id), now = Date.now();
         const cur = await this.chatDoc(id);
-        const last = { text: d.rv ? "🎁 Surprise" : String(d.text || "").slice(0, 120), by: me, t: now, k: d.rv ? "rv" : d.media ? d.media.k : "" };
+        const last = { text: d.rv ? "🎁 Surprise" : d.vm ? "🎤 Voice message" : String(d.text || "").slice(0, 120), by: me, t: now, k: d.rv ? "rv" : d.cl ? "call" : d.vm ? "vm" : d.media ? d.media.k : "" };
         const b = fs.batch(), m = ref.collection("m").doc();
         if (!cur) {
           let fm = false; try { fm = (await C("pulse_follows").doc(o + "_" + me).get()).exists; } catch (e) {}   // they follow me: straight to their chats, else a request
@@ -9171,10 +9188,10 @@ const Cloud = (() => {
           if (!(cur.acc || []).includes(me)) up.acc = (cur.acc || []).concat([me]);   // answering a request accepts it
           b.update(ref, up);
         }
-        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sp) { msg.sp = d.sp; last.k = "sp"; } if (d.sys) { msg.sys = true; last.k = "sys"; }
+        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sp) { msg.sp = d.sp; last.k = "sp"; } if (d.cl) msg.cl = d.cl; if (d.vm) msg.vm = d.vm; if (d.sys) { msg.sys = true; last.k = "sys"; }
         if (d.rv) { msg.rv = d.rv; const ins = { by: me, at: d.rv.at, text: String((d.inside || {}).text || "") }; if ((d.inside || {}).media) ins.media = d.inside.media; b.set(ref.collection("s").doc(m.id), ins); }
         b.set(m, msg); await b.commit();
-        if (!d.sys) this.push({ cid: id, mid: m.id });
+        if (!d.sys && !d.quiet) this.push({ cid: id, mid: m.id });
         return Object.assign({ id: m.id }, msg);
       },
       async readChat(id, cur) { try { await C("pulse_chats").doc(id).update({ rd: Object.assign({}, (cur && cur.rd) || {}, { [uid()]: Date.now() }) }); } catch (e) {} },
@@ -9218,13 +9235,13 @@ const Cloud = (() => {
       async sendGroupMsg(id, d) {
         const me = uid(), now = Date.now(), ref = C("pulse_groups").doc(id), m = ref.collection("m").doc();
         const cur = await this.group(id); if (!cur || !(cur.u || []).includes(me)) throw new Error("left");
-        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sp) msg.sp = d.sp; if (d.sys) msg.sys = true;
+        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sp) msg.sp = d.sp; if (d.cl) msg.cl = d.cl; if (d.vm) msg.vm = d.vm; if (d.sys) msg.sys = true;
         const b = fs.batch();
         if (d.rv) { msg.rv = d.rv; const ins = { by: me, at: d.rv.at, text: String((d.inside || {}).text || "") }; if ((d.inside || {}).media) ins.media = d.inside.media; b.set(ref.collection("s").doc(m.id), ins); }
         b.set(m, msg);
-        b.update(ref, { last: { text: d.rv ? "🎁 Surprise" : String(d.text || "").slice(0, 120), by: me, t: now, k: d.rv ? "rv" : d.sys ? "sys" : d.media ? d.media.k : "" }, t: now, rd: Object.assign({}, cur.rd || {}, { [me]: now }) });
+        b.update(ref, { last: { text: d.rv ? "🎁 Surprise" : d.vm ? "🎤 Voice message" : String(d.text || "").slice(0, 120), by: me, t: now, k: d.rv ? "rv" : d.sys ? "sys" : d.cl ? "call" : d.vm ? "vm" : d.media ? d.media.k : "" }, t: now, rd: Object.assign({}, cur.rd || {}, { [me]: now }) });
         await b.commit();
-        if (!d.sys) this.push({ gid: id, mid: m.id });
+        if (!d.sys && !d.quiet) this.push({ gid: id, mid: m.id });
         return Object.assign({ id: m.id }, msg);
       },
       async readGroup(id, cur) { try { await C("pulse_groups").doc(id).update({ rd: Object.assign({}, (cur && cur.rd) || {}, { [uid()]: Date.now() }) }); } catch (e) {} },
@@ -16668,7 +16685,7 @@ const PulseUI = (() => {
   }
 
   // ---- QR codes: your own code to share; scanning one opens that person's profile (also from the phone's camera app)
-  const qrText = () => myUname ? "silvo://u/" + myUname : "silvo://id/" + meId();
+  const qrText = () => profileLink();          // a normal web link: the phone's own camera opens it too, and Silvo's scanner reads it
   function qrSvg(text, color) {
     const q = qrcode(0, "H"); q.addData(text); q.make();
     const n = q.getModuleCount(), cx = n / 2, hole = n * .13;   // a clear middle for the logo (error correction H keeps it readable)
@@ -16738,7 +16755,11 @@ const PulseUI = (() => {
   async function uidOfLink(l) { if (!l) return ""; if (l.k === "id") return /^[A-Za-z0-9]{6,40}$/.test(l.v) ? l.v : ""; try { return await P().uidOfName(l.v.toLowerCase()); } catch (e) { return ""; } }
   // what a scanned code says: a Silvo profile, or something else
   async function openQr(t) {
-    const m = String(t || "").trim().match(/^silvo:\/\/(u|id)\/([A-Za-z0-9._]{2,40})$/);
+    t = String(t || "").trim();
+    const po = (() => { try { const u = new URL(t); return /silvo-app\.netlify\.app$/i.test(u.hostname) ? u.searchParams.get("p") : null; } catch (e) { return null; } })();
+    if (po && /^[A-Za-z0-9]{6,40}$/.test(po)) { try { const x = await P().onePost(po); if (x) { hp("success"); openPost(x); return true; } } catch (e) {} toast("This post was deleted."); return false; }
+    const lk = linkUser(t); if (lk && /^https?:/i.test(t)) { const u2 = await uidOfLink(lk); if (!u2) { toast("No such profile"); return false; } hp("success"); openProfile(u2); return true; }
+    const m = t.match(/^silvo:\/\/(u|id)\/([A-Za-z0-9._]{2,40})$/);
     if (!m) { toast("This isn't a Silvo code"); return false; }
     let u = m[2];
     if (m[1] === "u") { try { u = await P().uidOfName(m[2].toLowerCase()); } catch (e) { u = ""; } }
@@ -16760,7 +16781,10 @@ const PulseUI = (() => {
     vid.srcObject = stream; try { await vid.play(); } catch (e) {}
     // the phone's own scanner when it has one; otherwise jsQR (a file in the app, loaded only now)
     try { if ("BarcodeDetector" in window && (await BarcodeDetector.getSupportedFormats()).includes("qr_code")) det = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) {}
-    if (!det && !window.jsQR) await new Promise(ok => { const sc = document.createElement("script"); sc.src = "jsQR.js"; sc.onload = sc.onerror = ok; document.head.appendChild(sc); });
+    const load = src => new Promise(ok => { const sc = document.createElement("script"); sc.src = src; sc.onload = sc.onerror = ok; document.head.appendChild(sc); });
+    if (!det && !window.jsQR) await load("jsQR.js");
+    if (!det && !window.jsQR) await load("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js");     // the web app without its own copy
+    if (!det && !window.jsQR) { close(); return toast("The scanner couldn't start. Check your connection."); }
     const cv = document.createElement("canvas"), g = cv.getContext("2d", { willReadFrequently: true });
     let last = "";
     const look = async () => {
@@ -16774,7 +16798,7 @@ const PulseUI = (() => {
             const r = jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" }); txt = r ? r.data : "";
           }
         }
-        if (txt && txt !== last) { last = txt; if (/^silvo:\/\//.test(txt)) { close(); openQr(txt); return; } tip.textContent = "This isn't a Silvo code"; hp("error"); }
+        if (txt && txt !== last) { last = txt; if (/^silvo:\/\//.test(txt) || /^https?:\/\/silvo-app\.netlify\.app\//i.test(txt)) { close(); openQr(txt); return; } tip.textContent = "This isn't a Silvo code"; hp("error"); }
       } catch (e) {}
       setTimeout(look, 220);
     };
@@ -17912,6 +17936,7 @@ const PulseUI = (() => {
     // end: for me (and for everyone when it was the two of us, or nobody answered)
     async function finish(msg, endAll) {
       if (S.ended) return; S.ended = true; callCur = null; ringingId = "";
+      logCall(msg);
       clearInterval(S.hb); clearTimeout(S.noAns); if (S.un) S.un(); stopRingback();
       if (S.stream) S.stream.getTracks().forEach(x => x.stop());
       try { if (S.pub) S.pub.close(); } catch (e) {} S.peers.forEach(p => { try { p.pc.close(); } catch (e) {} });
@@ -17921,6 +17946,15 @@ const PulseUI = (() => {
       setTimeout(() => { ov.remove(); if (!document.querySelector(".pl-call,.pl-room")) document.body.classList.remove("pl-ovr"); }, 1300);
     }
     const dur = () => { const s = Math.floor((Date.now() - S.t0) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+    // the call's record in the chat (written once, by the person who called): answered and how long, no answer, declined or cancelled
+    function logCall(msg) {
+      if (!S.caller || !S.id || S.logged || !start) return; S.logged = true;
+      const st = S.joinedAny ? "ok" : /Declined/.test(msg || "") ? "decl" : /cancel/i.test(msg || "") ? "cancel" : "miss";
+      const d = S.joinedAny && S.t0 ? Math.min(86400, Math.round((Date.now() - S.t0) / 1000)) : 0, vk = video ? "video" : "audio", nm = video ? "video call" : "voice call";
+      const text = st === "ok" ? (video ? "📹 Video call · " : "📞 Voice call · ") + mmss(d) : (video ? "📹 " : "📞 ") + (st === "decl" ? "Declined " : "Missed ") + nm;
+      const m = { text, cl: { k: vk, s: st, d }, quiet: st === "ok" || st === "decl" };
+      (start.g ? P().sendGroupMsg(start.g, m) : P().sendMsg(start.to[0], m)).then(x => { if (x && view === "chat" && chatId === (start.g || P().cid(start.to[0])) && !msgs.some(y => y.id === x.id)) { msgs.push(x); paintMsgs(); } }).catch(() => {});
+    }
     function stopRingback() { try { if (S.ringback) { S.ringback.pause(); S.ringback.src = ""; } } catch (e) {} S.ringback = null; }
     bEnd.onclick = () => { hp("tick"); const others = [...S.peers.keys()]; finish(S.caller && !S.joinedAny ? "Call cancelled" : "Call ended", !c || !c.g ? true : others.length === 0 && S.caller && !S.joinedAny); };
     bMic.onclick = () => { S.mute = !S.mute; (S.stream ? S.stream.getAudioTracks() : []).forEach(x => x.enabled = !S.mute); bMic.classList.toggle("off", S.mute); bMic.innerHTML = ic(S.mute ? "micoff" : "mic"); hp("tick");
@@ -17938,7 +17972,7 @@ const PulseUI = (() => {
     if (!c) {
       try { const d = await P().startCall(start.to, kind, start.g); S.id = d.id; c = d; } catch (e) { toast("Couldn't start the call. Try again."); return finish("Call ended", false); }
       S.ringback = Snd.play("ring3", { loop: true, vol: .35 });
-      S.noAns = setTimeout(() => { if (!S.joinedAny) { finish("No answer", true); if (!start.g && start.to[0]) P().sendMsg(start.to[0], { text: (kind === "video" ? "📹 Missed video call" : "📞 Missed voice call") }).catch(() => {}); } }, CALL_RING_MS);
+      S.noAns = setTimeout(() => { if (!S.joinedAny) finish("No answer", true); }, CALL_RING_MS);
     }
     // 3) send
     try {
@@ -18639,6 +18673,37 @@ const PulseUI = (() => {
       if (view === "me") render(); } catch (e) { toast("Couldn't pin. Try again."); }
   }
   // one post, opened from a profile square
+  // ---- a call in the chat's history: who called, voice or video, how long, or that nobody answered
+  function callCard(m) {
+    const cl = m.cl, mine = m.by === meId(), vid = cl.k === "video", nm = vid ? "video call" : "voice call", miss = cl.s === "miss" || cl.s === "cancel";
+    const c = mk("div", "pl-callog" + (miss ? " miss" : "")), ic0 = mk("span", "pl-cli"); ic0.innerHTML = ic(vid ? "vcam" : "phone");
+    const who = mine ? "You called" : ((people[m.by] || {}).name || "They").split(" ")[0] + " called";
+    const title = cl.s === "ok" ? (vid ? "Video call" : "Voice call") : cl.s === "decl" ? (mine ? "Declined" : "You declined") + " · " + nm : mine ? "No answer · " + nm : "Missed " + nm;
+    const t = mk("div", "pl-clt"), tt = mk("b", "", title), sub = own("small", "", who + (cl.s === "ok" && cl.d ? " · " + mmss(cl.d) : "") + " · " + new Date(m.t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }));
+    t.append(tt, sub); c.append(ic0, t);
+    const cb = mk("button", "pl-clb", "Call back"); cb.type = "button"; cb.onclick = () => { hp("tick"); callStart(vid ? "video" : "audio"); }; c.appendChild(cb);
+    c.dataset.t = m.t; c.title = new Date(m.t).toLocaleString("en-GB"); return c;
+  }
+  // a voice message: play and pause, the shape of the voice, how long, and a faster speed
+  let vmNow = null;
+  function vmEl(vm, mine) {
+    const w = mk("div", "pl-vm"), pb = mk("button", "pl-vmp"); pb.type = "button"; pb.setAttribute("aria-label", "Play the voice message"); pb.innerHTML = ic("play");
+    const wv = mk("div", "pl-vmw"), pk = String(vm.w || "").replace(/[^0-9]/g, "").slice(0, 40) || "3456543456787654345676543234565432", bars = [];
+    for (const ch of pk) { const i = mk("i"); i.style.height = (18 + (+ch) * 9) + "%"; wv.appendChild(i); bars.push(i); }
+    const tm = mk("small", "pl-vmt", mmss(vm.d || 0)), spd = mk("button", "pl-vms", "1x"); spd.type = "button"; spd.setAttribute("aria-label", "Speed");
+    w.append(pb, wv, tm, spd);
+    let a = null, rate = 1;
+    const paint = () => { const q = a && a.duration && isFinite(a.duration) ? a.currentTime / a.duration : 0; const n = Math.round(q * bars.length); bars.forEach((b, i) => b.classList.toggle("on", i < n)); tm.textContent = a && !a.paused ? mmss(a.currentTime) : mmss(vm.d || 0); };
+    const stop = () => { if (a) a.pause(); pb.innerHTML = ic("play"); w.classList.remove("on"); };
+    pb.addEventListener("click", e => { e.stopPropagation();
+      if (a && !a.paused) return stop();
+      if (vmNow && vmNow !== stop) vmNow(); vmNow = stop; try { muStop(); } catch (er) {}
+      if (!a) { a = new Audio(RVX().auUrl(vm)); a.addEventListener("timeupdate", paint); a.addEventListener("ended", () => { stop(); a.currentTime = 0; paint(); }); }
+      a.playbackRate = rate; a.play().then(() => { pb.innerHTML = ic("pause"); w.classList.add("on"); }).catch(() => toast("Couldn't play it. Check your connection.")); });
+    wv.addEventListener("click", e => { e.stopPropagation(); if (!a || !a.duration || !isFinite(a.duration)) return; const r = wv.getBoundingClientRect(); a.currentTime = a.duration * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); paint(); });
+    spd.addEventListener("click", e => { e.stopPropagation(); rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : 1; spd.textContent = rate + "x"; if (a) a.playbackRate = rate; });
+    return w;
+  }
   // ---- share a post: send it to friends in Silvo (chats and groups), or share its link anywhere
   const postLink = x => WEB_BASE + "?p=" + encodeURIComponent(x.id);
   function sharePost(x) {
@@ -19084,7 +19149,8 @@ const PulseUI = (() => {
     const showPv = () => { pv.textContent = ""; pv.hidden = !file; if (!file) return;
       const el = document.createElement(kind === "video" ? "video" : "img"); el.src = URL.createObjectURL(file); if (kind === "video") { el.muted = true; el.playsInline = true; } pv.appendChild(el);
       const x = mk("button", "pl-px"); x.type = "button"; x.setAttribute("aria-label", "Remove"); x.innerHTML = ic("x"); x.addEventListener("click", () => { file = null; kind = ""; showPv(); upd(); }); pv.appendChild(x); };
-    const upd = () => { send.disabled = !ta.value.trim() && !file; ta.style.height = "auto"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; };
+    const vmb = mk("button", "pl-msend pl-vmb"); vmb.type = "button"; vmb.setAttribute("aria-label", "Hold to record a voice message"); vmb.innerHTML = ic("mic");
+    const upd = () => { send.disabled = !ta.value.trim() && !file; ta.style.height = "auto"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; const v = !ta.value.trim() && !file && !editing; vmb.hidden = !v; send.hidden = v; };
     att.addEventListener("click", () => inp.click());
     inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return; const k = /^video\//.test(f.type) ? "video" : "image";
       try { await checkFile(f, k); file = f; kind = k; showPv(); upd(); } catch (e) { toast(merr(e)); } });
@@ -19124,7 +19190,48 @@ const PulseUI = (() => {
       const ok = await rvSendMsg(G, tx, file, kind, on => { gift.disabled = send.disabled = att.disabled = on; });
       if (ok) { ta.value = ""; file = null; kind = ""; pending = null; showPv(); upd(); try { chatDocNow = G ? await P().group(chatId) : await P().chatDoc(chatId); } catch (e) {} }
     });
-    bar.append(att, inp, gift, ta, send);
+    bar.append(att, inp, gift, ta, send, vmb);
+    // voice message: hold the mic and talk; slide left to cancel, slide up to keep recording without holding; up to 2 minutes
+    { let rec = null, strm = null, ch = [], t0 = 0, tm = 0, x0 = 0, y0 = 0, cancel = false, locked = false, an = null, ac = null, pk = [], pt = 0, held = false;
+      const rb = mk("div", "pl-recbar"), dot = mk("i", "pl-recdot"), rt = mk("b", "", "0:00"), hint = mk("span", "pl-rech", "‹ Slide to cancel"), stopB = mk("button", "pl-btn", "Send"), canB = mk("button", "pl-ib", ""); stopB.type = canB.type = "button";
+      canB.innerHTML = ic("trash"); canB.setAttribute("aria-label", "Delete the recording"); rb.append(canB, dot, rt, hint, stopB); rb.hidden = true; bar.appendChild(rb);
+      const lk = mk("div", "pl-reclk"); lk.innerHTML = ic("lock") + "<span>⌃</span>"; lk.hidden = true; chatEl.appendChild(lk);
+      const ui = on => { rb.hidden = !on; lk.hidden = !on || locked; vmb.classList.toggle("rec", on && !locked); bar.classList.toggle("recording", on); stopB.hidden = !locked; canB.hidden = !locked; hint.hidden = locked; };
+      const end = async keep => {
+        if (!rec) return; const r0 = rec; rec = null; clearInterval(tm); clearInterval(pt); ui(false); locked = false;
+        const secs = Math.min(120, (performance.now() - t0) / 1000);
+        await new Promise(ok => { r0.onstop = ok; try { r0.stop(); } catch (e) { ok(); } });
+        strm.getTracks().forEach(t => t.stop()); try { ac && ac.close(); } catch (e) {}
+        if (!keep || secs < 1) { if (keep) toast("Hold the mic a little longer to record."); return; }
+        const blob = new Blob(ch, { type: r0.mimeType || "audio/webm" }); if (blob.size > 4 * 1024 * 1024) return toast("That recording is too long.");
+        const ex = /mp4|m4a|aac/.test(blob.type) ? "m4a" : /ogg/.test(blob.type) ? "ogg" : "webm";
+        const n = 32, w = Array.from({ length: n }, (_, i) => { const a = pk.slice(Math.floor(i * pk.length / n), Math.max(Math.floor(i * pk.length / n) + 1, Math.floor((i + 1) * pk.length / n))); const v = a.length ? Math.max(...a) : 0; return Math.max(1, Math.min(9, Math.round(v * 12))); }).join("");
+        vmb.disabled = true; vmb.classList.add("busy");
+        try { const r = await P().put({ kind: "audio", ext: ex, data: await b64(blob) }); if (!r || !r.ok) throw new Error(r && r.error === "limit" ? "limit" : "net");
+          const vm = { c: String(r.c), id: String(r.id), x: String(r.x || ex), d: Math.max(1, Math.round(secs)), w };
+          const m = G ? await P().sendGroupMsg(chatId, { text: "", vm }) : await P().sendMsg(chatWith, { text: "", vm });
+          hp("tick"); Snd.play("sent"); stickBottom = true; if (!msgs.some(x => x.id === m.id)) { msgs.push(m); paintMsgs(); }
+        } catch (e) { toast(e && e.message === "limit" ? "Too many uploads today. Try tomorrow." : "Couldn't send the voice message. Try again."); }
+        vmb.disabled = false; vmb.classList.remove("busy");
+      };
+      vmb.addEventListener("pointerdown", async e => {
+        if (rec || vmb.disabled) return; if (!G && blocks.has(chatWith)) return toast("Unblock them to send a message.");
+        e.preventDefault(); try { vmb.setPointerCapture(e.pointerId); } catch (er) {} x0 = e.clientX; y0 = e.clientY; cancel = false; locked = false; held = true;
+        try { strm = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (er) { return toast("Allow the microphone to record a voice message."); }
+        try { rec = new MediaRecorder(strm); } catch (er) { strm.getTracks().forEach(t => t.stop()); return toast("Recording doesn't work on this phone."); }
+        ch = []; pk = []; rec.ondataavailable = ev => { if (ev.data && ev.data.size) ch.push(ev.data); }; rec.start(250); t0 = performance.now(); hp("tick");
+        try { ac = new (window.AudioContext || window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(strm).connect(an); const buf = new Uint8Array(an.fftSize);
+          pt = setInterval(() => { an.getByteTimeDomainData(buf); let s = 0; for (const v of buf) s += Math.abs(v - 128); pk.push(s / buf.length / 64); }, 100); } catch (er) {}
+        ui(true); tm = setInterval(() => { const sec = (performance.now() - t0) / 1000; rt.textContent = mmss(sec); if (sec >= 120) end(true); }, 200);
+        if (!held) { locked = true; ui(true); }        // let go while the phone asked for the microphone: keep recording, with Send and Delete
+      });
+      vmb.addEventListener("pointermove", e => { if (!rec || locked) return; const dx = e.clientX - x0, dy = e.clientY - y0;
+        rb.style.transform = "translateX(" + Math.min(0, dx) / 3 + "px)"; cancel = dx < -90; rb.classList.toggle("cancel", cancel);
+        if (dy < -70) { locked = true; rb.style.transform = ""; hp("tick"); ui(true); } });
+      const up = () => { held = false; if (!rec || locked) return; rb.style.transform = ""; rb.classList.remove("cancel"); end(!cancel); };
+      vmb.addEventListener("pointerup", up); vmb.addEventListener("pointercancel", () => { if (rec && !locked) end(false); });
+      stopB.addEventListener("click", () => end(true)); canB.addEventListener("click", () => end(false));
+    }
     // the round button that takes you down to the newest message, with how many new ones are below
     jumpEl = mk("button", "pl-jump"); jumpEl.type = "button"; jumpEl.setAttribute("aria-label", "Go to the newest message"); jumpEl.innerHTML = ic("down"); jumpEl.hidden = true;
     const jn = mk("i", "pl-jumpn"); jn.hidden = true; jumpEl.appendChild(jn);
@@ -19213,16 +19320,18 @@ const PulseUI = (() => {
     for (const m of list) {
       if (m.t - prevT > 3600e3) msgBox.appendChild(mk("div", "pl-mday", ago(m.t) === "now" ? "Now" : new Date(m.t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })));
       if (m === firstNew && m !== list[0]) { divider = mk("div", "pl-unr"); divider.appendChild(mk("span", "", newOnes.length + (newOnes.length === 1 ? " new message" : " new messages"))); msgBox.appendChild(divider); prevBy = ""; }
+      if (m.cl && m.cl.k) { msgBox.appendChild(callCard(m)); prevT = m.t; prevBy = ""; continue; }
       if (m.sys) { const who = m.by === meId() ? "You" : ((people[m.by] || {}).name || "Someone"); const sy = own("div", "pl-msys", who + " " + (m.text || "")); sy.dir = "auto"; msgBox.appendChild(sy); prevT = m.t; prevBy = ""; continue; }
       const mine = m.by === meId(), b = mk("div", "pl-bub " + (mine ? "me" : "they") + (prevBy === m.by && m.t - prevT < 120e3 ? " cont" : ""));
       if (!popSeen.has(m.id)) { popSeen.add(m.id); if (m.t > popFrom && !m.sys) b.classList.add("pop"); }
       b.dataset.t = m.t; b.dataset.id = m.id;
       if (isGrp(chatId) && !mine && prevBy !== m.by) { const who = mk("div", "pl-bwho"), av = mk("span", "pl-av"); avatar(av, m.by, (people[m.by] || {}).name); const wn = own("b", "", (people[m.by] || {}).name || "Member"); wn.dir = "auto"; who.append(av, wn); msgBox.appendChild(who); }
       if (m.sp && m.sp.id) b.appendChild(spCard(m.sp));
+      if (m.vm && m.vm.id) b.appendChild(vmEl(m.vm, mine));
       if (m.rv && m.rv.at) rvBubble(m, b, mine);
       else if (m.media && m.media.c && m.media.id) { const md = mediaEl(m.media); md.classList.add("pl-bmed"); b.appendChild(md);
         md.querySelectorAll("img,video").forEach(x => x.addEventListener(x.tagName === "IMG" ? "load" : "loadedmetadata", () => { if (pinnedBottom && view === "chat") toBottom(); }, { once: true })); }
-      if (m.text && !m.rv) { const t = own("div", "pl-btx"); t.dir = "auto"; text(t, m.text); if (m.e) { const ed = mk("small", "pl-bed", "edited"); t.appendChild(ed); } b.appendChild(t); }
+      if (m.text && !m.rv && !m.vm) { const t = own("div", "pl-btx"); t.dir = "auto"; text(t, m.text); if (m.e) { const ed = mk("small", "pl-bed", "edited"); t.appendChild(ed); } b.appendChild(t); }
       b.title = new Date(m.t).toLocaleString("en-GB") + (m.e ? " · edited" : "");
       b.addEventListener("click", e => { if (e.target.closest("video,a,.ht")) return;
         if (b._rvm && !rvSeen.has(b.dataset.rvchat)) { if (m.rv.at > Date.now() + rvLead(m.rv)) rvChatWait(m); else rvOpenMsg(m, b); return; }
