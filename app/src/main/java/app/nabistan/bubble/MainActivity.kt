@@ -646,6 +646,22 @@ class MainActivity : Activity() {
 
     override fun onResume() { super.onResume(); live = this; visibleNow = true }
 
+    // Android 14+: the app is told when someone takes a screenshot; the page decides who is told (a story's owner, a disappearing chat)
+    private var shotCb: Activity.ScreenCaptureCallback? = null
+    override fun onStart() {
+        super.onStart()
+        if (android.os.Build.VERSION.SDK_INT >= 34) {
+            try {
+                val cb = Activity.ScreenCaptureCallback { runOnUiThread { try { web.evaluateJavascript("window.__nabShot&&window.__nabShot()", null) } catch (_: Exception) {} } }
+                registerScreenCaptureCallback(mainExecutor, cb); shotCb = cb
+            } catch (_: Exception) {}
+        }
+    }
+    override fun onStop() {
+        if (android.os.Build.VERSION.SDK_INT >= 34) { shotCb?.let { try { unregisterScreenCaptureCallback(it) } catch (_: Exception) {} }; shotCb = null }
+        super.onStop()
+    }
+
     override fun onPause() {
         visibleNow = false
         super.onPause()
