@@ -2365,6 +2365,24 @@ html[dir=ltr] .pl-wm{text-align:left}
 .pl-spc img{width:100%;max-height:220px;object-fit:cover;display:block}.pl-spplay{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:#0006;display:grid;place-items:center;color:#fff}.pl-spplay svg{width:12px;height:12px;fill:#fff}
 .pl-spt{padding:8px 10px;display:flex;flex-direction:column;gap:4px}.pl-sph{display:flex;align-items:center;gap:6px;font-size:13px}.pl-sph .pl-av{width:22px;height:22px;font-size:10px}.pl-spt p{margin:0;font-size:13px;opacity:.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 /* calls in the chat's history; voice messages */
+/* 10.93 privacy */
+#plSheet .pl-prsub{display:block;font-size:12px;font-weight:600;color:var(--pl-sub,var(--muted));margin-top:2px}
+#plSheet .pl-menu button>span,#plSheet .pl-tg>span{min-width:0}#plSheet .pl-svr{color:#c2364a}
+#plSheet .pl-prn{margin:6px 6px 0;font-size:12px}
+.pl-inp{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:15px;background:var(--pl-glass,#fff);color:var(--ink);margin:10px 0;resize:none}
+#plSheet .pl-row .pl-inp{margin:0;flex:1}
+.pl-strb{display:flex;align-items:center;gap:10px;margin:10px 12px 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 12%,transparent);font-size:13px;font-weight:700;color:var(--pl-deep,#3C3489)}
+.pl-strb span{flex:1}.pl-dim{pointer-events:none;opacity:.55}
+.pl-numb{cursor:pointer;border-radius:10px}.pl-numb:active{background:rgba(127,91,214,.1)}
+.pl-privb{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 16px;text-align:center;color:var(--ink)}.pl-privb svg{width:34px;height:34px;color:var(--pl-acc,#7F5BD6)}.pl-privb p{margin:0;font-size:13px;opacity:.7}
+.pl-chdw{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.15}.pl-chds{font-size:11.5px;font-weight:600;opacity:.7}
+.pl-dsb{align-self:center;text-align:center;font-size:12px;font-weight:600;opacity:.75;margin:6px auto 2px;padding:6px 12px;border-radius:12px;background:rgba(127,91,214,.08);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.pl-door{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--bot,0px));width:min(430px,calc(100% - 20px));box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:20px;background:var(--pl-glass,#fff);border:1px solid var(--pl-edge,#e9e5f7);box-shadow:0 10px 28px rgba(0,0,0,.16);color:var(--pl-ink,var(--ink))}
+.pl-door small{opacity:.7;font-size:12px}.pl-door b{font-size:15px}.pl-door textarea{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;resize:none;background:transparent;color:inherit}
+.pl-cm.pl-cmh{opacity:.6}
+.pl-freqb{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:8px 12px 0;padding:12px 14px;border:0;border-radius:16px;background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 12%,transparent);font:inherit;font-weight:800;font-size:14px;color:var(--pl-deep,#3C3489);text-align:left}
+.pl-freqb[hidden]{display:none}.pl-freqb svg{width:20px;height:20px}
+.pl-stau{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#1D9E75;color:#fff;margin-left:6px}
 .pl-callog{align-self:center;display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px 8px 8px;border-radius:16px;background:var(--pl-glass,#fff);border:1px solid var(--pl-edge,#e9e5f7);min-width:min(260px,86%);max-width:92%;color:var(--pl-ink,var(--ink))}
 #pulse[data-cth] .pl-callog{background:var(--c-they);color:var(--c-theyInk);border-color:var(--c-theyEdge)}
 .pl-cli{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 14%,transparent);color:var(--pl-acc,#7F5BD6)}.pl-cli svg{width:18px;height:18px}
@@ -9002,12 +9020,50 @@ const Cloud = (() => {
         await Promise.all(need.map(async x => { try { const d = await C("pulse_people").doc(x).get(); people.set(x, d.exists ? d.data() : {}); } catch (e) { people.set(x, {}); } }));
         const out = {}; for (const x of ids) out[x] = people.get(x) || {}; return out;
       },
+      // a private account's post keeps its words, picture and video in pulse_priv: only its owner and their followers can open it
+      async fillPriv(list) {
+        const out = await Promise.all(list.map(async x => { if (!x || !x.pv) return x;
+          try { const d = await C("pulse_priv").doc(x.id).get(); if (!d.exists) return null; const v = d.data(), y = Object.assign({}, x, { text: v.text || "", tags: v.tags || [] });
+            if (v.media) y.media = v.media; if (v.mu) y.mu = v.mu; return y; } catch (e) { return null; } }));
+        return out.filter(Boolean);
+      },
       async feed(before) {
         let q = C("pulse_posts").orderBy("t", "desc");
         if (before) q = C("pulse_posts").where("t", "<", before).orderBy("t", "desc");
-        return one(await q.limit(40).get());
+        return this.fillPriv(one(await q.limit(40).get()));
       },
-      async byUser(id) { return one(await C("pulse_posts").where("uid", "==", id).limit(100).get()).sort((a, b) => b.t - a.t); },
+      async byUser(id) { return (await this.fillPriv(one(await C("pulse_posts").where("uid", "==", id).limit(100).get()))).sort((a, b) => b.t - a.t); },
+      // turning a private account on or off: each post's words and media move in or out of pulse_priv
+      async setPrivate(on, prog) {
+        const me = uid(), ps = one(await C("pulse_posts").where("uid", "==", me).limit(500).get()).filter(x => !x.rv && !!x.pv !== on);
+        let i = 0;
+        for (const x of ps) {
+          const ref = C("pulse_posts").doc(x.id), pr = C("pulse_priv").doc(x.id), b = fs.batch(), del = FV().delete ? FV().delete() : null;
+          if (on) { const v = { uid: me, text: x.text || "", tags: x.tags || [] }; if (x.media) v.media = x.media; if (x.mu) v.mu = x.mu;
+            b.set(pr, v); const up = { text: "", tags: [], pv: true }; if (x.media) up.media = del; if (x.mu) up.mu = del; b.update(ref, up); }
+          else { const d = await pr.get(); const v = d.exists ? d.data() : {}; const up = { text: v.text || "", tags: v.tags || [], pv: del };
+            if (v.media) up.media = v.media; if (v.mu) up.mu = v.mu; if (!up.text && !up.media) up.text = "…"; b.update(ref, up); b.delete(pr); }
+          await b.commit(); i++; if (prog) prog(i, ps.length);
+        }
+      },
+      async freqs() { return one(await C("pulse_freq").where("b", "==", uid()).limit(300).get()).sort((a, b) => b.t - a.t); },
+      async freqSent(id) { try { return (await C("pulse_freq").doc(uid() + "_" + id).get()).exists; } catch (e) { return false; } },
+      async freq(id, on) { const r = C("pulse_freq").doc(uid() + "_" + id); if (on) await r.set({ a: uid(), b: id, t: Date.now() }); else await r.delete(); },
+      async freqAnswer(a, yes) { const b = fs.batch(); if (yes) b.set(C("pulse_follows").doc(a + "_" + uid()), { a, b: uid(), t: Date.now() }); b.delete(C("pulse_freq").doc(a + "_" + uid())); await b.commit(); },
+      // close friends (for stories): only you can see your list; each friend can check only themself
+      async cfList() { return one(await C("pulse_cf").where("o", "==", uid()).limit(500).get()).map(x => x.v); },
+      async cf(v, on) { const r = C("pulse_cf").doc(uid() + "_" + v); if (on) await r.set({ o: uid(), v, t: Date.now() }); else await r.delete(); },
+      // the phones and computers you're signed in on; "sign out" there is done by that device the next time it opens Silvo
+      async devHere(id, nm) { await C("pulse_dev").doc(uid() + "_" + id).set({ u: uid(), nm: String(nm).slice(0, 60), t: Date.now() }, { merge: true }); },
+      async devs() { return one(await C("pulse_dev").where("u", "==", uid()).limit(50).get()).sort((a, b) => b.t - a.t); },
+      async devOut(id) { await C("pulse_dev").doc(id).update({ out: true }); },
+      async devGone(id) { try { await C("pulse_dev").doc(uid() + "_" + id).delete(); } catch (e) {} },
+      async devIsOut(id) { try { const d = await C("pulse_dev").doc(uid() + "_" + id).get(); return d.exists && !!d.data().out; } catch (e) { return false; } },
+      async freshCard(id) { try { const d = await C("pulse_people").doc(id).get(); const v = d.exists ? d.data() : {}; people.set(id, v); return v; } catch (e) { return people.get(id) || {}; } },
+      async seenNow(on) { try { await C("pulse_people").doc(uid()).set({ ls: on ? Date.now() : 0 }, { merge: true }); } catch (e) {} },
+      async setDs(id, ms) { await C("pulse_chats").doc(id).update({ ds: ms }); },
+      async dropOld(id, mids) { for (const m of mids) { try { await C(colOf(id)).doc(id).collection("m").doc(m).delete(); } catch (e) {} } },
+      async hideCmt(id, h) { try { await C("pulse_comments").doc(id).update({ h: !!h }); } catch (e) {} },
       async post(d) {
         const ref = C("pulse_posts").doc();
         const doc = { uid: uid(), name: d.name || "", uname: d.uname || "", text: d.text, tags: d.tags || [], lang: d.lang || "", dia: d.dia || "", likes: 0, comments: 0, t: Date.now() };
@@ -9020,6 +9076,11 @@ const Cloud = (() => {
         }
         if (d.media) doc.media = d.media;
         if (d.mu && d.mu.id) doc.mu = { id: String(d.mu.id).slice(0, 20), t: String(d.mu.t || "").slice(0, 100), a: String(d.mu.a || "").slice(0, 80), s: Math.max(0, Math.min(3600, Math.round(+d.mu.s || 0))), d: 15 };
+        if (d.pv) {                       // a private account: the post itself shows nothing; followers open the inside
+          const v = { uid: uid(), text: doc.text, tags: doc.tags }; if (doc.media) v.media = doc.media; if (doc.mu) v.mu = doc.mu;
+          const pub = Object.assign({}, doc, { text: "", tags: [], pv: true }); delete pub.media; delete pub.mu;
+          const b = fs.batch(); b.set(ref, pub); b.set(C("pulse_priv").doc(ref.id), v); await b.commit(); return Object.assign({ id: ref.id }, doc, { pv: true });
+        }
         await ref.set(doc); return Object.assign({ id: ref.id }, doc);
       },
       // ---- surprises: what is inside (readable once the time has come), and the schedule for rooms and lives
@@ -9064,6 +9125,7 @@ const Cloud = (() => {
       async del(id) {
         const cs = one(await C("pulse_comments").where("p", "==", id).get()).filter(c => c.uid === uid());
         const b = fs.batch(); for (const c of cs) b.delete(C("pulse_comments").doc(c.id)); b.delete(C("pulse_posts").doc(id)); await b.commit();
+        try { await C("pulse_priv").doc(id).delete(); } catch (e) {}
         try { await C("pulse_sealed").doc(id).delete(); } catch (e) {} try { await C("pulse_sur").doc(id).delete(); } catch (e) {}
       },
       async myLikes(ids) { const s = one(await C("pulse_likes").where("u", "==", uid()).limit(500).get()); return new Set(s.map(x => x.p)); },
@@ -9097,15 +9159,25 @@ const Cloud = (() => {
       async unnote(id) { try { await C("pulse_notes").doc(id).delete(); } catch (e) {} },
       async notes() { return one(await C("pulse_notes").where("to", "==", uid()).limit(200).get()).sort((a, b) => b.t - a.t); },
       // stories: 24 hours each
-      async stories() { return one(await C("pulse_stories").where("exp", ">", Date.now()).limit(300).get()); },
+      // a story for followers or close friends keeps its picture, words and sound in pulse_stx (only they can open it)
+      async stories() {
+        const l = one(await C("pulse_stories").where("exp", ">", Date.now()).limit(300).get());
+        return (await Promise.all(l.map(async x => { if (!x.au || x.au === "all") return x;
+          try { const d = await C("pulse_stx").doc(x.id).get(); if (!d.exists) return null; const v = d.data(); return Object.assign({}, x, { media: v.media, text: v.text || "" }, v.mu ? { mu: v.mu } : {}, v.vo ? { vo: v.vo } : {}); } catch (e) { return null; } }))).filter(Boolean);
+      },
       async addStory(d) {
         const now = Date.now(), doc = { uid: uid(), name: d.name || "", media: d.media, t: now, exp: now + 864e5 };
         if (d.text) doc.text = d.text; if (d.lang) doc.lang = d.lang;
         if (d.mu && d.mu.id) doc.mu = { id: String(d.mu.id).slice(0, 20), t: String(d.mu.t || "").slice(0, 100), a: String(d.mu.a || "").slice(0, 80), s: Math.max(0, Math.min(3600, Math.round(+d.mu.s || 0))), d: 15 };
         else if (d.vo && d.vo.c && d.vo.id) doc.vo = { c: String(d.vo.c).slice(0, 40), id: String(d.vo.id).slice(0, 120), x: String(d.vo.x || "webm").slice(0, 6) };
+        if (d.au === "fol" || d.au === "cf") {
+          const ref = C("pulse_stories").doc(), ins = { uid: uid(), au: d.au, media: doc.media, text: doc.text || "", exp: doc.exp }; if (doc.mu) ins.mu = doc.mu; if (doc.vo) ins.vo = doc.vo;
+          const pub = { uid: uid(), name: doc.name, t: now, exp: doc.exp, au: d.au }; if (doc.lang) pub.lang = doc.lang;
+          const b = fs.batch(); b.set(ref, pub); b.set(C("pulse_stx").doc(ref.id), ins); await b.commit(); return Object.assign({ id: ref.id }, doc, { au: d.au });
+        }
         const r = await C("pulse_stories").add(doc); return Object.assign({ id: r.id }, doc);
       },
-      async delStory(x) { await C("pulse_stories").doc(x.id).delete(); if (x.media) try { await this.delMedia(x.media); } catch (e) {} },
+      async delStory(x) { await C("pulse_stories").doc(x.id).delete(); if (x.au && x.au !== "all") try { await C("pulse_stx").doc(x.id).delete(); } catch (e) {} if (x.media) try { await this.delMedia(x.media); } catch (e) {} },
       async myOldStories() { const now = Date.now(); return one(await C("pulse_stories").where("uid", "==", uid()).limit(100).get()).filter(x => x.exp <= now); },
       // the 🎬 tab: videos, or only the ones marked as sign language videos
       async videos(sign) {
@@ -9122,7 +9194,7 @@ const Cloud = (() => {
       async liveSaid(h, since) { return one(await C("pulse_live").doc(h).collection("c").where("t", ">", since).limit(60).get()).sort((a, b) => a.t - b.t); },
       async liveHere(h) { await C("pulse_live").doc(h).collection("v").doc(uid()).set({ t: Date.now() }); },
       async liveCount(h) { return one(await C("pulse_live").doc(h).collection("v").where("t", ">", Date.now() - 50000).limit(500).get()).length; },
-      async onePost(id) { const d = await C("pulse_posts").doc(id).get(); return d.exists ? Object.assign({ id: d.id }, d.data()) : null; },
+      async onePost(id) { const d = await C("pulse_posts").doc(id).get(); return d.exists ? (await this.fillPriv([Object.assign({ id: d.id }, d.data())]))[0] || null : null; },
       async prefs() { const d = await fs.collection("users").doc(uid()).get(); return (d.exists && d.data().np) || {}; },
       async setPrefs(np) { await fs.collection("users").doc(uid()).set({ np }, { merge: true }); },
       // small things kept on the person's own record (the learning streak)
@@ -9152,7 +9224,7 @@ const Cloud = (() => {
       async follow(id, on) { const r = C("pulse_follows").doc(uid() + "_" + id); if (on) await r.set({ a: uid(), b: id, t: Date.now() }); else await r.delete(); },
       async saved() { return one(await C("pulse_saves").where("u", "==", uid()).limit(500).get()).sort((a, b) => b.t - a.t).map(x => x.p); },
       async save(id, on) { const r = C("pulse_saves").doc(uid() + "_" + id); if (on) await r.set({ u: uid(), p: id, t: Date.now() }); else await r.delete(); },
-      async posts(ids) { const out = []; await Promise.all(ids.map(async x => { try { const d = await C("pulse_posts").doc(x).get(); if (d.exists) out.push(Object.assign({ id: d.id }, d.data())); } catch (e) {} })); return out.sort((a, b) => b.t - a.t); },
+      async posts(ids) { let out = []; await Promise.all(ids.map(async x => { try { const d = await C("pulse_posts").doc(x).get(); if (d.exists) out.push(Object.assign({ id: d.id }, d.data())); } catch (e) {} })); out = await this.fillPriv(out); return out.sort((a, b) => b.t - a.t); },
       async blocked() { return one(await C("pulse_blocks").where("u", "==", uid()).limit(1000).get()).map(x => x.o); },
       async block(id, on) { const r = C("pulse_blocks").doc(uid() + "_" + id); if (on) await r.set({ u: uid(), o: id, t: Date.now() }); else await r.delete(); },
       // a photo or video goes to the Silvo script, which checks who is sending and stores it on the media server (the server's key never leaves the script)
@@ -9182,13 +9254,15 @@ const Cloud = (() => {
         const b = fs.batch(), m = ref.collection("m").doc();
         if (!cur) {
           let fm = false; try { fm = (await C("pulse_follows").doc(o + "_" + me).get()).exists; } catch (e) {}   // they follow me: straight to their chats, else a request
-          b.set(ref, { u: [me, o].sort(), acc: fm ? [me, o].sort() : [me], rd: { [me]: now }, last, t: now });
+          const nc = { u: [me, o].sort(), acc: fm ? [me, o].sort() : [me], rd: { [me]: now }, last, t: now }; if (this.dsDef) nc.ds = this.dsDef;
+          b.set(ref, nc);
         } else {
           const up = { last, t: now, rd: Object.assign({}, cur.rd || {}, { [me]: now }) };
           if (!(cur.acc || []).includes(me)) up.acc = (cur.acc || []).concat([me]);   // answering a request accepts it
           b.update(ref, up);
         }
         const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sp) { msg.sp = d.sp; last.k = "sp"; } if (d.cl) msg.cl = d.cl; if (d.vm) msg.vm = d.vm; if (d.sys) { msg.sys = true; last.k = "sys"; }
+        const ds = cur ? (cur.ds || 0) : (this.dsDef || 0); if (ds && !d.sys && !d.rv) msg.x = now + ds;
         if (d.rv) { msg.rv = d.rv; const ins = { by: me, at: d.rv.at, text: String((d.inside || {}).text || "") }; if ((d.inside || {}).media) ins.media = d.inside.media; b.set(ref.collection("s").doc(m.id), ins); }
         b.set(m, msg); await b.commit();
         if (!d.sys && !d.quiet) this.push({ cid: id, mid: m.id });
@@ -15640,6 +15714,20 @@ const PulseUI = (() => {
   const MAX = 1000, CMAX = 500;
   // one icon set, drawn on the same 24px grid with the same stroke
   const SV = {
+    msgq: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M10.6 9.6a2 2 0 1 1 2.6 1.9c-.7.3-1.2.8-1.2 1.6"/><path d="M12 15.6h.01"/>',
+    online: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/>',
+    checks: '<path d="m2 12.5 4 4 8-9"/><path d="m11 16 1 .8 8-9.3"/>',
+    story: '<path d="M12 3a9 9 0 1 1-6.4 2.6"/><path d="M3.6 9.2A9 9 0 0 1 4 8"/><circle cx="12" cy="12" r="3.5"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+    moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    coffee: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v3M12 3v3"/>',
+    usermin: '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 10.5-4"/><path d="M15.5 18.5h6"/>',
+    filter: '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+    hourglass: '<path d="M6 3h12M6 21h12"/><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/><path d="M17 3c0 5-10 5-10 9s10 4 10 9"/>',
+    pin2: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    device: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     mute: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M22 9l-6 6M16 9l6 6"/>',
     note: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
     play: '<path d="M7 4.5v15l12-7.5z"/>', pause: '<path d="M8 5v14M16 5v14"/>',
@@ -15993,7 +16081,7 @@ const PulseUI = (() => {
   async function load() {
     busy = true; feedEl.textContent = ""; for (let i = 0; i < 3; i++) feedEl.appendChild(mk("div", "pl-skel"));
     try {
-      publishCard().catch(() => {});
+      publishCard().catch(() => {}); await loadPrefs().catch(() => {}); breakCheck(); devStart(); lsStart();
       const [f, l, sv, fo, bl, wv] = await Promise.all([P().feed(), P().myLikes().catch(() => new Set()), P().saved().catch(() => []), P().following().catch(() => []), P().blocked().catch(() => []), P().myWaves().catch(() => new Set())]);
       items = f; likes = l; waves = wv; saves = new Set(sv); follows = new Set(fo); blocks = new Set(bl); savedList = null; loadMyCard(); loadStories(); checkLive().then(() => { loadLives(); loadRooms(); });
       loadSurs().then(() => { if (view === "home" && loaded) { const up = upcoming(); if (up.length) render(); } });
@@ -16014,6 +16102,7 @@ const PulseUI = (() => {
   // the bottom tabs: home, search, new post, saved, profile
   function go(v, uid) {
     if (v === "new") return compose();
+    if (!(v === "user" && uid === meId())) strangerMode = false;
     hp("tick"); muStop();
     if (view === "chat" && v !== "chat") { if (unMsgs) { unMsgs(); unMsgs = null; } msgBox = seenEl = reqEl = jumpEl = null; applyTheme(null); chatEl.textContent = ""; }
     if (view === "reels" && v !== "reels") { if (reelObs) reelObs.disconnect(); feedEl.querySelectorAll(".pl-reel video").forEach(x => x.pause()); }
@@ -16063,7 +16152,7 @@ const PulseUI = (() => {
     paint();
   }
   function visible() {
-    let v = items.filter(x => !blocks.has(x.uid));
+    let v = items.filter(x => !blocks.has(x.uid) && !muted(x.uid) && !(sxMode() === "hide" && x.rv && x.rv.at > Date.now() && x.uid !== meId()));
     if (view === "explore") {
       if (q) { const qq = q.toLowerCase().replace(/^#/, ""); v = v.filter(x => (x.text || "").toLowerCase().includes(qq) || (x.name || "").toLowerCase().includes(qq) || (x.uname || "").toLowerCase().includes(qq) || (x.tags || []).some(t => t.includes(qq))); }
       return v;                                     // everything, newest first
@@ -16536,7 +16625,7 @@ const PulseUI = (() => {
   const rvIO = "IntersectionObserver" in window ? new IntersectionObserver(es => { es.forEach(e => { e.target._vis = e.isIntersecting && e.intersectionRatio >= .5; }); rvPick(); }, { threshold: [0, .5, .8] }) : null;
   function rvPick() {
     if (!RVX()) return;
-    const ok = !rvMuted && !document.hidden && !$p("pulse").hidden && (view === "home" || view === "me" || view === "user" || view === "saved") && !layerOn() && sheet.hidden;
+    const ok = !rvMuted && sxMode() !== "silent" && !document.hidden && !$p("pulse").hidden && (view === "home" || view === "me" || view === "user" || view === "saved") && !layerOn() && sheet.hidden;
     let best = null;
     if (ok) for (const b of document.querySelectorAll("#pulse .pl-rvbox")) { if (b._vis && b._rv && b._rv.at > Date.now()) { best = b; break; } }
     if (best === rvPlaying) return;
@@ -16704,6 +16793,8 @@ const PulseUI = (() => {
   function myQr() {
     openSheet(b => {
       b.appendChild(mk("h3", "", "Your QR code"));
+      if (myCard && myCard.qr === false) { const n = mk("div", "pl-dsb"); n.appendChild(mk("span", "", "Finding you by QR code is off. People who scan it see a short note. ")); const on = mk("button", "pl-btn pl-sm", "Turn on"); on.type = "button";
+        on.onclick = async () => { try { await setCard({ qr: true }); myQr(); } catch (e) { toast("Didn't work. Try again."); } }; n.appendChild(on); b.appendChild(n); }
       const card = mk("div", "pl-qrcard"), code = mk("div", "pl-qr"); code.innerHTML = qrSvg(qrText(), "#26215C");
       const nm = own("b", "", myUname ? "@" + myUname : myName()); nm.dir = "auto";
       card.append(code, nm, mk("small", "", "Scan to see my profile on Silvo Pulse"));
@@ -16754,17 +16845,19 @@ const PulseUI = (() => {
   }
   async function uidOfLink(l) { if (!l) return ""; if (l.k === "id") return /^[A-Za-z0-9]{6,40}$/.test(l.v) ? l.v : ""; try { return await P().uidOfName(l.v.toLowerCase()); } catch (e) { return ""; } }
   // what a scanned code says: a Silvo profile, or something else
-  async function openQr(t) {
+  async function openQr(t, scan) {
     t = String(t || "").trim();
+    // someone who turned off "Find me by QR code" isn't opened from a scan
+    const viaQr = async u => { if (scan && u !== meId()) { const c = await P().freshCard(u); if (c.qr === false) { toast("This person turned off being found by QR code."); return false; } } hp("success"); openProfile(u); return true; };
     const po = (() => { try { const u = new URL(t); return /silvo-app\.netlify\.app$/i.test(u.hostname) ? u.searchParams.get("p") : null; } catch (e) { return null; } })();
     if (po && /^[A-Za-z0-9]{6,40}$/.test(po)) { try { const x = await P().onePost(po); if (x) { hp("success"); openPost(x); return true; } } catch (e) {} toast("This post was deleted."); return false; }
-    const lk = linkUser(t); if (lk && /^https?:/i.test(t)) { const u2 = await uidOfLink(lk); if (!u2) { toast("No such profile"); return false; } hp("success"); openProfile(u2); return true; }
+    const lk = linkUser(t); if (lk && /^https?:/i.test(t)) { const u2 = await uidOfLink(lk); if (!u2) { toast("No such profile"); return false; } return viaQr(u2); }
     const m = t.match(/^silvo:\/\/(u|id)\/([A-Za-z0-9._]{2,40})$/);
     if (!m) { toast("This isn't a Silvo code"); return false; }
     let u = m[2];
     if (m[1] === "u") { try { u = await P().uidOfName(m[2].toLowerCase()); } catch (e) { u = ""; } }
     if (!u) { toast("No such profile"); return false; }
-    hp("success"); openProfile(u); return true;
+    return viaQr(u);
   }
   async function scanQr() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast("This phone can't open the camera here.");
@@ -16798,7 +16891,7 @@ const PulseUI = (() => {
             const r = jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" }); txt = r ? r.data : "";
           }
         }
-        if (txt && txt !== last) { last = txt; if (/^silvo:\/\//.test(txt) || /^https?:\/\/silvo-app\.netlify\.app\//i.test(txt)) { close(); openQr(txt); return; } tip.textContent = "This isn't a Silvo code"; hp("error"); }
+        if (txt && txt !== last) { last = txt; if (/^silvo:\/\//.test(txt) || /^https?:\/\/silvo-app\.netlify\.app\//i.test(txt)) { close(); openQr(txt, true); return; } tip.textContent = "This isn't a Silvo code"; hp("error"); }
       } catch (e) {}
       setTimeout(look, 220);
     };
@@ -16811,7 +16904,7 @@ const PulseUI = (() => {
   const seenSet = () => { try { return new Set(JSON.parse(localStorage.getItem(seenKey2()) || "[]")); } catch (e) { return new Set(); } };
   const markSeen = id => { const s = seenSet(); s.add(id); try { localStorage.setItem(seenKey2(), JSON.stringify([...s].slice(-400))); } catch (e) {} };
   async function loadStories() {
-    try { stories = (await P().stories()).filter(x => !blocks.has(x.uid)); } catch (e) { stories = []; }
+    try { stories = (await P().stories()).filter(x => !blocks.has(x.uid) && !muted(x.uid)); } catch (e) { stories = []; }
     paintStories();
     // my stories that ran out: gone, with their files
     try { for (const x of await P().myOldStories()) P().delStory(x).catch(() => {}); } catch (e) {}
@@ -16912,7 +17005,10 @@ const PulseUI = (() => {
       rec.onstop = () => { clearInterval(recTm); strm.getTracks().forEach(t => t.stop()); voLen = Math.min(30, (performance.now() - recT) / 1000); voB = new Blob(ch, { type: rec.mimeType || "audio/webm" }); rec = null; smu = null; paintSnd();
         voA = new Audio(URL.createObjectURL(voB)); voA.play().catch(() => {}); };
       rec.start(); recT = performance.now(); recTm = setInterval(() => { if (performance.now() - recT > 30000) { try { rec.stop(); } catch (e) {} } else paintSnd(); }, 250); paintSnd(); };
-    tools2.append(sm, sv); paintSnd();
+    let sau = (myCard && myCard.sa) || ((myCard && myCard.pv) ? "fol" : "all");
+    const sa = mk("button", "pl-stchip"); sa.type = "button"; const paintSa = () => { sa.innerHTML = ic(sau === "cf" ? "star" : sau === "fol" ? "users" : "globe"); sa.appendChild(mk("span", "", SAL[sau])); sa.classList.toggle("on", sau !== "all"); };
+    sa.onclick = () => { sau = sau === "all" ? "fol" : sau === "fol" ? "cf" : "all"; paintSa(); hp("tick"); }; sa.setAttribute("aria-label", "Who sees this story"); paintSa();
+    tools2.append(sm, sv, sa); paintSnd();
     bot.append(tools2, ta, go2, err); ov.append(stage, top, bot); document.body.appendChild(ov);
     const close = () => { URL.revokeObjectURL(u); stopVo(); if (sm._a) sm._a.pause(); if (rec) try { rec.stop(); } catch (e) {} ov.remove(); };
     x.addEventListener("click", close);
@@ -16924,7 +17020,7 @@ const PulseUI = (() => {
         let vo = null;
         if (voB) { if (voB.size > 4 * 1024 * 1024) throw new Error("big"); go2.textContent = "Saving your voice…"; const ex = /mp4|m4a/.test(voB.type) ? "m4a" : /ogg/.test(voB.type) ? "ogg" : "webm";
           const r2 = await P().put({ kind: "audio", ext: ex, data: await b64(voB) }); if (!r2 || !r2.ok) throw new Error(r2 && r2.error === "limit" ? "limit" : "net"); vo = { c: r2.c, id: r2.id, x: r2.x || ex }; }
-        const st = await P().addStory({ name: myName().slice(0, 60), media: m2, text: ta.value.trim().slice(0, 200), lang: myLang(), mu: smu, vo });
+        const st = await P().addStory({ name: myName().slice(0, 60), media: m2, text: ta.value.trim().slice(0, 200), lang: myLang(), mu: smu, vo, au: sau });
         stories.push(st); hp("success"); close(); paintStories(); toast("Added to your story");
       } catch (e) { go2.disabled = false; go2.textContent = "Share to story"; err.textContent = merr(e); }
     });
@@ -16939,16 +17035,17 @@ const PulseUI = (() => {
     ov.append(stage, bars, head, cap, bot); document.body.appendChild(ov);
     let t0 = 0, dur = 5000, paused = false, pausedAt = 0, media = null, raf2 = 0, snd = null;
     const sndStop = () => { if (snd) { try { snd.pause(); } catch (e) {} snd = null; } };
-    const close = () => { cancelAnimationFrame(raf2); if (media && media.pause) media.pause(); sndStop(); ov.remove(); paintStories(); };
+    const close = () => { curStory = null; cancelAnimationFrame(raf2); if (media && media.pause) media.pause(); sndStop(); ov.remove(); paintStories(); };
     function show() {
       const g = order[gi], x = g.list[si]; if (!x) return close();
-      markSeen(x.id);
+      markSeen(x.id); curStory = x;
       bars.textContent = ""; for (let i = 0; i < g.list.length; i++) { const b = mk("i"); b.appendChild(mk("b")); if (i < si) b.classList.add("done"); bars.appendChild(b); }
       head.textContent = "";
       const av = mk("span", "pl-av"); avatar(av, g.uid, g.name); const nm = own("b", "", g.name || "Member"); nm.dir = "auto";
       const tm = mk("small", "", ago(x.t)), sp = mk("span", "sp"), xb = mk("button", "pl-camb"); xb.type = "button"; xb.innerHTML = ic("x"); xb.setAttribute("aria-label", "Close"); xb.onclick = close;
       [av, nm].forEach(e => e.addEventListener("click", () => { close(); openProfile(g.uid); }));
       head.append(av, nm, tm, sp);
+      if (x.au === "cf" || x.au === "fol") { const ab = mk("small", "pl-stau", x.au === "cf" ? "Close friends" : "Followers"); head.insertBefore(ab, sp); }
       if (g.uid === meId()) { const db = mk("button", "pl-camb"); db.type = "button"; db.innerHTML = ic("trash"); db.setAttribute("aria-label", "Delete this story");
         db.onclick = async () => { paused = true; try { await P().delStory(x); stories = stories.filter(y => y.id !== x.id); g.list.splice(si, 1); toast("Deleted"); if (!g.list.length) return close(); if (si >= g.list.length) si = g.list.length - 1; show(); } catch (e) { toast("Didn't work. Try again."); } paused = false; };
         head.appendChild(db); }
@@ -17466,7 +17563,7 @@ const PulseUI = (() => {
     b.textContent = n > 9 ? "9+" : String(n); b.hidden = !n;
   }
   function watchNotes() { if (notesTimer) return; pullNotes(); notesTimer = setInterval(() => { if (!$p("pulse").hidden && !document.hidden) pullNotes(); }, 60000); }
-  const AK = { heart: "heart", wave: "wave", cmt: "cmt", men: "at", fol: "user", post: "photo", signin: "lock" };
+  const AK = { heart: "heart", wave: "wave", cmt: "cmt", men: "at", fol: "user", post: "photo", signin: "lock", shot: "screen" };
   function paintAct() {
     feedEl.textContent = ""; more.hidden = true;
     const chips = mk("div", "pl-achips");
@@ -17474,6 +17571,9 @@ const PulseUI = (() => {
       const c = mk("button", k === actF ? "on" : "", t); c.type = "button"; c.addEventListener("click", () => { actF = k; hp("tick"); paintAct(); }); chips.appendChild(c);
     }
     feedEl.appendChild(chips);
+    // a private account: people waiting for your OK
+    if (myCard && myCard.pv) { const rb = mk("button", "pl-freqb"); rb.type = "button"; rb.hidden = true; rb.innerHTML = ic("user"); const rt = mk("span"); rb.appendChild(rt); rb.onclick = () => reqSheet(); feedEl.appendChild(rb);
+      P().freqs().then(l => { if (!l.length) return; rt.textContent = "Follow requests · " + l.length; rb.hidden = false; }).catch(() => {}); }
     // alerts paused: say so plainly, with a one-tap way back
     if (!prefs) loadPrefs().then(p => { if (p && p.pause && view === "act") paintAct(); });
     if (prefs && prefs.pause) {
@@ -17504,6 +17604,7 @@ const PulseUI = (() => {
     const day = t => new Date(t).toDateString(), groups = new Map(), list = [];
     for (const n of notes) {
       if (n.k === "heart" || n.k === "wave") { const key = n.k + "|" + n.p + "|" + day(n.t); const g = groups.get(key); if (g) { g.by.push(n.by); g.t = Math.max(g.t, n.t); } else groups.set(key, { k: n.k, t: n.t, by: [n.by], p: n.p }); }
+      else if (n.k === "shot" && prefs && prefs.ss === false) continue;
       else list.push({ k: n.k, t: n.t, by: [n.by], p: n.p, n });
     }
     list.push(...groups.values());
@@ -17532,7 +17633,7 @@ const PulseUI = (() => {
     else {
       const nm = own("b", "", pp.name || "Member"); nm.dir = "auto"; tx.appendChild(nm);
       const o = new Set(e.by).size - 1; if (o > 0) tx.appendChild(document.createTextNode(" and " + o + (o === 1 ? " other" : " others")));
-      const P2 = { heart: o ? "sent hearts to your post" : "sent a heart to your post", wave: "waved at your post", cmt: "commented", men: "mentioned you", fol: "started following you", post: "posted something new" };
+      const P2 = { heart: o ? "sent hearts to your post" : "sent a heart to your post", wave: "waved at your post", cmt: "commented", men: "mentioned you", fol: "started following you", post: "posted something new", shot: "took a screenshot of your story" };
       tx.appendChild(document.createTextNode(" " + P2[e.k]));
       if ((e.k === "cmt" || e.k === "men") && e.n && e.n.x) { tx.appendChild(document.createTextNode(": ")); const qx = own("span", "pl-aq", "\u201C" + e.n.x + "\u201D"); qx.dir = "auto"; tx.appendChild(qx); }
     }
@@ -17842,6 +17943,11 @@ const PulseUI = (() => {
     if (isGrp(chatId)) { const gg = grpNow(); if (!gg) return; to = (gg.u || []).filter(u => u !== meId() && !blocks.has(u)).slice(0, 15); g = gg.id; }
     else { if (!chatWith || blocks.has(chatWith)) return; to = [chatWith]; }
     if (!to.length) return toast("No one else is in this group");
+    if (!g) {   // they chose who can call them
+      const cw = chatWith; return P().freshCard(cw).then(async c => { const w = c.cl || "all";
+        if (w === "none" || (w === "fol" && !(await P().followsMe(cw)))) return toast((c.name || "They").split(" ")[0] + " doesn't take calls from you. You can send a message.");
+        runCall(null, { to, g, kind }); }).catch(() => runCall(null, { to, g, kind }));
+    }
     runCall(null, { to, g, kind });
   }
   function ringWatch() {
@@ -17849,6 +17955,8 @@ const PulseUI = (() => {
     unRing = P().watchRinging(list => {
       const now = Date.now();
       const c = list.find(x => x.st === "ring" && now - (x.t || 0) < CALL_RING_MS && !(x.d || {})[meId()] && !((x.p || {})[meId()]) && !blocks.has(x.by));
+      // quiet hours or a social break: it doesn't ring, and the caller is told
+      if (c && (inQuiet() || onBreak())) { ringingId = c.id; P().callSet(c.id, c.g ? { ["d." + meId()]: 1 } : { ["d." + meId()]: 1, st: "end" }).catch(() => {}); return; }
       if (c && !callCur && ringingId !== c.id) incoming(c);
     });
   }
@@ -18022,7 +18130,7 @@ const PulseUI = (() => {
       // everyone else declined (two people), or left
       const others = new Set([d.by].concat(d.to || [])); others.delete(meId());
       const declined = [...others].every(u => (d.d || {})[u]);
-      if (S.caller && !S.joinedAny && declined) return finish(d.g ? "No one answered" : "Declined", true);
+      if (S.caller && !S.joinedAny && declined) return finish(d.g ? "No one answered" : Object.values(d.d || {}).includes(1) ? "In quiet hours" : "Declined", true);
       if (S.joinedAny && !S.peers.size && ![...others].some(u => parts[u] && !parts[u].left && now - (parts[u].hb || 0) < 35000)) return finish("Call ended", !d.g);
       if (S.joinedAny) status(dur());
     });
@@ -18292,6 +18400,315 @@ const PulseUI = (() => {
     else if (o.pv === "u" && o.pa) openQr("silvo://u/" + o.pa); else if (o.pv === "id" && o.pa) openQr("silvo://id/" + o.pa);
     else if (o.pv === "post" && o.pa) P().onePost(o.pa).then(x => { if (x) openPost(x); else toast("This post was deleted."); }).catch(() => {}); }
   window.__nabPushOpen = o => { try { if (typeof o === "string") o = JSON.parse(o); } catch (e) { return; } if (location.hash !== "#pulse") { location.hash = "pulse"; setTimeout(() => route(o), 900); } else route(o); };
+  // ---- privacy: who can reach you, what people see, calm and safety, messages, your data
+  const PV3 = { all: "Everyone", fol: "People you follow", none: "No one" };
+  const SAL = { all: "Everyone", fol: "Followers", cf: "Close friends" };
+  const SXL = { show: "Show", silent: "Silent", hide: "Hide" };
+  const DSL = { 0: "Off", 86400000: "24 hours", 604800000: "7 days" };
+  const brkOn = c => !!(c && c.brk && c.brk > Date.now());
+  const showsOnline = c => !!c && c.ol !== false && !brkOn(c);
+  const showsSeen = c => !!c && c.rr !== false && !brkOn(c);
+  const onBreak = () => !!(prefs && prefs.br && prefs.br > Date.now());
+  const muted = id => !!(prefs && (prefs.mu || []).includes(id));
+  const restricted = id => !!(prefs && (prefs.rx || []).includes(id));
+  const sxMode = () => (prefs && prefs.sx) || "show";
+  const hidWord = t => { const w = (prefs && prefs.hw) || []; if (!w.length || !t) return false; const s = String(t).toLowerCase(); return w.some(x => x && s.includes(String(x).toLowerCase())); };
+  function inQuiet() {
+    const q = prefs && prefs.quiet; if (!q || !q.on) return false;
+    const d = new Date(), m = d.getHours() * 60 + d.getMinutes(), hm = s => { const p = String(s || "").split(":"); return (+p[0] || 0) * 60 + (+p[1] || 0); };
+    const a = hm(q.a || "23:00"), b = hm(q.b || "08:00"); return a <= b ? (m >= a && m < b) : (m >= a || m < b);
+  }
+  async function setCard(o) { await P().card(o); myCard = Object.assign({}, myCard || {}, o); people[meId()] = Object.assign({}, people[meId()] || {}, o); }
+  async function savePrefs() { await P().setPrefs(prefs); try { P().dsDef = prefs.ds || 0; } catch (e) {} }
+  const saved = () => { hp("success"); toast("Saved"); };
+  const fail = () => toast("Didn't work. Try again.");
+  // one sheet of choices, with a tick on the current one
+  function pickSheet(title, sub, opts, cur, onPick, back) {
+    openSheet(b => {
+      b.appendChild(mk("h3", "", title)); if (sub) b.appendChild(mk("p", "pl-sub", sub));
+      const m = mk("div", "pl-menu pl-sg");
+      for (const [k, t] of opts) {
+        const r = mk("button", String(k) === String(cur) ? "on" : ""); r.type = "button"; r.appendChild(mk("span", "", t));
+        if (String(k) === String(cur)) { const c = mk("i", "pl-chk"); c.innerHTML = ic("check"); r.appendChild(c); }
+        r.addEventListener("click", async () => { r.disabled = true; try { await onPick(k); saved(); (back || privacy)(); } catch (e) { r.disabled = false; fail(); } });
+        m.appendChild(r);
+      }
+      b.appendChild(m);
+    }, title);
+  }
+  async function privacy() {
+    await loadPrefs(); if (!myCard) await loadMyCard();
+    const c = myCard || {};
+    let nReq = 0; if (c.pv) { try { nReq = (await P().freqs()).length; } catch (e) {} }
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Privacy"));
+      const grp = h => { b.appendChild(mk("p", "pl-sgh", h)); const g = mk("div", "pl-menu pl-sg"); b.appendChild(g); return g; };
+      const row = (g, k, t, v, f, sub) => { const r = mk("button"); r.type = "button"; r.innerHTML = ic(k); const sp = mk("span", "", t); if (sub) sp.appendChild(mk("small", "pl-prsub", sub)); r.appendChild(sp);
+        if (v != null) r.appendChild(mk("small", "pl-sv", v)); r.addEventListener("click", f); g.appendChild(r); return r; };
+      const sw = (g, k, t, sub, get, set) => { const r = mk("button", "pl-tg"); r.type = "button"; r.setAttribute("role", "switch"); r.innerHTML = ic(k); const sp = mk("span", "", t); if (sub) sp.appendChild(mk("small", "pl-prsub", sub)); r.appendChild(sp); r.appendChild(mk("i", "pl-sw"));
+        const paint = () => r.setAttribute("aria-checked", String(!!get())); paint();
+        r.addEventListener("click", async () => { r.disabled = true; try { await set(!get()); paint(); } catch (e) { fail(); } r.disabled = false; }); g.appendChild(r); return r; };
+      const g1 = grp("WHO CAN REACH YOU");
+      row(g1, "send", "Who can message you", DM[c.dm || "all"], () => whoDm(), "Includes surprises in chats");
+      row(g1, "phone", "Who can call you", PV3[c.cl || "all"], () => pickSheet("Who can call you", "Voice and video calls. Group calls follow the group.", Object.entries(PV3), c.cl || "all", k => setCard({ cl: k })));
+      row(g1, "mic", "Voice messages", PV3[c.vw || "all"], () => pickSheet("Who can send you voice messages", "", Object.entries(PV3), c.vw || "all", k => setCard({ vw: k })));
+      row(g1, "msgq", "Question at the door", c.gq ? "On" : "Off", () => doorSheet(), "Strangers answer before writing");
+      row(g1, "at", "Who can mention you", PV3[c.mn || "all"], () => pickSheet("Who can mention you", "When someone writes @your-name in a post or comment.", Object.entries(PV3), c.mn || "all", k => setCard({ mn: k })));
+      const g2 = grp("WHAT PEOPLE SEE");
+      sw(g2, "lock", "Private account", "Only followers see your posts", () => !!c.pv, v => privateAsk(v));
+      if (c.pv) row(g2, "user", "Follow requests", String(nReq), () => reqSheet());
+      sw(g2, "online", "Online and last seen", "If off, you don't see theirs", () => c.ol !== false, async v => { await setCard({ ol: v }); c.ol = v; P().seenNow(v); });
+      sw(g2, "checks", "Read receipts", "If off, you don't see theirs", () => c.rr !== false, async v => { await setCard({ rr: v }); c.rr = v; });
+      row(g2, "users", "Followers and following", c.fl === "me" ? "Only me" : "Everyone", () => pickSheet("Who sees your followers and following", "The numbers still show. This is who can open the lists.", [["all", "Everyone"], ["me", "Only me"]], c.fl || "all", k => setCard({ fl: k })));
+      row(g2, "story", "Stories", SAL[c.sa || "all"], () => pickSheet("Who sees your stories", "Your choice for new stories. You can change it on each story.", Object.entries(SAL), c.sa || "all", k => setCard({ sa: k })));
+      row(g2, "star", "Close friends", null, () => cfSheet());
+      row(g2, "clock", "Who sees you waiting", c.sw ? "Friends" : "Only the host", () => whoWait());
+      sw(g2, "qr", "Find me by QR code", null, () => c.qr !== false, async v => { await setCard({ qr: v }); c.qr = v; });
+      row(g2, "eye", "See your profile as a stranger", null, () => asStranger());
+      const g3 = grp("CALM AND SAFETY");
+      const q = prefs.quiet || {};
+      row(g3, "moon", "Quiet hours", q.on ? (q.a || "23:00") + "–" + (q.b || "08:00") : "Off", () => quietSheet());
+      row(g3, "coffee", "Social break", onBreak() ? "Until " + new Date(prefs.br).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "Off", () => breakSheet(), "Pause alerts, hide online and seen");
+      row(g3, "gift", "Surprise posts", SXL[sxMode()], () => pickSheet("Surprise posts in your feed", "Silent: no music or sounds. Hide: you don't see surprises in your feed.", Object.entries(SXL), sxMode(), async k => { prefs.sx = k; await savePrefs(); render(); }));
+      row(g3, "usermin", "Restricted accounts", String((prefs.rx || []).length), () => peopleSheet("rx"), "Their comments only they see");
+      row(g3, "mute", "Muted accounts", String((prefs.mu || []).length), () => peopleSheet("mu"));
+      row(g3, "filter", "Hidden words", String((prefs.hw || []).length), () => wordsSheet());
+      row(g3, "block", "Blocked accounts", String(blocks.size), () => blockedList());
+      const g4 = grp("MESSAGES");
+      row(g4, "hourglass", "Disappearing messages", DSL[prefs.ds || 0], () => pickSheet("Disappearing messages", "For new chats. Each chat can change it in its menu.", Object.entries(DSL), prefs.ds || 0, async k => { prefs.ds = +k; await savePrefs(); }));
+      sw(g4, "screen", "Screenshot notice", "Stories and disappearing chats", () => prefs.ss !== false, async v => { prefs.ss = v; await savePrefs(); });
+      b.appendChild(mk("p", "pl-note pl-prn", "Screenshots can be noticed only on Android 14 and newer. Other phones can't tell."));
+      const g5 = grp("YOUR DATA");
+      row(g5, "pin2", "Location", null, () => locSheet());
+      row(g5, "device", "Signed-in devices", null, () => devSheet());
+      row(g5, "download", "Download your data", null, () => dataDl());
+      const dl = row(g5, "trash", "Delete account", null, () => { closeSheet(); AccSec.del({ en: true, after: () => { try { closeSheet(); } catch (e) {} location.hash = "home"; } }); }); dl.className = "r";
+    }, "Privacy");
+  }
+  // private account: on asks first; off lets everyone in (and says yes to waiting requests)
+  function privateAsk(on) {
+    return new Promise(res => openSheet(b => {
+      b.appendChild(mk("h3", "", on ? "Make your account private?" : "Make your account public?"));
+      b.appendChild(mk("p", "pl-sub", on ? "Only your followers will see your posts' words, photos, videos and music. People who follow you now stay. New people send a request, and you choose. Your name, photo and bio still show. Comments on your posts can come only from followers." : "Everyone will see your posts again. People waiting for your OK will follow you."));
+      const st = mk("p", "pl-note"); st.hidden = true; b.appendChild(st);
+      const row2 = mk("div", "pl-row"), no = mk("button", "pl-btn o", "Cancel"), yes = mk("button", "pl-btn", on ? "Make private" : "Make public"); no.type = yes.type = "button";
+      no.onclick = () => { res(); privacy(); };
+      yes.onclick = async () => { yes.disabled = no.disabled = true; st.hidden = false; st.textContent = "Working…";
+        try {
+          if (on) { await setCard({ pv: true, sa: (myCard.sa || "all") === "all" ? "fol" : myCard.sa }); }
+          await P().setPrivate(on, (i, n) => { st.textContent = "Moving your posts… " + i + " / " + n; });
+          if (!on) { for (const r of await P().freqs()) { try { await P().freqAnswer(r.a, true); } catch (e) {} } await setCard({ pv: false }); }
+          items = []; hp("success"); toast(on ? "Your account is private" : "Your account is public"); res(); privacy(); load && load();
+        } catch (e) { yes.disabled = no.disabled = false; st.textContent = "Didn't finish. Try again."; }
+      };
+      row2.append(no, yes); b.appendChild(row2);
+    }, "Private account"));
+  }
+  async function reqSheet() {
+    let rs = []; try { rs = await P().freqs(); Object.assign(people, await P().people(rs.map(r => r.a))); } catch (e) {}
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Follow requests"));
+      if (!rs.length) { b.appendChild(mk("p", "pl-sub", "No requests right now.")); return; }
+      const m = mk("div", "pl-list");
+      for (const r0 of rs) {
+        const r = mk("div", "pl-prow"), av = mk("span", "pl-av"); avatar(av, r0.a, (people[r0.a] || {}).name);
+        const nm = own("b", "", (people[r0.a] || {}).name || "Member"); nm.dir = "auto"; nm.addEventListener("click", () => openProfile(r0.a));
+        const ok = mk("button", "pl-btn pl-sm", "Confirm"), no = mk("button", "pl-btn o pl-sm", "Delete"); ok.type = no.type = "button";
+        const ans = async y => { ok.disabled = no.disabled = true; try { await P().freqAnswer(r0.a, y); hp(y ? "success" : "soft"); r.remove(); toast(y ? "They follow you now" : "Request deleted"); } catch (e) { ok.disabled = no.disabled = false; fail(); } };
+        ok.onclick = () => ans(true); no.onclick = () => ans(false);
+        r.append(av, nm, no, ok); m.appendChild(r);
+      }
+      b.appendChild(m);
+    }, "Follow requests");
+  }
+  function doorSheet() {
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Question at the door"));
+      b.appendChild(mk("p", "pl-sub", "People who don't follow you answer your question before they can write to you. Their answer comes with their first message, as a request."));
+      const ta = mk("textarea", "pl-inp"); ta.maxLength = 120; ta.rows = 2; ta.dir = "auto"; ta.placeholder = "For example: How do you know me?"; ta.value = (myCard && myCard.gq) || "";
+      const row2 = mk("div", "pl-row"), off = mk("button", "pl-btn o", "Turn off"), sv = mk("button", "pl-btn", "Save"); off.type = sv.type = "button";
+      off.onclick = async () => { try { await setCard({ gq: "" }); saved(); privacy(); } catch (e) { fail(); } };
+      sv.onclick = async () => { const v = ta.value.trim().slice(0, 120); if (!v) return toast("Write a question first."); try { await setCard({ gq: v }); saved(); privacy(); } catch (e) { fail(); } };
+      row2.append(off, sv); b.append(ta, row2);
+    }, "Question at the door");
+  }
+  async function cfSheet() {
+    let fr = [], cf = new Set();
+    try { [fr, cf] = await Promise.all([P().followers(meId()), P().cfList().then(l => new Set(l))]); Object.assign(people, await P().people(fr.concat([...cf]))); } catch (e) {}
+    const all = [...new Set([...cf].concat(fr))];
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Close friends"));
+      b.appendChild(mk("p", "pl-sub", "Stories for close friends go only to them. Nobody is told they're on your list."));
+      if (!all.length) { b.appendChild(mk("p", "pl-note", "When people follow you, you can add them here.")); return; }
+      const m = mk("div", "pl-list");
+      for (const id of all) {
+        const r = mk("div", "pl-prow"), av = mk("span", "pl-av"); avatar(av, id, (people[id] || {}).name);
+        const nm = own("b", "", (people[id] || {}).name || "Member"); nm.dir = "auto";
+        const t = mk("button", "pl-btn pl-sm" + (cf.has(id) ? " o" : ""), cf.has(id) ? "Remove" : "Add"); t.type = "button";
+        t.onclick = async () => { t.disabled = true; const on = !cf.has(id); try { await P().cf(id, on); if (on) cf.add(id); else cf.delete(id); t.textContent = on ? "Remove" : "Add"; t.classList.toggle("o", on); hp("tick"); } catch (e) { fail(); } t.disabled = false; };
+        r.append(av, nm, t); m.appendChild(r);
+      }
+      b.appendChild(m);
+    }, "Close friends");
+  }
+  // your profile, the way someone who doesn't follow you sees it
+  let strangerMode = false;
+  function asStranger() { closeSheet(); strangerMode = true; go("user", meId()); }
+  function quietSheet() {
+    const q0 = Object.assign({ on: false, a: "23:00", b: "08:00" }, prefs.quiet || {});
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Quiet hours"));
+      b.appendChild(mk("p", "pl-sub", "No notifications, and calls don't ring. People who call see that you're in quiet hours, not the times. Security alerts still come."));
+      const g = mk("div", "pl-menu pl-sg"), r = mk("button", "pl-tg"); r.type = "button"; r.setAttribute("role", "switch"); r.innerHTML = ic("moon"); r.appendChild(mk("span", "", "Quiet hours")); r.appendChild(mk("i", "pl-sw"));
+      const qt = mk("div", "pl-qt"), ta = mk("input"), tb = mk("input"); ta.type = tb.type = "time"; ta.value = q0.a; tb.value = q0.b; ta.setAttribute("aria-label", "From"); tb.setAttribute("aria-label", "To");
+      qt.append(mk("span", "", "From"), ta, mk("span", "", "to"), tb);
+      const paint = () => { r.setAttribute("aria-checked", String(!!q0.on)); qt.hidden = !q0.on; }; paint();
+      const sv = async () => { q0.a = ta.value || "23:00"; q0.b = tb.value || "08:00"; prefs.quiet = Object.assign({}, q0); try { await savePrefs(); } catch (e) { fail(); } };
+      r.onclick = async () => { q0.on = !q0.on; paint(); await sv(); hp("tick"); };
+      ta.onchange = tb.onchange = sv;
+      g.append(r, qt); b.appendChild(g);
+      const d = mk("button", "pl-btn o", "Done"); d.type = "button"; d.onclick = () => privacy(); b.appendChild(d);
+    }, "Quiet hours");
+  }
+  function breakSheet() {
+    const opts = [[0, "Off"], [36e5, "1 hour"], [864e5, "1 day"], [3 * 864e5, "3 days"], [7 * 864e5, "1 week"]];
+    pickSheet("Social break", "For a while: no notifications, and nobody sees when you're online or when you've read their messages. Your profile stays as it is.", opts, onBreak() ? -1 : 0, async k => {
+      k = +k; const until = k ? Date.now() + k : 0;
+      if (until) { if (!prefs.br) prefs.brp = !!prefs.pause; prefs.br = until; prefs.pause = true; } else { prefs.pause = !!prefs.brp; prefs.br = 0; prefs.brp = false; }
+      await savePrefs(); await setCard({ brk: until }); P().seenNow(!until && (myCard || {}).ol !== false);
+    });
+  }
+  // a break that has run out ends by itself
+  async function breakCheck() { try { await loadPrefs(); if (prefs.br && prefs.br <= Date.now()) { prefs.pause = !!prefs.brp; prefs.br = 0; prefs.brp = false; await savePrefs(); await setCard({ brk: 0 }); } P().dsDef = prefs.ds || 0; } catch (e) {} }
+  // muted and restricted people
+  async function peopleSheet(k) {
+    const ids = (prefs[k] || []).slice(); try { Object.assign(people, await P().people(ids)); } catch (e) {}
+    const T = k === "mu" ? ["Muted accounts", "You don't see their posts and stories. They aren't told.", "Unmute"] : ["Restricted accounts", "Their comments on your posts are seen only by them and you (from when you open the comments). They aren't told.", "Unrestrict"];
+    openSheet(b => {
+      b.appendChild(mk("h3", "", T[0])); b.appendChild(mk("p", "pl-sub", T[1]));
+      if (!ids.length) { b.appendChild(mk("p", "pl-note", "Nobody here. You can add people from the ⋯ menu on their profile.")); return; }
+      const m = mk("div", "pl-list");
+      for (const id of ids) {
+        const r = mk("div", "pl-prow"), av = mk("span", "pl-av"); avatar(av, id, (people[id] || {}).name);
+        const nm = own("b", "", (people[id] || {}).name || "Member"); nm.dir = "auto";
+        const u = mk("button", "pl-btn o pl-sm", T[2]); u.type = "button";
+        u.onclick = async () => { u.disabled = true; try { await setList(k, id, false); r.remove(); hp("soft"); } catch (e) { u.disabled = false; fail(); } };
+        r.append(av, nm, u); m.appendChild(r);
+      }
+      b.appendChild(m);
+    }, T[0]);
+  }
+  async function setList(k, id, on) { await loadPrefs(); const s = new Set(prefs[k] || []); if (on) s.add(id); else s.delete(id); prefs[k] = [...s].slice(-500); await savePrefs(); if (k === "mu") render(); }
+  function wordsSheet() {
+    const ws = (prefs.hw || []).slice();
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Hidden words"));
+      b.appendChild(mk("p", "pl-sub", "Comments with these words or emojis are hidden for you, and on your posts for everyone else too."));
+      const add = mk("div", "pl-row"), inp = mk("input", "pl-inp"), ab = mk("button", "pl-btn", "Add"); inp.maxLength = 40; inp.dir = "auto"; inp.placeholder = "A word or emoji"; ab.type = "button";
+      const list = mk("div", "pl-chips");
+      const paint = () => { list.textContent = ""; ws.forEach(w => { const c = mk("button", "pl-chip"); c.type = "button"; c.appendChild(own("span", "", w)); c.insertAdjacentHTML("beforeend", ic("x")); c.setAttribute("aria-label", "Remove " + w);
+        c.onclick = async () => { ws.splice(ws.indexOf(w), 1); prefs.hw = ws.slice(); try { await savePrefs(); } catch (e) { fail(); } paint(); }; list.appendChild(c); }); };
+      ab.onclick = async () => { const v = inp.value.trim().slice(0, 40); if (!v || ws.includes(v)) return; if (ws.length >= 100) return toast("That's the most you can add."); ws.push(v); prefs.hw = ws.slice(); inp.value = "";
+        try { await savePrefs(); hp("tick"); } catch (e) { fail(); } paint(); };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") ab.click(); });
+      add.append(inp, ab); b.append(add, list); paint();
+    }, "Hidden words");
+  }
+  function locSheet() {
+    openSheet(async b => {
+      b.appendChild(mk("h3", "", "Location"));
+      b.appendChild(mk("p", "pl-sub", "Every place Silvo uses where you are. Silvo asks your phone only when you tap the button, and keeps only the city or region."));
+      const g = mk("div", "pl-menu pl-sg"); b.appendChild(g);
+      let loc = null; try { loc = ((await Cloud.profile()) || {}).loc || null; } catch (e) {}
+      const r1 = mk("button"); r1.type = "button"; r1.innerHTML = ic("pin2"); r1.appendChild(mk("span", "", "Your city, on your account"));
+      const v1 = own("small", "pl-sv", loc ? [loc.city, loc.c ? String(loc.c).toUpperCase() : ""].filter(Boolean).join(", ") || "Set" : "Not set"); r1.appendChild(v1); g.appendChild(r1);
+      if (loc) { const rm = mk("button", "r"); rm.type = "button"; rm.innerHTML = ic("trash"); rm.appendChild(mk("span", "", "Remove your city"));
+        rm.onclick = async () => { try { await Cloud.saveLoc(null); try { localStorage.removeItem("nabistan-loc:" + meId()); } catch (e) {} saved(); locSheet(); } catch (e) { fail(); } }; g.appendChild(rm); }
+      let ok = false; try { ok = localStorage.getItem("silvo-share-loc-ok") === "1"; } catch (e) {}
+      const r2 = mk("button"); r2.type = "button"; r2.innerHTML = ic("share"); r2.appendChild(mk("span", "", "Region on videos you share")); r2.appendChild(mk("small", "pl-sv", ok ? "Allowed" : "Asks first")); g.appendChild(r2);
+      if (ok) { const f = mk("button", "r"); f.type = "button"; f.innerHTML = ic("x"); f.appendChild(mk("span", "", "Ask me again next time"));
+        f.onclick = () => { try { localStorage.removeItem("silvo-share-loc-ok"); } catch (e) {} saved(); locSheet(); }; g.appendChild(f); }
+      b.appendChild(mk("p", "pl-note", "Pulse (posts, stories, chats and calls) doesn't use your location."));
+    }, "Location");
+  }
+  // this device's name and id, kept on this phone
+  const devId = () => { let d = ""; try { d = localStorage.getItem("silvo-devid") || ""; if (!/^[A-Za-z0-9]{6,40}$/.test(d)) { d = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => (x % 36).toString(36)).join(""); localStorage.setItem("silvo-devid", d); } } catch (e) { d = "web" + Date.now().toString(36); } return d; };
+  const devName = () => { const u = navigator.userAgent || "", app = window.NabistanApp ? "Silvo app" : /Edg\//.test(u) ? "Edge" : /Chrome\//.test(u) ? "Chrome" : /Firefox\//.test(u) ? "Firefox" : /Safari\//.test(u) ? "Safari" : "Browser";
+    const os = /Android/.test(u) ? "Android" : /iPhone|iPad/.test(u) ? "iPhone" : /Windows/.test(u) ? "Windows" : /Mac OS/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "Device"; return os + " · " + app; };
+  let devT = 0;
+  async function devTick() {
+    if (!Cloud.user) return; const id = devId();
+    try { if (await P().devIsOut(id)) { await P().devGone(id); toast("You were signed out from another device."); try { Profile.save(); } catch (e) {} Cloud.signOut(); location.hash = "home"; return; }
+      await P().devHere(id, devName()); } catch (e) {}
+  }
+  function devStart() { clearInterval(devT); devTick(); devT = setInterval(() => { if (document.visibilityState === "visible") devTick(); }, 5 * 60000); }
+  async function devSheet() {
+    let ds = []; try { ds = await P().devs(); } catch (e) {}
+    const me = meId() + "_" + devId();
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Signed-in devices"));
+      b.appendChild(mk("p", "pl-sub", "Where your account is open. Sign out a device you don't know, then change your password. It's signed out the next time Silvo opens there."));
+      const m = mk("div", "pl-menu pl-sg");
+      if (!ds.length) m.appendChild(mk("p", "pl-note", "Only this device so far."));
+      for (const d of ds) {
+        const r = mk("button"); r.type = "button"; r.innerHTML = ic("device"); const sp = mk("span", "", d.nm || "Device"); sp.appendChild(mk("small", "pl-prsub", d.id === me ? "This device" : d.out ? "Signing out…" : "Last active " + ago(d.t))); r.appendChild(sp);
+        if (d.id !== me && !d.out) { const o = mk("small", "pl-sv pl-svr", "Sign out"); r.appendChild(o); r.onclick = async () => { r.disabled = true; try { await P().devOut(d.id); hp("success"); devSheet(); } catch (e) { r.disabled = false; fail(); } }; }
+        m.appendChild(r);
+      }
+      b.appendChild(m);
+    }, "Signed-in devices");
+  }
+  // everything of yours in one file
+  async function dataDl() {
+    toast("Getting your data ready…");
+    try {
+      const me = meId(), out = { app: "Silvo", made: new Date().toISOString(), account: { id: me, email: (Cloud.user || {}).email || "" } };
+      out.card = myCard || {}; out.settings = prefs || {};
+      out.posts = await P().byUser(me).catch(() => []);
+      out.following = await P().following(me).catch(() => []); out.followers = await P().followers(me).catch(() => []);
+      out.saved = [...saves]; out.blocked = [...blocks]; out.stories = stories.filter(x => x.uid === me);
+      out.chats = [];
+      for (const c of chats.slice(0, 100)) { const msgs2 = await new Promise(res => { let u = null, done = false; const fin = l => { if (done) return; done = true; try { u && u(); } catch (e) {} res(l); }; u = P().watchMsgs(c.id, l => fin(l)); setTimeout(() => fin([]), 6000); });
+        out.chats.push({ id: c.id, with: c.u ? c.u.filter(x => x !== me) : [], group: isGrp(c.id) ? c.name || "" : undefined, messages: msgs2.map(m => ({ by: m.by === me ? "you" : m.by, t: new Date(m.t).toISOString(), text: m.text || "", media: m.media || undefined, voice: m.vm || undefined, call: m.cl || undefined })) }); }
+      const txt = JSON.stringify(out, null, 2), name = "silvo-data-" + new Date().toISOString().slice(0, 10) + ".json";
+      const A = window.NabistanApp;
+      if (A && A.shareFile) { A.shareFile(name, "application/json", btoa(unescape(encodeURIComponent(txt))), "My Silvo data"); }
+      else { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+      hp("success"); toast("Your data is ready");
+    } catch (e) { toast("Couldn't get your data. Try again."); }
+  }
+  // a screenshot (Android 14+ tells the app): the story's owner, or the other person in a disappearing chat, is told
+  let curStory = null;
+  window.__nabShot = () => {
+    try {
+      if (curStory && curStory.uid !== meId()) P().note({ id: "x_" + curStory.id + "_" + meId(), to: curStory.uid, k: "shot", c: curStory.id });
+      else if (view === "chat" && chatWith && !isGrp(chatId) && chatDocNow && chatDocNow.ds) P().sendMsg(chatWith, { text: "took a screenshot", sys: true }).catch(() => {});
+    } catch (e) {}
+  };
+  // online: a small "last seen" while Silvo is open (not when you turned it off or are on a break)
+  let lsT = 0;
+  function lsTick() { if (!Cloud.user || document.visibilityState !== "visible") return; const c = myCard || {}; P().seenNow(showsOnline(c)); }
+  function lsStart() { clearInterval(lsT); lsTick(); lsT = setInterval(lsTick, 120000); }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lsTick(); });
+  function activeText(c) {
+    if (!showsOnline(c) || !showsOnline(myCard) || !c.ls) return "";
+    const d = Date.now() - c.ls; if (d < 4 * 60000) return "Active now";
+    if (d < 36e5) return "Active " + Math.round(d / 60000) + "m ago"; if (d < 864e5) return "Active " + Math.round(d / 36e5) + "h ago";
+    if (d < 7 * 864e5) return "Active " + Math.round(d / 864e5) + "d ago"; return "";
+  }
+  // a list of followers or following, if they let people see it
+  async function folList(uid, which) {
+    const pp = people[uid] || {}; if (uid !== meId() && pp.fl === "me") return toast("They keep this list to themselves.");
+    let ids = []; try { ids = which === "fr" ? await P().followers(uid) : await P().following(uid); ids = ids.filter(x => !blocks.has(x)); Object.assign(people, await P().people(ids.slice(0, 200))); } catch (e) {}
+    openSheet(b => {
+      b.appendChild(mk("h3", "", which === "fr" ? "Followers" : "Following"));
+      if (!ids.length) { b.appendChild(mk("p", "pl-sub", "Nobody yet.")); return; }
+      const m = mk("div", "pl-list");
+      for (const id of ids.slice(0, 200)) { const r = mk("button", "pl-prow"); r.type = "button"; const av = mk("span", "pl-av"); avatar(av, id, (people[id] || {}).name);
+        const nm = own("b", "", (people[id] || {}).name || "Member"); nm.dir = "auto"; r.append(av, nm); r.onclick = () => openProfile(id); m.appendChild(r); }
+      b.appendChild(m);
+    }, which === "fr" ? "Followers" : "Following");
+  }
   // ---- settings and account: everything about your account in one place
   const DM = { all: "Everyone", fol: "People you follow", none: "No one" };
   function settings() {
@@ -18311,8 +18728,8 @@ const PulseUI = (() => {
       const g2 = grp("SECURITY");
       row(g2, "lock", "Account PIN", "Change", () => { closeSheet(); AccSec.change({ en: true }); });
       const g3 = grp("PRIVACY");
+      row(g3, "lock", "Privacy", pp.pv ? "Private" : "Public", () => privacy());
       row(g3, "send", "Who can message you", DM[pp.dm || "all"], () => whoDm());
-      row(g3, "clock", "Who sees you waiting", (myCard && myCard.sw) ? "Friends" : "Only the host", () => whoWait());
       row(g3, "block", "Blocked accounts", String(blocks.size), () => blockedList());
       const g4 = grp("");
       row(g4, "logout", "Sign out", null, () => signOutAsk());
@@ -18330,7 +18747,7 @@ const PulseUI = (() => {
         const r = mk("button", k === cur ? "on" : ""); r.type = "button"; r.appendChild(mk("span", "", DM[k]));
         if (k === cur) { const c = mk("i", "pl-chk"); c.innerHTML = ic("check"); r.appendChild(c); }
         r.addEventListener("click", async () => {
-          try { await P().card({ dm: k }); myCard = Object.assign({}, myCard, { dm: k }); hp("success"); toast("Saved"); settings(); }
+          try { await P().card({ dm: k }); myCard = Object.assign({}, myCard, { dm: k }); hp("success"); toast("Saved"); privacy(); }
           catch (e) { toast("Didn't work. Try again."); }
         });
         m.appendChild(r);
@@ -18348,7 +18765,7 @@ const PulseUI = (() => {
         const r = mk("button", k === cur ? "on" : ""); r.type = "button"; r.appendChild(mk("span", "", t));
         if (k === cur) { const c = mk("i", "pl-chk"); c.innerHTML = ic("check"); r.appendChild(c); }
         r.addEventListener("click", async () => {
-          try { await P().card({ sw: k }); myCard = Object.assign({}, myCard, { sw: k }); hp("success"); toast("Saved"); settings(); }
+          try { await P().card({ sw: k }); myCard = Object.assign({}, myCard, { sw: k }); hp("success"); toast("Saved"); privacy(); }
           catch (e) { toast("Didn't work. Try again."); }
         });
         m.appendChild(r);
@@ -18493,7 +18910,7 @@ const PulseUI = (() => {
           if (!myUname) { try { myUname = (await Cloud.myName()) || ""; } catch (e) {} }
           if (rv) { if (rv.at < Date.now() + 30000) { err.textContent = "The opening time has passed. Tap Edit and choose a new time."; send.disabled = false; send.textContent = "Set surprise"; return; }
             send.textContent = "Saving…"; try { await rvAudio(rv); } catch (e) { err.textContent = MERR[e.message] || MERR.net; send.disabled = false; send.textContent = "Try again"; return; } }
-          const x = await P().post({ name: myName().slice(0, 60), uname: myUname, text: t, tags: tagsOf(t), lang, dia, media: done || null, rv: rv ? rvClean(rv) : null, teaser: rv ? rv.teaser : "", mu: rv ? null : mu });
+          const x = await P().post({ name: myName().slice(0, 60), uname: myUname, text: t, tags: tagsOf(t), lang, dia, media: done || null, rv: rv ? rvClean(rv) : null, teaser: rv ? rv.teaser : "", mu: rv ? null : mu, pv: !rv && !!(myCard && myCard.pv) });
           try { localStorage.removeItem(DK); } catch (e) {}
           if (!rv) mentions(t, x.id, x.id); P().push({ post: x.id });
           items.unshift(x); closeSheet(); hp("success"); toast(rv ? "Surprise set. Your followers were told." : "Posted");
@@ -18520,12 +18937,17 @@ const PulseUI = (() => {
         const r = mk("div", "pl-cm"), av = mk("span", "pl-av"); avatar(av, c.uid, c.name);
         const d = mk("div"), nm = own("b", "", c.name || "Member"), tx = own("p", ""); text(tx, c.text || ""); nm.dir = tx.dir = "auto";
         d.append(nm, mk("small", "", ago(c.t)), tx);
+        if (c.h && x.uid === meId()) { r.classList.add("pl-cmh"); const hb = mk("button", "x", "Hidden · Show to everyone"); hb.type = "button";
+          hb.addEventListener("click", async () => { await P().hideCmt(c.id, false); c.h = false; c.ok = true; draw(); }); d.appendChild(hb); }
         if (c.uid === meId() || x.uid === meId()) { const del = mk("button", "x", "Delete"); del.type = "button"; del.addEventListener("click", async () => { try { await P().delComment(x.id, c.id); cs = cs.filter(z => z.id !== c.id); x.comments = Math.max(0, (x.comments || 0) - 1); draw(); refreshCard(x); } catch (e) { toast("Didn't work. Try again."); } }); d.appendChild(del); }
         else { const rp = mk("button", "x", "Report"); rp.type = "button"; rp.addEventListener("click", () => report("comment", c.id, c.uid)); d.appendChild(rp); }
         r.append(av, d); return r;
       };
-      const draw = () => { list.textContent = ""; const v = cs.filter(c => !blocks.has(c.uid)); if (!v.length) list.appendChild(mk("p", "pl-note", "No comments yet. Start the conversation.")); v.forEach(c => list.appendChild(row(c))); };
-      try { cs = await P().comments(x.id); Object.assign(people, await P().people(cs.map(c => c.uid))); draw(); } catch (e) { list.textContent = ""; list.appendChild(mk("p", "pl-err", "Couldn't load")); }
+      const draw = () => { list.textContent = ""; const v = cs.filter(c => !blocks.has(c.uid) && (!c.h || c.uid === meId() || x.uid === meId()) && (c.uid === meId() || x.uid === meId() || !hidWord(c.text))); if (!v.length) list.appendChild(mk("p", "pl-note", "No comments yet. Start the conversation.")); v.forEach(c => list.appendChild(row(c))); };
+      try { cs = await P().comments(x.id); Object.assign(people, await P().people(cs.map(c => c.uid)));
+        // on your own post: comments from people you restricted, or with your hidden words, are hidden from everyone else
+        if (x.uid === meId()) { await loadPrefs(); for (const c of cs) if (!c.h && c.h !== false && c.uid !== meId() && (restricted(c.uid) || hidWord(c.text))) { c.h = true; P().hideCmt(c.id, true); } }
+        draw(); } catch (e) { list.textContent = ""; list.appendChild(mk("p", "pl-err", "Couldn't load")); }
       send.addEventListener("click", async () => {
         const t = ta.value.trim(); if (!t) return; send.disabled = true;
         try { const c = await P().comment(x.id, t, { name: myName().slice(0, 60), uname: myUname }); cs.push(c);
@@ -18586,9 +19008,11 @@ const PulseUI = (() => {
   function openProfile(uid) { closeSheet(); go(uid === meId() ? "me" : "user", uid); }
   let profRun = 0;
   async function profile(uid) {
-    const run = ++profRun, mine = uid === meId();
+    const run = ++profRun, stranger = strangerMode && uid === meId(), mine = uid === meId() && !stranger;
     prof.textContent = "";
-    if (!people[uid]) { try { Object.assign(people, await P().people([uid])); } catch (e) {} }
+    if (!people[uid] || uid !== meId()) { try { people[uid] = await P().freshCard(uid); } catch (e) {} }
+    if (stranger) { const sb = mk("div", "pl-strb"); sb.appendChild(mk("span", "", "This is how people who don't follow you see your profile."));
+      const d = mk("button", "pl-btn pl-sm", "Done"); d.type = "button"; d.onclick = () => { strangerMode = false; go("me"); }; sb.appendChild(d); prof.appendChild(sb); }
     if (run !== profRun) return;
     const pp = people[uid] || {}, name = mine ? myName() : (pp.name || (items.find(x => x.uid === uid) || {}).name || "Member");
     const uname = mine ? myUname : (pp.uname || (items.find(x => x.uid === uid) || {}).uname || "");
@@ -18611,7 +19035,7 @@ const PulseUI = (() => {
     const nums = mk("div", "pl-nums");
     const num = (v, l) => { const d = mk("div"); d.append(mk("b", "", v), mk("small", "", l)); return d; };
     nums.append(num("–", "Posts"), num("–", "Followers"), num("–", "Following"));
-    const acts = mk("div", "pl-row");
+    const acts = mk("div", "pl-row"); if (stranger) acts.classList.add("pl-dim");
     hd.append(aw, nm, lab, bio, nums, acts);
     prof.appendChild(hd);
     if (mine) {
@@ -18626,6 +19050,11 @@ const PulseUI = (() => {
       if (blk) { const ub = mk("button", "pl-btn o", "Unblock"); ub.type = "button"; ub.addEventListener("click", async () => { try { await P().block(uid, false); blocks.delete(uid); toast("Unblocked"); render(); } catch (e) { toast("Didn't work. Try again."); } }); acts.appendChild(ub); }
       else {
         const fb = mk("button", fol ? "pl-btn o" : "pl-btn", fol ? "Following" : "Follow"); fb.type = "button";
+        let asked = false;
+        if (pp.pv && !fol && !stranger) P().freqSent(uid).then(v => { asked = v; if (v) { fb.textContent = "Requested"; fb.className = "pl-btn o"; } });
+        if (pp.pv && !stranger) fb.addEventListener("click", async e => { if (fol) return; e.stopImmediatePropagation(); fb.disabled = true;
+          try { await P().freq(uid, !asked); asked = !asked; fb.textContent = asked ? "Requested" : "Follow"; fb.className = asked ? "pl-btn o" : "pl-btn"; hp(asked ? "success" : "soft"); if (asked) toast("Request sent. They choose who follows them."); }
+          catch (er) { toast("Didn't work. Try again."); } fb.disabled = false; }, true);
         fb.addEventListener("click", async () => { fb.disabled = true; try { await P().follow(uid, !fol); fol = !fol; if (fol) P().note({ id: "f_" + meId() + "_" + uid, to: uid, k: "fol" }); else P().unnote("f_" + meId() + "_" + uid); if (fol) follows.add(uid); else follows.delete(uid); fb.textContent = fol ? "Following" : "Follow"; fb.className = fol ? "pl-btn o" : "pl-btn"; hp("tick"); } catch (e) { toast("Didn't work. Try again."); } fb.disabled = false; });
         acts.appendChild(fb);
         const mb = mk("button", "pl-btn o", "Message"); mb.type = "button";
@@ -18639,6 +19068,9 @@ const PulseUI = (() => {
         const a1 = mk("button", "r"); a1.type = "button"; a1.innerHTML = ic("flag"); a1.appendChild(mk("span", "", "Report account")); a1.addEventListener("click", () => report("person", uid, uid));
         m.appendChild(a1);
         if (!blocks.has(uid)) { const a2 = mk("button", "r"); a2.type = "button"; a2.innerHTML = ic("block"); a2.appendChild(mk("span", "", "Block")); a2.addEventListener("click", () => block(uid, name)); m.appendChild(a2); }
+        const tg = (k, on, i, t1, t2, msg) => { const a = mk("button"); a.type = "button"; a.innerHTML = ic(i); a.appendChild(mk("span", "", on ? t2 : t1));
+          a.addEventListener("click", async () => { try { await setList(k, uid, !on); closeSheet(); hp("success"); toast(on ? "Done" : msg); } catch (e) { toast("Didn't work. Try again."); } }); m.insertBefore(a, m.firstChild); };
+        if (!stranger) { tg("rx", restricted(uid), "usermin", "Restrict", "Unrestrict", "Restricted. They aren't told."); tg("mu", muted(uid), "mute", "Mute posts and stories", "Unmute", "Muted. They aren't told."); }
         b.appendChild(m); }, "More"));
       acts.appendChild(more2);
     }
@@ -18656,7 +19088,9 @@ const PulseUI = (() => {
     try {
       const [ps, fr, fg] = await Promise.all([P().byUser(uid), P().followers(uid), P().following(uid)]);
       if (run !== profRun) return;
-      nums.textContent = ""; nums.append(num(nf(ps.length), "Posts"), num(nf(fr.length), "Followers"), num(nf(fg.length), "Following"));
+      nums.textContent = ""; const nFr = num(nf(fr.length), "Followers"), nFg = num(nf(fg.length), "Following"); nums.append(num(nf(ps.length), "Posts"), nFr, nFg);
+      [[nFr, "fr"], [nFg, "fg"]].forEach(([e, w]) => { e.setAttribute("role", "button"); e.tabIndex = 0; e.classList.add("pl-numb"); const f = () => stranger ? ((people[uid] || {}).fl === "me" ? toast("They keep this list to themselves.") : folList(uid, w)) : folList(uid, w); e.addEventListener("click", f); e.addEventListener("keydown", k => { if (k.key === "Enter") f(); }); });
+      if ((people[uid] || {}).pv && (stranger || (!mine && !follows.has(uid)))) { grid.textContent = ""; tabs.hidden = true; const lk = mk("div", "pl-privb"); lk.innerHTML = ic("lock"); lk.append(mk("b", "", "This account is private"), mk("p", "", "Follow to see their photos and videos.")); grid.appendChild(lk); return; }
       const pinIds = ((people[uid] || {}).pins || []).slice().reverse();
       const mineList = ps.filter(x => !blocks.has(x.uid)).map(x => Object.assign(x, { _pin: pinIds.includes(x.id) })).sort((a, b) => (b._pin - a._pin) || (b._pin && a._pin ? pinIds.indexOf(a.id) - pinIds.indexOf(b.id) : 0));
       show(mineList, mine ? "Your posts will show up here." : "No posts yet.");
@@ -19087,7 +19521,7 @@ const PulseUI = (() => {
     chatDocNow = chats.find(c => c.id === chatId) || null;
     go("chat");
   }
-  let msgBox = null, seenEl = null, reqEl = null, popSeen = new Set(), popFrom = 0;
+  let msgBox = null, seenEl = null, reqEl = null, popSeen = new Set(), popFrom = 0, paintVmb = () => {};
   // ---- reading position: where the chat opens, the "go down" button and its count
   let unreadFrom = 0, seenUpTo = 0, jumpN = 0, jumpEl = null, stickBottom = false, pinnedBottom = true, startEdit = () => {};
   const docH = () => document.documentElement.scrollHeight;
@@ -19116,7 +19550,9 @@ const PulseUI = (() => {
     if (G) groupHead();
     else {
       const t = $p("plTitle"); t.textContent = "";
-      const hb = mk("button", "pl-chd"); hb.type = "button"; const hav = mk("span", "pl-av"); avatar(hav, chatWith, nm); const hn = own("b", "", nm); hn.dir = "auto"; hb.append(hav, hn);
+      const hb = mk("button", "pl-chd"); hb.type = "button"; const hav = mk("span", "pl-av"); avatar(hav, chatWith, nm); const hn = own("b", "", nm); hn.dir = "auto";
+      const hw = mk("span", "pl-chdw"), hs = mk("small", "pl-chds"); hs.hidden = true; hw.append(hn, hs); hb.append(hav, hw);
+      const cw = chatWith; P().freshCard(cw).then(c => { if (chatWith !== cw) return; people[cw] = Object.assign({}, people[cw] || {}, c); const t2 = activeText(c); hs.textContent = t2; hs.hidden = !t2; paintSeen(); try { paintVmb(); } catch (e) {} }).catch(() => {});
       hb.addEventListener("click", () => openProfile(chatWith)); t.appendChild(hb);
     }
     reqEl = mk("div", "pl-req"); chatEl.appendChild(reqEl);
@@ -19150,7 +19586,9 @@ const PulseUI = (() => {
       const el = document.createElement(kind === "video" ? "video" : "img"); el.src = URL.createObjectURL(file); if (kind === "video") { el.muted = true; el.playsInline = true; } pv.appendChild(el);
       const x = mk("button", "pl-px"); x.type = "button"; x.setAttribute("aria-label", "Remove"); x.innerHTML = ic("x"); x.addEventListener("click", () => { file = null; kind = ""; showPv(); upd(); }); pv.appendChild(x); };
     const vmb = mk("button", "pl-msend pl-vmb"); vmb.type = "button"; vmb.setAttribute("aria-label", "Hold to record a voice message"); vmb.innerHTML = ic("mic");
-    const upd = () => { send.disabled = !ta.value.trim() && !file; ta.style.height = "auto"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; const v = !ta.value.trim() && !file && !editing; vmb.hidden = !v; send.hidden = v; };
+    let vmNo = false;   // they chose who can send them voice messages
+    const upd = () => { send.disabled = !ta.value.trim() && !file; ta.style.height = "auto"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; const v = !ta.value.trim() && !file && !editing && !vmNo; vmb.hidden = !v; send.hidden = v; };
+    paintVmb = async () => { if (G) return; const w = (people[chatWith] || {}).vw || "all"; let no = w === "none"; if (w === "fol") { try { no = !(await P().followsMe(chatWith)); } catch (e) { no = true; } } vmNo = no; upd(); };
     att.addEventListener("click", () => inp.click());
     inp.addEventListener("change", async () => { const f = inp.files && inp.files[0]; inp.value = ""; if (!f) return; const k = /^video\//.test(f.type) ? "video" : "image";
       try { await checkFile(f, k); file = f; kind = k; showPv(); upd(); } catch (e) { toast(merr(e)); } });
@@ -19237,6 +19675,15 @@ const PulseUI = (() => {
     const jn = mk("i", "pl-jumpn"); jn.hidden = true; jumpEl.appendChild(jn);
     jumpEl.onclick = () => { hp("tick"); toBottom(true); };
     chatEl.append(pv, eb, bar, jumpEl);
+    // a question at the door: someone they don't follow answers it before the first message
+    if (!G && !chatDocNow) { const cw = chatWith; (async () => { const c = await P().freshCard(cw); if (!c.gq || chatWith !== cw || chatDocNow) return; if (await P().followsMe(cw)) return;
+      bar.hidden = true; const gt = mk("div", "pl-door"); gt.appendChild(mk("small", "", "Before you write, " + ((c.name || "they").split(" ")[0]) + " asks:")); const qq = own("b", "", c.gq); qq.dir = "auto"; gt.appendChild(qq);
+      const at = mk("textarea"); at.maxLength = 300; at.rows = 2; at.dir = "auto"; at.placeholder = "Your answer…"; at.setAttribute("aria-label", "Your answer");
+      const ab = mk("button", "pl-btn", "Send answer"); ab.type = "button"; gt.append(at, ab); chatEl.insertBefore(gt, bar);
+      ab.onclick = async () => { const v = at.value.trim(); if (!v) return toast("Write your answer first."); ab.disabled = true;
+        try { const m = await P().sendMsg(cw, { text: "❓ " + c.gq + "\n💬 " + v }); msgs.push(m); paintMsgs(); gt.remove(); bar.hidden = false; hp("success"); toast("Sent as a request. Now you can write more."); }
+        catch (e) { ab.disabled = false; toast(e && /permission/i.test(String(e.code || e.message)) ? "They don't take messages from you." : "Didn't send. Try again."); } };
+    })().catch(() => {}); }
     if (pending && pending.file) { file = pending.file; kind = pending.kind || "video"; showPv(); }
     upd();
     paintReq();
@@ -19301,9 +19748,10 @@ const PulseUI = (() => {
     if (isGrp(chatId)) {   // a group: how many have seen your last message
       const mine = msgs.filter(m => m.by === meId() && !m.sys), last = mine[mine.length - 1], g = chatDocNow || {};
       const n = last && msgs[msgs.length - 1] === last ? Object.entries(g.rd || {}).filter(([u, t]) => u !== meId() && t >= last.t).length : 0;
-      seenEl.textContent = n ? "Seen by " + n : ""; return;
+      seenEl.textContent = n && showsSeen(myCard || {}) ? "Seen by " + n : ""; return;
     }
     const mine = msgs.filter(m => m.by === meId()), last = mine[mine.length - 1];
+    if (!showsSeen(people[chatWith] || {}) || !showsSeen(myCard || {})) { seenEl.textContent = ""; return; }
     const r = chatDocNow && (chatDocNow.rd || {})[chatWith];
     seenEl.textContent = last && r && r >= last.t && msgs[msgs.length - 1] === last ? "Seen" : "";
   }
@@ -19311,7 +19759,9 @@ const PulseUI = (() => {
     if (!msgBox) return;
     const first = msgBox.dataset.first !== "1", atEnd = stickBottom || pinnedBottom || nearEnd(), keepY = scrollY; stickBottom = false;
     msgBox.textContent = "";
+    const nowX = Date.now(), old = msgs.filter(m => m.x && m.x < nowX); if (old.length) { msgs = msgs.filter(m => !(m.x && m.x < nowX)); P().dropOld(chatId, old.map(m => m.id)); }
     const hid = hiddenFor(chatId), list = msgs.filter(m => !hid.has(m.id));
+    if (!isGrp(chatId) && chatDocNow && chatDocNow.ds) msgBox.appendChild(mk("div", "pl-dsb", "Messages disappear after " + DSL[chatDocNow.ds] + "."));
     if (!list.length) { msgBox.appendChild(mk("p", "pl-note pl-mempty", isGrp(chatId) ? "Say hello to the group." : "Say hello. Messages here are only for the two of you.")); }
     // the first message you haven't read yet (only when the chat opens)
     const newOnes = first ? list.filter(m => m.by !== meId() && !m.sys && m.t > unreadFrom) : [];
@@ -19373,6 +19823,9 @@ const PulseUI = (() => {
       const a = (k, l, f, red) => { const x = mk("button", red ? "r" : ""); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", l)); x.addEventListener("click", f); m.appendChild(x); };
       a("user", "View profile", () => { closeSheet(); openProfile(chatWith); });
       a("palette", "Chat theme", () => { closeSheet(); setTimeout(themeSheet, 260); });
+      a("hourglass", "Disappearing messages · " + DSL[(chatDocNow && chatDocNow.ds) || 0], () => { const cur = (chatDocNow && chatDocNow.ds) || 0;
+        pickSheet("Disappearing messages", "New messages in this chat go away after this time, for both of you.", Object.entries(DSL), cur, async k => { k = +k; if (!chatDocNow) throw new Error("no chat");
+          await P().setDs(chatId, k); chatDocNow.ds = k; await P().sendMsg(chatWith, { text: k ? "turned on disappearing messages · " + DSL[k] : "turned off disappearing messages", sys: true }); }, () => { closeSheet(); paintMsgs(); }); });
       a("flag", "Report", () => report("person", chatWith, chatWith), true);
       if (!blocks.has(chatWith)) a("block", "Block", () => block(chatWith, pp.name), true);
       b.appendChild(m); }, "Chat");
