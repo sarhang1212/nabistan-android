@@ -2343,7 +2343,7 @@ html[dir=ltr] .pl-wm{text-align:left}
 .pl-murun span{display:inline-block;animation:pl-murun 12s linear infinite;animation-play-state:paused}.pl-mutag.on .pl-murun span{animation-play-state:running}@keyframes pl-murun{to{transform:translateX(-50%)}}
 .pl-mupp{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}.pl-mutag.plain .pl-mupp{background:var(--pl-acc,#7F5BD6);color:#fff}.pl-mupp svg{width:12px;height:12px;fill:currentColor}
 .pl-mutag.on .pl-muic{animation:pl-mubeat .9s ease-in-out infinite}@keyframes pl-mubeat{50%{transform:scale(1.2)}}
-.pl-mus{position:fixed;inset:0;z-index:200;background:var(--pl-bg,var(--bg));color:var(--pl-ink,var(--ink));display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.pl-mus{position:fixed;inset:0;z-index:2147483000;background:var(--pl-bg,var(--bg));color:var(--pl-ink,var(--ink));display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 .pl-mush{display:flex;align-items:center;justify-content:space-between;font-size:17px}.pl-musq{width:100%;box-sizing:border-box;border:1px solid var(--pl-edge,#8883);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;background:var(--pl-glass,transparent);color:inherit}
 .pl-musg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pl-musg .pl-chip{flex:none}
 .pl-musl{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px}.pl-musr{display:flex;align-items:center;gap:10px;padding:6px 2px}
@@ -2354,6 +2354,16 @@ html[dir=ltr] .pl-wm{text-align:left}
 .pl-mustr small{opacity:.7}.pl-muswv{position:relative;height:64px;display:flex;align-items:center;gap:2px}.pl-muswv i{flex:1;border-radius:2px;background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 35%,transparent)}
 .pl-muswv em{position:absolute;top:-4px;bottom:-4px;border:3px solid var(--pl-acc,#7F5BD6);border-radius:10px;background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 14%,transparent)}
 .pl-musrg{width:100%;accent-color:var(--pl-acc,#7F5BD6)}.pl-mustr .pl-btn svg{width:14px;height:14px;fill:currentColor;margin-right:6px;vertical-align:-2px}
+/* stories: sound; sharing posts */
+.pl-stbot:has(.pl-sttools){flex-wrap:wrap}.pl-sttools{display:flex;gap:6px;flex-wrap:wrap;flex:1 1 100%;width:100%}.pl-stbot:has(.pl-sttools) .pl-err{flex:1 1 100%;margin:0}.pl-stbot:has(.pl-sttools) .pl-err:empty{display:none}.pl-stchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:0;border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.16);color:#fff;font:600 13px/1.2 inherit;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pl-stchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}.pl-stchip svg{width:16px;height:16px;flex:none}.pl-stchip.on{background:#fff;color:#1E1450}.pl-stchip.rec{background:#E24B4A;color:#fff;animation:pl-mubeat 1s ease-in-out infinite}
+.pl-shl{display:flex;flex-direction:column;gap:2px;max-height:46vh;overflow-y:auto;margin:8px 0}.pl-shr{display:flex;align-items:center;gap:10px;border:0;background:none;color:inherit;padding:8px 4px;border-radius:12px;text-align:left;font:inherit}
+.pl-shr b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.pl-shr .pl-av{width:40px;height:40px;flex:none}
+.pl-shck{width:24px;height:24px;border-radius:50%;border:2px solid var(--pl-edge,#8886);display:grid;place-items:center;color:transparent;flex:none}.pl-shck svg{width:14px;height:14px}
+.pl-shr.on .pl-shck{background:var(--pl-acc,#7F5BD6);border-color:var(--pl-acc,#7F5BD6);color:#fff}.pl-shsend{width:100%;margin:6px 0}.pl-shmsg{margin-top:4px}.pl-shext{gap:8px;margin-top:6px}.pl-shext .pl-btn{flex:1}
+.pl-spc{display:flex;flex-direction:column;border:0;padding:0;margin:4px 4px 0;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.9);color:#1E1450;text-align:left;font:inherit;position:relative;width:calc(100% - 8px);max-width:260px;cursor:pointer}
+.pl-spc img{width:100%;max-height:220px;object-fit:cover;display:block}.pl-spplay{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:#0006;display:grid;place-items:center;color:#fff}.pl-spplay svg{width:12px;height:12px;fill:#fff}
+.pl-spt{padding:8px 10px;display:flex;flex-direction:column;gap:4px}.pl-sph{display:flex;align-items:center;gap:6px;font-size:13px}.pl-sph .pl-av{width:22px;height:22px;font-size:10px}.pl-spt p{margin:0;font-size:13px;opacity:.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pl-thgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin-top:6px}
 .pl-thtile{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;color:var(--pl-ink,var(--ink));font:inherit}
 .pl-thtile b{font-size:12.5px;font-weight:700}
@@ -6775,11 +6785,13 @@ function norm(rv, kind) {
     m: ci(rv.m == null ? 1 : rv.m, MUS.length, 1), t: ci(rv.t == null ? 1 : rv.t, TICKS.length, 1), u: ci(rv.u == null ? d.u : rv.u, UPS.length, d.u),
     e: ci(rv.e == null ? d.e : rv.e, EN.length, d.e), bu: ci(rv.bu == null ? d.bu : rv.bu, BU.length, d.bu), mx: rv.mx !== false };
   if (rv.au && rv.au.c && rv.au.id) o.au = { c: String(rv.au.c), id: String(rv.au.id), x: String(rv.au.x || 'webm') };
+  if (o.au && o.au.c === 'audius' && rv.sg) o.sg = { t: String(rv.sg.t || '').slice(0, 100), a: String(rv.sg.a || '').slice(0, 80) };
   if (rv.ck) o.ck = CK.norm(rv.ck);
   if (rv.gm && (kind === 'room' || kind === 'live' || !kind)) { const g = GM.norm(rv.gm); if (g.on) o.gm = g; }
   return o;
 }
-const auUrl = au => au ? 'https://' + au.c + '.b-cdn.net/' + au.id + '.' + au.x : '';
+// your own sound on the media server, or a whole song from Audius (free music its artists share)
+const auUrl = au => !au ? '' : au.c === 'audius' ? 'https://api.audius.co/v1/tracks/' + encodeURIComponent(au.id) + '/stream?app_name=Silvo' : 'https://' + au.c + '.b-cdn.net/' + au.id + '.' + au.x;
 function use(rv) { ACC = rv.col; BGC = rv.bg; }
 function th(rv, kind) { return Object.assign({}, R[rv.th], { kind: kind === 'chat' ? 'chat' : kind || 'post' }); }
 const params = (W, H, p, r, t, kind, rv) => ({ p, r, t, cx: W / 2, cy: H / 2 - H * .03, S: Math.min(W, H), k: kind, D: 8, at: rv && rv.at });
@@ -7173,20 +7185,23 @@ function setup(kind, init) {
     let recOn = false, recMR = null, recT0 = 0, recTm = 0, recAn = null, recBuf = null, recLv = [], recPeaks = null, recLen = 0;
     const fmt = x => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
     function micCard() {
-      const has = !!(blob || S.au);
+      const has = !!(blob || S.au), song = S.au && S.au.c === 'audius';
+      if (window.SilvoReveal && window.SilvoReveal._song) { const so = btn('rvx-opt' + (song ? ' on' : ''), I.music, ''); const st2 = el('div'); st2.append(el('b', '', song ? (S.sg && S.sg.t) || 'A song' : 'A whole song'), el('small', '', song ? ((S.sg && S.sg.a) || '') + ' · plays again and again until it opens' : 'Free music from Audius. It plays again and again until it opens.')); so.appendChild(st2);
+        so.onclick = async () => { stopAmbient(); const r = await window.SilvoReveal._song(); if (r && r.id) { blob = null; blobName = ''; recPeaks = null; recLen = 0; S.au = { c: 'audius', id: String(r.id), x: 'aud' }; S.sg = { t: String(r.t || ''), a: String(r.a || '') }; paint(); } };
+        body.appendChild(so); }
       const up = el('label', 'rvx-opt'); const fi = el('input'); fi.type = 'file'; fi.accept = 'audio/*'; fi.hidden = true; up.innerHTML = I.up; const ut = el('div'); ut.append(el('b', '', 'Upload your own sound'), el('small', '', blobName || 'Up to 60 seconds')); up.append(fi, ut);
       fi.onchange = async () => { const f = fi.files && fi.files[0]; fi.value = ''; if (!f) return; if (f.size > 4 * 1024 * 1024) return flash('That file is too large (4 MB at most).');
         const d = await durOf(f); if (d > 61) return flash('Sounds can be up to 60 seconds.');
-        blob = f; blobName = f.name.length > 28 ? f.name.slice(0, 26) + '…' : f.name; blobExt = extOf(f.type, f.name); delete S.au; recPeaks = null; paint(); };
+        blob = f; blobName = f.name.length > 28 ? f.name.slice(0, 26) + '…' : f.name; blobExt = extOf(f.type, f.name); delete S.au; delete S.sg; recPeaks = null; paint(); };
       body.appendChild(up);
       const card = el('div', 'rvx-mic' + (recOn ? ' rec' : ''));
       const row = el('div', 'rvx-micrw'), mb = btn('rvx-mbtn', (recOn ? I.stop : I.mic), recOn ? 'Stop recording' : 'Record your voice');
       mb.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 48 48" class="rvx-ring"><circle cx="24" cy="24" r="22" pathLength="100"/></svg>');
-      const tx = el('div', 'rvx-mtx'); tx.append(el('b', '', recOn ? 'Recording…' : has ? (blobName && !recLen ? 'Your sound' : 'Your voice') : 'Record your voice'), el('small', 'rvx-rect', recOn ? '0:00 / 1:00' : has ? (recLen ? fmt(recLen) + ' · ready' : 'Ready') : 'Tap the microphone and talk · up to 1:00'));
+      const tx = el('div', 'rvx-mtx'); tx.append(el('b', '', recOn ? 'Recording…' : has ? (song ? 'The song' : blobName && !recLen ? 'Your sound' : 'Your voice') : 'Record your voice'), el('small', 'rvx-rect', recOn ? '0:00 / 1:00' : has ? (recLen ? fmt(recLen) + ' · ready' : 'Ready') : 'Tap the microphone and talk · up to 1:00'));
       row.append(mb, tx);
       if (has && !recOn) {
         const pl = btn('rvx-sm', voiceEl && !voiceEl.paused ? I.pause : I.play, 'Play'); pl.onclick = () => { if (voiceEl && !voiceEl.paused) { voiceEl.pause(); paint(); return; } voiceEl = new Audio(blob ? URL.createObjectURL(blob) : auUrl(S.au)); voiceEl.onended = () => paint(); voiceEl.play().catch(() => {}); paint(); };
-        const dl = btn('rvx-sm', I.trash, 'Remove'); dl.onclick = () => { if (voiceEl) voiceEl.pause(); blob = null; blobName = ''; delete S.au; recPeaks = null; recLen = 0; paint(); };
+        const dl = btn('rvx-sm', I.trash, 'Remove'); dl.onclick = () => { if (voiceEl) voiceEl.pause(); blob = null; blobName = ''; delete S.au; delete S.sg; recPeaks = null; recLen = 0; paint(); };
         row.append(pl, dl);
       }
       mb.onclick = () => { if (recOn) recMR.stop(); else recStart(); };
@@ -7210,7 +7225,7 @@ function setup(kind, init) {
         const ch = []; recMR = new MediaRecorder(stm);
         recMR.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
         recMR.onstop = () => { stm.getTracks().forEach(t => t.stop()); clearInterval(recTm); recOn = false; recAn = null;
-          const ty = recMR.mimeType || 'audio/webm'; blob = new Blob(ch, { type: ty }); blobExt = extOf(ty, ''); blobName = ''; delete S.au;
+          const ty = recMR.mimeType || 'audio/webm'; blob = new Blob(ch, { type: ty }); blobExt = extOf(ty, ''); blobName = ''; delete S.au; delete S.sg;
           recLen = (performance.now() - recT0) / 1000; recPeaks = bars(recLv, 56); paint(); };
         recMR.start(250); recOn = true; recT0 = performance.now(); paint();
         recTm = setInterval(() => { const e = (performance.now() - recT0) / 1000; const t = ov.querySelector('.rvx-rect'); if (t) t.textContent = fmt(e) + ' / 1:00'; const rg = ov.querySelector('.rvx-ring circle'); if (rg) rg.style.strokeDashoffset = 100 - e / 60 * 100; if (e >= 60 && recMR.state === 'recording') recMR.stop(); }, 250);
@@ -7244,7 +7259,7 @@ function setup(kind, init) {
       const L = el('div', 'rvx-sum');
       const row = (k2, v) => { const r = el('div'); r.append(el('small', '', k2), el('b', '', v)); L.appendChild(r); };
       row('Opens', fmtAt(S.at)); row('Animation', R[S.th].n); row('Colours', S.col + ' · ' + S.bg);
-      row('Music', blob || S.au ? (mixOn && S.m ? 'Your sound + ' + MUS[S.m].n : 'Your sound') : S.m ? MUS[S.m].n : 'Silent');
+      row('Music', S.au && S.au.c === 'audius' ? 'Song: ' + ((S.sg && S.sg.t) || '') + ' · ' + ((S.sg && S.sg.a) || '') : blob || S.au ? (mixOn && S.m ? 'Your sound + ' + MUS[S.m].n : 'Your sound') : S.m ? MUS[S.m].n : 'Silent');
       row('Countdown', S.t ? TICKS[S.t].n : 'Silent'); row(STABS[2][2], S.u ? UPS[S.u].n : 'Silent'); row('How it opens', EN[S.e][0]); row('Last seconds', buName(S.bu));
       row('Clock', CK.names[CK.norm(S.ck).s]);
       if (hasG) { const g = S.gm && S.gm.on ? GM.norm(S.gm) : null; row('Games while waiting', g ? (g.m === 'same' ? GM.NAMES[g.l[0]][0] + ' for everyone' : g.l.length + ' games · each picks') : 'Off'); }
@@ -9069,6 +9084,8 @@ const Cloud = (() => {
       async addStory(d) {
         const now = Date.now(), doc = { uid: uid(), name: d.name || "", media: d.media, t: now, exp: now + 864e5 };
         if (d.text) doc.text = d.text; if (d.lang) doc.lang = d.lang;
+        if (d.mu && d.mu.id) doc.mu = { id: String(d.mu.id).slice(0, 20), t: String(d.mu.t || "").slice(0, 100), a: String(d.mu.a || "").slice(0, 80), s: Math.max(0, Math.min(3600, Math.round(+d.mu.s || 0))), d: 15 };
+        else if (d.vo && d.vo.c && d.vo.id) doc.vo = { c: String(d.vo.c).slice(0, 40), id: String(d.vo.id).slice(0, 120), x: String(d.vo.x || "webm").slice(0, 6) };
         const r = await C("pulse_stories").add(doc); return Object.assign({ id: r.id }, doc);
       },
       async delStory(x) { await C("pulse_stories").doc(x.id).delete(); if (x.media) try { await this.delMedia(x.media); } catch (e) {} },
@@ -9154,7 +9171,7 @@ const Cloud = (() => {
           if (!(cur.acc || []).includes(me)) up.acc = (cur.acc || []).concat([me]);   // answering a request accepts it
           b.update(ref, up);
         }
-        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sys) { msg.sys = true; last.k = "sys"; }
+        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sp) { msg.sp = d.sp; last.k = "sp"; } if (d.sys) { msg.sys = true; last.k = "sys"; }
         if (d.rv) { msg.rv = d.rv; const ins = { by: me, at: d.rv.at, text: String((d.inside || {}).text || "") }; if ((d.inside || {}).media) ins.media = d.inside.media; b.set(ref.collection("s").doc(m.id), ins); }
         b.set(m, msg); await b.commit();
         if (!d.sys) this.push({ cid: id, mid: m.id });
@@ -9201,7 +9218,7 @@ const Cloud = (() => {
       async sendGroupMsg(id, d) {
         const me = uid(), now = Date.now(), ref = C("pulse_groups").doc(id), m = ref.collection("m").doc();
         const cur = await this.group(id); if (!cur || !(cur.u || []).includes(me)) throw new Error("left");
-        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sys) msg.sys = true;
+        const msg = { by: me, text: String(d.text || ""), t: now }; if (d.media) msg.media = d.media; if (d.sp) msg.sp = d.sp; if (d.sys) msg.sys = true;
         const b = fs.batch();
         if (d.rv) { msg.rv = d.rv; const ins = { by: me, at: d.rv.at, text: String((d.inside || {}).text || "") }; if ((d.inside || {}).media) ins.media = d.inside.media; b.set(ref.collection("s").doc(m.id), ins); }
         b.set(m, msg);
@@ -9813,10 +9830,11 @@ const PushReg = (() => {
   const opened = () => {
     if (native()) { try { return JSON.parse(A().pushOpen() || "null"); } catch (e) { return null; } }
     // a tapped alert (?pn=…) or a shared profile link (?u=name, ?id=account)
-    try { const u = new URL(location.href), sp = u.searchParams, pn = sp.get("pn"), un = sp.get("u"), id = sp.get("id");
-      if (!pn && !un && !id) return null;
-      ["pn", "u", "id"].forEach(k => sp.delete(k)); history.replaceState(null, "", u.pathname + u.search + u.hash);
+    try { const u = new URL(location.href), sp = u.searchParams, pn = sp.get("pn"), un = sp.get("u"), id = sp.get("id"), po = sp.get("p");
+      if (!pn && !un && !id && !po) return null;
+      ["pn", "u", "id", "p"].forEach(k => sp.delete(k)); history.replaceState(null, "", u.pathname + u.search + u.hash);
       if (pn) return JSON.parse(pn);
+      if (po && /^[A-Za-z0-9]{6,40}$/.test(po)) return { pv: "post", pa: po };
       if (un && /^@?[A-Za-z0-9._]{3,20}$/.test(un)) return { pv: "u", pa: un.replace(/^@/, "").toLowerCase() };
       if (id && /^[A-Za-z0-9]{6,40}$/.test(id)) return { pv: "id", pa: id };
       return null; } catch (e) { return null; }
@@ -9830,7 +9848,7 @@ const PushReg = (() => {
   }
   try { Cloud.onChange(() => setTimeout(save, 1500)); Cloud.ready.then(() => setTimeout(save, 2500)); } catch (e) {}
   // a link to a profile or an alert opens Pulse first
-  try { if (!native() && /[?&](pn|u|id)=/.test(location.search) && location.hash !== "#pulse") location.hash = "pulse"; } catch (e) {}
+  try { if (!native() && /[?&](pn|u|id|p)=/.test(location.search) && location.hash !== "#pulse") location.hash = "pulse"; } catch (e) {}
   return { has, native, needsHome, save, forget, allowed, ask, settings, opened, sod, sodOn };
 })();
 window.PushReg = PushReg;
@@ -15749,9 +15767,20 @@ const PulseUI = (() => {
   // a video starts by itself (without sound, unless the person turned it on) when most of it is on screen, and stops when it leaves;
   // one that the person paused stays paused
   const vio = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { const v = e.target;
-    if (e.intersectionRatio >= .6) { if (v.paused && !v._up && !document.hidden) { if (!v._snd) v.muted = true; v._ap = 1; const p = v.play(); if (p && p.catch) p.catch(() => { v._ap = 0; v._up = false; }); } }
+    if (e.intersectionRatio >= .6) { if (v.paused && !v._up && !document.hidden && !(typeof layerOn === "function" && layerOn() && !v.closest("#plSheet"))) { if (!v._snd) v.muted = true; v._ap = 1; const p = v.play(); if (p && p.catch) p.catch(() => { v._ap = 0; v._up = false; }); } }
     else if (e.intersectionRatio < .25 && !v.paused) { v._ap = 1; v.pause(); } }), { threshold: [0, .25, .6] }) : null;
   document.addEventListener("play", e => { if (e.target.closest && e.target.closest("#pulse, #plSheet")) document.querySelectorAll("#pulse video, #plSheet video").forEach(v => { if (v !== e.target && !v.paused) { v._ap = 1; v.pause(); } }); }, true);
+  // ---- something opened on top (a sheet, a story, the camera, a call, a room, a surprise screen): the feed goes quiet
+  const LAYERS = ".rvx-ov,.rvx-wait,.rvx-set,.pl-story,.pl-mus,.pl-camx,.pl-room,.pl-call";
+  const layerOn = () => !!document.querySelector(LAYERS) || !!(document.getElementById("plSheet") && !document.getElementById("plSheet").hidden);
+  function quietFeed() {
+    document.querySelectorAll("#plFeed video, #plProf video, #plMain video, #pulse .pl-post video").forEach(v => { if (!v.paused && !v.closest(LAYERS + ",#plSheet")) { v._ap = 1; v.pause(); } });
+    try { muStop(); } catch (e) {}
+    if (!document.querySelector(".rvx-ov,.rvx-wait,.rvx-set")) { try { if (typeof rvPick === "function") rvPick(); } catch (e) {} }
+  }
+  { let was = false; const chk = () => { const on = layerOn(); if (on && !was) quietFeed(); else if (!on && was) { try { rvPick(); } catch (e) {} } was = on; };
+    new MutationObserver(chk).observe(document.body, { childList: true });
+    const sh0 = document.getElementById("plSheet"); if (sh0) new MutationObserver(chk).observe(sh0, { attributes: true, attributeFilter: ["hidden"] }); }
   // ---- music on posts: free music from Audius that its artists let other apps play. The artist is always named.
   const AUD = "https://api.audius.co/v1", AUDAPP = "Silvo";
   const audGet = async path => { const r = await fetch(AUD + path + (path.includes("?") ? "&" : "?") + "app_name=" + AUDAPP); if (!r.ok) throw new Error("net"); const j = await r.json(); return Array.isArray(j.data) ? j.data : []; };
@@ -15767,7 +15796,7 @@ const PulseUI = (() => {
     if (a.readyState >= 1) go(); else { a.addEventListener("loadedmetadata", () => { try { a.currentTime = mu.s || 0; } catch (e) {} }, { once: true }); go(); } }
   // plays by itself while most of the post is on screen (once you have touched the app), stops when it leaves; the tag turns it off for all posts
   const muIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { const t = e.target._mt; if (!t) return;
-    if (e.intersectionRatio >= .6) { const act = navigator.userActivation ? navigator.userActivation.hasBeenActive : true; if (!muMuted() && act && !document.hidden && view !== "chat") muPlay(t, t._mu); }
+    if (e.intersectionRatio >= .6) { const act = navigator.userActivation ? navigator.userActivation.hasBeenActive : true; if (!muMuted() && act && !document.hidden && view !== "chat" && !layerOn()) muPlay(t, t._mu); }
     else if (e.intersectionRatio < .25 && muCur && muCur.tag === t) muStop(); }), { threshold: [0, .25, .6] }) : null;
   document.addEventListener("visibilitychange", () => { if (document.hidden) muStop(); });
   function muTag(post, mu) {
@@ -15777,12 +15806,13 @@ const PulseUI = (() => {
     tag.addEventListener("click", e => { e.stopPropagation(); if (muCur && muCur.tag === tag) { muStop(); try { localStorage.setItem("silvo-mumute", "1"); } catch (x) {} } else { try { localStorage.removeItem("silvo-mumute"); } catch (x) {} muPlay(tag, mu); } });
     if (muIO) muIO.observe(post); return tag; }
   // choosing the music for a new post: search, listen, pick the 15 seconds
-  function musicPick(cur) {
+  function musicPick(cur, opt) {
+    opt = opt || {};
     return new Promise(res => {
       const ov = mk("div", "pl-mus"); ov.dir = "ltr"; ov.lang = "en"; ov.setAttribute("translate", "no"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Add music");
       const hd = mk("div", "pl-mush"), x = mk("button", "pl-px"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.innerHTML = ic("x"); hd.append(mk("b", "", "Add music"), x);
       const q = document.createElement("input"); q.className = "pl-musq"; q.type = "search"; q.placeholder = "Search songs or artists"; q.setAttribute("aria-label", "Search songs or artists");
-      const gs = mk("div", "pl-chips pl-musg"), list = mk("div", "pl-musl"), foot = mk("p", "pl-musf", "Free music from Audius, shared by its artists. The artist's name shows on your post.");
+      const gs = mk("div", "pl-chips pl-musg"), list = mk("div", "pl-musl"), foot = mk("p", "pl-musf", opt.full ? "Free music from Audius, shared by its artists. The whole song plays, again and again, until your surprise opens." : "Free music from Audius, shared by its artists. The artist's name shows with it.");
       ov.append(hd, q, gs, list, foot); document.body.appendChild(ov);
       let prev = null, prevB = null, genre = "", tq = 0, seq = 0;
       const stopPrev = () => { if (prev) { try { prev.pause(); } catch (e) {} prev = null; } if (prevB) { prevB.innerHTML = ic("play"); prevB = null; } };
@@ -15800,7 +15830,7 @@ const PulseUI = (() => {
         const tx = mk("div", "pl-must"), nm = own("b", "", t.title || "Untitled"), by = own("small", "", ((t.user && t.user.name) || "Artist") + " · " + (t.genre || "") + " · " + mmss(t.duration || 0)); nm.dir = by.dir = "auto"; tx.append(nm, by);
         const pb = mk("button", "pl-musp"); pb.type = "button"; pb.setAttribute("aria-label", "Listen"); pb.innerHTML = ic("play");
         pb.onclick = () => { if (prevB === pb) return stopPrev(); stopPrev(); muStop(); prev = new Audio(audSrc(t.id)); prevB = pb; pb.innerHTML = ic("pause"); prev.play().catch(() => { stopPrev(); }); };
-        const ub = mk("button", "pl-btn", "Use"); ub.type = "button"; ub.onclick = () => trim(t);
+        const ub = mk("button", "pl-btn", "Use"); ub.type = "button"; ub.onclick = () => opt.full ? close({ id: String(t.id), t: String(t.title || "Untitled").slice(0, 100), a: String((t.user && t.user.name) || "Artist").slice(0, 80), s: 0, d: 0 }) : trim(t);
         r.append(cv, tx, pb, ub); return r; }
       function trim(t) {
         stopPrev(); const dur = Math.max(15, Math.floor(t.duration || 15)), mx = Math.max(0, dur - 15); let st = Math.min(mx, cur && cur.id === t.id ? cur.s : Math.floor(mx * .3));
@@ -15820,6 +15850,7 @@ const PulseUI = (() => {
       load(); setTimeout(() => q.focus(), 50);
     });
   }
+  try { window.SilvoReveal._song = () => musicPick(null, { full: true }); } catch (e) {}
   function mediaEl(m) {
     // the shape: from the post, else from the file once it's known (never 0 tall, never taller than the screen)
     const w = mk("div", "pl-media"), shape = (ww, hh) => { w.style.aspectRatio = ww + " / " + hh; w.style.setProperty("--ar", (ww / hh).toFixed(4)); };
@@ -16136,7 +16167,8 @@ const PulseUI = (() => {
     const sp = mk("span", "sp");
     const sv = mk("button", saves.has(x.id) ? "saved" : ""); sv.type = "button"; sv.innerHTML = ic("save"); sv.setAttribute("aria-label", "Save"); sv.setAttribute("aria-pressed", String(saves.has(x.id)));
     sv.addEventListener("click", () => save(x, sv));
-    acts.append(hb, cm);
+    const shb = mk("button"); shb.type = "button"; shb.innerHTML = ic("send"); shb.setAttribute("aria-label", "Share"); shb.addEventListener("click", () => sharePost(x));
+    acts.append(hb, cm, shb);
     if (plain && !med) { const sg = mk("button", "sign"); sg.type = "button"; sg.innerHTML = ic("sign"); sg.appendChild(mk("span", "", "Sign it")); sg.setAttribute("aria-label", "See it in sign language"); sg.addEventListener("click", signIt); acts.appendChild(sg); }
     acts.append(sp, sv, pop);
     const cnt = mk("button", "pl-counts"); cnt.type = "button"; cnt.addEventListener("click", () => comments(x));
@@ -16163,6 +16195,7 @@ const PulseUI = (() => {
   const rvClean = rv => { const o = {}; for (const k of ["at", "th", "col", "bg", "m", "t", "u", "e", "bu", "mx"]) o[k] = rv[k]; o.mx = rv.mx !== false; if (rv.au) o.au = rv.au;
     if (rv.ck) { const c = rv.ck; o.ck = { s: Math.round(+c.s) || 0, b: String(c.b || "#FFFFFF").slice(0, 7), c: String(c.c || "").slice(0, 7), z: Math.round(+c.z) || 40 }; }
     if (rv.gm && rv.gm.on && Array.isArray(rv.gm.l) && rv.gm.l.length) o.gm = { on: true, m: rv.gm.m === "same" ? "same" : "pick", l: rv.gm.l.slice(0, 7).map(n => Math.round(+n) || 0) };
+    if (rv.au && rv.au.c === "audius" && rv.sg) o.sg = { t: String(rv.sg.t || "").slice(0, 100), a: String(rv.sg.a || "").slice(0, 80) };
     return o; };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   // the person's own sound (a file or their voice) goes to the media server first
@@ -16486,7 +16519,7 @@ const PulseUI = (() => {
   const rvIO = "IntersectionObserver" in window ? new IntersectionObserver(es => { es.forEach(e => { e.target._vis = e.isIntersecting && e.intersectionRatio >= .5; }); rvPick(); }, { threshold: [0, .5, .8] }) : null;
   function rvPick() {
     if (!RVX()) return;
-    const ok = !rvMuted && !document.hidden && !$p("pulse").hidden && (view === "home" || view === "me" || view === "user" || view === "saved") && !document.querySelector(".rvx-ov,.rvx-wait,.rvx-set") && sheet.hidden;
+    const ok = !rvMuted && !document.hidden && !$p("pulse").hidden && (view === "home" || view === "me" || view === "user" || view === "saved") && !layerOn() && sheet.hidden;
     let best = null;
     if (ok) for (const b of document.querySelectorAll("#pulse .pl-rvbox")) { if (b._vis && b._rv && b._rv.at > Date.now()) { best = b; break; } }
     if (best === rvPlaying) return;
@@ -16836,15 +16869,38 @@ const PulseUI = (() => {
     const bot = mk("div", "pl-stbot"), ta = mk("input", "pl-stin"); ta.placeholder = "Add a few words (optional)"; ta.maxLength = 200; ta.dir = "auto";
     const go2 = mk("button", "pl-btn"); go2.type = "button"; go2.textContent = "Share to story";
     const err = mk("p", "pl-err");
-    bot.append(ta, go2, err); ov.append(stage, top, bot); document.body.appendChild(ov);
-    const close = () => { URL.revokeObjectURL(u); ov.remove(); };
+    // sound for the story: a song (15 seconds) or your own voice (up to 30 seconds); either one replaces the video's own sound
+    let smu = null, voB = null, voLen = 0, voA = null, rec = null, recT = 0, recTm = 0;
+    const tools2 = mk("div", "pl-sttools"), sm = mk("button", "pl-stchip"), sv = mk("button", "pl-stchip"); sm.type = sv.type = "button";
+    const stopVo = () => { if (voA) { try { voA.pause(); } catch (e) {} voA = null; } };
+    const paintSnd = () => { sm.innerHTML = ic("note"); sm.appendChild(own("span", "", smu ? smu.a + " · " + smu.t : "Music")); sm.classList.toggle("on", !!smu);
+      sv.innerHTML = ic("mic"); sv.appendChild(mk("span", "", rec ? "Recording… " + mmss((performance.now() - recT) / 1000) + " · tap to stop" : voB ? "Your voice · " + mmss(voLen) : "Your voice")); sv.classList.toggle("on", !!voB || !!rec); sv.classList.toggle("rec", !!rec);
+      if (kind === "video") el.muted = true;
+      if (smu || voB) { if (!tools2.querySelector(".pl-stclr")) { const c = mk("button", "pl-stchip pl-stclr"); c.type = "button"; c.innerHTML = ic("x"); c.setAttribute("aria-label", "No sound"); c.onclick = () => { stopVo(); if (sm._a) sm._a.pause(); smu = null; voB = null; paintSnd(); }; tools2.appendChild(c); } }
+      else { const c = tools2.querySelector(".pl-stclr"); if (c) c.remove(); } };
+    sm.onclick = async () => { if (rec) return; stopVo(); if (sm._a) sm._a.pause(); const r = await musicPick(smu); if (r) { smu = r; voB = null; paintSnd(); const a = sm._a || (sm._a = new Audio()); a.src = audSrc(r.id); a.addEventListener("loadedmetadata", () => { try { a.currentTime = r.s; } catch (e) {} }, { once: true }); a.ontimeupdate = () => { if (a.currentTime > r.s + 15) a.currentTime = r.s; }; a.play().catch(() => {}); } };
+    sv.onclick = async () => {
+      if (rec) { try { rec.stop(); } catch (e) {} return; }
+      stopVo(); if (sm._a) sm._a.pause();
+      let strm; try { strm = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { err.textContent = "Allow the microphone to record your voice."; return; }
+      const ch = []; try { rec = new MediaRecorder(strm); } catch (e) { strm.getTracks().forEach(t => t.stop()); err.textContent = "Recording doesn't work on this phone."; return; }
+      rec.ondataavailable = e2 => { if (e2.data && e2.data.size) ch.push(e2.data); };
+      rec.onstop = () => { clearInterval(recTm); strm.getTracks().forEach(t => t.stop()); voLen = Math.min(30, (performance.now() - recT) / 1000); voB = new Blob(ch, { type: rec.mimeType || "audio/webm" }); rec = null; smu = null; paintSnd();
+        voA = new Audio(URL.createObjectURL(voB)); voA.play().catch(() => {}); };
+      rec.start(); recT = performance.now(); recTm = setInterval(() => { if (performance.now() - recT > 30000) { try { rec.stop(); } catch (e) {} } else paintSnd(); }, 250); paintSnd(); };
+    tools2.append(sm, sv); paintSnd();
+    bot.append(tools2, ta, go2, err); ov.append(stage, top, bot); document.body.appendChild(ov);
+    const close = () => { URL.revokeObjectURL(u); stopVo(); if (sm._a) sm._a.pause(); if (rec) try { rec.stop(); } catch (e) {} ov.remove(); };
     x.addEventListener("click", close);
     go2.addEventListener("click", async () => {
       go2.disabled = true; err.textContent = "";
       try {
         await checkFile(file, kind);
         const m2 = await upload(file, kind, (f, l) => { go2.textContent = (l || "Uploading…").replace("…", "") + " " + Math.round(f * 100) + "%"; });
-        const st = await P().addStory({ name: myName().slice(0, 60), media: m2, text: ta.value.trim().slice(0, 200), lang: myLang() });
+        let vo = null;
+        if (voB) { if (voB.size > 4 * 1024 * 1024) throw new Error("big"); go2.textContent = "Saving your voice…"; const ex = /mp4|m4a/.test(voB.type) ? "m4a" : /ogg/.test(voB.type) ? "ogg" : "webm";
+          const r2 = await P().put({ kind: "audio", ext: ex, data: await b64(voB) }); if (!r2 || !r2.ok) throw new Error(r2 && r2.error === "limit" ? "limit" : "net"); vo = { c: r2.c, id: r2.id, x: r2.x || ex }; }
+        const st = await P().addStory({ name: myName().slice(0, 60), media: m2, text: ta.value.trim().slice(0, 200), lang: myLang(), mu: smu, vo });
         stories.push(st); hp("success"); close(); paintStories(); toast("Added to your story");
       } catch (e) { go2.disabled = false; go2.textContent = "Share to story"; err.textContent = merr(e); }
     });
@@ -16857,8 +16913,9 @@ const PulseUI = (() => {
     const ov = mk("div", "pl-story"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Story"); ov.setAttribute("translate", "no"); ov.dir = "ltr";
     const bars = mk("div", "pl-stbars"), head = mk("div", "pl-sthead"), stage = mk("div", "pl-ststage"), cap = mk("div", "pl-stcap"), bot = mk("div", "pl-stbot");
     ov.append(stage, bars, head, cap, bot); document.body.appendChild(ov);
-    let t0 = 0, dur = 5000, paused = false, pausedAt = 0, media = null, raf2 = 0;
-    const close = () => { cancelAnimationFrame(raf2); if (media && media.pause) media.pause(); ov.remove(); paintStories(); };
+    let t0 = 0, dur = 5000, paused = false, pausedAt = 0, media = null, raf2 = 0, snd = null;
+    const sndStop = () => { if (snd) { try { snd.pause(); } catch (e) {} snd = null; } };
+    const close = () => { cancelAnimationFrame(raf2); if (media && media.pause) media.pause(); sndStop(); ov.remove(); paintStories(); };
     function show() {
       const g = order[gi], x = g.list[si]; if (!x) return close();
       markSeen(x.id);
@@ -16872,13 +16929,18 @@ const PulseUI = (() => {
         db.onclick = async () => { paused = true; try { await P().delStory(x); stories = stories.filter(y => y.id !== x.id); g.list.splice(si, 1); toast("Deleted"); if (!g.list.length) return close(); if (si >= g.list.length) si = g.list.length - 1; show(); } catch (e) { toast("Didn't work. Try again."); } paused = false; };
         head.appendChild(db); }
       head.appendChild(xb);
-      stage.textContent = ""; if (media && media.pause) media.pause();
+      stage.textContent = ""; if (media && media.pause) media.pause(); sndStop();
+      const hasSnd = !!((x.mu && x.mu.id) || (x.vo && x.vo.c && x.vo.id));
+      if (hasSnd) { snd = new Audio(x.mu && x.mu.id ? audSrc(x.mu.id) : RVX().auUrl(x.vo)); const st0 = x.mu && x.mu.id ? x.mu.s || 0 : 0;
+        snd.addEventListener("loadedmetadata", () => { try { if (st0) snd.currentTime = st0; } catch (e) {} if (!x.mu && snd.duration && isFinite(snd.duration) && x.media.k !== "video") dur = Math.min(30000, Math.max(5000, snd.duration * 1000)); }, { once: true });
+        if (x.mu) snd.addEventListener("timeupdate", () => { if (snd && snd.currentTime > st0 + 15) snd.currentTime = st0; });
+        snd.play().catch(() => {}); if (x.media.k !== "video") dur = x.mu ? 15000 : 5000; }
       if (x.media.k === "video") {
-        media = document.createElement("video"); media.src = mUrl(x.media); media.poster = mBase(x.media) + "_p.jpg"; media.playsInline = true; media.preload = "auto";
+        media = document.createElement("video"); media.src = mUrl(x.media); media.poster = mBase(x.media) + "_p.jpg"; media.playsInline = true; media.preload = "auto"; if (hasSnd) media.muted = true;
         media.play().catch(() => { media.muted = true; media.play().catch(() => {}); });
         dur = Math.min(30000, Math.max(3000, (x.media.d || 15) * 1000));
         media.onloadedmetadata = () => { if (media.duration && isFinite(media.duration)) dur = Math.min(30000, media.duration * 1000); };
-      } else { media = document.createElement("img"); media.src = mUrl(x.media); media.alt = ""; dur = 5000; }
+      } else { media = document.createElement("img"); media.src = mUrl(x.media); media.alt = ""; if (!hasSnd) dur = 5000; }
       stage.appendChild(media);
       cap.textContent = ""; cap.hidden = !x.text;
       if (x.text) { const p = own("p", "", x.text); p.dir = "auto"; cap.appendChild(p);
@@ -16903,10 +16965,11 @@ const PulseUI = (() => {
       raf2 = requestAnimationFrame(loop);
     };
     let downAt = 0;
-    stage.addEventListener("pointerdown", () => { downAt = performance.now(); paused = true; pausedAt = downAt; if (media && media.pause && media.tagName === "VIDEO") media.pause(); });
+    stage.addEventListener("pointerdown", () => { downAt = performance.now(); paused = true; pausedAt = downAt; if (media && media.pause && media.tagName === "VIDEO") media.pause(); if (snd) snd.pause(); });
     stage.addEventListener("pointerup", e => {
       const held = performance.now() - downAt > 300; t0 += performance.now() - pausedAt; paused = false;
       if (media && media.tagName === "VIDEO") media.play().catch(() => {});
+      if (snd) snd.play().catch(() => {});
       if (held) return;
       const r = stage.getBoundingClientRect(); if (e.clientX - r.left < r.width / 3) prev(); else next();
     });
@@ -18192,7 +18255,8 @@ const PulseUI = (() => {
   function route(o) { if (!o || !Cloud.user) return; if (o.pv === "chat" && o.pa) openChat(o.pa); else if (o.pv === "act") go("act");
     else if (o.pv === "group" && o.pa) openGroup(o.pa); else if (o.pv === "call" && o.pa) callFromPush(o.pa);
     else if (o.pv === "live" && o.pa) { go("home"); loadLives().then(() => watchLive(o.pa)); } else if (o.pv === "room" && o.pa) { go("home"); if (!roomCur) runRoom(o.pa, ""); }
-    else if (o.pv === "u" && o.pa) openQr("silvo://u/" + o.pa); else if (o.pv === "id" && o.pa) openQr("silvo://id/" + o.pa); }
+    else if (o.pv === "u" && o.pa) openQr("silvo://u/" + o.pa); else if (o.pv === "id" && o.pa) openQr("silvo://id/" + o.pa);
+    else if (o.pv === "post" && o.pa) P().onePost(o.pa).then(x => { if (x) openPost(x); else toast("This post was deleted."); }).catch(() => {}); }
   window.__nabPushOpen = o => { try { if (typeof o === "string") o = JSON.parse(o); } catch (e) { return; } if (location.hash !== "#pulse") { location.hash = "pulse"; setTimeout(() => route(o), 900); } else route(o); };
   // ---- settings and account: everything about your account in one place
   const DM = { all: "Everyone", fol: "People you follow", none: "No one" };
@@ -18346,6 +18410,7 @@ const PulseUI = (() => {
       const paintRv = () => {
         gb.innerHTML = ic("gift"); gb.appendChild(mk("span", "", rv ? "Surprise ✓" : "Surprise")); gb.classList.toggle("on", !!rv);
         rvRow.textContent = ""; rvRow.hidden = !rv; send.textContent = rv ? "Set surprise" : "Post";
+        if (typeof syncMu === "function") syncMu();
         note.textContent = rv ? "Until it opens, people see only the countdown, not what you wrote." : "Your post is public. Everyone on Pulse can see it.";
         if (!rv) return;
         const i0 = mk("span", "pl-rvgi"); i0.innerHTML = ic("gift");
@@ -18367,6 +18432,8 @@ const PulseUI = (() => {
         muRow.append(i0, t0, ed, rx); };
       async function pickMu() { hp("tick"); const r = await musicPick(mu); if (r) { mu = r; paintMu(); } }
       mb.addEventListener("click", pickMu); tools.appendChild(mb); paintMu();
+      // a surprise has its own music (chosen inside the surprise), so the post's music is set aside while it is a surprise
+      var syncMu = () => { mb.hidden = !!rv; if (rv && mu) { mu = null; paintMu(); } }; syncMu();
       function showPrev() {
         prev.textContent = ""; prev.hidden = !file; if (!file) return;
         const u = URL.createObjectURL(file), el = document.createElement(kind === "video" ? "video" : "img"); el.src = u; if (kind === "video") { el.muted = true; el.playsInline = true; el.controls = true; } prev.appendChild(el);
@@ -18572,6 +18639,68 @@ const PulseUI = (() => {
       if (view === "me") render(); } catch (e) { toast("Couldn't pin. Try again."); }
   }
   // one post, opened from a profile square
+  // ---- share a post: send it to friends in Silvo (chats and groups), or share its link anywhere
+  const postLink = x => WEB_BASE + "?p=" + encodeURIComponent(x.id);
+  function sharePost(x) {
+    if (!Cloud.user) return open();
+    hp("tick");
+    const picked = new Map();                                     // key -> { k: "u" | "g", id, name }
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Share"));
+      const q = mk("input", "pl-tin"); q.type = "search"; q.placeholder = "Search people and groups"; q.setAttribute("aria-label", "Search people and groups"); q.dir = "auto";
+      const list = mk("div", "pl-shl"), note = mk("input", "pl-tin pl-shmsg"); note.placeholder = "Add a message (optional)"; note.maxLength = 300; note.dir = "auto"; note.hidden = true;
+      const send = mk("button", "pl-btn pl-shsend"); send.type = "button"; send.hidden = true;
+      const ext = mk("div", "pl-row pl-shext");
+      const cp = mk("button", "pl-btn o"); cp.type = "button"; cp.innerHTML = ic("copy"); cp.appendChild(mk("span", "", "Copy link"));
+      cp.onclick = async () => { try { await navigator.clipboard.writeText(postLink(x)); hp("success"); toast("Link copied"); } catch (e) { toast("Couldn't copy here"); } };
+      const ot = mk("button", "pl-btn o"); ot.type = "button"; ot.innerHTML = ic("share"); ot.appendChild(mk("span", "", "Other apps"));
+      ot.onclick = async () => { const t = (x.name || "Someone") + " on Silvo Pulse" + (x.text ? ": " + String(x.text).slice(0, 80) : "");
+        try { if (navigator.share) { await navigator.share({ title: "Silvo Pulse", text: t, url: postLink(x) }); return; } } catch (e) { return; }
+        try { await navigator.clipboard.writeText(t + "\n" + postLink(x)); toast("Link copied"); } catch (e) { toast("Couldn't share here"); } };
+      ext.append(cp, ot);
+      // who: your chats and groups first (most recent), then the people you follow
+      const seen = new Set(), rows = [];
+      chats.slice().sort((a, c) => (c.t || 0) - (a.t || 0)).forEach(c => { const o = other(c); if (!o || seen.has("u" + o) || blocks.has(o)) return; seen.add("u" + o); rows.push({ k: "u", id: o }); });
+      groups.slice().sort((a, c) => (c.t || 0) - (a.t || 0)).forEach(g => { if (!seen.has("g" + g.id)) { seen.add("g" + g.id); rows.push({ k: "g", id: g.id, name: g.name || "Group" }); } });
+      [...follows].forEach(o => { if (!seen.has("u" + o) && !blocks.has(o) && o !== meId()) { seen.add("u" + o); rows.push({ k: "u", id: o }); } });
+      const nameOf = r => r.k === "g" ? r.name : (people[r.id] || {}).name || "Member";
+      const paintSend = () => { const n = picked.size; send.hidden = note.hidden = !n; send.textContent = n === 1 ? "Send" : "Send to " + n; };
+      function paint() {
+        list.textContent = ""; const t = q.value.trim().toLowerCase();
+        const vis = rows.filter(r => !t || nameOf(r).toLowerCase().includes(t) || ((people[r.id] || {}).uname || "").toLowerCase().includes(t)).slice(0, 60);
+        if (!vis.length) { list.appendChild(mk("p", "pl-sub", rows.length ? "No one found." : "Follow people or start a chat to share with them.")); return; }
+        for (const r of vis) {
+          const key = r.k + r.id, row = mk("button", "pl-shr" + (picked.has(key) ? " on" : "")); row.type = "button";
+          const av = mk("span", "pl-av"); if (r.k === "g") { av.textContent = (r.name || "G").trim()[0] || "G"; } else avatar(av, r.id, nameOf(r));
+          const nm = own("b", "", nameOf(r)); nm.dir = "auto"; const ck = mk("i", "pl-shck"); ck.innerHTML = ic("check");
+          row.append(av, nm, ck); row.setAttribute("aria-pressed", String(picked.has(key)));
+          row.onclick = () => { if (picked.has(key)) picked.delete(key); else { if (picked.size >= 15) return toast("15 at a time"); picked.set(key, r); } hp("tick"); row.classList.toggle("on", picked.has(key)); row.setAttribute("aria-pressed", String(picked.has(key))); paintSend(); };
+          list.appendChild(row);
+        }
+      }
+      q.addEventListener("input", paint);
+      send.onclick = async () => {
+        send.disabled = true; send.textContent = "Sending…";
+        const sp = { id: String(x.id).slice(0, 40), u: String(x.uid || "").slice(0, 40), n: String(x.name || "").slice(0, 60), x: String(x.rv ? "" : x.text || "").slice(0, 120) };
+        if (x.media && x.media.c && x.media.id && !x.rv) { sp.c = String(x.media.c).slice(0, 40); sp.mi = String(x.media.id).slice(0, 120); sp.k = x.media.k === "video" ? "video" : "image"; }
+        const text = note.value.trim() || "Shared a post"; let ok = 0, bad = 0;
+        for (const r of picked.values()) { try { if (r.k === "g") await P().sendGroupMsg(r.id, { text, sp }); else await P().sendMsg(r.id, { text, sp }); ok++; } catch (e) { bad++; } }
+        hp(bad ? "soft" : "success"); closeSheet(); toast(bad ? (ok ? "Sent to " + ok + ". " + bad + " didn't go." : "Didn't send. Try again.") : ok === 1 ? "Sent" : "Sent to " + ok);
+      };
+      b.append(q, list, note, send, ext); paint();
+      const need = rows.filter(r => r.k === "u" && !people[r.id]).map(r => r.id).slice(0, 60);
+      if (need.length) P().people(need).then(pp => { Object.assign(people, pp || {}); if (list.isConnected) paint(); }).catch(() => {});
+    }, "Share");
+  }
+  // a shared post inside a message: tap it to open the post
+  function spCard(sp) {
+    const c = mk("button", "pl-spc"); c.type = "button"; c.setAttribute("aria-label", "Open the post by " + (sp.n || "someone"));
+    if (sp.c && sp.mi) { const im = document.createElement("img"); im.alt = ""; im.loading = "lazy"; im.src = "https://" + String(sp.c).replace(/[^a-z0-9-]/gi, "") + ".b-cdn.net/" + sp.mi + (sp.k === "video" ? "_p.jpg" : ".jpg"); c.appendChild(im); if (sp.k === "video") { const pl = mk("i", "pl-spplay"); pl.innerHTML = ic("play"); c.appendChild(pl); } }
+    const t = mk("div", "pl-spt"), hd = mk("div", "pl-sph"), av = mk("span", "pl-av"); avatar(av, sp.u, sp.n); const nm = own("b", "", sp.n || "Member"); nm.dir = "auto"; hd.append(av, nm); t.appendChild(hd);
+    if (sp.x) { const p2 = own("p", "", sp.x); p2.dir = "auto"; t.appendChild(p2); } c.appendChild(t);
+    c.addEventListener("click", async e => { e.stopPropagation(); try { const x = await P().onePost(sp.id); if (x) openPost(x); else toast("This post was deleted."); } catch (er) { toast("Couldn't open it. Check your connection."); } });
+    return c;
+  }
   function openPost(x) {
     openSheet(b => { Object.assign(people, {}); const c = card(x); c.classList.add("pl-solo"); b.appendChild(c); }, "Post");
   }
@@ -19089,6 +19218,7 @@ const PulseUI = (() => {
       if (!popSeen.has(m.id)) { popSeen.add(m.id); if (m.t > popFrom && !m.sys) b.classList.add("pop"); }
       b.dataset.t = m.t; b.dataset.id = m.id;
       if (isGrp(chatId) && !mine && prevBy !== m.by) { const who = mk("div", "pl-bwho"), av = mk("span", "pl-av"); avatar(av, m.by, (people[m.by] || {}).name); const wn = own("b", "", (people[m.by] || {}).name || "Member"); wn.dir = "auto"; who.append(av, wn); msgBox.appendChild(who); }
+      if (m.sp && m.sp.id) b.appendChild(spCard(m.sp));
       if (m.rv && m.rv.at) rvBubble(m, b, mine);
       else if (m.media && m.media.c && m.media.id) { const md = mediaEl(m.media); md.classList.add("pl-bmed"); b.appendChild(md);
         md.querySelectorAll("img,video").forEach(x => x.addEventListener(x.tagName === "IMG" ? "load" : "loadedmetadata", () => { if (pinnedBottom && view === "chat") toBottom(); }, { once: true })); }
