@@ -2383,6 +2383,44 @@ html[dir=ltr] .pl-wm{text-align:left}
 .pl-freqb{display:flex;align-items:center;gap:10px;width:calc(100% - 24px);margin:8px 12px 0;padding:12px 14px;border:0;border-radius:16px;background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 12%,transparent);font:inherit;font-weight:800;font-size:14px;color:var(--pl-deep,#3C3489);text-align:left}
 .pl-freqb[hidden]{display:none}.pl-freqb svg{width:20px;height:20px}
 .pl-stau{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#1D9E75;color:#fff;margin-left:6px}
+/* 10.94 time and weather: a living sky behind the chat bar, melting into the chat */
+#pulse.plchatv .pl-top{position:sticky;top:calc(6px + var(--top));margin:calc(6px + var(--top)) -4px 8px;padding:4px 6px;border-radius:999px;background:var(--pl-glass,rgba(255,255,255,.72));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--pl-edge,rgba(255,255,255,.9));box-shadow:0 6px 18px -10px rgba(38,33,92,.35);z-index:6}
+#pulse.plchatv.pltwv .pl-top{background:rgba(255,255,255,.74)}
+html[data-theme=dark] #pulse.plchatv.pltwv .pl-top{background:rgba(30,26,60,.62)}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #pulse.plchatv.pltwv .pl-top{background:rgba(30,26,60,.62)}}
+.pl-tw{position:relative;z-index:1;margin:0 -14px 6px}
+.pl-twsky{position:fixed;left:0;right:0;top:0;height:calc(230px + var(--top,0px));z-index:0;pointer-events:none;transition:background 1.2s;-webkit-mask-image:linear-gradient(#000 0%,#000 48%,transparent 100%);mask-image:linear-gradient(#000 0%,#000 48%,transparent 100%)}
+.pl-twlay{position:absolute;inset:0;overflow:hidden}
+.pl-twglow{position:absolute;width:170px;height:170px;border-radius:50%;left:-30px;top:40px;filter:blur(30px);opacity:.5}
+.pl-twst{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:pl-tw 2.6s infinite}@keyframes pl-tw{50%{opacity:.1}}
+.pl-twshoot{position:absolute;top:70px;left:-40px;width:60px;height:1.5px;background:linear-gradient(90deg,transparent,#fff);animation:pl-shoot 7s ease-in infinite}
+@keyframes pl-shoot{0%,82%{transform:translate(0,0);opacity:0}84%{opacity:1}100%{transform:translate(110vw,100px);opacity:0}}
+.pl-twrn{position:absolute;top:0;width:1.5px;height:14px;background:rgba(255,255,255,.5);animation:pl-rain .8s linear infinite}@keyframes pl-rain{from{transform:translateY(-20px)}to{transform:translateY(240px)}}
+.pl-twsn{position:absolute;top:0;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.9;animation:pl-snow 5s linear infinite}@keyframes pl-snow{from{transform:translate(0,-10px)}to{transform:translate(14px,240px)}}
+.pl-twcl{position:absolute;height:22px;border-radius:999px;background:rgba(255,255,255,.3);animation:pl-drift 24s linear infinite}
+.pl-twcl::before{content:"";position:absolute;left:18%;top:-10px;width:40%;height:24px;border-radius:50%;background:inherit}
+@keyframes pl-drift{from{transform:translateX(-140px)}to{transform:translateX(110vw)}}
+#pulse .pl-twinfo{position:relative;z-index:2;display:flex;align-items:center;gap:12px;width:auto;max-width:440px;margin:0 auto;padding:8px 26px 4px;box-sizing:border-box;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer;text-shadow:0 1px 8px rgba(0,0,0,.18)}
+.pl-twor{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center}.pl-twor svg{width:30px;height:30px;animation:pl-bob 4s ease-in-out infinite}
+@keyframes pl-bob{50%{transform:translateY(-3px)}}
+.pl-twray{position:absolute;inset:-6px;border-radius:50%;border:2px dashed rgba(255,240,180,.55);animation:pl-spin 18s linear infinite}@keyframes pl-spin{to{transform:rotate(360deg)}}
+.pl-twtx{flex:1;min-width:0;line-height:1.2}.pl-twtx b{font-size:26px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.pl-twtx small{display:block;font-size:12px;font-weight:600;opacity:.92;margin-top:2px}
+.pl-twc{animation:pl-blink 1s steps(1) infinite}@keyframes pl-blink{50%{opacity:.25}}
+.pl-twwx{text-align:right;line-height:1.15}.pl-twwx b{font-size:22px;font-weight:800}.pl-twwx small{display:block;font-size:11.5px;font-weight:600;opacity:.92}
+.pl-twdet{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;max-width:410px;margin:6px 16px 0;box-sizing:border-box;padding:10px 12px;border-radius:16px;background:var(--pl-glass,rgba(255,255,255,.9));color:var(--pl-ink,#26215C);font-size:12.5px;font-weight:600}
+.pl-twdet>span{display:flex;align-items:center;gap:6px}.pl-twdet svg{width:16px;height:16px;color:var(--pl-acc,#7F77DD);flex:none}
+.pl-twask{position:relative;z-index:2;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);margin:10px auto 0;padding:4px 4px 4px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--pl-glass,rgba(255,255,255,.9));color:var(--pl-ink,#26215C);border:1px solid var(--pl-edge,rgba(255,255,255,.95));animation:pl-in .35s ease;transition:opacity .5s,transform .5s}
+@keyframes pl-in{from{opacity:0;transform:translateY(-6px)}}
+.pl-twask>svg{width:16px;height:16px;color:var(--pl-acc,#7F77DD);flex:none}.pl-twask>span{min-width:0}
+.pl-twgo{display:flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:6px 10px;background:var(--pl-acc,#7F77DD);color:#fff;font:inherit;font-size:12px;font-weight:800;flex:none}.pl-twgo svg{width:14px;height:14px}
+.pl-twx{border:0;background:none;color:var(--pl-sub,#878787);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}.pl-twx svg{width:15px;height:15px}
+.pl-twask.done{padding:6px 12px}.pl-twask.done>svg{color:#1D9E75}.pl-twask.out{opacity:0;transform:translateY(-6px)}
+.pl-twfind{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:4px 0 10px}.pl-twfind svg{width:18px;height:18px}
+.pl-twoff{width:100%;margin-top:12px;color:#c2364a}
+.pl-btn.pl-red{background:#E24B4A;border-color:#E24B4A;color:#fff}
+.pl-twpick{margin:6px 0}.pl-twpick[hidden]{display:none}.pl-twchips{margin:4px 4px 8px}
+@media (prefers-reduced-motion:reduce){.pl-twst,.pl-twrn,.pl-twsn,.pl-twcl,.pl-twshoot,.pl-twray,.pl-twor svg,.pl-twc{animation:none}}
 .pl-callog{align-self:center;display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px 8px 8px;border-radius:16px;background:var(--pl-glass,#fff);border:1px solid var(--pl-edge,#e9e5f7);min-width:min(260px,86%);max-width:92%;color:var(--pl-ink,var(--ink))}
 #pulse[data-cth] .pl-callog{background:var(--c-they);color:var(--c-theyInk);border-color:var(--c-theyEdge)}
 .pl-cli{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 14%,transparent);color:var(--pl-acc,#7F5BD6)}.pl-cli svg{width:18px;height:18px}
@@ -9063,6 +9101,12 @@ const Cloud = (() => {
       async seenNow(on) { try { await C("pulse_people").doc(uid()).set({ ls: on ? Date.now() : 0 }, { merge: true }); } catch (e) {} },
       async setDs(id, ms) { await C("pulse_chats").doc(id).update({ ds: ms }); },
       async dropOld(id, mids) { for (const m of mids) { try { await C(colOf(id)).doc(id).collection("m").doc(m).delete(); } catch (e) {} } },
+      // time and weather: what you share (pulse_tw) and who may read it (pulse_twa, only you)
+      async twGet(o) { const d = await C("pulse_tw").doc(o).get(); return d.exists ? d.data() : null; },
+      async twSet(d) { await C("pulse_tw").doc(uid()).set(d); },
+      async twDel() { await C("pulse_tw").doc(uid()).delete(); },
+      async twAccGet() { const d = await C("pulse_twa").doc(uid()).get(); return d.exists ? d.data() : {}; },
+      async twAccSet(a) { await C("pulse_twa").doc(uid()).set(a); },
       async hideCmt(id, h) { try { await C("pulse_comments").doc(id).update({ h: !!h }); } catch (e) {} },
       async post(d) {
         const ref = C("pulse_posts").doc();
@@ -15714,6 +15758,10 @@ const PulseUI = (() => {
   const MAX = 1000, CMAX = 500;
   // one icon set, drawn on the same 24px grid with the same stroke
   const SV = {
+    sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+    cloud: '<path d="M7 18.5h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.4 10 4.3 4.3 0 0 0 7 18.5z"/>',
+    rain: '<path d="M7 14.5h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.4 6 4.3 4.3 0 0 0 7 14.5z"/><path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3"/>',
+    snow: '<path d="M12 2.5v19M4 7l16 10M4 17 20 7"/><path d="m9.5 4 2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/>',
     msgq: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M10.6 9.6a2 2 0 1 1 2.6 1.9c-.7.3-1.2.8-1.2 1.6"/><path d="M12 15.6h.01"/>',
     online: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/>',
     checks: '<path d="m2 12.5 4 4 8-9"/><path d="m11 16 1 .8 8-9.3"/>',
@@ -16081,7 +16129,7 @@ const PulseUI = (() => {
   async function load() {
     busy = true; feedEl.textContent = ""; for (let i = 0; i < 3; i++) feedEl.appendChild(mk("div", "pl-skel"));
     try {
-      publishCard().catch(() => {}); await loadPrefs().catch(() => {}); breakCheck(); devStart(); lsStart();
+      publishCard().catch(() => {}); await loadPrefs().catch(() => {}); breakCheck(); devStart(); lsStart(); twCheck();
       const [f, l, sv, fo, bl, wv] = await Promise.all([P().feed(), P().myLikes().catch(() => new Set()), P().saved().catch(() => []), P().following().catch(() => []), P().blocked().catch(() => []), P().myWaves().catch(() => new Set())]);
       items = f; likes = l; waves = wv; saves = new Set(sv); follows = new Set(fo); blocks = new Set(bl); savedList = null; loadMyCard(); loadStories(); checkLive().then(() => { loadLives(); loadRooms(); });
       loadSurs().then(() => { if (view === "home" && loaded) { const up = upcoming(); if (up.length) render(); } });
@@ -16103,6 +16151,7 @@ const PulseUI = (() => {
   function go(v, uid) {
     if (v === "new") return compose();
     if (!(v === "user" && uid === meId())) strangerMode = false;
+    if (v !== "chat") twStop();
     hp("tick"); muStop();
     if (view === "chat" && v !== "chat") { if (unMsgs) { unMsgs(); unMsgs = null; } msgBox = seenEl = reqEl = jumpEl = null; applyTheme(null); chatEl.textContent = ""; }
     if (view === "reels" && v !== "reels") { if (reelObs) reelObs.disconnect(); feedEl.querySelectorAll(".pl-reel video").forEach(x => x.pause()); }
@@ -18440,6 +18489,7 @@ const PulseUI = (() => {
     await loadPrefs(); if (!myCard) await loadMyCard();
     const c = myCard || {};
     let nReq = 0; if (c.pv) { try { nReq = (await P().freqs()).length; } catch (e) {} }
+    await twAccLoad();
     openSheet(b => {
       b.appendChild(mk("h3", "", "Privacy"));
       const grp = h => { b.appendChild(mk("p", "pl-sgh", h)); const g = mk("div", "pl-menu pl-sg"); b.appendChild(g); return g; };
@@ -18463,6 +18513,7 @@ const PulseUI = (() => {
       row(g2, "story", "Stories", SAL[c.sa || "all"], () => pickSheet("Who sees your stories", "Your choice for new stories. You can change it on each story.", Object.entries(SAL), c.sa || "all", k => setCard({ sa: k })));
       row(g2, "star", "Close friends", null, () => cfSheet());
       row(g2, "clock", "Who sees you waiting", c.sw ? "Friends" : "Only the host", () => whoWait());
+      row(g2, "cloud", "Time and weather", prefs.tw && prefs.tw.city ? TWA[(twAcc && twAcc.au) || "none"] : "Off", () => twSheet(), "Your time and weather in chats");
       sw(g2, "qr", "Find me by QR code", null, () => c.qr !== false, async v => { await setCard({ qr: v }); c.qr = v; });
       row(g2, "eye", "See your profile as a stranger", null, () => asStranger());
       const g3 = grp("CALM AND SAFETY");
@@ -18709,6 +18760,210 @@ const PulseUI = (() => {
       b.appendChild(m);
     }, which === "fr" ? "Followers" : "Following");
   }
+  // ---- time and weather: the other person's local time, day or night and weather, at the top of a chat (only if they share it with you)
+  const TWA = { all: "Everyone", fr: "Friends", only: "Only…", ex: "Everyone except…", none: "No one" };
+  const TWP = { city: "City", country: "Country", hide: "Hide" };
+  const phoneTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } };
+  const tzCity = tz => String(tz || "").split("/").pop().replace(/_/g, " ");
+  let twAcc = null;
+  async function twAccLoad() { if (twAcc) return twAcc; try { twAcc = Object.assign({ au: "none", ls: [], ov: {} }, await P().twAccGet()); } catch (e) { twAcc = { au: "none", ls: [], ov: {} }; } return twAcc; }
+  async function twAccSave() { await P().twAccSet({ au: twAcc.au, ls: (twAcc.ls || []).slice(0, 500), ov: twAcc.ov || {} }); }
+  // what others may read about you: the city (or only the country), the time zone, and where the weather is (the middle of the city, never your own position)
+  async function twPublish() {
+    const t = prefs.tw;
+    if (!t || !t.city || twAcc.au === "none" && !Object.values(twAcc.ov || {}).includes("show")) { try { await P().twDel(); } catch (e) {} return; }
+    const p = t.p || "city", r = n => p === "city" ? Math.round(n * 100) / 100 : Math.round(n);
+    const d = { c: p === "city" ? t.city : "", cn: p !== "hide" ? (t.country || "") : "", tz: t.t !== false ? (t.tz || "") : "", w: t.w !== false, at: Date.now() };
+    if (t.w !== false && t.lat != null) { d.lat = r(t.lat); d.lon = r(t.lon); }
+    await P().twSet(d);
+  }
+  // a city name to its middle point, country and time zone (Open-Meteo's free place search)
+  async function geoCity(name) {
+    const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=" + encodeURIComponent(name));
+    const j = await r.json(), g = j && j.results && j.results[0]; if (!g) return null;
+    return { city: g.name, country: g.country || "", cc: String(g.country_code || "").toLowerCase(), lat: g.latitude, lon: g.longitude, tz: g.timezone || phoneTz() };
+  }
+  // "Find my city": the phone's rough position, only to learn the city's name (rounded to about 1 km, never kept)
+  function findCity() {
+    return new Promise((ok, no) => {
+      if (!navigator.geolocation) return no(new Error("nogeo"));
+      navigator.geolocation.getCurrentPosition(async p => {
+        try {
+          const la = Math.round(p.coords.latitude * 100) / 100, lo = Math.round(p.coords.longitude * 100) / 100;
+          const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=en&lat=" + la + "&lon=" + lo, { headers: { Accept: "application/json" } });
+          const j = await r.json(), a = (j && j.address) || {}, nm = a.city || a.town || a.municipality || a.village || a.county || a.state || "";
+          if (!nm) return no(new Error("nocity"));
+          const g = await geoCity(nm); ok(g || { city: nm, country: a.country || "", cc: String(a.country_code || ""), lat: la, lon: lo, tz: phoneTz() });
+        } catch (e) { no(e); }
+      }, e => no(e), { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    });
+  }
+  async function twUse(g, src) {
+    await loadPrefs(); await twAccLoad();
+    prefs.tw = Object.assign({ t: true, w: true, p: "city" }, prefs.tw || {}, g, { src, at: Date.now(), tz: g.tz || phoneTz(), ptz: phoneTz() });
+    await savePrefs(); await twPublish();
+  }
+  // weather: Open-Meteo (free, no key), kept for 20 minutes
+  const wxCache = {};
+  async function weatherAt(lat, lon) {
+    const k = lat + "," + lon, c = wxCache[k]; if (c && Date.now() - c.t < 20 * 60000) return c.v;
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m&daily=sunrise,sunset&timezone=auto&forecast_days=1");
+    const j = await r.json(), cu = j.current || {}, v = { tp: Math.round(cu.temperature_2m), fl: Math.round(cu.apparent_temperature), code: cu.weather_code, day: cu.is_day === 1, wind: Math.round(cu.wind_speed_10m),
+      sr: ((j.daily || {}).sunrise || [])[0] || "", ss: ((j.daily || {}).sunset || [])[0] || "" };
+    wxCache[k] = { t: Date.now(), v }; return v;
+  }
+  const wxKind = c => c == null ? "" : c <= 1 ? "clear" : c <= 3 ? "cloud" : c <= 48 ? "fog" : c <= 67 || (c >= 80 && c <= 82) ? "rain" : c <= 77 || c === 85 || c === 86 ? "snow" : c >= 95 ? "storm" : "cloud";
+  const WXL = { clear: "Clear", cloud: "Cloudy", fog: "Fog", rain: "Rain", snow: "Snow", storm: "Thunderstorm" };
+  const hourIn = tz => { try { return +new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: tz }).format(new Date()); } catch (e) { return new Date().getHours(); } };
+  const timeIn = tz => { try { return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: tz }).format(new Date()); } catch (e) { return ""; } };
+  const offMin = tz => { try { const d = new Date(), f = z => { const p = new Intl.DateTimeFormat("en-US", { timeZone: z, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(d), g = t => +p.find(x => x.type === t).value; return Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute")); }; return Math.round((f(tz) - f(phoneTz())) / 60000); } catch (e) { return 0; } };
+  const diffTxt = tz => { const m = offMin(tz); if (!m) return "same time as you"; const h = Math.abs(m) / 60, s = (h % 1 ? h.toFixed(1) : h) + "h"; return m > 0 ? s + " ahead of you" : s + " behind you"; };
+  const partOf = h => h < 5 ? "Night" : h < 8 ? "Morning" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 20 ? "Evening" : "Night";
+  const SKY = { dawn: ["#F4845F", "#F7B267"], day: ["#3E8EDB", "#7CC0F2"], dusk: ["#5B3C88", "#C0587E", "#F49D6E"], night: ["#0B1230", "#26215C", "#534AB7"], rain: ["#34485A", "#5F7A90"], snow: ["#5E7FA5", "#A9C2DE"], fog: ["#6F7480", "#A3A8B3"], storm: ["#1E2433", "#3B4256"] };
+  let twEl = null, twT = 0;
+  function twStop() { clearInterval(twT); twT = 0; if (twEl) twEl.remove(); twEl = null; document.getElementById("pulse").classList.remove("pltwv"); }
+  async function paintTw(o) {
+    twStop(); if (!o || isGrp(chatId)) return;
+    let d = null; try { d = await P().twGet(o); } catch (e) {}
+    if (chatWith !== o || view !== "chat") return;
+    if (d && (d.tz || d.w)) {
+      let wx = null; if (d.w && d.lat != null) { try { wx = await weatherAt(d.lat, d.lon); } catch (e) {} }
+      if (chatWith !== o || view !== "chat") return;
+      const el = mk("div", "pl-tw"), sky = mk("div", "pl-twsky"), lay = mk("div", "pl-twlay"), info = mk("button", "pl-twinfo"); info.type = "button";
+      sky.appendChild(lay); el.append(sky, info); twEl = el; chatEl.prepend(el); document.getElementById("pulse").classList.add("pltwv");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let open = false;
+      const paint = () => {
+        const h = d.tz ? hourIn(d.tz) : (wx && wx.day ? 13 : 23), k = wx ? wxKind(wx.code) : "", night = d.tz ? (h < 6 || h >= 19) : !(wx && wx.day);
+        const stage = k === "rain" || k === "snow" || k === "fog" || k === "storm" ? k : night ? "night" : h < 8 ? "dawn" : h >= 17 ? "dusk" : "day";
+        const cs = SKY[stage]; sky.style.background = "linear-gradient(180deg," + cs.map((c, i) => c + " " + Math.round(i / cs.length * 70) + "%").join(",") + ",transparent 100%)";
+        if (lay.dataset.s !== stage) { lay.dataset.s = stage; lay.textContent = ""; const g = mk("i", "pl-twglow"); g.style.background = stage === "night" ? "#AFA9EC" : stage === "dawn" || stage === "dusk" ? "#FFB38A" : "#FFF3B0"; lay.appendChild(g);
+          if (!reduce) { const n = stage === "night" ? 34 : stage === "rain" || stage === "storm" ? 36 : stage === "snow" ? 22 : stage === "day" || stage === "dawn" || stage === "dusk" ? 3 : 0;
+            for (let i = 0; i < n; i++) { const p = mk("i", stage === "night" ? "pl-twst" : stage === "snow" ? "pl-twsn" : stage === "rain" || stage === "storm" ? "pl-twrn" : "pl-twcl");
+              if (stage === "night") { p.style.top = (12 + Math.random() * 55) + "%"; p.style.animationDelay = (Math.random() * 2.6) + "s"; }
+              else if (stage === "day" || stage === "dawn" || stage === "dusk") { p.style.top = (70 + i * 24) + "px"; p.style.width = (50 + i * 20) + "px"; p.style.animationDelay = (-i * 6) + "s"; }
+              else p.style.animationDelay = (Math.random() * (stage === "snow" ? 5 : .8)) + "s";
+              p.style.left = Math.random() * 100 + "%"; lay.appendChild(p); }
+            if (stage === "night") lay.appendChild(mk("i", "pl-twshoot")); } }
+        const icn = stage === "night" ? "moon" : k === "rain" || k === "storm" ? "rain" : k === "snow" ? "snow" : k === "cloud" || k === "fog" ? "cloud" : "sun";
+        info.textContent = "";
+        const orb = mk("span", "pl-twor"); orb.innerHTML = ic(icn); if (icn === "sun" && !reduce) orb.appendChild(mk("i", "pl-twray"));
+        const tx = mk("span", "pl-twtx");
+        if (d.tz) { const t = timeIn(d.tz).split(":"), b = mk("b"); b.append(t[0], mk("span", "pl-twc", ":"), t[1] || ""); tx.appendChild(b); }
+        tx.appendChild(mk("small", "", [d.tz ? partOf(h) : "", d.c || d.cn || "", d.tz ? diffTxt(d.tz) : ""].filter(Boolean).join(" · ")));
+        info.append(orb, tx);
+        if (wx) { const w = mk("span", "pl-twwx"); w.append(mk("b", "", wx.tp + "°"), mk("small", "", WXL[k] || "")); info.appendChild(w); }
+        info.setAttribute("aria-label", ((d.c || d.cn || "Their") + " now: " + (d.tz ? timeIn(d.tz) + ", " : "") + (wx ? wx.tp + " degrees, " + (WXL[k] || "") : "")).trim());
+        el.querySelectorAll(".pl-twdet").forEach(x => x.remove());
+        if (open && wx) { const dt = mk("div", "pl-twdet"), row = (i, t) => { const s = mk("span"); s.innerHTML = ic(i); s.appendChild(mk("span", "", t)); dt.appendChild(s); };
+          if (d.tz) row("clock", diffTxt(d.tz).replace(/^./, c => c.toUpperCase())); row("sun", "Feels like " + wx.fl + "°");
+          if (wx.sr) row("sun", "Sunrise " + wx.sr.slice(11, 16)); if (wx.ss) row("moon", "Sunset " + wx.ss.slice(11, 16)); row("cloud", "Wind " + wx.wind + " km/h"); el.appendChild(dt); }
+      };
+      info.onclick = () => { open = !open; hp("tick"); paint(); };
+      paint(); twT = setInterval(paint, 20000);
+    }
+    twAsk(o);
+  }
+  // the slim question under the bar: share yours too (once, until you answer or close it)
+  async function twAsk(o) {
+    await loadPrefs(); if (chatWith !== o || view !== "chat") return;
+    const t = prefs.tw, tzNow = phoneTz();
+    let kind = "";
+    if (!t || !t.city) { if (!prefs.twNo) kind = "ask"; }
+    else if (t.src === "type" && t.ptz && tzNow && t.ptz !== tzNow && t.skip !== tzNow) kind = "move";
+    if (!kind) return;
+    const pill = mk("div", "pl-twask"), close = mk("button", "pl-twx"); close.type = "button"; close.setAttribute("aria-label", "Not now"); close.innerHTML = ic("x");
+    const go = mk("button", "pl-twgo"); go.type = "button";
+    const nm = ((people[o] || {}).name || "them").split(" ")[0];
+    if (kind === "ask") { pill.innerHTML = ic("cloud"); pill.appendChild(mk("span", "", "Show " + nm + " yours too?")); go.innerHTML = ic("pin2"); go.appendChild(mk("span", "", "Find my city")); }
+    else { pill.innerHTML = ic("pin2"); pill.appendChild(mk("span", "", "Your phone is on " + tzCity(tzNow) + " time.")); go.appendChild(mk("span", "", "Update to " + tzCity(tzNow))); }
+    pill.append(go, close);
+    (twEl || chatEl).appendChild(pill);
+    const done = txt => { pill.className = "pl-twask done"; pill.textContent = ""; pill.innerHTML = ic("check"); pill.appendChild(mk("span", "", txt)); setTimeout(() => { pill.classList.add("out"); setTimeout(() => pill.remove(), 600); }, 2600); };
+    close.onclick = async () => { pill.remove(); if (kind === "ask") prefs.twNo = true; else prefs.tw.skip = tzNow; try { await savePrefs(); } catch (e) {} };
+    go.onclick = async () => {
+      go.disabled = true; go.textContent = "…";
+      try {
+        if (kind === "ask") { const g = await findCity(); await twAccLoad(); if (twAcc.au === "none") twAcc.au = "fr"; twAcc.ov = Object.assign({}, twAcc.ov, { [o]: "show" }); await twAccSave(); await twUse(g, "find"); hp("success"); done(nm + " now sees your time and weather · " + g.city); }
+        else { const g = await geoCity(tzCity(tzNow)); if (!g) throw new Error("nocity"); await twUse(g, "type"); hp("success"); done("Updated to " + g.city); }
+      } catch (e) {
+        if (kind === "ask") { pill.remove(); twSheet(true); toast("Type your city instead. Silvo guessed it from your phone's time."); }
+        else { go.disabled = false; go.textContent = "Try again"; }
+      }
+    };
+  }
+  // your own: refreshed when Silvo opens (the city follows you if you chose "Find my city")
+  async function twCheck() {
+    try {
+      await loadPrefs(); const t = prefs.tw; if (!t || !t.city || t.src !== "find") return;
+      if (Date.now() - (t.at || 0) < 3 * 36e5 && t.ptz === phoneTz()) return;
+      let ok = false; try { ok = (await navigator.permissions.query({ name: "geolocation" })).state === "granted"; } catch (e) {}
+      if (!ok) return; await twAccLoad(); const g = await findCity(); await twUse(g, "find");
+    } catch (e) {}
+  }
+  // Settings › Privacy › Time and weather
+  async function twSheet(typeFirst) {
+    await loadPrefs(); await twAccLoad();
+    const t = Object.assign({ t: true, w: true, p: "city" }, prefs.tw || {});
+    let pool = []; try { const ids = [...new Set(chats.filter(c => !isGrp(c.id)).map(c => other(c)).concat([...follows]))].filter(Boolean); Object.assign(people, await P().people(ids)); pool = ids; } catch (e) {}
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Time and weather"));
+      b.appendChild(mk("p", "pl-sub", "People you choose see your local time, day or night, and the weather where you are, at the top of your chat. Only the city is shared, never your exact position. You see theirs only if they share it with you."));
+      b.appendChild(mk("p", "pl-sgh", "WHO SEES IT"));
+      const g1 = mk("div", "pl-menu pl-sg"); b.appendChild(g1); const pick = mk("div", "pl-list pl-twpick"); b.appendChild(pick);
+      const sum = mk("p", "pl-note"); sum.setAttribute("aria-live", "polite"); b.appendChild(sum);
+      const paintPick = () => {
+        pick.textContent = ""; const a = twAcc.au, on = a === "only" || a === "ex"; pick.hidden = !on;
+        const names = (twAcc.ls || []).map(id => ((people[id] || {}).name || "Member").split(" ")[0]);
+        sum.textContent = a === "all" ? "Everyone you chat with sees it." : a === "fr" ? "People you follow each other with see it." : a === "none" ? "Nobody sees it, unless you show it in a chat's ⋯ menu." : a === "only" ? (names.length ? "Only " + names.join(", ") + " see it." : "Pick who sees it.") : (names.length ? "Everyone except " + names.join(", ") + "." : "Everyone sees it. Pick who won't.");
+        if (!on) return;
+        if (!pool.length) { pick.appendChild(mk("p", "pl-note", "People you chat with or follow show up here.")); return; }
+        for (const id of pool) { const r = mk("div", "pl-prow"), av = mk("span", "pl-av"); avatar(av, id, (people[id] || {}).name); const nm = own("b", "", (people[id] || {}).name || "Member"); nm.dir = "auto";
+          const inL = (twAcc.ls || []).includes(id), tg = mk("button", "pl-btn pl-sm" + (inL ? (a === "ex" ? " pl-red" : "") : " o"), a === "ex" ? (inL ? "Hidden" : "Hide") : (inL ? "Added" : "Add")); tg.type = "button"; tg.setAttribute("aria-pressed", String(inL));
+          tg.onclick = async () => { const s = new Set(twAcc.ls || []); if (s.has(id)) s.delete(id); else s.add(id); twAcc.ls = [...s]; try { await twAccSave(); await twPublish(); hp("tick"); } catch (e) { fail(); } paintPick(); };
+          r.append(av, nm, tg); pick.appendChild(r); } };
+      const paintAud = () => { g1.textContent = ""; for (const [k, l] of Object.entries(TWA)) { const r = mk("button", twAcc.au === k ? "on" : ""); r.type = "button"; r.setAttribute("role", "radio"); r.setAttribute("aria-checked", String(twAcc.au === k)); r.appendChild(mk("span", "", l));
+        if (twAcc.au === k) { const c = mk("i", "pl-chk"); c.innerHTML = ic("check"); r.appendChild(c); }
+        r.onclick = async () => { if (twAcc.au !== k && (twAcc.au === "only" || twAcc.au === "ex")) twAcc.ls = []; twAcc.au = k; try { await twAccSave(); await twPublish(); hp("tick"); } catch (e) { fail(); } paintAud(); paintPick(); }; g1.appendChild(r); } };
+      paintAud(); paintPick();
+      b.appendChild(mk("p", "pl-sgh", "WHAT THEY SEE"));
+      const g2 = mk("div", "pl-menu pl-sg"); b.appendChild(g2);
+      const sw = (i, l, get, set) => { const r = mk("button", "pl-tg"); r.type = "button"; r.setAttribute("role", "switch"); r.innerHTML = ic(i); r.appendChild(mk("span", "", l)); r.appendChild(mk("i", "pl-sw"));
+        const p0 = () => r.setAttribute("aria-checked", String(!!get())); p0(); r.onclick = async () => { set(!get()); p0(); prefs.tw = Object.assign({}, prefs.tw || {}, t); try { await savePrefs(); await twPublish(); } catch (e) { fail(); } }; g2.appendChild(r); };
+      sw("clock", "Your time", () => t.t !== false, v => t.t = v);
+      sw("cloud", "Weather", () => t.w !== false, v => t.w = v);
+      const pr = mk("div", "pl-chips pl-twchips"); g2.appendChild(mk("p", "pl-note", "Place")); g2.appendChild(pr);
+      const paintP = () => { pr.textContent = ""; for (const [k, l] of Object.entries(TWP)) { const c = mk("button", "pl-chip" + (t.p === k ? " on" : ""), l); c.type = "button"; c.setAttribute("aria-pressed", String(t.p === k));
+        c.onclick = async () => { t.p = k; prefs.tw = Object.assign({}, prefs.tw || {}, t); paintP(); try { await savePrefs(); await twPublish(); } catch (e) { fail(); } }; pr.appendChild(c); } };
+      paintP();
+      b.appendChild(mk("p", "pl-sgh", "WHERE YOU ARE"));
+      const cur = mk("p", "pl-sub", prefs.tw && prefs.tw.city ? prefs.tw.city + (prefs.tw.country ? ", " + prefs.tw.country : "") + (prefs.tw.src === "find" ? " · updates by itself" : " · you typed it") : "Not set yet"); b.appendChild(cur);
+      const fb = mk("button", "pl-btn pl-twfind"); fb.type = "button"; fb.innerHTML = ic("pin2"); fb.appendChild(mk("span", "", "Find my city")); b.appendChild(fb);
+      const row2 = mk("div", "pl-row"), inp = mk("input", "pl-inp"), sv = mk("button", "pl-btn o", "Use"); sv.type = "button"; inp.maxLength = 60; inp.dir = "auto"; inp.placeholder = "Or type your city";
+      inp.value = typeFirst ? tzCity(phoneTz()) : ""; row2.append(inp, sv); b.appendChild(row2);
+      const setCur = g => { cur.textContent = g.city + (g.country ? ", " + g.country : "") + (prefs.tw.src === "find" ? " · updates by itself" : " · you typed it"); };
+      fb.onclick = async () => { fb.disabled = true; try { const g = await findCity(); if (twAcc.au === "none") { twAcc.au = "fr"; await twAccSave(); paintAud(); paintPick(); } await twUse(g, "find"); setCur(g); hp("success"); } catch (e) { toast("Couldn't find your city. Type it instead."); inp.value = inp.value || tzCity(phoneTz()); inp.focus(); } fb.disabled = false; };
+      sv.onclick = async () => { const v = inp.value.trim(); if (!v) return toast("Type a city first."); sv.disabled = true;
+        try { const g = await geoCity(v); if (!g) { toast("Couldn't find that city. Check the spelling."); sv.disabled = false; return; } if (twAcc.au === "none") { twAcc.au = "fr"; await twAccSave(); paintAud(); paintPick(); } await twUse(g, "type"); setCur(g); inp.value = ""; hp("success"); } catch (e) { fail(); } sv.disabled = false; };
+      if (prefs.tw && prefs.tw.city) { const rm = mk("button", "pl-btn o pl-twoff", "Stop sharing and forget my city"); rm.type = "button";
+        rm.onclick = async () => { try { prefs.tw = null; twAcc.au = "none"; twAcc.ls = []; twAcc.ov = {}; await savePrefs(); await twAccSave(); await P().twDel(); hp("soft"); toast("Stopped. Your city is forgotten."); privacy(); } catch (e) { fail(); } }; b.appendChild(rm); }
+    }, "Time and weather");
+  }
+  // one chat: same as Privacy, always show, or never show
+  async function twChat() {
+    await twAccLoad(); const cur = (twAcc.ov || {})[chatWith] || "same";
+    pickSheet("Time and weather in this chat", "Only for " + (((people[chatWith] || {}).name) || "this person").split(" ")[0] + ". It wins over your Privacy choice.", [["same", "Same as Privacy (" + TWA[twAcc.au] + ")"], ["show", "Show"], ["hide", "Hide"]], cur, async k => {
+      const ov = Object.assign({}, twAcc.ov || {}); if (k === "same") delete ov[chatWith]; else ov[chatWith] = k; twAcc.ov = ov; await twAccSave(); await twPublish();
+      if (k === "show" && !(prefs.tw && prefs.tw.city)) setTimeout(() => twSheet(), 300);
+    }, () => closeSheet());
+  }
+  // light or dark: the same choice as Silvo's own settings
+  function appearance() {
+    const cur = (typeof S !== "undefined" && S.theme) || "auto";
+    pickSheet("Appearance", "The same as Silvo's settings. Auto follows your phone.", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]], cur, async k => {
+      try { S.theme = k; saveSettings(); applySetting("theme"); document.querySelectorAll('.seg[data-set=theme] button').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === k))); } catch (e) { if (k === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", k); }
+    }, () => settings());
+  }
   // ---- settings and account: everything about your account in one place
   const DM = { all: "Everyone", fol: "People you follow", none: "No one" };
   function settings() {
@@ -18723,6 +18978,7 @@ const PulseUI = (() => {
       const un = row(g1, "at", "Username", pp.uname ? "@" + pp.uname : "", () => { closeSheet(); location.hash = "set-me"; });
       un.querySelector(".pl-sv").setAttribute("translate", "no");
       row(g1, "mail", "Email and password", me && me.email ? me.email.replace(/^(.{2}).*(@.*)$/, "$1•••$2") : "", () => { closeSheet(); location.hash = "set-me"; });
+      row(g1, "moon", "Appearance", { auto: "Auto", light: "Light", dark: "Dark" }[(typeof S !== "undefined" && S.theme) || "auto"] || "Auto", () => appearance());
       const g15 = grp("NOTIFICATIONS");
       row(g15, "bell", "Notifications", null, () => notifSettings());
       const g2 = grp("SECURITY");
@@ -19552,6 +19808,7 @@ const PulseUI = (() => {
       const t = $p("plTitle"); t.textContent = "";
       const hb = mk("button", "pl-chd"); hb.type = "button"; const hav = mk("span", "pl-av"); avatar(hav, chatWith, nm); const hn = own("b", "", nm); hn.dir = "auto";
       const hw = mk("span", "pl-chdw"), hs = mk("small", "pl-chds"); hs.hidden = true; hw.append(hn, hs); hb.append(hav, hw);
+      paintTw(chatWith);
       const cw = chatWith; P().freshCard(cw).then(c => { if (chatWith !== cw) return; people[cw] = Object.assign({}, people[cw] || {}, c); const t2 = activeText(c); hs.textContent = t2; hs.hidden = !t2; paintSeen(); try { paintVmb(); } catch (e) {} }).catch(() => {});
       hb.addEventListener("click", () => openProfile(chatWith)); t.appendChild(hb);
     }
@@ -19823,6 +20080,7 @@ const PulseUI = (() => {
       const a = (k, l, f, red) => { const x = mk("button", red ? "r" : ""); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", l)); x.addEventListener("click", f); m.appendChild(x); };
       a("user", "View profile", () => { closeSheet(); openProfile(chatWith); });
       a("palette", "Chat theme", () => { closeSheet(); setTimeout(themeSheet, 260); });
+      a("cloud", "Time and weather", () => twChat());
       a("hourglass", "Disappearing messages · " + DSL[(chatDocNow && chatDocNow.ds) || 0], () => { const cur = (chatDocNow && chatDocNow.ds) || 0;
         pickSheet("Disappearing messages", "New messages in this chat go away after this time, for both of you.", Object.entries(DSL), cur, async k => { k = +k; if (!chatDocNow) throw new Error("no chat");
           await P().setDs(chatId, k); chatDocNow.ds = k; await P().sendMsg(chatWith, { text: k ? "turned on disappearing messages · " + DSL[k] : "turned off disappearing messages", sys: true }); }, () => { closeSheet(); paintMsgs(); }); });
