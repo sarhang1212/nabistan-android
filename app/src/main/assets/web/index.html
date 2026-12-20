@@ -2,7 +2,11 @@
 <html lang="ckb" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>(function(){var no=function(e){e.preventDefault()};["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,no,{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+addEventListener("wheel",function(e){if(e.ctrlKey||e.metaKey)e.preventDefault()},{passive:false});
+addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&["+","-","=","0","_"].indexOf(e.key)>=0)e.preventDefault()});})();</script>
 <meta name="theme-color" content="#4b3bd6">
 <title>Silvo</title>
 <link rel="icon" href="silvo-icon.png">
@@ -1468,7 +1472,7 @@ html[dir=rtl] .ob-chev{transform:rotate(45deg)}
 /* ===== 10.64: Silvo Pulse as an app of its own (English, its own top bar and bottom tabs) ===== */
 html.plfull header.top,html.plfull .tabs{display:none!important}
 #pulse [hidden],#plSheet [hidden]{display:none!important}
-html.plfull main{padding-top:0}
+html.plfull main{padding-top:0;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
 #pulse{direction:ltr;text-align:left;padding-bottom:calc(86px + var(--bot))}
 #pulse .pl-top{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;margin:0 -14px 6px;padding:calc(8px + var(--top)) 12px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
 #pulse .pl-ib{width:40px;height:40px;border-radius:50%;background:none;box-shadow:none;color:var(--ink)}
@@ -2421,6 +2425,14 @@ html[data-theme=dark] #pulse.plchatv.pltwv .pl-top{background:rgba(30,26,60,.62)
 .pl-btn.pl-red{background:#E24B4A;border-color:#E24B4A;color:#fff}
 .pl-twpick{margin:6px 0}.pl-twpick[hidden]{display:none}.pl-twchips{margin:4px 4px 8px}
 @media (prefers-reduced-motion:reduce){.pl-twst,.pl-twrn,.pl-twsn,.pl-twcl,.pl-twshoot,.pl-twray,.pl-twor svg,.pl-twc{animation:none}}
+/* 10.95: the sky folds to the bar while you scroll; the time and weather come back at the top */
+.pl-twsky{transition:background 1.2s,height .45s ease}
+/* the time and weather stay in place under the bar while you scroll; messages pass softly under the sky */
+#pulse.plchatv .pl-tw{position:sticky;top:calc(58px + var(--top,0px));z-index:4}
+/* like an app: no zooming, and the page never slides sideways */
+html{overflow-x:hidden;touch-action:manipulation;overscroll-behavior-x:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip;max-width:100vw;overscroll-behavior-x:none}
+#pulse{overflow-x:clip;max-width:100vw}
 .pl-callog{align-self:center;display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px 8px 8px;border-radius:16px;background:var(--pl-glass,#fff);border:1px solid var(--pl-edge,#e9e5f7);min-width:min(260px,86%);max-width:92%;color:var(--pl-ink,var(--ink))}
 #pulse[data-cth] .pl-callog{background:var(--c-they);color:var(--c-theyInk);border-color:var(--c-theyEdge)}
 .pl-cli{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 14%,transparent);color:var(--pl-acc,#7F5BD6)}.pl-cli svg{width:18px;height:18px}
@@ -18821,7 +18833,10 @@ const PulseUI = (() => {
   const partOf = h => h < 5 ? "Night" : h < 8 ? "Morning" : h < 12 ? "Morning" : h < 17 ? "Afternoon" : h < 20 ? "Evening" : "Night";
   const SKY = { dawn: ["#F4845F", "#F7B267"], day: ["#3E8EDB", "#7CC0F2"], dusk: ["#5B3C88", "#C0587E", "#F49D6E"], night: ["#0B1230", "#26215C", "#534AB7"], rain: ["#34485A", "#5F7A90"], snow: ["#5E7FA5", "#A9C2DE"], fog: ["#6F7480", "#A3A8B3"], storm: ["#1E2433", "#3B4256"] };
   let twEl = null, twT = 0;
-  function twStop() { clearInterval(twT); twT = 0; if (twEl) twEl.remove(); twEl = null; document.getElementById("pulse").classList.remove("pltwv"); }
+  function twFit() { if (!twEl) return; const sk = twEl.querySelector(".pl-twsky"), r = chatEl.getBoundingClientRect(); if (sk && r.width) { sk.style.left = r.left + "px"; sk.style.width = r.width + "px"; sk.style.right = "auto"; } }
+  function twScroll() { if (!twEl) return; document.getElementById("pulse").classList.toggle("pltwup", scrollY > 24); }
+  addEventListener("resize", twFit); addEventListener("scroll", twScroll, { passive: true });
+  function twStop() { clearInterval(twT); twT = 0; if (twEl) twEl.remove(); twEl = null; const pu = document.getElementById("pulse"); pu.classList.remove("pltwv"); pu.classList.remove("pltwup"); }
   async function paintTw(o) {
     twStop(); if (!o || isGrp(chatId)) return;
     let d = null; try { d = await P().twGet(o); } catch (e) {}
@@ -18830,7 +18845,7 @@ const PulseUI = (() => {
       let wx = null; if (d.w && d.lat != null) { try { wx = await weatherAt(d.lat, d.lon); } catch (e) {} }
       if (chatWith !== o || view !== "chat") return;
       const el = mk("div", "pl-tw"), sky = mk("div", "pl-twsky"), lay = mk("div", "pl-twlay"), info = mk("button", "pl-twinfo"); info.type = "button";
-      sky.appendChild(lay); el.append(sky, info); twEl = el; chatEl.prepend(el); document.getElementById("pulse").classList.add("pltwv");
+      sky.appendChild(lay); el.append(sky, info); twEl = el; chatEl.prepend(el); document.getElementById("pulse").classList.add("pltwv"); twFit(); twScroll();
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let open = false;
       const paint = () => {
