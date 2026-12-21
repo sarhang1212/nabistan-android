@@ -40,6 +40,8 @@ class MainActivity : Activity() {
         val loader = AssetServer.loader(this)
         web = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#F6F8F8"))
+            // like an app: the page never stretches or bounces at its ends
+            overScrollMode = View.OVER_SCROLL_NEVER
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.setGeolocationEnabled(true)
@@ -85,6 +87,10 @@ class MainActivity : Activity() {
             }
         }
         setContentView(web)
+        // full screen: the app also fills the strip around the camera (the page keeps its content clear of it)
+        if (android.os.Build.VERSION.SDK_INT >= 28) try {
+            val lp = window.attributes; lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; window.attributes = lp
+        } catch (_: Exception) {}
         try { android.app.backup.BackupManager(this).dataChanged() } catch (_: Exception) {}
         web.postDelayed({ if (!isFinishing) Updater.check(this, true) }, 4000)
         pendingPush = pushJson(intent)
@@ -351,6 +357,12 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setTranslate(on: Boolean) { Prefs.setTranslate(this@MainActivity, on) }
 
+        /** How far the camera cut-out reaches into the top of the screen, in CSS pixels (0 if none). */
+        @JavascriptInterface
+        fun cutTop(): Float = try {
+            if (android.os.Build.VERSION.SDK_INT >= 28) (window.decorView.rootWindowInsets?.displayCutout?.safeInsetTop ?: 0) / resources.displayMetrics.density else 0f
+        } catch (_: Exception) { 0f }
+
         @JavascriptInterface
         fun setImmersive(on: Boolean) {
             runOnUiThread {
@@ -370,6 +382,10 @@ class MainActivity : Activity() {
                 runOnUiThread { try { @Suppress("DEPRECATION") run { window.statusBarColor = c } } catch (_: Exception) {} } } catch (_: Exception) {}
         }
 
+        // Hand in Hand: the ongoing notification while Silvo is in the background, and soft haptics
+        @JavascriptInterface fun bondOn(title: String, start: String) { runOnUiThread { Bond.on(this@MainActivity, title, start.toLongOrNull() ?: System.currentTimeMillis()) } }
+        @JavascriptInterface fun bondOff() { runOnUiThread { Bond.off(this@MainActivity) } }
+        @JavascriptInterface fun bondVibe(json: String) { Bond.vibe(this@MainActivity, json) }
         @JavascriptInterface fun appVersion(): String = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }
         @JavascriptInterface fun shareFile(name: String, mime: String, b64: String, text: String): Boolean {
             return try {
