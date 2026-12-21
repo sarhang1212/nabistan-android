@@ -2388,7 +2388,7 @@ html[dir=ltr] .pl-wm{text-align:left}
 .pl-freqb[hidden]{display:none}.pl-freqb svg{width:20px;height:20px}
 .pl-stau{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#1D9E75;color:#fff;margin-left:6px}
 /* 10.94 time and weather: a living sky behind the chat bar, melting into the chat */
-#pulse.plchatv .pl-top{position:sticky;top:calc(6px + var(--top));margin:calc(6px + var(--top)) -4px 8px;padding:4px 6px;border-radius:999px;background:var(--pl-glass,rgba(255,255,255,.72));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--pl-edge,rgba(255,255,255,.9));box-shadow:0 6px 18px -10px rgba(38,33,92,.35);z-index:6}
+#pulse.plchatv .pl-top{position:sticky;top:calc(6px + var(--top));margin:calc(6px + var(--top)) 0 8px;padding:4px 6px;border-radius:999px;background:var(--pl-glass,rgba(255,255,255,.72));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--pl-edge,rgba(255,255,255,.9));box-shadow:0 6px 18px -10px rgba(38,33,92,.35);z-index:6}
 #pulse.plchatv.pltwv .pl-top{background:rgba(255,255,255,.74)}
 html[data-theme=dark] #pulse.plchatv.pltwv .pl-top{background:rgba(30,26,60,.62)}
 @media(prefers-color-scheme:dark){html:not([data-theme=light]) #pulse.plchatv.pltwv .pl-top{background:rgba(30,26,60,.62)}}
@@ -2404,14 +2404,14 @@ html[data-theme=dark] #pulse.plchatv.pltwv .pl-top{background:rgba(30,26,60,.62)
 .pl-twcl{position:absolute;height:22px;border-radius:999px;background:rgba(255,255,255,.3);animation:pl-drift 24s linear infinite}
 .pl-twcl::before{content:"";position:absolute;left:18%;top:-10px;width:40%;height:24px;border-radius:50%;background:inherit}
 @keyframes pl-drift{from{transform:translateX(-140px)}to{transform:translateX(110vw)}}
-#pulse .pl-twinfo{position:relative;z-index:2;display:flex;align-items:center;gap:12px;width:auto;max-width:440px;margin:0 auto;padding:8px 26px 4px;box-sizing:border-box;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer;text-shadow:0 1px 8px rgba(0,0,0,.18)}
+#pulse .pl-twinfo{position:relative;z-index:2;display:flex;align-items:center;gap:10px;width:auto;max-width:440px;margin:0 auto;padding:6px 18px 4px;box-sizing:border-box;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer;text-shadow:0 1px 8px rgba(0,0,0,.18)}
 .pl-twor{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center}.pl-twor svg{width:30px;height:30px;animation:pl-bob 4s ease-in-out infinite}
 @keyframes pl-bob{50%{transform:translateY(-3px)}}
 .pl-twray{position:absolute;inset:-6px;border-radius:50%;border:2px dashed rgba(255,240,180,.55);animation:pl-spin 18s linear infinite}@keyframes pl-spin{to{transform:rotate(360deg)}}
 .pl-twtx{flex:1;min-width:0;line-height:1.2}.pl-twtx b{font-size:26px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}
-.pl-twtx small{display:block;font-size:12px;font-weight:600;opacity:.92;margin-top:2px}
+.pl-twtx small{display:block;font-size:12px;font-weight:600;opacity:.92;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-twc{animation:pl-blink 1s steps(1) infinite}@keyframes pl-blink{50%{opacity:.25}}
-.pl-twwx{text-align:right;line-height:1.15}.pl-twwx b{font-size:22px;font-weight:800}.pl-twwx small{display:block;font-size:11.5px;font-weight:600;opacity:.92}
+.pl-twwx{flex:none;text-align:right;line-height:1.15;padding-right:2px}.pl-twwx b{font-size:22px;font-weight:800}.pl-twwx small{display:block;font-size:11.5px;font-weight:600;opacity:.92}
 .pl-twdet{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;max-width:410px;margin:6px 16px 0;box-sizing:border-box;padding:10px 12px;border-radius:16px;background:var(--pl-glass,rgba(255,255,255,.9));color:var(--pl-ink,#26215C);font-size:12.5px;font-weight:600}
 .pl-twdet>span{display:flex;align-items:center;gap:6px}.pl-twdet svg{width:16px;height:16px;color:var(--pl-acc,#7F77DD);flex:none}
 .pl-twask{position:relative;z-index:2;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);margin:10px auto 0;padding:4px 4px 4px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--pl-glass,rgba(255,255,255,.9));color:var(--pl-ink,#26215C);border:1px solid var(--pl-edge,rgba(255,255,255,.95));animation:pl-in .35s ease;transition:opacity .5s,transform .5s}
@@ -13851,7 +13851,9 @@ const Onboard = (() => {
     };
     st.addEventListener("pointerup", up); st.addEventListener("pointercancel", () => { x0 = null; box.classList.remove("paused"); });
   })();
-  function immersive(on) { try { if (window.NabistanApp && NabistanApp.setImmersive) NabistanApp.setImmersive(!!on); } catch (e) {} }
+  // the Android app is always full screen (the phone's bars come back for a moment with a swipe, then hide again)
+  function immersive(on) { try { if (window.NabistanApp && NabistanApp.setImmersive) NabistanApp.setImmersive(true); } catch (e) {} }
+  immersive(true); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") immersive(true); });
   function uiLabel() { const l = (typeof I18N !== "undefined" && I18N.lang) || "ckb"; $("#obLangNow").textContent = l === "en" ? "English" : l === "ar" ? "العربية" : "کوردی"; }
   addEventListener("uilang", () => { try { uiLabel(); } catch (e) {} });
   function setUi(l) { haptic("soft"); uiPicked(); setSetting("ui", l); applySetting("ui"); { const c = (typeof CHARS !== "undefined" ? CHARS : charList()).find(x => x.id === chosenChar); if (c) { $("#obCharName").textContent = ""; $("#obCharName").textContent = c.name; } } uiLabel(); quote(); paintSeg(); }
