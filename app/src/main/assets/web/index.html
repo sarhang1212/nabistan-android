@@ -2397,7 +2397,8 @@ html[dir=ltr] .pl-wm{text-align:left}
  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,transparent 100%)}
 .bd-cap[data-s=expanded] .bd-cv{left:8px;top:10px;cursor:grab;touch-action:none}
 .bd-cv video,.bd-cv img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .6s,filter .6s}
-.bd-cv img{display:none}.bd-lite .bd-cv video{display:none}.bd-lite .bd-cv img{display:block}
+.bd-cv img{display:none}
+.bd-cap video::-webkit-media-controls,.bd-mo video::-webkit-media-controls,.bd-cap video::-webkit-media-controls-start-playback-button,.bd-mo video::-webkit-media-controls-start-playback-button,.bd-cap video::-webkit-media-controls-overlay-play-button,.bd-mo video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0}.bd-lite .bd-cv video{display:none}.bd-lite .bd-cv img{display:block}
 .bd-light .bd-cv video,.bd-light .bd-cv img{mix-blend-mode:multiply}
 .bd-ci{position:absolute;left:82px;right:14px;top:8px;transition:opacity .35s;white-space:nowrap;overflow:hidden;text-align:start}
 .bd-ci b{display:block;font-weight:600;font-size:12.5px}
@@ -20310,14 +20311,14 @@ const PulseUI = (() => {
     if (d.st === "no" && old.st === "inv" && d.by === me) bdDeclined(d, false);
     if (d.st === "exp" && old.st === "inv") { if (d.by === me) bdDeclined(d, true); else { bdBan(null); bdCardOff(true); } }
     if (d.st === "end" && old.st === "on") bdEnded(d);
-    if (d.st === "on" && ev && ev.by !== me && (ev.at || 0) > (bdLast[d.id] || 0) && now - ev.at < 20000) { bdLast[d.id] = ev.at; bdEvent(d, ev); }
+    if (d.st === "on" && ev && ev.by !== me && (ev.at || 0) > (bdLast[d.id] || 0)) { bdLast[d.id] = ev.at; bdEvent(d, ev); }
     if (d.st === "on") { const a0 = !!((old.aw || {})[o]), a1 = !!((d.aw || {})[o]); if (a0 && !a1) { bdRet[d.id] = now + 2200; bdBuzz([0, 30, 60, 30]); } }
   }
   // ---- the capsule: a small living connection at the top of Silvo (mini, compact, expanded)
   function bdCapEl() {
     if (bdCap) return bdCap;
     const c = mk("div", "bd-cap"); c.dataset.s = "compact"; c.dataset.st = "together"; c.tabIndex = 0; c.setAttribute("role", "button");
-    c.innerHTML = '<div class="bd-cv"><video muted loop playsinline preload="none"></video><img alt=""></div><div class="bd-ci"><b>Hand in Hand</b><span class="bd-st" aria-live="polite"></span></div><span class="bd-mt"></span><div class="bd-hint">Stroke the hands gently with your finger</div>'
+    c.innerHTML = '<div class="bd-cv"><video muted loop playsinline preload="none" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" disablepictureinpicture></video><img alt=""></div><div class="bd-ci"><b>Hand in Hand</b><span class="bd-st" aria-live="polite"></span></div><span class="bd-mt"></span><div class="bd-hint">Stroke the hands gently with your finger</div>'
       + '<div class="bd-cx"><div class="bd-pp"></div><div class="bd-nm">Hand in Hand</div><div class="bd-inf"></div><div class="bd-bt"></div><div class="bd-row"><button type="button" class="bd-kiss">♡ Kiss hand</button><button type="button" class="bd-warm">☀ Warm hands</button></div></div>';
     const bt = c.querySelector(".bd-bt"), B = (k, l, f, cls) => { const b = mk("button", cls || ""); b.type = "button"; b.innerHTML = ic(k); b.appendChild(mk("span", "", l)); b.onclick = e => { e.stopPropagation(); f(b); }; bt.appendChild(b); return b; };
     B("bdsq", "Gentle squeeze", () => bdSend("sq"));
@@ -20334,7 +20335,7 @@ const PulseUI = (() => {
     document.body.appendChild(c); bdCap = c; return c;
   }
   function bdSize(s) { const c = bdCapEl(); c.dataset.s = s; if (s === "expanded") c.focus({ preventScroll: true }); hp("tick"); }
-  function bdVidSrc(v, name) { const want = BD_BASE + name + ".mp4"; if (!v.src.endsWith(want)) { v.src = want; v.preload = "auto"; } const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  function bdVidSrc(v, name) { const want = BD_BASE + name + ".mp4"; if (!v.src.endsWith(want)) { v.style.opacity = "0"; v.onplaying = () => { v.style.opacity = ""; }; v.src = want; v.preload = "auto"; } const p = v.play(); if (p && p.catch) p.catch(() => {}); }
   function bdPaint() {
     if (!meId()) return;
     const me = meId(), act = bdActive(), wait = bdMyWait(), c = bdCapEl(), now = Date.now();
@@ -20458,7 +20459,7 @@ const PulseUI = (() => {
   function bdMoEl() {
     if (bdMo) return bdMo;
     const m = mk("div", "bd-mo"); m.setAttribute("aria-live", "polite");
-    m.innerHTML = '<div class="bd-veil"></div><div class="bd-edge"></div><div class="bd-vid"><video muted playsinline preload="auto"></video></div><div class="bd-burst"></div><div class="bd-ring"></div><div class="bd-ring d2"></div><div class="bd-fx"></div><div class="bd-cap2"><b></b><small></small></div>';
+    m.innerHTML = '<div class="bd-veil"></div><div class="bd-edge"></div><div class="bd-vid"><video muted playsinline preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" disablepictureinpicture></video></div><div class="bd-burst"></div><div class="bd-ring"></div><div class="bd-ring d2"></div><div class="bd-fx"></div><div class="bd-cap2"><b></b><small></small></div>';
     document.body.appendChild(m); bdMo = m; return m;
   }
   function bdMoShow(kind, src, loop, title, sub) {
@@ -20496,7 +20497,7 @@ const PulseUI = (() => {
     if (k === "ca") {
       if (bdMoKind && bdMoKind !== "ca") return;
       if (bdMoKind !== "ca") { bdMoEl()._o = o; bdMoShow("ca", "caress", true, "{o} is caressing your hand", ""); bdTone("soft"); bdFlash("caress", 1e9); }
-      const vd = bdMo.querySelector(".bd-vid"); (ev.p || []).forEach((pt, i) => setTimeout(() => { const t = mk("i", "bd-tr"); const r = vd.getBoundingClientRect(); t.style.left = (r.left + (1 - pt[0]) * r.width) + "px"; t.style.top = (r.top + pt[1] * r.height) + "px"; bdMo.appendChild(t); setTimeout(() => t.remove(), 1500); if (i % 2 === 0) bdBuzz([12]); }, i * 60));
+      const vd = bdMo.querySelector(".bd-vid"), fl = ev.p || [], pts = []; for (let j = 0; j + 1 < fl.length; j += 2) pts.push([+fl[j] || 0, +fl[j + 1] || 0]); pts.forEach((pt, i) => setTimeout(() => { const t = mk("i", "bd-tr"); const r = vd.getBoundingClientRect(); t.style.left = (r.left + (1 - pt[0]) * r.width) + "px"; t.style.top = (r.top + pt[1] * r.height) + "px"; bdMo.appendChild(t); setTimeout(() => t.remove(), 1500); if (i % 2 === 0) bdBuzz([12]); }, i * 60));
       clearTimeout(bdCaT); bdCaT = setTimeout(() => { if (bdMoKind === "ca") { bdMoHide(true); bdFlash(null); } }, 1800); return;
     }
     if (bdMoKind) return;
@@ -20534,7 +20535,7 @@ const PulseUI = (() => {
       const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
       const t = mk("i", "bd-tr"); t.style.left = (x * 100) + "%"; t.style.top = (y * 100) + "%"; cv.appendChild(t); setTimeout(() => t.remove(), 1150);
       bdCaPts.push([Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
-      if (now - bdCaW > 320) { bdCaW = now; const p = bdCaPts.slice(-6); bdCaPts = []; bdSend("ca", { p }); } });
+      if (now - bdCaW > 320) { bdCaW = now; const p = [].concat(...bdCaPts.slice(-6)); bdCaPts = []; bdSend("ca", { p }); } });
     const up = () => { down = false; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   }
   // in a video call the small capsule can be moved out of the way
