@@ -2379,7 +2379,141 @@ html[dir=ltr] .pl-wm{text-align:left}
 .pl-strb span{flex:1}.pl-dim{pointer-events:none;opacity:.55}
 .pl-numb{cursor:pointer;border-radius:10px}.pl-numb:active{background:rgba(127,91,214,.1)}
 .pl-privb{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 16px;text-align:center;color:var(--ink)}.pl-privb svg{width:34px;height:34px;color:var(--pl-acc,#7F5BD6)}.pl-privb p{margin:0;font-size:13px;opacity:.7}
-.pl-chdw{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.15}.pl-chds{font-size:11.5px;font-weight:600;opacity:.7}
+.pl-chdw{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1;line-height:1.15;overflow:hidden}.pl-chdw>b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pulse .pl-chd{min-width:0;max-width:100%;overflow:hidden}.pl-chds{font-size:11.5px;font-weight:600;opacity:.7}
+/* ===== Hand in Hand (Silvo Bonds) ===== */
+.bd-hb{color:#9674D4}.bd-hb.cool{opacity:.38}.bd-hb.on{color:#E7859A}
+.bd-cap{--cbg:color-mix(in srgb,var(--card,#fff) 78%,#B9A2F0 22%);--cbd:color-mix(in srgb,#9674D4 22%,transparent);--ctx:var(--ink,#1E1450);--cmu:var(--muted,#7E7398);--cgl:rgba(190,160,250,.38);--cbtn:color-mix(in srgb,#9674D4 12%,transparent);--cdot:#7FC8A4;
+ position:fixed;top:calc(var(--top,0px) + 62px);left:50%;z-index:2147481300;transform:translateX(-50%);width:var(--w);height:var(--h);border-radius:var(--r);background:var(--cbg);border:1px solid var(--cbd);color:var(--ctx);
+ backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);overflow:hidden;cursor:pointer;font:inherit;font-weight:400;opacity:0;pointer-events:none;
+ transition:width .62s cubic-bezier(.32,.72,0,1),height .62s cubic-bezier(.32,.72,0,1),border-radius .62s,opacity .5s,background .5s;outline:none}
+.bd-cap.on{opacity:1;pointer-events:auto}
+.bd-cap:focus-visible{box-shadow:0 0 0 2px #9674D4}
+.bd-cap[data-s=mini]{--w:118px;--h:40px;--r:20px;--vw:57px;--vh:32px}
+.bd-cap[data-s=compact]{--w:236px;--h:48px;--r:24px;--vw:71px;--vh:40px}
+.bd-cap[data-s=expanded]{--w:min(300px,92vw);--h:488px;--r:30px;--vw:calc(min(300px,92vw) - 16px);--vh:calc((min(300px,92vw) - 16px) * .5625);cursor:default;--cbg:color-mix(in srgb,var(--card,#fff) 94%,#B9A2F0 6%)}
+.bd-cap.held{animation:bdBreath 5.5s ease-in-out infinite}
+@keyframes bdBreath{0%,100%{box-shadow:0 0 0 0 var(--cgl)}50%{box-shadow:0 0 22px 2px var(--cgl)}}
+.bd-cv{position:absolute;left:4px;top:4px;width:var(--vw);height:var(--vh);transition:all .62s cubic-bezier(.32,.72,0,1);
+ -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 52%,transparent 100%)}
+.bd-cap[data-s=expanded] .bd-cv{left:8px;top:10px;cursor:grab;touch-action:none}
+.bd-cv video,.bd-cv img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .6s,filter .6s}
+.bd-cv img{display:none}.bd-lite .bd-cv video{display:none}.bd-lite .bd-cv img{display:block}
+.bd-light .bd-cv video,.bd-light .bd-cv img{mix-blend-mode:multiply}
+.bd-ci{position:absolute;left:82px;right:14px;top:8px;transition:opacity .35s;white-space:nowrap;overflow:hidden;text-align:start}
+.bd-ci b{display:block;font-weight:600;font-size:12.5px}
+.bd-st{display:block;font-size:11px;color:var(--cmu);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.bd-mt{position:absolute;right:12px;top:12px;font-size:11.5px;color:var(--cmu);font-variant-numeric:tabular-nums;transition:opacity .35s;opacity:0}
+.bd-cap[data-s=mini] .bd-ci,.bd-cap[data-s=expanded] .bd-ci{opacity:0;pointer-events:none}
+.bd-cap[data-s=mini] .bd-mt{opacity:1}
+.bd-hint{position:absolute;left:0;right:0;top:calc(var(--vh) + 14px);text-align:center;font-size:11px;color:var(--cmu);opacity:0;transition:opacity .4s;pointer-events:none}
+.bd-cap[data-s=expanded] .bd-hint{opacity:1;transition-delay:.4s}
+.bd-cx{position:absolute;left:0;right:0;top:calc(var(--vh) + 34px);padding:0 16px 18px;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .45s;pointer-events:none}
+.bd-cap[data-s=expanded] .bd-cx{opacity:1;transform:none;pointer-events:auto;transition-delay:.18s}
+.bd-pp{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px}
+.bd-pp .pl-av{width:26px;height:26px;font-size:11px}
+.bd-ln{width:46px;height:1px;background:linear-gradient(90deg,transparent,var(--cmu),transparent);position:relative}
+.bd-ln::after{content:"";position:absolute;left:50%;top:-3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--cdot);box-shadow:0 0 8px var(--cdot)}
+.bd-nm{text-align:center;font-size:15px;font-weight:600;margin-top:8px}
+.bd-inf{text-align:center;font-size:12px;color:var(--cmu);margin-top:2px;font-variant-numeric:tabular-nums}
+.bd-bt{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.bd-bt button{font:inherit;font-size:11.5px;padding:9px 4px 8px;border-radius:14px;border:0;background:var(--cbtn);color:var(--ctx);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.2}
+.bd-bt button svg{width:17px;height:17px;opacity:.85}
+.bd-bt button.bd-end{color:#C2486E}
+.bd-row{display:flex;gap:8px;margin-top:12px}
+.bd-row button{flex:1;font:inherit;font-size:13px;font-weight:600;padding:10px;border-radius:16px;border:0;cursor:pointer;color:#fff;background:linear-gradient(100deg,#B98AE0,#E7A08E)}
+.bd-row button.bd-warm{background:linear-gradient(100deg,#E9A46A,#E7859A)}
+.bd-cap[data-st=waiting] .bd-cv video,.bd-cap[data-st=connecting] .bd-cv video{filter:saturate(.8)}
+.bd-cap[data-st=away] .bd-cv video{opacity:.45;filter:grayscale(.5)}
+.bd-cap[data-st=away],.bd-cap[data-st=reconnecting]{--cdot:#E6B566}
+.bd-cap[data-st=reconnecting] .bd-cv video{opacity:.55}
+.bd-cap[data-st=reconnecting]::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:250% 100%;animation:bdShim 1.8s linear infinite;pointer-events:none}
+@keyframes bdShim{from{background-position:120% 0}to{background-position:-120% 0}}
+.bd-cap[data-st=squeeze]{animation:bdSq 1.2s cubic-bezier(.3,.7,.2,1) 1}
+@keyframes bdSq{30%{box-shadow:0 0 30px 6px rgba(255,196,160,.6)}}
+.bd-cap[data-st=returned]{animation:bdRet 1.4s ease-out 1}
+@keyframes bdRet{35%{box-shadow:0 0 28px 5px rgba(170,220,190,.55)}}
+.bd-cap[data-st=ended] .bd-cv video{opacity:0;filter:blur(6px)}
+[dir=rtl] .bd-cv{left:auto;right:4px}[dir=rtl] .bd-cap[data-s=expanded] .bd-cv{right:8px}
+[dir=rtl] .bd-ci{left:14px;right:82px}[dir=rtl] .bd-mt{right:auto;left:12px}
+/* calls: small and safe, never over faces, hands or sign language */
+.bd-cap.bd-call{--cbg:rgba(255,255,255,.16);--cbd:rgba(255,255,255,.22);--ctx:#fff;--cmu:rgba(255,255,255,.72);top:calc(var(--top,0px) + 14px)}
+.bd-cap.bd-call[data-s=expanded]{--cbg:rgba(30,22,58,.94)}
+.bd-cap.bd-vid:not([data-s=expanded]){top:auto;bottom:calc(var(--bot,0px) + 120px);left:14px;transform:none;touch-action:none}
+.bd-call .bd-cv video{mix-blend-mode:normal!important}
+/* the invite card, like a ghost out of mist */
+.bd-inv{position:fixed;left:50%;bottom:calc(var(--bot,0px) + 86px);width:min(340px,92vw);transform:translateX(-50%);z-index:60;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line,#EDE5FA);border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;box-shadow:0 10px 30px -12px rgba(40,20,90,.25)}
+.bd-inv.ghost{animation:bdGhost 2.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes bdGhost{0%{opacity:0;filter:blur(18px);transform:translate(-50%,26px) scale(.93)}45%{opacity:.35;filter:blur(10px);transform:translate(calc(-50% - 4px),8px) scale(.97)}70%{opacity:.78;filter:blur(3px);transform:translate(calc(-50% + 3px),-3px)}100%{opacity:1;filter:none;transform:translateX(-50%)}}
+.bd-inv.ghost::before{content:"";position:absolute;inset:-26px -16px;border-radius:40px;pointer-events:none;background:radial-gradient(60% 55% at 50% 60%,rgba(255,255,255,.95),rgba(214,196,250,.55) 45%,transparent 75%);filter:blur(16px);animation:bdMist 2.8s ease-out forwards;z-index:-1}
+@keyframes bdMist{0%{opacity:0;transform:scale(.7) translateY(20px)}30%{opacity:1}100%{opacity:0;transform:scale(1.35) translateY(-34px)}}
+.bd-inv.melt{animation:bdMelt 1.1s cubic-bezier(.5,0,.6,1) forwards}
+@keyframes bdMelt{60%{filter:blur(8px);opacity:.6}100%{opacity:0;filter:blur(14px);transform:translate(-50%,10px) scale(.96)}}
+.bd-inv .bd-vw{border-radius:14px;overflow:hidden;height:120px;position:relative;background:#EFEEF6}
+.bd-inv .bd-vw img{width:100%;height:100%;object-fit:cover;animation:bdGh 2.8s ease both,bdFloat 4.5s 2.8s ease-in-out infinite}
+.bd-inv.k .bd-vw img{object-position:20% 45%}.bd-inv.s .bd-vw img{object-position:80% 45%}
+@keyframes bdGh{0%,30%{opacity:0;filter:blur(12px) brightness(1.3);transform:scale(1.08)}100%{opacity:1;filter:none;transform:scale(1.02)}}
+@keyframes bdFloat{0%,100%{transform:translateY(0) scale(1.02)}50%{transform:translateY(-4px) scale(1.04)}}
+.bd-inv.lower .bd-vw img{animation:none;transition:transform 2.6s cubic-bezier(.4,0,.6,1),opacity 2.6s,filter 2.6s;transform:translateY(46px) scale(.97);opacity:0;filter:blur(3px)}
+.bd-inv small{color:var(--muted)}
+.bd-inv .bd-from{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}.bd-inv .bd-from .pl-av{width:22px;height:22px;font-size:10px}
+.bd-inv .bd-ans{display:flex;gap:6px}.bd-inv .bd-ans button{flex:1;font:inherit;font-size:13.5px;padding:9px;border-radius:999px;border:1px solid var(--line,#E3DAF5);background:transparent;color:var(--ink);cursor:pointer}
+.bd-inv .bd-ans .p{background:#9674D4;border-color:#9674D4;color:#fff}
+.bd-soft{position:fixed;left:50%;bottom:calc(var(--bot,0px) + 92px);transform:translateX(-50%);z-index:60;font-size:12.5px;color:var(--muted);padding:7px 14px;border-radius:999px;background:var(--soft,#F1ECFB);animation:bdFin .9s ease both;max-width:90vw;text-align:center}
+@keyframes bdFin{from{opacity:0;filter:blur(6px);transform:translate(-50%,6px)}}
+.bd-ban{position:fixed;left:50%;top:calc(var(--top,0px) + 12px);transform:translateX(-50%);z-index:2147481400;width:min(360px,92vw);display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 30px -12px rgba(40,20,90,.35);font-size:13px;animation:bdFin .8s ease both}
+.bd-ban b{font-weight:600}.bd-ban button{margin-inline-start:auto;font:inherit;font-weight:600;font-size:13px;padding:7px 14px;border-radius:999px;border:0;background:#9674D4;color:#fff;cursor:pointer}
+/* the big moments (approach, caress, kiss, warmth): full screen, soft, and gone by themselves */
+.bd-mo{position:fixed;inset:0;z-index:2147481250;pointer-events:none;opacity:0;transition:opacity 1s}
+.bd-mo.on{opacity:1}
+.bd-mo .bd-veil{position:absolute;inset:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:radial-gradient(circle at 50% 42%,rgba(255,214,170,.5),rgba(216,160,183,.3) 40%,rgba(150,116,212,.16) 75%,transparent)}
+.bd-mo.warm .bd-veil{background:radial-gradient(circle at 50% 42%,rgba(255,214,160,.6),rgba(255,180,130,.34) 42%,rgba(240,150,120,.18) 72%,transparent);animation:bdWp 3.2s ease-in-out infinite}
+.bd-mo.kiss .bd-veil{background:radial-gradient(circle at 50% 42%,rgba(255,226,214,.55),rgba(240,190,210,.35) 40%,rgba(150,116,212,.18) 75%,transparent)}
+@keyframes bdWp{50%{filter:brightness(1.1) saturate(1.25)}}
+.bd-mo .bd-vid{position:absolute;left:50%;top:22%;width:min(520px,120vw);aspect-ratio:16/9;transform:translateX(-50%) scale(.6) translateY(-120px);transition:transform 1.2s cubic-bezier(.3,.7,.2,1);
+ -webkit-mask-image:radial-gradient(ellipse 50% 46% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 46% at 50% 50%,#000 55%,transparent 100%)}
+.bd-mo.on .bd-vid{transform:translateX(-50%)}
+.bd-mo .bd-vid video{width:100%;height:100%;object-fit:cover}
+.bd-light .bd-mo .bd-vid video,.bd-mo.bd-light .bd-vid video{mix-blend-mode:multiply}
+.bd-mo .bd-cap2{position:absolute;left:0;right:0;top:calc(22% + min(292px,67vw) + 10px);text-align:center;color:var(--ink);padding:0 20px;opacity:0;transform:translateY(8px);transition:opacity 1s .6s,transform 1s .6s}
+.bd-mo .bd-cap2 b{display:block;font-weight:600;font-size:16px}.bd-mo .bd-cap2 small{display:block;font-size:12.5px;opacity:.7;margin-top:4px}
+.bd-mo.on .bd-cap2.on{opacity:.92;transform:none}
+.bd-mo .bd-edge{position:absolute;inset:0;box-shadow:inset 0 0 90px rgba(255,170,110,0);transition:box-shadow 2s}
+.bd-mo.warm .bd-edge{box-shadow:inset 0 0 110px rgba(255,170,110,.5);animation:bdEdge 3.2s ease-in-out infinite}
+@keyframes bdEdge{50%{box-shadow:inset 0 0 150px rgba(255,190,120,.62)}}
+.bd-mo .bd-burst{position:absolute;left:50%;top:38%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;opacity:0;background:radial-gradient(circle,rgba(255,240,220,1),rgba(255,190,160,.7) 35%,rgba(240,160,200,.25) 60%,transparent 72%)}
+.bd-mo .bd-burst.bdgo{animation:bdKb 2.6s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes bdKb{0%{opacity:0;transform:scale(.3)}18%{opacity:1}100%{opacity:0;transform:scale(9)}}
+.bd-mo .bd-ring{position:absolute;left:50%;top:38%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:1.5px solid rgba(255,214,190,.9);opacity:0}
+.bd-mo .bd-ring.bdgo{animation:bdKr 2.2s ease-out forwards}.bd-mo .bd-ring.d2.bdgo{animation-delay:.35s}
+@keyframes bdKr{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(11)}}
+.bd-mo .bd-fx{position:absolute;inset:0;overflow:hidden}
+.bd-mo .bd-fx i{position:absolute;bottom:-12px;width:8px;height:12px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,240,230,1),rgba(255,180,170,.75));opacity:0;animation:bdPet 5.5s ease-in forwards}
+.bd-mo.warm .bd-fx i{width:5px;height:5px;background:radial-gradient(circle,#FFF0D8,#FFB070 60%,transparent);animation-duration:4.6s}
+@keyframes bdPet{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),-90vh) rotate(var(--r))}}
+.bd-mo .bd-tr{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,190,1),rgba(255,170,130,.6) 40%,transparent 72%);animation:bdTr 1.5s ease-out forwards}
+.bd-cv .bd-tr{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,190,1),rgba(255,170,130,.7) 40%,transparent 72%);animation:bdTr 1.1s ease-out forwards}
+@keyframes bdTr{0%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(1.9)}}
+/* in calls the moment is small: voice where the photo is, video in a corner card; the video is never tinted */
+.bd-mo.bd-call .bd-veil,.bd-mo.bd-call .bd-ring{display:none}
+.bd-mo.bd-call .bd-vid{top:calc(var(--top,0px) + 120px);width:min(300px,80vw)}
+.bd-mo.bd-call .bd-cap2{top:calc(var(--top,0px) + 120px + min(170px,45vw));color:#fff}
+.bd-mo.bd-vidc .bd-vid{top:auto;bottom:calc(var(--bot,0px) + 170px);left:14px;width:160px;transform:none;border-radius:18px}
+.bd-mo.bd-vidc .bd-cap2{top:auto;bottom:calc(var(--bot,0px) + 140px);left:14px;right:auto;width:160px;font-size:11px;padding:0}
+.bd-mo.bd-vidc .bd-cap2 small{display:none}.bd-mo.bd-vidc .bd-cap2 b{font-size:11.5px}
+.bd-mo.bd-vidc .bd-burst{left:94px;top:auto;bottom:calc(var(--bot,0px) + 215px)}
+.bd-mo.bd-vidc .bd-fx{width:190px}
+/* the warmth of the screen while holding hands, stronger while warming, cooling down slowly afterwards */
+.bd-warmth{position:fixed;inset:0;z-index:55;pointer-events:none;opacity:0;transition:opacity 2.5s}
+.bd-warmth .t{position:absolute;inset:0;mix-blend-mode:soft-light;background:radial-gradient(120% 90% at 50% 100%,rgba(255,150,80,.9),rgba(255,190,120,.6) 45%,rgba(255,210,170,.35))}
+.bd-warmth .h{position:absolute;left:-10%;right:-10%;bottom:-30px;height:46%;background:radial-gradient(60% 70% at 50% 100%,rgba(255,170,100,.55),rgba(255,200,150,.22) 55%,transparent 80%);filter:blur(6px);animation:bdHearth 5s ease-in-out infinite}
+.bd-dark .bd-warmth .t{mix-blend-mode:screen;background:radial-gradient(120% 90% at 50% 100%,rgba(255,140,70,.35),rgba(255,170,110,.18) 45%,rgba(255,200,150,.08))}
+.bd-warmth.held{opacity:.3}.bd-warmth.hot{opacity:.9;transition:opacity 2s}.bd-warmth.after{opacity:.55;transition:opacity 25s}
+.bd-warmth.hot .h{animation-duration:2.4s}
+@keyframes bdHearth{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.08);filter:blur(7px) brightness(1.12)}}
+.bd-warmth.bd-vidc{display:none}
+.bd-ripple{position:fixed;left:50%;top:calc(var(--top,0px) + 86px);width:30px;height:30px;margin-left:-15px;border-radius:50%;border:1.5px solid rgba(255,206,170,.55);z-index:56;pointer-events:none;animation:bdRip 3.4s ease-out forwards}
+@keyframes bdRip{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(16)}}
+@media (prefers-reduced-motion:reduce){.bd-cap.held,.bd-inv.ghost,.bd-inv.ghost::before,.bd-inv .bd-vw img,.bd-mo .bd-burst.bdgo,.bd-mo .bd-ring.bdgo,.bd-mo .bd-fx i,.bd-warmth .h,.bd-mo.warm .bd-veil,.bd-mo.warm .bd-edge,.bd-ripple{animation:none}.bd-cap,.bd-cv{transition-duration:.15s}}
 .pl-dsb{align-self:center;text-align:center;font-size:12px;font-weight:600;opacity:.75;margin:6px auto 2px;padding:6px 12px;border-radius:12px;background:rgba(127,91,214,.08);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
 .pl-door{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--bot,0px));width:min(430px,calc(100% - 20px));box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:20px;background:var(--pl-glass,#fff);border:1px solid var(--pl-edge,#e9e5f7);box-shadow:0 10px 28px rgba(0,0,0,.16);color:var(--pl-ink,var(--ink))}
 .pl-door small{opacity:.7;font-size:12px}.pl-door b{font-size:15px}.pl-door textarea{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;resize:none;background:transparent;color:inherit}
@@ -2432,7 +2566,6 @@ html[data-theme=dark] #pulse.plchatv.pltwv .pl-top{background:rgba(30,26,60,.62)
 /* like an app: no zooming, and the page never slides sideways */
 html{overflow-x:hidden;touch-action:manipulation;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:clip;max-width:100vw;overscroll-behavior:none}
-#pulse{overflow-x:clip;max-width:100vw}
 .pl-callog{align-self:center;display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 10px 8px 8px;border-radius:16px;background:var(--pl-glass,#fff);border:1px solid var(--pl-edge,#e9e5f7);min-width:min(260px,86%);max-width:92%;color:var(--pl-ink,var(--ink))}
 #pulse[data-cth] .pl-callog{background:var(--c-they);color:var(--c-theyInk);border-color:var(--c-theyEdge)}
 .pl-cli{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--pl-acc,#7F5BD6) 14%,transparent);color:var(--pl-acc,#7F5BD6)}.pl-cli svg{width:18px;height:18px}
@@ -9119,6 +9252,24 @@ const Cloud = (() => {
       async twDel() { await C("pulse_tw").doc(uid()).delete(); },
       async twAccGet() { const d = await C("pulse_twa").doc(uid()).get(); return d.exists ? d.data() : {}; },
       async twAccSet(a) { await C("pulse_twa").doc(uid()).set(a); },
+      // Hand in Hand (Silvo Bonds): the live moment between two people (pulse_bond), who may invite you (pulse_bda, only you),
+      // how often you said "not now" to someone (pulse_bdr, only you) and who you hold hands with right now (pulse_bact, only you)
+      bondId(o) { return [uid(), o].sort().join("_"); },
+      bondListen(cb) {
+        const q = C("pulse_bond").where("u", "array-contains", uid()).limit(30);
+        const conv = sn => { const out = []; sn.forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); return out; };
+        if (q.onSnapshot) return q.onSnapshot({ includeMetadataChanges: false }, sn => cb(conv(sn)), () => cb(null));
+        let live = true; const tick = async () => { if (!live) return; try { cb(conv(await q.get())); } catch (e) {} setTimeout(tick, 2500); }; tick();
+        return () => { live = false; };
+      },
+      async bondGet(o) { try { const d = await C("pulse_bond").doc(this.bondId(o)).get(); return d.exists ? d.data() : null; } catch (e) { return null; } },
+      async bondInvite(o, prev) { const u = [uid(), o].sort(), d = { u, by: uid(), st: "inv", t: Date.now(), ex: "hand" };
+        if (prev) { d.cool = prev.cool || {}; d.aw = {}; await C("pulse_bond").doc(u.join("_")).set(d, { merge: true }); } else await C("pulse_bond").doc(u.join("_")).set(d); },
+      async bondSet(id, ch) { await C("pulse_bond").doc(id).update(ch); },
+      async bdaGet() { const d = await C("pulse_bda").doc(uid()).get(); return d.exists ? d.data() : null; },
+      async bdaSet(a) { await C("pulse_bda").doc(uid()).set(a); },
+      async bdrBump(o) { const r = C("pulse_bdr").doc(uid() + "_" + o); let n = 0; try { const d = await r.get(); if (d.exists) { const v = d.data(); n = (Date.now() - (v.t || 0) > 30 * 864e5) ? 0 : (v.n || 0); } } catch (e) {} n++; await r.set({ n, t: Date.now() }); return n; },
+      async bactSet(p) { try { if (p) await C("pulse_bact").doc(uid()).set({ p, t: Date.now() }); else await C("pulse_bact").doc(uid()).delete(); } catch (e) {} },
       async hideCmt(id, h) { try { await C("pulse_comments").doc(id).update({ h: !!h }); } catch (e) {} },
       async post(d) {
         const ref = C("pulse_posts").doc();
@@ -13853,7 +14004,10 @@ const Onboard = (() => {
   })();
   // the Android app is always full screen (the phone's bars come back for a moment with a swipe, then hide again)
   function immersive(on) { try { if (window.NabistanApp && NabistanApp.setImmersive) NabistanApp.setImmersive(true); } catch (e) {} }
-  immersive(true); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") immersive(true); });
+  // the camera strip at the top: the app draws there now, so the page keeps clear of it (the phone tells us how tall it is)
+  function cutTop() { try { const t = window.NabistanApp && NabistanApp.cutTop ? +NabistanApp.cutTop() : 0; if (t > 0) document.documentElement.style.setProperty("--top", "max(" + t + "px, env(safe-area-inset-top, 0px))"); } catch (e) {} }
+  immersive(true); cutTop(); setTimeout(cutTop, 600); addEventListener("resize", cutTop);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { immersive(true); setTimeout(cutTop, 300); } });
   function uiLabel() { const l = (typeof I18N !== "undefined" && I18N.lang) || "ckb"; $("#obLangNow").textContent = l === "en" ? "English" : l === "ar" ? "العربية" : "کوردی"; }
   addEventListener("uilang", () => { try { uiLabel(); } catch (e) {} });
   function setUi(l) { haptic("soft"); uiPicked(); setSetting("ui", l); applySetting("ui"); { const c = (typeof CHARS !== "undefined" ? CHARS : charList()).find(x => x.id === chosenChar); if (c) { $("#obCharName").textContent = ""; $("#obCharName").textContent = c.name; } } uiLabel(); quote(); paintSeg(); }
@@ -16169,7 +16323,7 @@ const PulseUI = (() => {
     hp("tick"); muStop();
     if (view === "chat" && v !== "chat") { if (unMsgs) { unMsgs(); unMsgs = null; } msgBox = seenEl = reqEl = jumpEl = null; applyTheme(null); chatEl.textContent = ""; }
     if (view === "reels" && v !== "reels") { if (reelObs) reelObs.disconnect(); feedEl.querySelectorAll(".pl-reel video").forEach(x => x.pause()); }
-    view = v; profUid = v === "user" ? uid : v === "me" ? meId() : "";
+    view = v; setTimeout(() => { try { bdView(); } catch (e) {} }, 0); profUid = v === "user" ? uid : v === "me" ? meId() : "";
     document.querySelectorAll("#plNav button").forEach(b => b.classList.toggle("on", b.dataset.v === v || (v === "chat" && b.dataset.v === "inbox")));
     navPill(); window.scrollTo(0, 0); render();
     if (v === "explore") setTimeout(() => $p("plQ").focus(), 60);
@@ -18515,6 +18669,7 @@ const PulseUI = (() => {
       const g1 = grp("WHO CAN REACH YOU");
       row(g1, "send", "Who can message you", DM[c.dm || "all"], () => whoDm(), "Includes surprises in chats");
       row(g1, "phone", "Who can call you", PV3[c.cl || "all"], () => pickSheet("Who can call you", "Voice and video calls. Group calls follow the group.", Object.entries(PV3), c.cl || "all", k => setCard({ cl: k })));
+      row(g1, "bond", "Hand in Hand", BDA[(bdA && bdA.au) || "fr"], () => bdSheet(), "Who can invite you, and kisses");
       row(g1, "mic", "Voice messages", PV3[c.vw || "all"], () => pickSheet("Who can send you voice messages", "", Object.entries(PV3), c.vw || "all", k => setCard({ vw: k })));
       row(g1, "msgq", "Question at the door", c.gq ? "On" : "Off", () => doorSheet(), "Strangers answer before writing");
       row(g1, "at", "Who can mention you", PV3[c.mn || "all"], () => pickSheet("Who can mention you", "When someone writes @your-name in a post or comment.", Object.entries(PV3), c.mn || "all", k => setCard({ mn: k })));
@@ -19902,7 +20057,7 @@ const PulseUI = (() => {
       const ok = await rvSendMsg(G, tx, file, kind, on => { gift.disabled = send.disabled = att.disabled = on; });
       if (ok) { ta.value = ""; file = null; kind = ""; pending = null; showPv(); upd(); try { chatDocNow = G ? await P().group(chatId) : await P().chatDoc(chatId); } catch (e) {} }
     });
-    bar.append(att, inp, gift, ta, send, vmb);
+    bar.append(att, inp, gift, ...(G ? [] : [bdBtn()]), ta, send, vmb);
     // voice message: hold the mic and talk; slide left to cancel, slide up to keep recording without holding; up to 2 minutes
     { let rec = null, strm = null, ch = [], t0 = 0, tm = 0, x0 = 0, y0 = 0, cancel = false, locked = false, an = null, ac = null, pk = [], pt = 0, held = false;
       const rb = mk("div", "pl-recbar"), dot = mk("i", "pl-recdot"), rt = mk("b", "", "0:00"), hint = mk("span", "pl-rech", "‹ Slide to cancel"), stopB = mk("button", "pl-btn", "Send"), canB = mk("button", "pl-ib", ""); stopB.type = canB.type = "button";
@@ -20090,6 +20245,390 @@ const PulseUI = (() => {
       if (!mine) row("flag", "Report message", () => report("message", chatId + "/" + m.id, m.by), true);
       b.appendChild(mm); }, "Message");
   }
+
+  // ======== Hand in Hand (Silvo Bonds): two people hold hands in their private chat ========
+  // the live moment is one small doc per pair (pulse_bond); nothing is kept but its state and times (no video, no sound)
+  SV.bond = '<path d="M19.5 12.572L12 20l-7.5-7.428A5 5 0 1 1 12 6.006a5 5 0 1 1 7.5 6.572"/><path d="M12 6L8.707 9.293a1 1 0 0 0 0 1.414l.543.543c.69.69 1.81.69 2.5 0l1-1a3.18 3.18 0 0 1 4.5 0l2.25 2.25m-7 3l2 2M15 13l2 2"/>';
+  SV.bdsq = '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-6.5v-2a1.5 1.5 0 1 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 7.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L7 19q-.5-.7-3.3-5.7a1.5 1.5 0 0 1 .5-2a1.9 1.9 0 0 1 2.3.3L8 13"/>';
+  SV.bdspark = '<path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2m0-12a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2M9 18a6 6 0 0 1 6-6a6 6 0 0 1-6-6a6 6 0 0 1-6 6a6 6 0 0 1 6 6"/>';
+  SV.bdmin = '<path d="M15 19v-2a2 2 0 0 1 2-2h2M15 5v2a2 2 0 0 0 2 2h2M5 15h2a2 2 0 0 1 2 2v2M5 9h2a2 2 0 0 0 2-2V5"/>';
+  SV.bdwave = '<path d="M3 12h2l2-5 3 10 3-12 3 9 2-2h3"/>';
+  SV.bdpause = '<path d="M6 6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zm8 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/>';
+  SV.bdplay = '<path d="M7 4v16l13-8z"/>';
+  SV.bdend = '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0m7-2l4 4m0-4l-4 4"/>';
+  const BDA = { all: "Everyone", fr: "Friends", only: "Only…", ex: "Everyone except…", none: "No one" };
+  const BDK = { none: "No one", fr: "Friends", only: "Only…" };
+  const BDW = [10, 30, 120, 1440, 10080];          // the wait after each "not now" grows: 10 min, 30 min, 2 hours, 1 day, 1 week
+  const BD_BASE = "bonds/", BD_INV = 120000, BD_MAX = 12 * 3600000;
+  let bdA = null, bdDocs = {}, bdUn = null, bdMe = "", bdCap = null, bdWarm = null, bdMo = null, bdLast = {}, bdTickT = null, bdRipT = 0, bdInCall = "", bdAgT = null, bdAC = null, bdBusy = false, bdCaT = null, bdMoKind = "", bdRet = {};
+  const bdOtherOf = d => d.u[0] === meId() ? d.u[1] : d.u[0];
+  const bdNm = id => (((people[id] || {}).name) || "Member").split(" ")[0];
+  // a line with their name in it: the name is never translated, the words around it are
+  const bdT = (el, tpl, id) => { el.textContent = ""; const i = tpl.indexOf("{o}"); if (i < 0) { el.textContent = tpl; return el; } el.append(tpl.slice(0, i), own("span", "", bdNm(id)), tpl.slice(i + 3)); return el; };
+  const bdDark = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
+  const bdFmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + ":" + String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") : m + ":" + String(s % 60).padStart(2, "0"); };
+  const bdWaitTxt = m => m < 60 ? Math.max(1, Math.round(m)) + " min" : m < 1440 ? (Math.round(m / 60) === 1 ? "1 hour" : Math.round(m / 60) + " hours") : m < 10080 ? "1 day" : "1 week";
+  const bdP = () => Object.assign({ hap: true, snd: true }, (prefs && prefs.bd) || {});
+  const bdActive = () => Object.values(bdDocs).find(d => d.st === "on") || null;
+  const bdMyWait = () => Object.values(bdDocs).find(d => d.st === "inv" && d.by === meId()) || null;
+  function bdBuzz(p) { if (!bdP().hap) return; try { if (window.NabistanApp && NabistanApp.bondVibe) { NabistanApp.bondVibe(JSON.stringify([].concat(p))); return; } } catch (e) {} try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+  const bdACinit = () => { try { if (!bdAC) bdAC = new (window.AudioContext || window.webkitAudioContext)(); else if (bdAC.state === "suspended") bdAC.resume(); } catch (e) {} };
+  // soft sounds made on the phone (nothing is downloaded); on by default, off in Haptic settings, never inside a call
+  function bdTone(kind) {
+    if (!bdP().snd || !bdAC || bdInCall) return;
+    const A = bdAC, now = A.currentTime, out = A.createGain(); out.connect(A.destination);
+    const env = (a, p, d) => { out.gain.setValueAtTime(0, now); out.gain.linearRampToValueAtTime(p, now + a); out.gain.linearRampToValueAtTime(0, now + d); };
+    const osc = (f, g, d, type) => { const o = A.createOscillator(), gg = A.createGain(); o.type = type || "sine"; o.frequency.value = f; gg.gain.value = g; o.connect(gg); gg.connect(out); o.start(now); o.stop(now + d + .2); };
+    try {
+      if (kind === "pad") { env(2, .11, 9); [220, 277.18, 329.63, 440].forEach((f, i) => osc(f, i === 3 ? .25 : .5, 9)); }
+      else if (kind === "soft") { env(1.5, .07, 5); [261.63, 329.63, 392].forEach(f => osc(f, .4, 5)); }
+      else if (kind === "warm") { env(2.5, .08, 12); [130.81, 196, 261.63, 329.63].forEach((f, i) => osc(f, i ? .35 : .5, 12, i ? "sine" : "triangle")); }
+      else if (kind === "chime") { out.gain.value = 1; [[659.25, 0], [987.77, .18], [1318.5, .36]].forEach(([f, d]) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, now + d); g.gain.linearRampToValueAtTime(.09, now + d + .02); g.gain.exponentialRampToValueAtTime(.0001, now + d + 2.6); o.connect(g); g.connect(out); o.start(now + d); o.stop(now + d + 2.7); }); }
+    } catch (e) {}
+  }
+  async function bdALoad() { if (bdA) return bdA; try { bdA = Object.assign({ au: "fr", ls: [], ov: {}, ka: "none", kl: [] }, (await P().bdaGet()) || {}); } catch (e) { bdA = { au: "fr", ls: [], ov: {}, ka: "none", kl: [] }; } return bdA; }
+  async function bdASave() { await P().bdaSet({ au: bdA.au, ls: (bdA.ls || []).slice(0, 500), ov: bdA.ov || {}, ka: bdA.ka || "none", kl: (bdA.kl || []).slice(0, 200) }); }
+  // ---- listening: every pair you are in
+  function bdStart() {
+    if (!meId()) return;
+    if (bdUn && bdMe === meId()) return;
+    bdStop(); bdMe = meId(); loadPrefs().catch(() => {});
+    document.addEventListener("pointerdown", bdACinit, { capture: true });
+    bdUn = P().bondListen((list) => { if (!list) return; const was = bdDocs; bdDocs = {}; for (const d of list) bdDocs[d.id] = d; for (const d of list) { try { bdOn(d, was[d.id]); } catch (e) {} } bdPaint(); });
+    bdTickT = setInterval(bdEvery, 1000);
+    window.addEventListener("online", bdPaint); window.addEventListener("offline", bdPaint);
+    document.addEventListener("visibilitychange", bdVis);
+    bdWatchCall();
+  }
+  function bdStop() { if (bdUn) { try { bdUn(); } catch (e) {} bdUn = null; } clearInterval(bdTickT); bdDocs = {}; bdLast = {}; if (bdCap) bdCap.classList.remove("on"); bdNotif(false); }
+  // what changed in a pair: an invite, an answer, the start, a gentle moment, the end
+  function bdOn(d, old) {
+    const me = meId(), o = bdOtherOf(d), now = Date.now(), ev = d.ev || null;
+    if (!old) { if (ev) bdLast[d.id] = ev.at || 0; if (d.st === "inv" && d.by !== me && now - d.t < BD_INV) bdInvited(d, true); return; }
+    if (d.st === "inv" && d.by !== me && (old.st !== "inv" || old.t !== d.t) && now - d.t < BD_INV) bdInvited(d, false);
+    if (d.st === "on" && old.st === "inv") { P().bactSet(d.id); bdBan(null); if (now - (d.ts || 0) < 40000) bdApproach(d); }
+    if (d.st === "no" && old.st === "inv" && d.by === me) bdDeclined(d, false);
+    if (d.st === "exp" && old.st === "inv") { if (d.by === me) bdDeclined(d, true); else { bdBan(null); bdCardOff(true); } }
+    if (d.st === "end" && old.st === "on") bdEnded(d);
+    if (d.st === "on" && ev && ev.by !== me && (ev.at || 0) > (bdLast[d.id] || 0) && now - ev.at < 20000) { bdLast[d.id] = ev.at; bdEvent(d, ev); }
+    if (d.st === "on") { const a0 = !!((old.aw || {})[o]), a1 = !!((d.aw || {})[o]); if (a0 && !a1) { bdRet[d.id] = now + 2200; bdBuzz([0, 30, 60, 30]); } }
+  }
+  // ---- the capsule: a small living connection at the top of Silvo (mini, compact, expanded)
+  function bdCapEl() {
+    if (bdCap) return bdCap;
+    const c = mk("div", "bd-cap"); c.dataset.s = "compact"; c.dataset.st = "together"; c.tabIndex = 0; c.setAttribute("role", "button");
+    c.innerHTML = '<div class="bd-cv"><video muted loop playsinline preload="none"></video><img alt=""></div><div class="bd-ci"><b>Hand in Hand</b><span class="bd-st" aria-live="polite"></span></div><span class="bd-mt"></span><div class="bd-hint">Stroke the hands gently with your finger</div>'
+      + '<div class="bd-cx"><div class="bd-pp"></div><div class="bd-nm">Hand in Hand</div><div class="bd-inf"></div><div class="bd-bt"></div><div class="bd-row"><button type="button" class="bd-kiss">♡ Kiss hand</button><button type="button" class="bd-warm">☀ Warm hands</button></div></div>';
+    const bt = c.querySelector(".bd-bt"), B = (k, l, f, cls) => { const b = mk("button", cls || ""); b.type = "button"; b.innerHTML = ic(k); b.appendChild(mk("span", "", l)); b.onclick = e => { e.stopPropagation(); f(b); }; bt.appendChild(b); return b; };
+    B("bdsq", "Gentle squeeze", () => bdSend("sq"));
+    B("bdspark", "Change experience", () => bdExpSheet());
+    B("bdmin", "Minimize", () => bdSize("mini"));
+    B("bdwave", "Haptic settings", () => bdHapSheet());
+    c._pa = B("bdpause", "Pause", () => bdPause());
+    B("bdend", "End connection", () => bdEnd(), "bd-end");
+    c.querySelector(".bd-kiss").onclick = e => { e.stopPropagation(); bdSend("ki"); };
+    c.querySelector(".bd-warm").onclick = e => { e.stopPropagation(); bdSend("wa"); };
+    c.addEventListener("click", e => { if (e.target.closest("button") || c._drag) return; if (c.dataset.s !== "expanded") bdSize("expanded"); });
+    c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && c.dataset.s !== "expanded") { e.preventDefault(); bdSize("expanded"); } if (e.key === "Escape") bdSize("compact"); });
+    bdCaressWire(c); bdDragWire(c);
+    document.body.appendChild(c); bdCap = c; return c;
+  }
+  function bdSize(s) { const c = bdCapEl(); c.dataset.s = s; if (s === "expanded") c.focus({ preventScroll: true }); hp("tick"); }
+  function bdVidSrc(v, name) { const want = BD_BASE + name + ".mp4"; if (!v.src.endsWith(want)) { v.src = want; v.preload = "auto"; } const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  function bdPaint() {
+    if (!meId()) return;
+    const me = meId(), act = bdActive(), wait = bdMyWait(), c = bdCapEl(), now = Date.now();
+    const d = act || wait;
+    document.documentElement.classList.toggle("bd-dark", bdDark()); c.classList.toggle("bd-light", !bdDark() && !bdInCall);
+    c.classList.toggle("bd-call", !!bdInCall); c.classList.toggle("bd-vid", bdInCall === "video");
+    if (!d) { if (c.dataset.st !== "ended") { c.classList.remove("on", "held"); c.querySelector("video").pause(); } }
+    else {
+      const o = bdOtherOf(d), v = c.querySelector("video"), img = c.querySelector("img");
+      img.src = BD_BASE + "poster.jpg"; c.setAttribute("aria-label", "Hand in Hand with " + bdNm(o));
+      let st = act ? "together" : "waiting";
+      if (act) { if ((act.aw || {})[o] || (act.aw || {})[me]) st = "away"; if (!navigator.onLine) st = "reconnecting"; if (bdRet[act.id] > now) st = "returned"; }
+      if (c.dataset.st !== "squeeze" && c.dataset.st !== "caress" && c.dataset.st !== "kissed" && c.dataset.st !== "warmth") c.dataset.st = st;
+      c.classList.add("on"); c.classList.toggle("held", !!act); bdVidSrc(v, (bdDark() || bdInCall) ? "hold_d" : "hold");
+      const pp = c.querySelector(".bd-pp"); if (pp.dataset.o !== o) { pp.dataset.o = o; pp.textContent = ""; const a1 = mk("span", "pl-av"), a2 = mk("span", "pl-av"); avatar(a1, me, (people[me] || {}).name); avatar(a2, o, (people[o] || {}).name); const n1 = own("span", "", "You"), n2 = own("span", "", bdNm(o)); pp.append(a1, n1, mk("span", "bd-ln"), n2, a2); }
+      c._pa.querySelector("span").textContent = act && (act.aw || {})[me] ? "Resume" : "Pause"; c._pa.querySelector("svg").outerHTML = ic(act && (act.aw || {})[me] ? "bdplay" : "bdpause");
+      c.querySelector(".bd-row").hidden = c.querySelector(".bd-bt").hidden = !act;
+    }
+    bdTimes(); bdCards(); bdComposer(); bdWarmPaint();
+  }
+  const BDS = { together: "Together · ", waiting: "Waiting for {o}…", away: "{o} is away · still holding", reconnecting: "Reconnecting…", returned: "{o} is back", squeeze: "{o} squeezed your hand", caress: "{o} · gentle caress", kissed: "{o} kissed your hand", warmth: "{o} is warming your hands", ended: "Ended · " };
+  function bdTimes() {
+    if (!bdCap) return; const c = bdCap, d = bdActive() || bdMyWait(); if (!d) return;
+    const o = bdOtherOf(d), st = c.dataset.st, t = d.st === "on" ? bdFmt(Date.now() - (d.ts || Date.now())) : "";
+    const tpl = (BDS[st] || "") + (st === "together" ? t : ""), key = st + "|" + o + "|" + t;
+    const s = c.querySelector(".bd-st"); if (s.dataset.k !== key) { s.dataset.k = key; bdT(s, tpl, o); bdT(c.querySelector(".bd-inf"), (st === "together" ? "Together" : (BDS[st] || "").replace(/ · $/, "")) + (t ? " · " + t : ""), o); }
+    c.querySelector(".bd-mt").textContent = t || "…";
+  }
+  // every second: the time, a reply that never came, the 12 hours, the wait that ends
+  function bdEvery() {
+    if (!meId() || !bdUn) return; const now = Date.now(), me = meId();
+    bdTimes();
+    const w = bdMyWait(); if (w && now - w.t > BD_INV && !bdBusy) { bdBusy = true; P().bondSet(w.id, { st: "exp" }).catch(() => {}).finally(() => bdBusy = false); }
+    const a = bdActive(); if (a && now - (a.ts || now) > BD_MAX && !bdBusy) { bdBusy = true; bdEnd(true).finally(() => bdBusy = false); }
+    if (a && view === "chat" && chatWith === bdOtherOf(a) && now - bdRipT > 5200 && !document.hidden && !bdMoKind && !matchMedia("(prefers-reduced-motion: reduce)").matches) { bdRipT = now; const r = mk("div", "bd-ripple"); document.body.appendChild(r); setTimeout(() => r.remove(), 3500); }
+    if (bdCap && bdCap.dataset.st === "returned" && !(a && bdRet[a.id] > now)) bdPaint();
+    const hb = document.querySelector(".bd-hb"); if (hb && hb.classList.contains("cool")) bdComposer();
+  }
+  // ---- the hand button by the message box, only in private chats
+  function bdBtn() {
+    const b = mk("button", "pl-ib bd-hb"); b.type = "button"; b.setAttribute("aria-label", "Hand in Hand"); b.innerHTML = ic("bond");
+    b.addEventListener("click", () => bdInvite(chatWith, b)); bdStart(); setTimeout(bdPaint, 0); return b;
+  }
+  function bdComposer() {
+    const b = document.querySelector(".bd-hb"); if (!b) return; const id = P().bondId(chatWith), d = bdDocs[id], now = Date.now(), cool = ((d && d.cool) || {})[meId()] || 0;
+    b.classList.toggle("cool", cool > now); b.classList.toggle("on", !!(d && d.st === "on"));
+    b.title = cool > now ? (cool - now > 3 * 3600000 ? "Try again later" : "Try again in " + bdWaitTxt((cool - now) / 60000)) : "Hand in Hand";
+  }
+  async function bdInvite(o, btn) {
+    if (!o || isGrp(chatId)) return; bdStart(); bdACinit();
+    const me = meId(), id = P().bondId(o), d = bdDocs[id], act = bdActive(), now = Date.now();
+    if (blocks.has(o)) return toast("Unblock them first.");
+    if (act && bdOtherOf(act) === o) return bdSize("expanded");
+    if (act) return toast("You're holding hands with " + bdNm(bdOtherOf(act)) + ". One moment at a time.");
+    if (d && d.st === "inv" && d.by === me) return toast("Waiting for " + bdNm(o) + "…");
+    if (d && d.st === "inv" && d.by === o) return bdCards();
+    const w = bdMyWait(); if (w) return toast("Waiting for " + bdNm(bdOtherOf(w)) + "… One moment at a time.");
+    const cool = ((d && d.cool) || {})[me] || 0; if (cool > now) return toast(cool - now > 3 * 3600000 ? "Try again later." : "Try again in " + bdWaitTxt((cool - now) / 60000) + ".");
+    if (btn) { const r = btn.getBoundingClientRect(), wi = mk("div", "bd-wisp"); wi.style.cssText = "position:fixed;left:" + (r.left + r.width / 2 - 20) + "px;top:" + (r.top - 6) + "px;width:40px;height:40px;border-radius:50%;z-index:70;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(214,196,250,.6) 50%,transparent 72%);filter:blur(6px);transition:transform 1.3s ease-out,opacity 1.3s ease-out"; document.body.appendChild(wi); requestAnimationFrame(() => { wi.style.transform = "translate(-60px,-150px) scale(4)"; wi.style.opacity = "0"; }); setTimeout(() => wi.remove(), 1400); }
+    hp("soft");
+    try { await P().bondInvite(o, d || null); }
+    catch (e) { toast("Hand in Hand isn't available with " + bdNm(o) + " right now."); }
+  }
+  // the invite card, near the message box: theirs comes like a ghost out of mist, with their hand reaching for yours
+  const bdSkip = o => (prefs && (prefs.rx || []).includes(o)) || blocks.has(o);     // restricted or blocked: their invite never shows
+  function bdInvited(d, fresh) {
+    const o = bdOtherOf(d); if (bdSkip(o)) return;
+    if (onBreak() || inQuiet()) { setTimeout(bdCards, 0); return; }                   // quiet hours and a social break: no sound, no banner
+    bdBuzz([0, 25]); bdTone("soft");
+    if (!(view === "chat" && chatWith === o)) bdBan(d);
+    setTimeout(bdCards, 0);
+  }
+  function bdBan(d) {
+    const old = document.querySelector(".bd-ban"); if (old) old.remove(); if (!d) return;
+    const o = bdOtherOf(d), b = mk("div", "bd-ban"), av = mk("span", "pl-av"); avatar(av, o, (people[o] || {}).name);
+    const t = mk("span"); t.append(own("b", "", bdNm(o)), document.createTextNode(" would like to hold your hand"));
+    const go2 = mk("button", "", "Open"); go2.type = "button"; go2.onclick = () => { b.remove(); openChat(o); };
+    b.append(av, t, go2); document.body.appendChild(b); setTimeout(() => { if (b.isConnected) b.remove(); }, BD_INV);
+  }
+  function bdCardOff(melt) { const c = document.querySelector(".bd-inv"); if (!c) return; if (melt) { c.classList.remove("ghost"); c.classList.add("melt"); setTimeout(() => c.remove(), 1100); } else c.remove(); }
+  function bdCards() {
+    const me = meId(), cur = document.querySelector(".bd-inv");
+    if (view !== "chat" || !chatWith || isGrp(chatId)) { if (cur) cur.remove(); return; }
+    const id = P().bondId(chatWith), d = bdDocs[id], now = Date.now();
+    const want = d && d.st === "inv" && now - d.t < BD_INV && !(d.by !== me && bdSkip(chatWith)) ? (d.by === me ? "k" : "s") : "";
+    if (!want) { if (cur && !cur.classList.contains("lower") && !cur.classList.contains("melt")) bdCardOff(true); return; }
+    if (cur && cur.dataset.k === want + d.t) return; if (cur) cur.remove();
+    const c = mk("div", "bd-inv ghost " + want); c.dataset.k = want + d.t; c.setAttribute("role", "dialog");
+    if (want === "s") { const f = mk("div", "bd-from"), av = mk("span", "pl-av"); avatar(av, chatWith, (people[chatWith] || {}).name); f.append(av, bdT(mk("span"), "{o} is reaching for your hand", chatWith)); c.appendChild(f); }
+    const vw = mk("div", "bd-vw"), im = mk("img"); im.alt = ""; im.src = BD_BASE + (want === "k" ? "wait_k.jpg" : "wait_s.jpg"); vw.appendChild(im); c.appendChild(vw);
+    if (want === "k") { c.append(mk("b", "", "Hand in Hand"), bdT(mk("small"), "Waiting for {o}…", chatWith)); }
+    else {
+      c.append(bdT(mk("b"), "{o} would like to hold your hand", chatWith), mk("small", "", "Only you can see this"));
+      const an = mk("div", "bd-ans"), no = mk("button", "", "Not now"), yes = mk("button", "p", "Yes"); no.type = yes.type = "button";
+      yes.onclick = () => bdAnswer(d, true); no.onclick = () => bdAnswer(d, false); an.append(no, yes); c.appendChild(an);
+      setTimeout(() => { try { yes.focus({ preventScroll: true }); } catch (e) {} }, 400);
+    }
+    document.body.appendChild(c);
+  }
+  async function bdAnswer(d, yes) {
+    const me = meId(), o = bdOtherOf(d), act = bdActive(); bdACinit();
+    if (yes && act && act.id !== d.id) return toast("You're holding hands with " + bdNm(bdOtherOf(act)) + ". Let go first.");
+    bdCardOff(true); bdBan(null);
+    try {
+      if (yes) { await P().bondSet(d.id, { st: "on", ts: Date.now(), aw: {} }); }
+      else {
+        const n = await P().bdrBump(o), w = BDW[Math.min(n, BDW.length) - 1];
+        const cool = Object.assign({}, d.cool || {}, { [o]: Date.now() + w * 60000 });
+        await P().bondSet(d.id, { st: "no", cool });
+        const s = bdT(mk("div", "bd-soft"), "Okay. {o} will see “not right now”", o); document.body.appendChild(s); setTimeout(() => s.remove(), 4000);
+      }
+    } catch (e) { fail(); }
+  }
+  function bdDeclined(d, noAnswer) {
+    const o = bdOtherOf(d), c = document.querySelector(".bd-inv.k");
+    const line = () => { const s = bdT(mk("div", "bd-soft"), noAnswer ? "{o} didn't see it yet. Maybe later 🤍" : "{o} can't right now. Maybe later 🤍", o); document.body.appendChild(s); setTimeout(() => s.remove(), 6000); bdComposer(); };
+    if (c) { c.classList.remove("ghost"); c.classList.add("lower"); const sm = c.querySelector("small"); if (sm) bdT(sm, noAnswer ? "{o} hasn't seen it yet…" : "Not right now…", o); setTimeout(() => { bdCardOff(true); setTimeout(line, 900); }, 2900); }
+    else if (view === "chat" && chatWith === o) line();
+  }
+  // ---- the big moments: full screen and soft, then gone by themselves into the capsule
+  function bdMoEl() {
+    if (bdMo) return bdMo;
+    const m = mk("div", "bd-mo"); m.setAttribute("aria-live", "polite");
+    m.innerHTML = '<div class="bd-veil"></div><div class="bd-edge"></div><div class="bd-vid"><video muted playsinline preload="auto"></video></div><div class="bd-burst"></div><div class="bd-ring"></div><div class="bd-ring d2"></div><div class="bd-fx"></div><div class="bd-cap2"><b></b><small></small></div>';
+    document.body.appendChild(m); bdMo = m; return m;
+  }
+  function bdMoShow(kind, src, loop, title, sub) {
+    const m = bdMoEl(), v = m.querySelector("video"), cp = m.querySelector(".bd-cap2");
+    bdMoKind = kind; m.className = "bd-mo " + kind; m.classList.toggle("bd-call", !!bdInCall); m.classList.toggle("bd-vidc", bdInCall === "video"); m.classList.toggle("bd-light", !bdDark() && !bdInCall);
+    m.querySelector(".bd-vid").style.cssText = ""; v.style.opacity = "0"; v.onplaying = () => { v.style.transition = "opacity .6s"; v.style.opacity = "1"; }; v.loop = !!loop; v.src = BD_BASE + src + ((bdDark() || bdInCall) ? "_d" : "") + ".mp4"; v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(() => {});
+    bdT(cp.querySelector("b"), title || "", m._o || ""); cp.querySelector("small").textContent = sub || ""; cp.classList.toggle("on", !!title);
+    m.querySelector(".bd-fx").textContent = "";
+    if (bdCap) bdCap.style.opacity = bdInCall === "video" ? "0" : "0"; requestAnimationFrame(() => m.classList.add("on"));
+    return m;
+  }
+  function bdMoHide(fly) {
+    if (!bdMo) return; const m = bdMo, v = m.querySelector("video"), vd = m.querySelector(".bd-vid");
+    if (fly && bdCap && !bdInCall) { const r = bdCap.getBoundingClientRect(), r2 = vd.getBoundingClientRect(); vd.style.transition = "transform 1.3s cubic-bezier(.45,0,.2,1),opacity 1.3s"; vd.style.transformOrigin = "0 0"; vd.style.transform = "translate(" + (r.left - r2.left - r2.width * .5 + r.width * .5) + "px," + (r.top - r2.top) + "px) scale(" + (r.width / r2.width) + ")"; vd.style.opacity = "0"; }
+    m.classList.remove("on"); bdMoKind = "";
+    setTimeout(() => { if (!bdMoKind) { v.pause(); m.className = "bd-mo"; } if (bdCap) bdCap.style.opacity = ""; }, fly ? 1300 : 1000);
+  }
+  function bdFx(n, warm) { const fx = bdMo.querySelector(".bd-fx"); fx.textContent = ""; for (let i = 0; i < n; i++) { const e = mk("i"); e.style.left = (8 + Math.random() * 84) + "%"; e.style.setProperty("--dx", (Math.random() * 70 - 35) + "px"); e.style.setProperty("--r", (Math.random() * 240 - 120) + "deg"); e.style.animationDelay = (warm ? 1 + Math.random() * 8 : Math.random() * 1.4) + "s"; fx.appendChild(e); } }
+  // both phones, when the answer is yes: the other hand glides in and takes yours, then 8 calm seconds
+  function bdApproach(d) {
+    if (bdMoKind) return; const me = meId(), o = bdOtherOf(d), mine = d.by === me;
+    const m = bdMoShow("ap", mine ? "approach" : "approach_s", false, "", "");
+    const v = m.querySelector("video"); let done = false;
+    const touch = () => { if (done) return; done = true; bdBuzz([0, 60, 90, 40]); bdTone("pad");
+      const cp = m.querySelector(".bd-cap2"); bdT(cp.querySelector("b"), "You and {o} · hand in hand", o); cp.querySelector("small").textContent = ""; cp.classList.add("on");
+      setTimeout(() => { if (bdMoKind === "ap") cp.querySelector("small").textContent = "breathe in…"; }, 2000); setTimeout(() => { if (bdMoKind === "ap") cp.querySelector("small").textContent = "…and out"; }, 5000);
+      bdWarmPaint(true); setTimeout(() => { if (bdMoKind === "ap") { bdMoHide(true); bdWarmPaint(); } }, 8200); };
+    const tu = () => { if (v.currentTime >= 5.1) { v.removeEventListener("timeupdate", tu); touch(); } }; v.addEventListener("timeupdate", tu); setTimeout(touch, 6500);
+    v.onended = () => { if (bdMoKind === "ap") { v.src = BD_BASE + (bdDark() ? "hold_d" : "hold") + ".mp4"; v.loop = true; v.play().catch(() => {}); } };
+  }
+  // a gentle moment from the other person, on your phone
+  function bdEvent(d, ev) {
+    const o = bdOtherOf(d), k = ev.k;
+    if (k === "sq") { bdFlash("squeeze", 2200); bdBuzz([0, 40, 60, 40]); return; }
+    if (k === "ca") {
+      if (bdMoKind && bdMoKind !== "ca") return;
+      if (bdMoKind !== "ca") { bdMoEl()._o = o; bdMoShow("ca", "caress", true, "{o} is caressing your hand", ""); bdTone("soft"); bdFlash("caress", 1e9); }
+      const vd = bdMo.querySelector(".bd-vid"); (ev.p || []).forEach((pt, i) => setTimeout(() => { const t = mk("i", "bd-tr"); const r = vd.getBoundingClientRect(); t.style.left = (r.left + (1 - pt[0]) * r.width) + "px"; t.style.top = (r.top + pt[1] * r.height) + "px"; bdMo.appendChild(t); setTimeout(() => t.remove(), 1500); if (i % 2 === 0) bdBuzz([12]); }, i * 60));
+      clearTimeout(bdCaT); bdCaT = setTimeout(() => { if (bdMoKind === "ca") { bdMoHide(true); bdFlash(null); } }, 1800); return;
+    }
+    if (bdMoKind) return;
+    if (k === "ki") {
+      const m = bdMoShow("kiss", "kiss", false, "", ""), v = m.querySelector("video"); bdTone("soft"); let fired = false;
+      const peak = () => { if (fired) return; fired = true; ["bd-burst", "bd-ring"].forEach(cl => m.querySelectorAll("." + cl).forEach(x => { x.classList.remove("bdgo"); void x.offsetWidth; x.classList.add("bdgo"); })); bdFx(16, false); bdBuzz([0, 30, 90, 30]); bdTone("chime");
+        const cp = m.querySelector(".bd-cap2"); bdT(cp.querySelector("b"), "{o} kissed your hand", o); cp.querySelector("small").textContent = "a quiet, warm moment just for you"; setTimeout(() => cp.classList.add("on"), 500); };
+      const tu = () => { if (v.currentTime >= 4.15) { v.removeEventListener("timeupdate", tu); peak(); } }; v.addEventListener("timeupdate", tu); setTimeout(peak, 4700);
+      v.onended = () => setTimeout(() => { if (bdMoKind === "kiss") bdMoHide(true); }, 1400); setTimeout(() => { if (bdMoKind === "kiss") bdMoHide(true); }, 11000);
+      bdFlash("kissed", 9000); return;
+    }
+    if (k === "wa") {
+      bdMoEl()._o = o; bdMoShow("warm", "warm", true, "{o} is warming your hands", "hold still and feel the warmth"); bdFx(22, true); bdTone("warm"); bdFlash("warmth", 12500);
+      [1500, 4300, 7100].forEach(t => setTimeout(() => { if (bdMoKind === "warm") bdBuzz([0, 70, 140, 50]); }, t));
+      bdWarmPaint("hot"); setTimeout(() => { if (bdMoKind === "warm") bdMoHide(true); bdWarmPaint("after"); }, 12500);
+    }
+  }
+  function bdFlash(st, ms) { if (!bdCap) return; clearTimeout(bdCap._ft); if (!st) { bdCap.dataset.st = "together"; bdPaint(); return; } bdCap.dataset.st = st; bdTimes(); bdCap._ft = setTimeout(() => { bdCap.dataset.st = "together"; bdPaint(); }, ms); }
+  // ---- what you send while holding hands
+  let bdCaPts = [], bdCaW = 0;
+  async function bdSend(k, extra) {
+    const a = bdActive(); if (!a) return; bdACinit(); const o = bdOtherOf(a);
+    const ev = Object.assign({ k, by: meId(), at: Date.now() }, extra || {});
+    if (k === "sq") { bdFlash("squeeze", 1400); hp("confirm"); }
+    if (k === "ki") toast("Kiss sent to " + bdNm(o));
+    if (k === "wa") toast("Warming " + bdNm(o) + "'s hands…");
+    try { await P().bondSet(a.id, { ev }); }
+    catch (e) { if (k === "ki") toast(bdNm(o) + " hasn't turned on kisses for you."); else if (k !== "ca") fail(); }
+  }
+  // caress: stroke the hands in the expanded capsule; the other phone shows the same path, with tiny soft taps
+  function bdCaressWire(c) {
+    const cv = c.querySelector(".bd-cv"); let down = false, last = 0;
+    cv.addEventListener("pointerdown", e => { if (c.dataset.s !== "expanded" || !bdActive()) return; down = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    cv.addEventListener("pointermove", e => { if (!down) return; const now = Date.now(); if (now - last < 50) return; last = now; const r = cv.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      const t = mk("i", "bd-tr"); t.style.left = (x * 100) + "%"; t.style.top = (y * 100) + "%"; cv.appendChild(t); setTimeout(() => t.remove(), 1150);
+      bdCaPts.push([Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
+      if (now - bdCaW > 320) { bdCaW = now; const p = bdCaPts.slice(-6); bdCaPts = []; bdSend("ca", { p }); } });
+    const up = () => { down = false; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  }
+  // in a video call the small capsule can be moved out of the way
+  function bdDragWire(c) {
+    let dr = null;
+    c.addEventListener("pointerdown", e => { if (bdInCall !== "video" || c.dataset.s === "expanded") return; const r = c.getBoundingClientRect(); dr = { x: e.clientX, y: e.clientY, l: r.left, b: innerHeight - r.bottom, m: false }; c._drag = false; try { c.setPointerCapture(e.pointerId); } catch (_) {} });
+    c.addEventListener("pointermove", e => { if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (Math.abs(dx) + Math.abs(dy) > 4) { dr.m = true; c._drag = true; }
+      c.style.left = Math.max(8, Math.min(innerWidth - c.offsetWidth - 8, dr.l + dx)) + "px"; c.style.bottom = Math.max(100, Math.min(innerHeight - c.offsetHeight - 60, dr.b - dy)) + "px"; });
+    c.addEventListener("pointerup", () => { dr = null; setTimeout(() => c._drag = false, 60); });
+  }
+  async function bdPause() { const a = bdActive(); if (!a) return; const aw = Object.assign({}, a.aw || {}), me = meId(); aw[me] = !aw[me]; try { await P().bondSet(a.id, { aw }); hp("tick"); } catch (e) { fail(); } }
+  async function bdEnd(auto) {
+    const a = bdActive(); if (!a) return; const o = bdOtherOf(a), dur = Date.now() - (a.ts || Date.now());
+    try { await P().bondSet(a.id, { st: "end", end: { by: meId(), at: Date.now(), d: dur } }); } catch (e) { if (!auto) fail(); return; }
+    try { await P().sendMsg(o, { text: "held hands · " + bdFmt(dur), sys: true }); } catch (e) {}
+  }
+  function bdEnded(d) {
+    P().bactSet(null); bdNotif(false); const c = bdCapEl(), dur = (d.end && d.end.d) || 0;
+    c.dataset.s = c.dataset.s === "expanded" ? "compact" : c.dataset.s; c.dataset.st = "ended"; c.classList.remove("held");
+    c.querySelector(".bd-st").textContent = "Ended · " + bdFmt(dur); c.querySelector(".bd-mt").textContent = bdFmt(dur);
+    if (bdMoKind) bdMoHide(false); bdWarmPaint("after");
+    setTimeout(() => { if (c.dataset.st === "ended") { c.dataset.st = "together"; bdPaint(); } }, 3200);
+  }
+  // ---- the warmth of the screen in your chat with them: soft while holding hands, strong while warming, cooling down slowly
+  function bdWarmPaint(mode) {
+    if (!bdWarm) { bdWarm = mk("div", "bd-warmth"); bdWarm.innerHTML = '<div class="t"></div><div class="h"></div>'; document.body.appendChild(bdWarm); }
+    const a = bdActive(), here = a && view === "chat" && chatWith === bdOtherOf(a);
+    bdWarm.classList.toggle("bd-vidc", bdInCall === "video");
+    if (mode === "hot") { bdWarm.className = "bd-warmth hot"; return; }
+    if (mode === "after") { bdWarm.className = "bd-warmth after"; clearTimeout(bdAgT); bdAgT = setTimeout(() => bdWarmPaint(), 26000); requestAnimationFrame(() => { bdWarm.className = "bd-warmth" + (here ? " held" : ""); }); return; }
+    if (bdWarm.classList.contains("hot") && bdMoKind === "warm") return;
+    bdWarm.className = "bd-warmth" + (here || mode === true ? " held" : "");
+  }
+  // ---- outside the app: a quiet ongoing notification on Android with the live time (ends by itself after 12 hours)
+  function bdNotif(on) { try { if (!window.NabistanApp || !NabistanApp.bondOn) return; const a = bdActive(); if (on && a) NabistanApp.bondOn("Hand in Hand with " + bdNm(bdOtherOf(a)), String(a.ts || Date.now())); else NabistanApp.bondOff(); } catch (e) {} }
+  function bdVis() { bdNotif(document.hidden && !!bdActive()); }
+  // ---- calls: the capsule moves to a safe place, moments get small, and no effect sounds go into the call
+  function bdWatchCall() {
+    const chk = () => { const el = document.querySelector(".pl-call"); const m = el ? (el.classList.contains("vid") ? "video" : "voice") : ""; if (m !== bdInCall) { bdInCall = m; if (bdCap) { bdCap.style.left = ""; bdCap.style.bottom = ""; if (m && bdCap.dataset.s === "expanded") bdCap.dataset.s = m === "video" ? "mini" : "compact"; if (m === "video") bdCap.dataset.s = "mini"; } bdPaint(); } };
+    try { new MutationObserver(chk).observe(document.body, { childList: true, subtree: false, attributes: false }); } catch (e) {}
+    setInterval(chk, 1500);
+  }
+  function bdView() { if (meId()) bdStart(); if (bdUn) bdPaint(); }
+  // ---- sheets: change experience, haptics and sound, privacy, one chat
+  function bdExpSheet() {
+    const a = bdActive(); if (!a) return; const o = bdOtherOf(a);
+    openSheet(b => { b.appendChild(bdT(mk("h3"), "With {o}", o));
+      b.appendChild(mk("p", "pl-sub", "One moment at a time. These all happen while you hold hands."));
+      const m = mk("div", "pl-menu"); const r = (k, l, f) => { const x = mk("button"); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", l)); x.onclick = () => { closeSheet(); f(); }; m.appendChild(x); };
+      r("bdsq", "Gentle squeeze", () => bdSend("sq")); r("bond", "Kiss hand", () => bdSend("ki")); r("bdspark", "Warm hands", () => bdSend("wa"));
+      r("bdwave", "Caress: stroke the hands in the capsule", () => bdSize("expanded")); b.appendChild(m); }, "Change experience");
+  }
+  function bdHapSheet() {
+    openSheet(b => { b.appendChild(mk("h3", "", "Haptics and sound"));
+      b.appendChild(mk("p", "pl-sub", "Only at meaningful moments, never a long vibration. Effect sounds never play inside a call."));
+      const g = mk("div", "pl-menu pl-sg"); b.appendChild(g);
+      const sw = (k, l, key) => { const r = mk("button", "pl-tg"); r.type = "button"; r.setAttribute("role", "switch"); r.innerHTML = ic(k); r.appendChild(mk("span", "", l)); r.appendChild(mk("i", "pl-sw"));
+        const p0 = () => r.setAttribute("aria-checked", String(!!bdP()[key])); p0(); r.onclick = async () => { prefs.bd = Object.assign({}, bdP(), { [key]: !bdP()[key] }); p0(); try { await savePrefs(); if (key === "hap" && prefs.bd.hap) bdBuzz([0, 40, 60, 40]); if (key === "snd" && prefs.bd.snd) { bdACinit(); bdTone("soft"); } } catch (e) { fail(); } }; g.appendChild(r); };
+      sw("bdwave", "Haptics", "hap"); sw("bond", "Sounds", "snd"); }, "Haptics and sound");
+  }
+  async function bdSheet() {
+    await loadPrefs(); await bdALoad();
+    let pool = []; try { const ids = [...new Set(chats.filter(c => !isGrp(c.id)).map(c => other(c)).concat([...follows]))].filter(Boolean); Object.assign(people, await P().people(ids)); pool = ids; } catch (e) {}
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Hand in Hand"));
+      b.appendChild(mk("p", "pl-sub", "In a private chat, someone can ask to hold your hand. You always answer first. People who can't invite you don't see the hand."));
+      const list = (key, aud, labels, title) => {
+        b.appendChild(mk("p", "pl-sgh", title));
+        const g = mk("div", "pl-menu pl-sg"), pick = mk("div", "pl-list pl-twpick"), sum = mk("p", "pl-note"); sum.setAttribute("aria-live", "polite"); b.append(g, pick, sum);
+        const lk = key === "au" ? "ls" : "kl";
+        const paintPick = () => { pick.textContent = ""; const a = bdA[key], on = a === "only" || a === "ex"; pick.hidden = !on;
+          const names = (bdA[lk] || []).map(id => bdNm(id));
+          sum.textContent = a === "all" ? "Everyone you chat with." : a === "fr" ? "People you follow each other with." : a === "none" ? (key === "au" ? "Nobody, unless you allow it in a chat's ⋯ menu." : "Nobody.") : a === "only" ? (names.length ? "Only " + names.join(", ") + "." : "Pick who.") : (names.length ? "Everyone except " + names.join(", ") + "." : "Everyone. Pick who not.");
+          if (!on) return; if (!pool.length) { pick.appendChild(mk("p", "pl-note", "People you chat with or follow show up here.")); return; }
+          for (const id of pool) { const r = mk("div", "pl-prow"), av = mk("span", "pl-av"); avatar(av, id, (people[id] || {}).name); const nm = own("b", "", (people[id] || {}).name || "Member"); nm.dir = "auto";
+            const inL = (bdA[lk] || []).includes(id), tg = mk("button", "pl-btn pl-sm" + (inL ? (a === "ex" ? " pl-red" : "") : " o"), a === "ex" ? (inL ? "Hidden" : "Hide") : (inL ? "Added" : "Add")); tg.type = "button"; tg.setAttribute("aria-pressed", String(inL));
+            tg.onclick = async () => { const s = new Set(bdA[lk] || []); if (s.has(id)) s.delete(id); else s.add(id); bdA[lk] = [...s]; try { await bdASave(); hp("tick"); } catch (e) { fail(); } paintPick(); };
+            r.append(av, nm, tg); pick.appendChild(r); } };
+        const paintAud = () => { g.textContent = ""; for (const [k, l] of Object.entries(labels)) { const r = mk("button", bdA[key] === k ? "on" : ""); r.type = "button"; r.setAttribute("role", "radio"); r.setAttribute("aria-checked", String(bdA[key] === k)); r.appendChild(mk("span", "", l));
+          if (bdA[key] === k) { const c = mk("i", "pl-chk"); c.innerHTML = ic("check"); r.appendChild(c); }
+          r.onclick = async () => { if (bdA[key] !== k && (bdA[key] === "only" || bdA[key] === "ex")) bdA[lk] = []; bdA[key] = k; try { await bdASave(); hp("tick"); } catch (e) { fail(); } paintAud(); paintPick(); }; g.appendChild(r); } };
+        paintAud(); paintPick();
+      };
+      list("au", BDA, BDA, "WHO CAN INVITE YOU");
+      list("ka", BDK, BDK, "WHO CAN SEND YOU A KISS");
+      b.appendChild(mk("p", "pl-note", "If you say “not now”, they wait longer each time: 10 min, 30 min, 2 hours, 1 day, 1 week. They never see how often. Blocked and restricted people can never invite you. Nothing is recorded: no video, no sound."));
+      const hs = mk("button", "pl-btn o", "Haptics and sound"); hs.type = "button"; hs.onclick = () => bdHapSheet(); b.appendChild(hs);
+    }, "Hand in Hand");
+  }
+  async function bdChat() {
+    await bdALoad(); const cur = (bdA.ov || {})[chatWith] || "same";
+    pickSheet("Hand in Hand in this chat", "Only for " + bdNm(chatWith) + ". It wins over your Privacy choice.", [["same", "Same as Privacy (" + BDA[bdA.au] + ")"], ["show", "Allow"], ["hide", "Don't allow"]], cur, async k => {
+      const ov = Object.assign({}, bdA.ov || {}); if (k === "same") delete ov[chatWith]; else ov[chatWith] = k; bdA.ov = ov; await bdASave(); }, () => closeSheet());
+  }
   function chatMenu() {
     if (isGrp(chatId)) return groupInfo();
     const pp = people[chatWith] || {};
@@ -20098,6 +20637,7 @@ const PulseUI = (() => {
       a("user", "View profile", () => { closeSheet(); openProfile(chatWith); });
       a("palette", "Chat theme", () => { closeSheet(); setTimeout(themeSheet, 260); });
       a("cloud", "Time and weather", () => twChat());
+      a("bond", "Hand in Hand", () => bdChat());
       a("hourglass", "Disappearing messages · " + DSL[(chatDocNow && chatDocNow.ds) || 0], () => { const cur = (chatDocNow && chatDocNow.ds) || 0;
         pickSheet("Disappearing messages", "New messages in this chat go away after this time, for both of you.", Object.entries(DSL), cur, async k => { k = +k; if (!chatDocNow) throw new Error("no chat");
           await P().setDs(chatId, k); chatDocNow.ds = k; await P().sendMsg(chatWith, { text: k ? "turned on disappearing messages · " + DSL[k] : "turned off disappearing messages", sys: true }); }, () => { closeSheet(); paintMsgs(); }); });
