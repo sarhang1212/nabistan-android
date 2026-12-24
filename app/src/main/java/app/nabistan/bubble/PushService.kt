@@ -20,7 +20,7 @@ class PushService : FirebaseMessagingService() {
     override fun onMessageReceived(m: RemoteMessage) {
         val d = m.data
         val title = d["title"] ?: m.notification?.title ?: return
-        Push.show(this, title, d["body"] ?: m.notification?.body ?: "", d["ch"] ?: "silvo", d["pv"] ?: "", d["pa"] ?: "", d["snd"] ?: "", d["k"] ?: "")
+        Push.show(this, title, d["body"] ?: m.notification?.body ?: "", d["ch"] ?: "silvo", d["pv"] ?: "", d["pa"] ?: "", d["snd"] ?: "", d["k"] ?: "", d["av"] ?: "")
     }
 }
 
@@ -65,7 +65,38 @@ object Push {
         else -> ""
     }
 
-    fun show(c: Context, title: String, body: String, ch: String, pv: String, pa: String, snd0: String = "", k: String = "") {
+    /** The sender's face for the alert: their profile photo in a circle, or their first letter on Silvo's lavender. */
+    private fun face(c: Context, url: String, name: String): android.graphics.Bitmap? {
+        val size = (64 * c.resources.displayMetrics.density).toInt().coerceIn(48, 256)
+        var src: android.graphics.Bitmap? = null
+        if (url.startsWith("https://")) try {
+            val con = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+            con.connectTimeout = 4000; con.readTimeout = 5000; con.instanceFollowRedirects = true
+            con.inputStream.use { src = android.graphics.BitmapFactory.decodeStream(it) }
+            con.disconnect()
+        } catch (_: Throwable) { src = null }
+        val first = name.trim().take(1).uppercase()
+        if (src == null && first.isEmpty()) return null
+        return try {
+            val out = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+            val cv = android.graphics.Canvas(out); val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            val s0 = src
+            if (s0 != null) {
+                val m = minOf(s0.width, s0.height)
+                val sq = android.graphics.Bitmap.createBitmap(s0, (s0.width - m) / 2, (s0.height - m) / 2, m, m)
+                p.shader = android.graphics.BitmapShader(android.graphics.Bitmap.createScaledBitmap(sq, size, size, true), android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP)
+                cv.drawCircle(size / 2f, size / 2f, size / 2f, p)
+            } else {
+                p.color = 0xFF9674D4.toInt(); cv.drawCircle(size / 2f, size / 2f, size / 2f, p)
+                p.color = android.graphics.Color.WHITE; p.textSize = size * 0.46f; p.textAlign = android.graphics.Paint.Align.CENTER
+                p.typeface = android.graphics.Typeface.DEFAULT_BOLD
+                cv.drawText(first, size / 2f, size / 2f - (p.descent() + p.ascent()) / 2f, p)
+            }
+            out
+        } catch (_: Throwable) { null }
+    }
+
+    fun show(c: Context, title: String, body: String, ch: String, pv: String, pa: String, snd0: String = "", k: String = "", av: String = "") {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
         val id = if (ch == "pulse" || ch == "msg" || ch == "security" || ch == "call" || ch == "live") ch else "silvo"
         // a channel for each kind and sound: Android fixes a channel's sound when it is made, so a new sound means a new channel
@@ -96,6 +127,19 @@ object Push {
             .setAutoCancel(true)
             .setContentIntent(pi)
         if (body.isNotEmpty()) b.setContentText(body).setStyle(Notification.BigTextStyle().bigText(body))
+        // the person it is from: their photo (or first letter) beside the alert; a message looks like a message from them
+        if (id != "security" && ch != "silvo") {
+            val who = if (id == "msg" || id == "call") title else title.substringBefore(" ")
+            val fc = face(c, av, who)
+            if (fc != null) {
+                b.setLargeIcon(fc)
+                if (id == "msg" && body.isNotEmpty()) try {
+                    val from = android.app.Person.Builder().setName(title).setIcon(android.graphics.drawable.Icon.createWithBitmap(fc)).build()
+                    val me = android.app.Person.Builder().setName(Tr.t(c, "تۆ")).build()
+                    b.setStyle(Notification.MessagingStyle(me).addMessage(body, System.currentTimeMillis(), from))
+                } catch (_: Throwable) {}
+            }
+        }
         // a call: rings until answered (at most 45 s), shows over the lock screen
         if (id == "call") {
             b.setCategory(Notification.CATEGORY_CALL).setTimeoutAfter(45000).setOngoing(true)

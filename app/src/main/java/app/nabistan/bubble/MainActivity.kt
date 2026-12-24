@@ -638,6 +638,28 @@ class MainActivity : Activity() {
                 false
             }
         }
+
+        /** Saves a photo from a chat into the phone's gallery (Pictures/Silvo). The page offers it only when the sender allows it. */
+        @JavascriptInterface
+        fun savePhoto(url: String): Boolean {
+            if (!Regex("^https://[A-Za-z0-9.-]+\\.b-cdn\\.net/[A-Za-z0-9_./-]+\\.(jpg|jpeg|png|webp)$").matches(url)) return false
+            Thread {
+                val ok = try {
+                    val con = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    con.connectTimeout = 8000; con.readTimeout = 15000
+                    val bytes = con.inputStream.use { it.readBytes() }; con.disconnect()
+                    val values = android.content.ContentValues().apply {
+                        put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "Silvo_" + System.currentTimeMillis() + ".jpg")
+                        put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                        put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Silvo")
+                    }
+                    val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    if (uri == null) false else { contentResolver.openOutputStream(uri)?.use { it.write(bytes) }; true }
+                } catch (_: Exception) { false }
+                runOnUiThread { android.widget.Toast.makeText(this@MainActivity, Tr.t(this@MainActivity, if (ok) "لە گەلەری هەڵگیرا" else "پاشەکەوت نەکرا"), android.widget.Toast.LENGTH_SHORT).show() }
+            }.start()
+            return true
+        }
     }
 
     companion object { @Volatile var live: MainActivity? = null }
