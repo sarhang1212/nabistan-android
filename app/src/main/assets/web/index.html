@@ -2014,6 +2014,90 @@ html.plfull:has(#pulse.plreelsv:not([hidden])),html.plfull:has(#pulse.plreelsv:n
 .pl-call.vid .pl-cgrid[data-n="2"] .pl-ctile.me{position:absolute;right:6px;top:6px;width:30%;max-width:170px;height:auto;aspect-ratio:3/4;z-index:2;border-radius:16px;box-shadow:0 10px 26px -8px #000}
 .pl-call.bye{animation:plCallOut 1.3s ease forwards}@keyframes plCallOut{60%{opacity:1}to{opacity:0}}
 .pl-call .pl-unmute,.pl-room .pl-unmute{top:50%}
+/* one-to-one calls: Soul Horizon (bright pearl in light themes, deep purple in dark) */
+.pl-call.v2{--pearl:#FAF8FF;--w1:#FFFFFF;--w2:#E9E0FA;--w3:#FFE2C6;--ci:#1E1450;--cm:#82758F;--cg:rgba(255,255,255,.76);--cb:rgba(150,116,212,.2);--cbt:#FFFFFF;color:var(--ci);padding:0}
+.pl-call.v2.dk{--pearl:#1C1631;--w1:#3D3062;--w2:#5B4589;--w3:#8C6372;--ci:#EEE9FF;--cm:#A79FC9;--cg:rgba(28,20,50,.62);--cb:rgba(207,196,242,.16);--cbt:rgba(255,255,255,.09)}
+.pl-call.v2 .pl-callbg{background:radial-gradient(90% 45% at 50% 0%,var(--w2),transparent 70%),var(--pearl)}
+.pl-call.v2 .pl-callbg::after{display:none}
+.pl-call.v2 .pl-callhead{position:absolute;z-index:6;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:start}
+.pl-call.v2 .pl-callhead b{font-size:16px;color:var(--ci)}.pl-call.v2 .pl-callhead small{color:var(--cm);font-size:12.5px}
+.pl-call.v2 .pl-chav{width:36px;height:36px;font-size:14px;grid-row:span 2}
+.pl-call.v2 .pl-callctr{position:absolute;left:0;right:0;bottom:calc(20px + var(--bot,0px));margin:0;padding:0;gap:14px;z-index:6;align-items:center}
+.pl-call.v2 .pl-cbtn{width:54px;height:54px;background:var(--cbt);color:var(--ci);border:1px solid var(--cb);box-shadow:0 4px 14px rgba(150,116,212,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+.pl-call.v2 .pl-cbtn svg{width:24px;height:24px}
+.pl-call.v2 .pl-cbtn.off{background:var(--ci);color:var(--pearl)}
+.pl-call.v2 .pl-cbtn.end{width:76px;border-radius:27px;background:linear-gradient(180deg,#FF6077,#EE3D57);color:#fff;border:0;box-shadow:0 8px 22px rgba(240,68,94,.35)}
+.pl-call.v2 .pl-cbtn.soul{width:62px;height:62px;color:var(--ci)}
+.pl-call.v2 .pl-cbtn.soul.on{background:radial-gradient(circle at 50% 35%,#BDA2F2,#8E69D3);color:#fff;border:0;box-shadow:0 0 0 5px rgba(150,116,212,.15),0 8px 20px rgba(150,116,212,.35)}
+.pl-call.v2 .pl-cbtn.soul svg{width:28px;height:28px}
+/* voice */
+.pl-call.v2:not(.vid){justify-content:flex-start}
+.pl-call.v2:not(.vid) .pl-callhead{position:static;order:2;display:flex;flex-direction:column;align-items:center;margin-top:16px;text-align:center}
+.pl-call.v2:not(.vid) .pl-callhead b{font-size:26px}.pl-call.v2:not(.vid) .pl-callhead small{font-size:14px}
+.pl-call.v2:not(.vid) .pl-chav{display:none}
+.pl-call.v2:not(.vid) .pl-callwho{position:relative;left:auto;top:auto;transform:none;order:1;margin-top:calc(9vh + var(--top,0px))}
+.pl-call.v2:not(.vid) .pl-callwho[hidden]{display:flex}
+.pl-call.v2:not(.vid) .pl-callwho .pl-av{width:112px;height:112px;font-size:42px;animation:none;box-shadow:0 0 0 4px var(--pearl),0 12px 30px rgba(120,90,190,.3)}
+.pl-call.v2:not(.vid) .pl-callwho::before,.pl-call.v2:not(.vid) .pl-callwho::after{content:"";position:absolute;left:50%;top:56px;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid #9674D4;opacity:0}
+.pl-call.v2.talk:not(.vid) .pl-callwho::before{animation:czRing 1.8s ease-out infinite}.pl-call.v2.talk:not(.vid) .pl-callwho::after{animation:czRing 1.8s ease-out .9s infinite}
+@keyframes czRing{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+.pl-call.v2:not(.vid) .pl-cgrid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;margin:0}
+.pl-call.v2:not(.vid) .bd-cz{position:relative;order:3;width:100%;max-width:520px;height:260px;margin-top:14px}
+.pl-call.v2:not(.vid) .bd-cz .bd-czw{display:none}
+.pl-call.v2:not(.vid) .bd-czs{top:0;width:min(380px,96%);margin-left:calc(min(380px,96%) / -2);height:210px}
+.pl-call.v2:not(.vid)::before{content:"";position:absolute;left:-20%;right:-20%;top:28%;height:40%;background:radial-gradient(ellipse at center,rgba(255,217,174,.28),rgba(150,116,212,.18) 40%,transparent 70%);pointer-events:none}
+/* video */
+.pl-call.v2.vid .pl-callhead{top:calc(12px + var(--top,0px));left:12px;padding:5px 14px 5px 5px;border-radius:24px;background:var(--cg);border:1px solid var(--cb);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pl-call.v2.vid .pl-cgrid{position:absolute;inset:0 0 calc(104px + var(--bot,0px)) 0;margin:0;max-width:none;width:auto;transition:bottom .35s cubic-bezier(.2,.8,.2,1)}
+.pl-call.v2.vid.hz .pl-cgrid{bottom:calc(214px + var(--bot,0px))}
+.pl-call.v2.vid .pl-cgrid[data-n="1"] .pl-ctile,.pl-call.v2.vid .pl-cgrid[data-n="2"] .pl-ctile:not(.me){height:100%;max-height:none;border-radius:0 0 26px 26px;box-shadow:none;background:#E9E2F2}
+.pl-call.v2.vid.dk .pl-cgrid .pl-ctile:not(.me){background:#241B3E}
+.pl-call.v2.vid .pl-cgrid[data-n="2"] .pl-ctile.me{top:calc(64px + var(--top,0px));right:10px;width:28%;max-width:150px;border-radius:18px;border:2px solid #fff;box-shadow:0 8px 24px rgba(60,40,100,.25);touch-action:none;transition:left .3s cubic-bezier(.2,.8,.2,1),top .3s cubic-bezier(.2,.8,.2,1)}
+.pl-call.v2.vid .pl-ctile small{background:var(--cg);color:var(--ci)}
+.pl-call.v2.vid .pl-callwho{top:40%}
+.pl-call.v2.vid .bd-cz{position:absolute;left:0;right:0;bottom:calc(84px + var(--bot,0px));height:150px}
+.pl-call.v2.vid .bd-cz.mini{height:auto;bottom:calc(92px + var(--bot,0px))}
+/* the Hand in Hand zone */
+.bd-cz{-webkit-user-select:none;user-select:none}
+.bd-cz[hidden]{display:none!important}
+.bd-czw{position:absolute;inset:0;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 34%);mask-image:linear-gradient(180deg,transparent 0,#000 34%)}
+.bd-czw svg{position:absolute;left:0;top:0;width:200%;height:100%}
+.bd-czw .a{animation:czWv 48s linear infinite}.bd-czw .b{animation:czWv 32s linear infinite reverse}
+@keyframes czWv{to{transform:translateX(-50%)}}
+.bd-cz[data-mo] .bd-czw{animation:czPulse 2.4s ease}
+@keyframes czPulse{35%{filter:brightness(1.06) saturate(1.35);transform:translateY(-4px)}}
+.bd-czs{position:absolute;left:50%;top:4px;width:min(290px,74%);height:108px;margin-left:calc(min(290px,74%) / -2);touch-action:none;cursor:pointer}
+.bd-czs video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;mix-blend-mode:multiply;transition:opacity .5s;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 50%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 50%,transparent 100%)}
+.bd-cz.dk .bd-czs video{mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 52%,#000 62%,transparent 100%)}
+.bd-czs video::-webkit-media-controls,.bd-czs video::-webkit-media-controls-start-playback-button{display:none!important}
+.bd-czs::after{content:"";position:absolute;inset:-6% -2%;pointer-events:none;opacity:0;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 38%,transparent 72%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 38%,transparent 72%)}
+.bd-cz[data-mo^="kiss"] .bd-czs::after{background:radial-gradient(circle at 58% 52%,rgba(236,104,140,.55),rgba(255,190,160,.25) 30%,transparent 46%);animation:czGlow 4.5s ease 1s}
+.bd-cz[data-mo^="warm"] .bd-czs::after{background:linear-gradient(90deg,transparent,rgba(255,180,110,.7),rgba(255,226,170,.85),rgba(255,180,110,.7),transparent) no-repeat;background-size:42% 100%;animation:czWarm 3.2s ease .4s 2}
+.bd-cz[data-mo$="soft"] .bd-czs::after{--go:.6}
+@keyframes czGlow{0%{opacity:0}25%,70%{opacity:var(--go,1)}100%{opacity:0}}
+@keyframes czWarm{0%{opacity:0;background-position:-40% 0}15%,85%{opacity:var(--go,1)}100%{opacity:0;background-position:140% 0}}
+.bd-czr{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;z-index:4;border:2px solid rgba(176,140,240,.75);background:radial-gradient(circle,rgba(255,200,160,.55),rgba(190,160,250,.3) 45%,transparent 70%);box-shadow:0 0 16px rgba(176,140,240,.55),inset 0 0 10px rgba(255,255,255,.8);animation:czRip 1.3s cubic-bezier(.2,.7,.3,1) forwards}
+.bd-czr.s{width:88px;height:88px;margin:-44px 0 0 -44px}
+@keyframes czRip{from{transform:scale(.2);opacity:.95}to{transform:scale(1.5);opacity:0}}
+.bd-czlt{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px;border-radius:50%;pointer-events:none;z-index:4;background:radial-gradient(circle,rgba(255,250,244,1),rgba(255,196,150,.75) 26%,rgba(176,140,240,.45) 52%,transparent 72%);opacity:0;transition:opacity .6s,left .06s linear,top .06s linear}
+.bd-czlt.on{opacity:1;transition:opacity .15s,left .06s linear,top .06s linear}
+.bd-czl{position:absolute;left:14px;right:10px;bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:6px;z-index:3;color:var(--ci,#1E1450);font-size:13.5px}
+.bd-czl .l{display:flex;align-items:center;gap:8px;white-space:nowrap}.bd-czl .l svg{width:22px;height:22px}.bd-czl .l b{display:block;font-size:13.5px}.bd-czl .l small{display:block;font-size:11px;color:var(--cm,#82758F)}
+.bd-czl .r{display:flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.bd-czl .r svg{width:15px;height:15px;color:#9674D4}
+.bd-czl .kw{display:flex;gap:8px}
+.bd-czl .kw button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(150,116,212,.2);background:rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(120,90,190,.14);padding:0;transition:transform .15s}
+.bd-czl .kw button:active{transform:scale(.9)}.bd-czl .kw svg{width:17px;height:17px}
+.bd-czl .kw .k{color:#DD5A82}.bd-czl .kw .w{color:#EC8A3E}
+.bd-cz.dk .bd-czl .kw button{background:rgba(58,44,94,.85);border-color:rgba(207,196,242,.2)}
+.bd-czl .mn{width:26px;height:26px;border:0;background:none;color:var(--cm,#82758F);display:grid;place-items:center;padding:0}.bd-czl .mn svg{width:16px;height:16px}
+.bd-czmini{display:none;align-items:center;gap:7px;padding:8px 14px 8px 10px;border-radius:20px;border:1px solid var(--cb);background:var(--cg);color:var(--ci);font:600 13px system-ui;font-variant-numeric:tabular-nums;margin-left:14px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.bd-czmini svg{width:18px;height:18px;color:#9674D4}
+.bd-cz.mini .bd-czmini{display:inline-flex}.bd-cz.mini>:not(.bd-czmini):not(.bd-czmsg){display:none}
+.bd-czmsg{position:absolute;left:50%;top:-38px;transform:translate(-50%,6px);padding:7px 14px;border-radius:14px;background:rgba(30,20,60,.66);color:#fff;font:600 13px system-ui;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:6}
+.bd-czmsg.on{opacity:1;transform:translate(-50%,0)}
+body.bd-czon .bd-cap{display:none!important}
+.bd-tap{width:70px!important;height:70px!important;margin:-35px 0 0 -35px!important;border:2px solid rgba(176,140,240,.75);background:radial-gradient(circle,rgba(255,200,160,.55),rgba(190,160,250,.3) 45%,transparent 70%)!important;animation:czRip 1.3s cubic-bezier(.2,.7,.3,1) forwards!important}
+@media (prefers-reduced-motion:reduce){.bd-czw svg,.pl-call.v2 .pl-callwho::before,.pl-call.v2 .pl-callwho::after{animation:none!important}.bd-czr{animation-duration:.4s}}
 /* voice rooms */
 .pl-roomhead{width:100%;max-width:640px;display:flex;align-items:flex-start;gap:10px;z-index:2}.pl-roomhd{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .pl-roomtag{align-self:flex-start;font:800 10.5px system-ui;letter-spacing:1.4px;padding:4px 9px;border-radius:8px;background:rgba(93,202,165,.18);color:#9FE1CB}
@@ -9256,6 +9340,8 @@ const Cloud = (() => {
       // Hand in Hand (Silvo Bonds): the live moment between two people (pulse_bond), who may invite you (pulse_bda, only you),
       // how often you said "not now" to someone (pulse_bdr, only you) and who you hold hands with right now (pulse_bact, only you)
       bondId(o) { return [uid(), o].sort().join("_"); },
+      // may these two share Hand in Hand / Soul Hug? (a man and a woman, both 18 or older). The server only says yes or no.
+      async bondOk(o) { try { await C("pulse_bondok").doc(o).get({ source: "server" }); return true; } catch (e) { return (e && e.code === "permission-denied") ? false : null; } },
       bondListen(cb) {
         const q = C("pulse_bond").where("u", "array-contains", uid()).limit(30);
         const conv = sn => { const out = []; sn.forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); return out; };
@@ -18236,7 +18322,19 @@ const PulseUI = (() => {
     const whoEl = mk("div", "pl-callwho"), whoAv = mk("span", "pl-av");
     if (c ? c.g : start.g) grpAvatar(whoAv, groups.find(x => x.id === (c ? c.g : start.g)) || { name: "G" }); else { const o = c ? (c.by === meId() ? (c.to || [])[0] : c.by) : start.to[0]; avatar(whoAv, o, pname(o)); }
     whoEl.appendChild(whoAv);
-    ov.append(mk("div", "pl-callbg"), head, whoEl, grid, ctr); document.body.appendChild(ov); document.body.classList.add("pl-ovr");
+    // one-to-one calls: the bright Soul Horizon screen, with Hand in Hand inside the call
+    const v2 = !(c ? c.g : start.g), peer = v2 ? (c ? (c.by === meId() ? (c.to || [])[0] : c.by) : start.to[0]) : "";
+    let bSoul = null, cz = null;
+    if (v2) {
+      ov.classList.add("v2"); if (bdDark()) ov.classList.add("dk");
+      const hav = mk("span", "pl-av pl-chav"); avatar(hav, peer, pname(peer)); head.prepend(hav);
+      bSoul = mk("button", "pl-cbtn soul"); bSoul.type = "button"; bSoul.innerHTML = ic("bond"); bSoul.setAttribute("aria-label", "Hand in Hand");
+      bSoul.onclick = () => { hp("tick"); if (bdCZon()) { cz.classList.toggle("mini"); bdCZPaint(); } else bdInvite(peer, null); };
+      ctr.insertBefore(bSoul, bEnd); bdGate(bSoul, peer);
+      cz = bdCallZone(peer, video, ov);
+    }
+    ov.append(mk("div", "pl-callbg"), head, whoEl, grid, ctr); if (cz) ov.appendChild(cz); document.body.appendChild(ov); document.body.classList.add("pl-ovr");
+    if (cz) setTimeout(() => { bdPaint(); bdCZPaint(); }, 0);
     const status = t => { st.textContent = t; };
     // tiles: a picture, or the person's photo with a ring that lights while they speak
     function tile(uid, stream, mine) {
@@ -18245,7 +18343,12 @@ const PulseUI = (() => {
         const vEl = document.createElement("video"); vEl.playsInline = true; vEl.autoplay = true; if (mine) vEl.muted = true;
         const ff = frameFollow(vEl, () => vEl.classList.contains("mirror"));
         const fb = frameBtn("pl-cfr", async on => on ? await ff.start() : (ff.stop(), true));
-        t.append(av, vEl, nm, fb); grid.appendChild(t); }
+        t.append(av, vEl, nm, fb); grid.appendChild(t);
+        if (mine && v2 && video) { let dr = null; t.addEventListener("pointerdown", e => { if (e.target.closest("button") || grid.dataset.n !== "2") return; const r = t.getBoundingClientRect(); dr = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, m: false }; try { t.setPointerCapture(e.pointerId); } catch (_) {} });
+          t.addEventListener("pointermove", e => { if (!dr) return; const dx = e.clientX - dr.x, dy = e.clientY - dr.y; if (Math.abs(dx) + Math.abs(dy) > 5) dr.m = true; if (!dr.m) return; const g = grid.getBoundingClientRect(); t.style.transition = "none"; t.style.left = (dr.l - g.left + dx) + "px"; t.style.top = (dr.t - g.top + dy) + "px"; t.style.right = "auto"; t.style.bottom = "auto"; });
+          const end2 = () => { if (!dr) return; const m = dr.m; dr = null; if (!m) return; const g = grid.getBoundingClientRect(), r = t.getBoundingClientRect(), L = r.left + r.width / 2 < g.left + g.width / 2, Tp = r.top + r.height / 2 < g.top + g.height / 2;
+            t.style.transition = ""; t.style.left = L ? "10px" : (g.width - r.width - 10) + "px"; t.style.top = Tp ? "" : (g.height - r.height - 10) + "px"; if (Tp) t.style.top = ""; };
+          t.addEventListener("pointerup", end2); t.addEventListener("pointercancel", end2); } }
       const vEl = t.querySelector("video");
       if (stream) { vEl.srcObject = stream; vEl.play().catch(() => { vEl.muted = true; vEl.play().catch(() => {}); soundTap(); });
         const hasV = stream.getVideoTracks().some(x => x.readyState === "live" && x.enabled); t.classList.toggle("hasv", hasV); if (mine) vEl.classList.toggle("mirror", S.face === "user"); speak(t, stream); }
@@ -18257,7 +18360,7 @@ const PulseUI = (() => {
     function speak(t, stream) {
       if (!stream.getAudioTracks().length || t._sp) return; t._sp = 1;
       try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const an = actx.createAnalyser(); an.fftSize = 256; actx.createMediaStreamSource(stream).connect(an);
-        const d = new Uint8Array(an.frequencyBinCount); const loop = () => { if (!t.isConnected) return; an.getByteFrequencyData(d); let s = 0; for (const x of d) s += x; t.classList.toggle("talk", s / d.length > 18); requestAnimationFrame(loop); }; loop(); } catch (e) {}
+        const d = new Uint8Array(an.frequencyBinCount); const loop = () => { if (!t.isConnected) return; an.getByteFrequencyData(d); let s = 0; for (const x of d) s += x; t.classList.toggle("talk", s / d.length > 18); if (v2 && !t.classList.contains("me")) ov.classList.toggle("talk", s / d.length > 18); requestAnimationFrame(loop); }; loop(); } catch (e) {}
     }
     // end: for me (and for everyone when it was the two of us, or nobody answered)
     async function finish(msg, endAll) {
@@ -18268,6 +18371,7 @@ const PulseUI = (() => {
       try { if (S.pub) S.pub.close(); } catch (e) {} S.peers.forEach(p => { try { p.pc.close(); } catch (e) {} });
       try { if (actx) actx.close(); } catch (e) {}
       if (S.id) { try { await P().callMe(S.id, { left: true, t: Date.now() }); } catch (e) {} if (endAll) { try { await P().callSet(S.id, { st: "end" }); } catch (e) {} } }
+      if (cz) { const vz = cz.querySelector("video"); try { vz.pause(); } catch (e) {} if (bdCZ && bdCZ.ov === ov) bdCZ = null; document.body.classList.remove("bd-czon"); setTimeout(() => { try { bdPaint(); } catch (e) {} }, 0); }
       ov.classList.add("bye"); status(msg || "Call ended"); if (S.t0) status((msg || "Call ended") + " · " + dur());
       setTimeout(() => { ov.remove(); if (!document.querySelector(".pl-call,.pl-room")) document.body.classList.remove("pl-ovr"); }, 1300);
     }
@@ -18343,7 +18447,7 @@ const PulseUI = (() => {
         const have = S.peers.get(u);
         if (!have || (have.sid !== part.sid && !have.busy)) { if (have) drop(u); pull(u, part); }
         const t = grid.querySelector('[data-u="' + u + '"]'); if (t) t.classList.toggle("muted", !!part.m);
-        if (!S.joinedAny) { S.joinedAny = true; S.t0 = Date.now(); stopRingback(); clearTimeout(S.noAns); hp("success"); whoEl.hidden = true; }
+        if (!S.joinedAny) { S.joinedAny = true; S.t0 = Date.now(); stopRingback(); clearTimeout(S.noAns); hp("success"); if (!v2 || video) whoEl.hidden = true; }
       }
       // everyone else declined (two people), or left
       const others = new Set([d.by].concat(d.to || [])); others.delete(meId());
@@ -20318,10 +20422,9 @@ const PulseUI = (() => {
   function bdCapEl() {
     if (bdCap) return bdCap;
     const c = mk("div", "bd-cap"); c.dataset.s = "compact"; c.dataset.st = "together"; c.tabIndex = 0; c.setAttribute("role", "button");
-    c.innerHTML = '<div class="bd-cv"><video muted loop playsinline preload="none" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" disablepictureinpicture></video><img alt=""></div><div class="bd-ci"><b>Hand in Hand</b><span class="bd-st" aria-live="polite"></span></div><span class="bd-mt"></span><div class="bd-hint">Stroke the hands gently with your finger</div>'
+    c.innerHTML = '<div class="bd-cv"><video muted loop playsinline preload="none" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" disablepictureinpicture></video><img alt=""></div><div class="bd-ci"><b>Hand in Hand</b><span class="bd-st" aria-live="polite"></span></div><span class="bd-mt"></span><div class="bd-hint">Touch the hands, or move your finger to massage them</div>'
       + '<div class="bd-cx"><div class="bd-pp"></div><div class="bd-nm">Hand in Hand</div><div class="bd-inf"></div><div class="bd-bt"></div><div class="bd-row"><button type="button" class="bd-kiss">♡ Kiss hand</button><button type="button" class="bd-warm">☀ Warm hands</button></div></div>';
     const bt = c.querySelector(".bd-bt"), B = (k, l, f, cls) => { const b = mk("button", cls || ""); b.type = "button"; b.innerHTML = ic(k); b.appendChild(mk("span", "", l)); b.onclick = e => { e.stopPropagation(); f(b); }; bt.appendChild(b); return b; };
-    B("bdsq", "Gentle squeeze", () => bdSend("sq"));
     B("bdspark", "Change experience", () => bdExpSheet());
     B("bdmin", "Minimize", () => bdSize("mini"));
     B("bdwave", "Haptic settings", () => bdHapSheet());
@@ -20355,6 +20458,7 @@ const PulseUI = (() => {
       c.querySelector(".bd-row").hidden = c.querySelector(".bd-bt").hidden = !act;
     }
     bdTimes(); bdCards(); bdComposer(); bdWarmPaint();
+    if (bdCZ) { bdCZPaint(); if (bdCZon()) c.querySelector("video").pause(); }
   }
   const BDS = { together: "Together · ", waiting: "Waiting for {o}…", away: "{o} is away · still holding", reconnecting: "Reconnecting…", returned: "{o} is back", squeeze: "{o} squeezed your hand", caress: "{o} · gentle caress", kissed: "{o} kissed your hand", warmth: "{o} is warming your hands", ended: "Ended · " };
   function bdTimes() {
@@ -20367,7 +20471,7 @@ const PulseUI = (() => {
   // every second: the time, a reply that never came, the 12 hours, the wait that ends
   function bdEvery() {
     if (!meId() || !bdUn) return; const now = Date.now(), me = meId();
-    bdTimes();
+    bdTimes(); if (bdCZ) bdCZPaint();
     const w = bdMyWait(); if (w && now - w.t > BD_INV && !bdBusy) { bdBusy = true; P().bondSet(w.id, { st: "exp" }).catch(() => {}).finally(() => bdBusy = false); }
     const a = bdActive(); if (a && now - (a.ts || now) > BD_MAX && !bdBusy) { bdBusy = true; bdEnd(true).finally(() => bdBusy = false); }
     if (a && view === "chat" && chatWith === bdOtherOf(a) && now - bdRipT > 5200 && !document.hidden && !bdMoKind && !matchMedia("(prefers-reduced-motion: reduce)").matches) { bdRipT = now; const r = mk("div", "bd-ripple"); document.body.appendChild(r); setTimeout(() => r.remove(), 3500); }
@@ -20375,9 +20479,18 @@ const PulseUI = (() => {
     const hb = document.querySelector(".bd-hb"); if (hb && hb.classList.contains("cool")) bdComposer();
   }
   // ---- the hand button by the message box, only in private chats
+  const bdOkC = {};
+  async function bdEligible(o) {
+    if (!o) return false; const k = "silvo-bdok:" + meId() + ":" + o;
+    if (bdOkC[o] && Date.now() - bdOkC[o].t < 600000) return bdOkC[o].v;
+    let v = null; try { v = await P().bondOk(o); } catch (e) {}
+    if (v === null) { try { v = localStorage.getItem(k) === "1"; } catch (e) { v = false; } return v; }
+    bdOkC[o] = { v, t: Date.now() }; try { localStorage.setItem(k, v ? "1" : "0"); } catch (e) {} return v;
+  }
+  function bdGate(b, o) { if (!b) return; b.style.display = "none"; bdEligible(o).then(ok => { if (ok) b.style.display = ""; }); }
   function bdBtn() {
     const b = mk("button", "pl-ib bd-hb"); b.type = "button"; b.setAttribute("aria-label", "Hand in Hand"); b.innerHTML = ic("bond");
-    b.addEventListener("click", () => bdInvite(chatWith, b)); bdStart(); setTimeout(bdPaint, 0); return b;
+    b.addEventListener("click", () => bdInvite(chatWith, b)); bdStart(); setTimeout(bdPaint, 0); bdGate(b, chatWith); return b;
   }
   function bdComposer() {
     const b = document.querySelector(".bd-hb"); if (!b) return; const id = P().bondId(chatWith), d = bdDocs[id], now = Date.now(), cool = ((d && d.cool) || {})[meId()] || 0;
@@ -20385,9 +20498,10 @@ const PulseUI = (() => {
     b.title = cool > now ? (cool - now > 3 * 3600000 ? "Try again later" : "Try again in " + bdWaitTxt((cool - now) / 60000)) : "Hand in Hand";
   }
   async function bdInvite(o, btn) {
-    if (!o || isGrp(chatId)) return; bdStart(); bdACinit();
+    if (!o || (btn && isGrp(chatId))) return; bdStart(); bdACinit();
     const me = meId(), id = P().bondId(o), d = bdDocs[id], act = bdActive(), now = Date.now();
     if (blocks.has(o)) return toast("Unblock them first.");
+    if (!(await bdEligible(o))) return toast("Hand in Hand isn't available with " + bdNm(o) + ".");
     if (act && bdOtherOf(act) === o) return bdSize("expanded");
     if (act) return toast("You're holding hands with " + bdNm(bdOtherOf(act)) + ". One moment at a time.");
     if (d && d.st === "inv" && d.by === me) return toast("Waiting for " + bdNm(o) + "…");
@@ -20493,7 +20607,10 @@ const PulseUI = (() => {
   // a gentle moment from the other person, on your phone
   function bdEvent(d, ev) {
     const o = bdOtherOf(d), k = ev.k;
-    if (k === "sq") { bdFlash("squeeze", 2200); bdBuzz([0, 40, 60, 40]); return; }
+    if (bdCZon()) return bdCZEvent(d, ev);
+    if (k === "sq") { bdFlash("squeeze", 2200); bdBuzz([0, 30]);
+      if (bdCap && bdCap.dataset.s === "expanded" && (ev.p || []).length >= 2) { const cv = bdCap.querySelector(".bd-cv"), t = mk("i", "bd-tr bd-tap"); t.style.left = ((1 - (+ev.p[0] || .5)) * 100) + "%"; t.style.top = ((+ev.p[1] || .55) * 100) + "%"; cv.appendChild(t); setTimeout(() => t.remove(), 1300); }
+      return; }
     if (k === "ca") {
       if (bdMoKind && bdMoKind !== "ca") return;
       if (bdMoKind !== "ca") { bdMoEl()._o = o; bdMoShow("ca", "caress", true, "{o} is caressing your hand", ""); bdTone("soft"); bdFlash("caress", 1e9); }
@@ -20522,21 +20639,23 @@ const PulseUI = (() => {
     const a = bdActive(); if (!a) return; bdACinit(); const o = bdOtherOf(a);
     const ev = Object.assign({ k, by: meId(), at: Date.now() }, extra || {});
     if (k === "sq") { bdFlash("squeeze", 1400); hp("confirm"); }
-    if (k === "ki") toast("Kiss sent to " + bdNm(o));
-    if (k === "wa") toast("Warming " + bdNm(o) + "'s hands…");
+    if (k === "ki" && !bdCZon()) toast("Kiss sent to " + bdNm(o));
+    if (k === "wa" && !bdCZon()) toast("Warming " + bdNm(o) + "'s hands…");
     try { await P().bondSet(a.id, { ev }); }
-    catch (e) { if (k === "ki") toast(bdNm(o) + " hasn't turned on kisses for you."); else if (k !== "ca") fail(); }
+    catch (e) { if (k === "ki") { toast(bdNm(o) + " hasn't turned on kisses for you."); if (bdCZ && bdCZ.mo === "kiss") { bdCZ.mo = ""; bdCZ.el.dataset.mo = ""; bdCZSrc("hold", true); } } else if (k !== "ca" && k !== "sq") fail(); }
   }
   // caress: stroke the hands in the expanded capsule; the other phone shows the same path, with tiny soft taps
   function bdCaressWire(c) {
-    const cv = c.querySelector(".bd-cv"); let down = false, last = 0;
-    cv.addEventListener("pointerdown", e => { if (c.dataset.s !== "expanded" || !bdActive()) return; down = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
-    cv.addEventListener("pointermove", e => { if (!down) return; const now = Date.now(); if (now - last < 50) return; last = now; const r = cv.getBoundingClientRect();
+    const cv = c.querySelector(".bd-cv"); let down = false, last = 0, d0 = null, mv = false;
+    cv.addEventListener("pointerdown", e => { if (c.dataset.s !== "expanded" || !bdActive()) return; down = true; mv = false; d0 = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    cv.addEventListener("pointermove", e => { if (!down) return; if (!mv && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 9) return; mv = true; const now = Date.now(); if (now - last < 50) return; last = now; const r = cv.getBoundingClientRect();
       const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
       const t = mk("i", "bd-tr"); t.style.left = (x * 100) + "%"; t.style.top = (y * 100) + "%"; cv.appendChild(t); setTimeout(() => t.remove(), 1150);
       bdCaPts.push([Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
       if (now - bdCaW > 320) { bdCaW = now; const p = [].concat(...bdCaPts.slice(-6)); bdCaPts = []; bdSend("ca", { p }); } });
-    const up = () => { down = false; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    const up = e => { if (down && !mv && e && e.type === "pointerup") { const r = cv.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+        const t = mk("i", "bd-tr bd-tap"); t.style.left = (x * 100) + "%"; t.style.top = (y * 100) + "%"; cv.appendChild(t); setTimeout(() => t.remove(), 1300); bdSend("sq", { p: [Math.round(x * 100) / 100, Math.round(y * 100) / 100] }); }
+      down = false; mv = false; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   }
   // in a video call the small capsule can be moved out of the way
   function bdDragWire(c) {
@@ -20578,15 +20697,93 @@ const PulseUI = (() => {
     try { new MutationObserver(chk).observe(document.body, { childList: true, subtree: false, attributes: false }); } catch (e) {}
     setInterval(chk, 1500);
   }
+  // ---- Hand in Hand inside a one-to-one call: the hands live in the call screen (Soul Horizon); touch and massage go straight through the hands
+  SV.bdlips = '<path d="M2 12c2.6-3.2 5-5 7-5 1.2 0 2.1.8 3 1.6.9-.8 1.8-1.6 3-1.6 2 0 4.4 1.8 7 5-2.6 3.6-6 5.6-10 5.6S4.6 15.6 2 12Z"/><path d="M2 12c3.2.9 6.6 1.3 10 1.3s6.8-.4 10-1.3"/>';
+  SV.bdflame = '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4.1 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5Z"/>';
+  SV.bdhand = '<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/>';
+  SV.bddown = '<path d="m6 9 6 6 6-6"/>';
+  SV.bdheart = '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>';
+  let bdCZ = null;
+  const bdCZon = () => { const a = bdActive(); return !!(bdCZ && a && a.st === "on" && bdOtherOf(a) === bdCZ.o); };
+  function bdHzSVG() {
+    const W = 1600, H = 170, wp = (amp, ph, y0, lam) => { let d = ""; for (let x = 0; x <= W; x += 10) { const y = y0 + amp * Math.sin(x / lam * 2 * Math.PI + ph) + amp * .35 * Math.sin(x / lam * 4 * Math.PI + ph * 1.7); d += (x ? "L" : "M") + x + " " + y.toFixed(1); } return d; };
+    const down = d => d + " L" + W + " " + H + " L0 " + H + "Z", t1 = wp(16, 1, 62, 800), r1 = wp(13, 0, 80, 400), r2 = wp(9, .8, 100, 400), f1 = wp(8, 2, 112, 800);
+    const rib = r1 + " " + r2.replace(/^M/, "L").split("L").reverse().filter(Boolean).map(x => "L" + x).join("") + "Z";
+    const st = (o, c, a) => '<stop offset="' + o + '" style="stop-color:var(' + c + ');stop-opacity:' + a + '"/>';
+    return '<svg class="a" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><defs><linearGradient id="bdhzb" x1="0" y1="0" x2="0" y2="1">' + st(0, "--w2", .55) + st(.45, "--w1", .9) + st(1, "--pearl", 1) + '</linearGradient></defs><path d="' + down(t1) + '" fill="url(#bdhzb)"/><path d="' + t1 + '" fill="none" style="stroke:var(--w1)" stroke-width="2" opacity=".9"/></svg>'
+      + '<svg class="b" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><defs><linearGradient id="bdhzs" x1="0" x2="1">' + st(0, "--w1", .9) + st(.2, "--w2", .85) + st(.4, "--w3", .75) + st(.6, "--w2", .85) + st(.8, "--w1", .9) + st(1, "--w1", .9) + '</linearGradient><linearGradient id="bdhzf" x1="0" y1="0" x2="0" y2="1">' + st(0, "--pearl", .75) + st(1, "--pearl", 1) + '</linearGradient></defs><path d="' + rib + '" fill="url(#bdhzs)"/><path d="' + r1 + '" fill="none" stroke="#fff" stroke-width="2.4" opacity=".9"/><path d="' + down(f1) + '" fill="url(#bdhzf)"/></svg>';
+  }
+  function bdCallZone(o, video, ov) {
+    bdStart();
+    const z = mk("div", "bd-cz" + (video ? " vz" : "")); z.hidden = true; z.setAttribute("translate", "no");
+    z.innerHTML = '<div class="bd-czw">' + bdHzSVG() + '</div><div class="bd-czs"><video muted loop playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="></video><i class="bd-czlt"></i></div>'
+      + '<div class="bd-czl"><span class="l">' + ic("bdhand") + '<span><b>Soul Touch</b><small>Hand in Hand</small></span></span><span class="kw"><button type="button" class="k" aria-label="Kiss">' + ic("bdlips") + '</button><button type="button" class="w" aria-label="Warm">' + ic("bdflame") + '</button></span><span class="r">Together ' + ic("bdheart") + ' <span class="bd-czt"></span>' + (video ? '<button type="button" class="mn" aria-label="Make it smaller">' + ic("bddown") + '</button>' : "") + '</span></div>'
+      + '<button type="button" class="bd-czmini" aria-label="Show Soul Touch">' + ic("bond") + '<span>Together</span>' + ic("bdheart") + '<span class="bd-czt"></span></button><div class="bd-czmsg" aria-live="polite"></div>';
+    const s = z.querySelector(".bd-czs"), v = s.querySelector("video"), lt = s.querySelector(".bd-czlt");
+    z.querySelector(".kw .k").onclick = e => { e.stopPropagation(); if (!bdCZon()) return; bdCZMoment("kiss", false); bdSend("ki"); };
+    z.querySelector(".kw .w").onclick = e => { e.stopPropagation(); if (!bdCZon()) return; bdCZMoment("warm", false); bdSend("wa"); };
+    const mn = z.querySelector(".mn"); if (mn) mn.onclick = e => { e.stopPropagation(); z.classList.add("mini"); hp("tick"); bdCZPaint(); };
+    z.querySelector(".bd-czmini").onclick = () => { z.classList.remove("mini"); hp("tick"); bdCZPaint(); };
+    // the hands are the surface: a touch is a soft ripple where you touched, a moving finger is a massage
+    let T = null, lastR = null, lastS = 0, pts = [];
+    const np = e => { const r = s.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; };
+    s.addEventListener("contextmenu", e => e.preventDefault());
+    s.addEventListener("pointerdown", e => { if (!bdCZon()) return; const p = np(e); if (((p.x - .5) / .47) ** 2 + ((p.y - .56) / .38) ** 2 > 1) return;
+      e.preventDefault(); try { s.setPointerCapture(e.pointerId); } catch (_) {} bdACinit(); T = { p, moved: false, len: 0 }; bdCZRip(p, true); bdCZLight(p, true); pts = []; });
+    s.addEventListener("pointermove", e => { if (!T) return; const p = np(e), w = s.offsetWidth, h = s.offsetHeight, d = Math.hypot((p.x - T.p.x) * w, (p.y - T.p.y) * h); if (d < 2) return;
+      T.len += d; T.p = p; if (T.len > 10) T.moved = true; bdCZLight(p, true);
+      if (!lastR || Math.hypot((p.x - lastR.x) * w, (p.y - lastR.y) * h) > 26) { bdCZRip(p); lastR = p; }
+      pts.push([Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100]); const now = Date.now();
+      if (now - lastS > 320 && pts.length) { lastS = now; const fl = [].concat(...pts.slice(-6)); pts = []; bdSend("ca", { p: fl }); } });
+    const up = () => { if (!T) return; const t = T; T = null; lastR = null; bdCZLight(t.p, false);
+      if (!t.moved) bdSend("sq", { p: [Math.round(t.p.x * 100) / 100, Math.round(t.p.y * 100) / 100] });
+      else if (pts.length) { bdSend("ca", { p: [].concat(...pts.slice(-6)) }); pts = []; } };
+    s.addEventListener("pointerup", up); s.addEventListener("pointercancel", up);
+    bdCZ = { el: z, o, ov, video, mo: "" };
+    return z;
+  }
+  function bdCZRip(p, strong) { if (!bdCZ) return; const s = bdCZ.el.querySelector(".bd-czs"), r = mk("i", "bd-czr" + (strong ? " s" : "")); r.style.left = p.x * 100 + "%"; r.style.top = p.y * 100 + "%"; s.appendChild(r); setTimeout(() => r.remove(), 1400); }
+  function bdCZLight(p, on) { if (!bdCZ) return; const l = bdCZ.el.querySelector(".bd-czlt"); l.style.left = p.x * 100 + "%"; l.style.top = p.y * 100 + "%"; l.classList.toggle("on", on); }
+  function bdCZMsg(tpl, o) { if (!bdCZ) return; const m = bdCZ.el.querySelector(".bd-czmsg"); bdT(m, tpl, o || bdCZ.o); m.classList.remove("on"); void m.offsetWidth; m.classList.add("on"); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove("on"), 3200); }
+  function bdCZSrc(name, loop) { if (!bdCZ) return; const z = bdCZ.el, v = z.querySelector(".bd-czs video"), dk = bdDark(); z.classList.toggle("dk", dk);
+    const want = BD_BASE + name + (dk ? "_g" : "") + ".mp4"; if (!v.src.endsWith(want)) { v.style.opacity = "0"; v.onplaying = () => { v.style.opacity = ""; }; v.src = want; }
+    v.loop = !!loop; if (!loop) { try { v.currentTime = 0; } catch (e) {} } const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  // kiss and warm on the hands themselves: the moment plays in the hands, a soft light, then back to holding
+  function bdCZMoment(kind, inc) {
+    if (!bdCZ) return; const z = bdCZ.el, v = z.querySelector(".bd-czs video"); bdCZ.mo = kind; z.dataset.mo = kind + (inc ? "" : " soft");
+    if (!z.classList.contains("mini")) bdCZSrc(kind, false);
+    if (inc) { bdCZMsg(kind === "kiss" ? "{o} kissed your hand" : "{o} is warming your hands"); bdBuzz(kind === "kiss" ? [0, 30, 90, 30] : [0, 20, 80, 30, 80, 40, 80, 30, 80, 20]); }
+    else bdCZMsg(kind === "kiss" ? "Kiss sent to {o}" : "Warming {o}'s hands…");
+    const done = () => { if (!bdCZ || bdCZ.mo !== kind) return; bdCZ.mo = ""; z.dataset.mo = ""; if (bdCZon() && !z.classList.contains("mini")) bdCZSrc("hold", true); };
+    v.onended = () => setTimeout(done, 300); clearTimeout(z._mt); z._mt = setTimeout(done, kind === "kiss" ? 9500 : 8000);
+  }
+  function bdCZEvent(d, ev) {
+    const o = bdOtherOf(d), k = ev.k, fl = ev.p || [];
+    if (k === "sq") { const p = fl.length >= 2 ? { x: 1 - (+fl[0] || .5), y: +fl[1] || .55 } : { x: .5, y: .55 }; bdCZRip(p, true); bdCZLight(p, true); setTimeout(() => bdCZLight(p, false), 500); bdBuzz([0, 30]); bdCZMsg("{o} touched your hand", o); return; }
+    if (k === "ca") { const pts = []; for (let j = 0; j + 1 < fl.length; j += 2) pts.push({ x: 1 - (+fl[j] || 0), y: +fl[j + 1] || 0 });
+      if (!bdCZ.ca) bdCZMsg("{o} is massaging your hand", o); clearTimeout(bdCZ.caT); bdCZ.ca = 1; bdCZ.caT = setTimeout(() => { if (bdCZ) bdCZ.ca = 0; }, 1500);
+      pts.forEach((p, i) => setTimeout(() => { bdCZRip(p); bdCZLight(p, true); if (i % 3 === 0) bdBuzz([10]); }, i * 55)); setTimeout(() => { if (pts.length) bdCZLight(pts[pts.length - 1], false); }, pts.length * 55 + 300); return; }
+    if (k === "ki") return bdCZMoment("kiss", true);
+    if (k === "wa") return bdCZMoment("warm", true);
+  }
+  function bdCZPaint() {
+    if (!bdCZ) return; const z = bdCZ.el, on = bdCZon(), mini = z.classList.contains("mini"), ov = bdCZ.ov;
+    if (!ov.isConnected) { bdCZ = null; document.body.classList.remove("bd-czon"); return; }
+    z.hidden = !on; ov.classList.toggle("hz", on && !mini); ov.classList.toggle("hzm", on && mini); document.body.classList.toggle("bd-czon", on);
+    const v = z.querySelector(".bd-czs video");
+    if (on && !mini) { if (!bdCZ.mo && (v.paused || !/\/hold(_g)?\.mp4$/.test(v.src) || z.classList.contains("dk") !== bdDark())) bdCZSrc("hold", true); } else v.pause();
+    const a = bdActive(), t = on ? bdFmt(Date.now() - (a.ts || Date.now())) : ""; z.querySelectorAll(".bd-czt").forEach(e => { if (e.textContent !== t) e.textContent = t; });
+    const sb = ov.querySelector(".pl-cbtn.soul"); if (sb) { sb.classList.toggle("on", on); sb.setAttribute("aria-label", on ? "Soul Touch" : "Hand in Hand"); }
+  }
   function bdView() { if (meId()) bdStart(); if (bdUn) bdPaint(); }
   // ---- sheets: change experience, haptics and sound, privacy, one chat
   function bdExpSheet() {
     const a = bdActive(); if (!a) return; const o = bdOtherOf(a);
     openSheet(b => { b.appendChild(bdT(mk("h3"), "With {o}", o));
-      b.appendChild(mk("p", "pl-sub", "One moment at a time. These all happen while you hold hands."));
+      b.appendChild(mk("p", "pl-sub", "One moment at a time, while you hold hands."));
       const m = mk("div", "pl-menu"); const r = (k, l, f) => { const x = mk("button"); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", l)); x.onclick = () => { closeSheet(); f(); }; m.appendChild(x); };
-      r("bdsq", "Gentle squeeze", () => bdSend("sq")); r("bond", "Kiss hand", () => bdSend("ki")); r("bdspark", "Warm hands", () => bdSend("wa"));
-      r("bdwave", "Caress: stroke the hands in the capsule", () => bdSize("expanded")); b.appendChild(m); }, "Change experience");
+      r("bdlips", "Kiss", () => bdSend("ki")); r("bdflame", "Warm", () => bdSend("wa"));
+      b.appendChild(m); b.appendChild(mk("p", "pl-note", "To touch or massage, use your finger right on the hands.")); }, "Change experience");
   }
   function bdHapSheet() {
     openSheet(b => { b.appendChild(mk("h3", "", "Haptics and sound"));
