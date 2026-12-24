@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soul Hug sample</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#0E0B1A;color:#EEE9FF;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.ic{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px;background:rgba(14,11,26,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.07)}
+#bar button{padding:7px 12px;border-radius:10px;font-size:13px;background:rgba(255,255,255,.07);color:#cfc8ee}
+#bar button.p{background:#9674D4;color:#fff}
+#wrap{display:flex;justify-content:center}
+#scaler{display:flex;gap:28px;transform-origin:top center;padding:24px 10px}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.who{font-size:13px;color:#9b93bd}
+.phone{width:390px;height:844px;border-radius:56px;position:relative;overflow:hidden;background:#FAF8FF;color:#1E1450;box-shadow:0 0 0 10px #0d0a19,0 0 0 11px #3b3157,0 40px 90px rgba(10,5,30,.5);-webkit-user-select:none;user-select:none}
+.sbar{height:46px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-weight:600;font-size:15px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 16px 12px;border-bottom:1px solid rgba(150,116,212,.14)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:linear-gradient(140deg,#B79CEB,#7B5BC4);flex:none}
+.av.s{background:linear-gradient(140deg,#F2B9A0,#C9739A)}
+.top b{display:block;font-size:16px}.top small{font-size:12px;color:#3DB37A}
+.msgs{padding:14px 14px 0;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:76%;padding:10px 14px;border-radius:18px;font-size:14.5px;line-height:1.35;background:#fff;border:1px solid rgba(150,116,212,.14)}
+.bub.me{align-self:flex-end;background:#9674D4;color:#fff;border:0}
+.comp{position:absolute;left:10px;right:10px;bottom:22px;display:flex;align-items:center;gap:8px;padding:6px;border-radius:26px;background:#fff;border:1px solid rgba(150,116,212,.18)}
+.comp .in{flex:1;color:#A39BBE;font-size:14px;padding-left:10px}
+.comp button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#8E69D3}
+.comp .hug{background:linear-gradient(135deg,#C9B2F5,#E8A87C);color:#fff;box-shadow:0 4px 14px rgba(150,116,212,.35)}
+/* sender: small waiting capsule */
+.cap{position:absolute;left:50%;top:104px;transform:translate(-50%,-140%);display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:24px;background:rgba(255,255,255,.92);border:1px solid rgba(150,116,212,.2);box-shadow:0 10px 30px rgba(90,60,160,.18);transition:transform .5s cubic-bezier(.2,.8,.2,1);white-space:nowrap;z-index:5}
+.cap.on{transform:translate(-50%,0)}
+.cap .thumb{width:66px;height:40px;border-radius:14px;overflow:hidden;position:relative;background:#DCDAE5}
+.cap .thumb video{position:absolute;left:50%;top:50%;width:150%;transform:translate(-58%,-50%)}
+.cap b{display:block;font-size:13px}.cap small{font-size:11.5px;color:#82758F}
+.dots i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#9674D4;margin-left:2px;animation:bl 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.2}}
+/* receiver: the hug moment */
+.ov{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:120px;background:radial-gradient(80% 55% at 50% 42%,#E4E1EC,#ECE8F4 55%,#F6F3FB);opacity:0;pointer-events:none;transition:opacity .9s ease}
+.ov.on{opacity:1;pointer-events:auto}
+.ov::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 44%,rgba(255,226,198,.35),transparent 70%);pointer-events:none}
+.stage{position:relative;width:100%;height:420px}
+.stage video{position:absolute;left:50%;top:50%;width:150%;transform:translate3d(calc(-50% + var(--dx,0px)),-50%,0);will-change:transform;transition:opacity .25s;
+ -webkit-mask-image:radial-gradient(ellipse 40% 50% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 40% 50% at 50% 50%,#000 60%,transparent 100%)}
+.stage video.hide{opacity:0}
+.ttl{position:absolute;left:0;right:0;bottom:44px;text-align:center;transition:bottom .8s cubic-bezier(.2,.8,.2,1)}.ov.ask .ttl{bottom:150px}
+.ttl b{display:block;font-size:19px}.ttl small{font-size:13px;color:#82758F}
+.acts{position:absolute;left:0;right:0;bottom:70px;display:flex;justify-content:center;gap:10px;opacity:0;transform:translateY(14px);transition:all .7s cubic-bezier(.2,.8,.2,1);pointer-events:none}.acts.on{pointer-events:auto}
+.acts.on{opacity:1;transform:none}
+.acts button{height:48px;padding:0 20px;border-radius:24px;font-weight:600;font-size:14.5px;background:#fff;color:#5B3FA6;border:1px solid rgba(150,116,212,.2)}
+.acts button.j{background:linear-gradient(135deg,#F4B98A,#E08C6E);color:#fff;border:0;box-shadow:0 6px 18px rgba(232,140,110,.35)}.acts button{padding:0 16px}.acts button.p{background:linear-gradient(135deg,#B79CEB,#9674D4);color:#fff;border:0;box-shadow:0 6px 18px rgba(150,116,212,.35)}
+.skipnote{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:11.5px;color:#9E95B8}
+.toast{position:absolute;left:50%;top:110px;transform:translateX(-50%);padding:9px 16px;border-radius:14px;background:rgba(30,20,60,.86);color:#fff;font-size:13px;white-space:nowrap;opacity:0;transition:opacity .3s;z-index:30}
+.toast.on{opacity:1}
+.note{font-size:12px;color:#8f88b3;text-align:center;padding:0 16px 30px;line-height:1.6;max-width:560px;margin:0 auto}
+/* warmth and soul over the whole chat while they hug */
+.aura{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity 2.5s ease}
+.warm .aura{opacity:1}
+.aura::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 90px 30px rgba(255,186,140,.30),inset 0 0 160px 60px rgba(196,166,250,.22);animation:breathe 5.5s ease-in-out infinite}
+.aura::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 100%,rgba(255,210,170,.28),transparent 70%),radial-gradient(60% 40% at 50% 0%,rgba(205,185,250,.22),transparent 70%);animation:breathe 5.5s ease-in-out infinite reverse}
+@keyframes breathe{50%{opacity:.55}}
+.mote{position:absolute;bottom:-20px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,206,160,.9) 40%,transparent 70%);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.85}100%{transform:translate(var(--sx),-860px) scale(1.1);opacity:0}}
+.warm .bub{box-shadow:0 0 0 1px rgba(255,200,160,.25),0 6px 22px rgba(255,180,140,.22);transition:box-shadow 2s}
+.warm .bub.me{box-shadow:0 6px 22px rgba(150,116,212,.35)}
+.pulse-in{animation:pin 2.6s ease}
+@keyframes pin{30%{filter:brightness(1.08) saturate(1.15)}}
+.ov .glowup{position:absolute;left:50%;top:38%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,180,.65),rgba(255,190,150,.25) 40%,transparent 70%);opacity:0;pointer-events:none}
+.ov .glowup.on{animation:gu 3.6s ease forwards}
+@keyframes gu{0%{opacity:0;transform:scale(.4)}35%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
+.minb{position:absolute;top:58px;left:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.8);border:1px solid rgba(150,116,212,.2);color:#5B3FA6;opacity:0;pointer-events:none;transition:opacity .5s;z-index:3}
+.ov.tog .minb,#ovK.on .minb{opacity:1;pointer-events:auto}
+.cap.s{cursor:pointer}
+#bar button.snd.off{opacity:.5}
+#bar button.p.cool{background:rgba(150,116,212,.28);color:#d9cff5}
+#hugBtn.cool{opacity:.38}
+/* a warm, glowing screen while they hug */
+.ov .wbg,.ov .rays,.ov .edge,.ov .bok{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 3s ease}
+.ov .wbg{background:radial-gradient(55% 38% at 50% 40%,rgba(255,214,170,.55),rgba(255,190,160,.22) 45%,transparent 75%),linear-gradient(180deg,rgba(255,236,220,.0),rgba(255,214,190,.35))}
+.ov .rays{left:-40%;right:-40%;top:-20%;bottom:-20%;background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,226,190,.22) 0deg 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(circle at 50% 46%,#000 8%,transparent 46%);mask-image:radial-gradient(circle at 50% 46%,#000 8%,transparent 46%);animation:spinr 60s linear infinite}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.ov .edge{box-shadow:inset 0 0 70px 26px rgba(255,180,130,.32),inset 0 0 140px 50px rgba(210,180,255,.20)}
+.ov.hugon .wbg,.ov.hugon .edge{opacity:1;animation:wb 6s ease-in-out infinite}
+.ov.hugon .rays{opacity:.9}
+.ov.hugon .bok{opacity:1}
+@keyframes wb{50%{filter:brightness(1.08) saturate(1.15);opacity:.82}}
+.ov .beat{position:absolute;left:50%;top:40%;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;background:radial-gradient(circle,rgba(255,232,200,.75),rgba(255,190,150,.3) 40%,transparent 70%);opacity:0;pointer-events:none}
+.ov .beat.on{animation:beat 1.6s ease-out}
+@keyframes beat{0%{opacity:0;transform:scale(.6)}20%{opacity:.9;transform:scale(1)}35%{opacity:.5;transform:scale(.95)}50%{opacity:.85;transform:scale(1.08)}100%{opacity:0;transform:scale(1.5)}}
+.ov .ring{position:absolute;left:50%;top:40%;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;border:2px solid rgba(255,214,170,.8);box-shadow:0 0 22px rgba(255,200,150,.6),inset 0 0 18px rgba(255,230,200,.5);pointer-events:none;animation:ringo 3.2s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes ringo{from{transform:scale(.3);opacity:.95}to{transform:scale(3.2);opacity:0}}
+.bok i{position:absolute;bottom:-30px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,210,160,.95) 35%,rgba(255,190,150,.3) 60%,transparent 72%);animation:rise linear infinite;opacity:0}
+.bok i.b{filter:blur(3px);background:radial-gradient(circle,rgba(255,236,210,.9),rgba(230,200,255,.4) 55%,transparent 72%)}
+.ov .ttl,.ov .acts,.ov .minb{z-index:2}.ov .wtop{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 3s;background:radial-gradient(60% 42% at 50% 40%,rgba(255,214,176,.30),rgba(255,200,170,.18) 55%,rgba(255,205,180,.12));mix-blend-mode:normal}.ov.hugon .wtop{opacity:1;animation:wb 6s ease-in-out infinite}
+/* stronger warmth on the chat page */
+.aura::before{box-shadow:inset 0 0 90px 34px rgba(255,180,130,.40),inset 0 0 170px 70px rgba(196,166,250,.28)}
+.mote{background:radial-gradient(circle,#fff,rgba(255,200,150,1) 40%,rgba(255,190,150,.35) 60%,transparent 72%)}
+.warm .comp{box-shadow:0 0 24px rgba(255,190,150,.35)}
+/* joyful embrace: a golden burst of light */
+.ov .jflash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 45% at 50% 40%,rgba(255,236,200,.8),rgba(255,206,150,.4) 35%,rgba(255,190,150,0) 70%);opacity:0;animation:jfl 2.4s ease-out forwards}
+@keyframes jfl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.ov .jsun{position:absolute;left:50%;top:40%;width:900px;height:900px;margin:-450px 0 0 -450px;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(255,224,170,.55) 0deg 3deg,transparent 3deg 12deg);-webkit-mask-image:radial-gradient(circle,#000 6%,transparent 45%);mask-image:radial-gradient(circle,#000 6%,transparent 45%);opacity:0;animation:jsun 5s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes jsun{0%{opacity:0;transform:scale(.3) rotate(0)}15%{opacity:1}100%{opacity:0;transform:scale(1.25) rotate(60deg)}}
+.ov .jring{position:absolute;left:50%;top:40%;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;border:3px solid rgba(255,206,130,.9);box-shadow:0 0 26px rgba(255,190,110,.8),inset 0 0 20px rgba(255,236,200,.7);pointer-events:none;animation:ringo 2.8s cubic-bezier(.15,.7,.3,1) forwards}
+.ov .jsp{position:absolute;left:50%;top:40%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff,rgba(255,214,140,1) 40%,rgba(255,180,120,0) 72%);box-shadow:0 0 10px rgba(255,210,150,.9);animation:jsp var(--d) cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes jsp{0%{transform:translate(0,0) scale(.4);opacity:0}10%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.ov .jdust{position:absolute;top:-20px;width:6px;height:6px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff,rgba(255,214,150,.95) 45%,transparent 72%);animation:jdust var(--d) linear forwards}
+@keyframes jdust{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(var(--x),900px);opacity:0}}
+.ov .jheart{position:absolute;left:50%;top:40%;width:120px;height:120px;margin:-60px 0 0 -60px;pointer-events:none;opacity:0;animation:jh 3.4s ease forwards}
+.ov .jheart::before,.ov .jheart::after{content:"";position:absolute;top:10px;width:60px;height:96px;border-radius:60px 60px 0 0;background:radial-gradient(circle at 50% 30%,rgba(255,240,220,.95),rgba(255,180,140,.55) 60%,transparent 80%);filter:blur(4px)}
+.ov .jheart::before{left:60px;transform:rotate(-45deg);transform-origin:0 100%}.ov .jheart::after{left:0;transform:rotate(45deg);transform-origin:100% 100%}
+@keyframes jh{0%{opacity:0;transform:scale(.4)}25%{opacity:.9;transform:scale(1)}40%{transform:scale(.92)}55%{transform:scale(1.08)}100%{opacity:0;transform:scale(1.9) translateY(-30px)}}
+.ov.joyglow .wbg{background:radial-gradient(55% 38% at 50% 40%,rgba(255,220,160,.7),rgba(255,196,150,.3) 45%,transparent 75%),linear-gradient(180deg,rgba(255,236,210,.1),rgba(255,214,180,.42))}
+/* kisses */
+.stage video{transform:translate3d(calc(-50% + var(--dx,0px) + var(--pan,0px)),-50%,0) scale(var(--z,1)) scale(var(--sx,1),var(--sy,1))!important;transform-origin:var(--ox,50%) var(--oy,50%)}
+.stage video.kx{transition:opacity .8s ease,transform 1.1s cubic-bezier(.45,0,.25,1)!important}
+.kbar{position:absolute;left:0;right:0;bottom:58px;display:flex;justify-content:center;opacity:0;transform:translateY(12px);transition:all .8s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:6}
+.ov.tog .kbar{opacity:1;transform:none;pointer-events:auto}
+.kbar button{display:flex;align-items:center;gap:8px;height:46px;padding:0 20px 0 16px;border-radius:23px;border:1px solid rgba(232,140,150,.25);background:rgba(255,255,255,.82);backdrop-filter:blur(8px);color:#B4506A;font-weight:600;font-size:14px;box-shadow:0 6px 20px rgba(220,130,150,.22);transition:transform .2s,opacity .3s}
+.kbar button:active{transform:scale(.94)}.kbar button:disabled{opacity:.45}
+.kbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ov.tog .ttl{bottom:118px!important}
+.kfx{position:absolute;pointer-events:none;z-index:4}
+.kfx.bloom{width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,182,190,.7) 30%,rgba(255,160,170,0) 70%);animation:kbl 2.6s ease-out forwards}
+@keyframes kbl{0%{transform:scale(.2);opacity:0}20%{opacity:1}100%{transform:scale(1.8);opacity:0}}
+.kfx.kring{width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:2px solid rgba(255,170,185,.9);box-shadow:0 0 16px rgba(255,160,180,.8);animation:kring 2.2s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes kring{0%{transform:scale(.3);opacity:1}100%{transform:scale(4.2);opacity:0}}
+.kfx.kh{width:16px;height:16px;margin:-8px 0 0 -8px;animation:kh var(--d) cubic-bezier(.3,.6,.4,1) forwards}
+.kfx.kh::before{content:"";position:absolute;inset:0;background:var(--c);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 5.3 3.3 1.7-2 3.1-3.3 5.3-3.3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 5.3 3.3 1.7-2 3.1-3.3 5.3-3.3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 4px rgba(255,150,170,.9))}
+@keyframes kh{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(var(--x),-150px) scale(var(--s)) rotate(var(--r));opacity:0}}
+.kfx.tw{width:22px;height:22px;margin:-11px 0 0 -11px;background:radial-gradient(circle,#fff 0 12%,transparent 13%),conic-gradient(from 45deg,transparent 0 20deg,rgba(225,205,255,.95) 45deg,transparent 70deg 110deg,rgba(225,205,255,.95) 135deg,transparent 160deg 200deg,rgba(225,205,255,.95) 225deg,transparent 250deg 290deg,rgba(225,205,255,.95) 315deg,transparent 340deg);-webkit-mask:radial-gradient(circle,#000 25%,transparent 70%);mask:radial-gradient(circle,#000 25%,transparent 70%);filter:drop-shadow(0 0 6px rgba(190,160,255,.95));animation:tw var(--d) cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes tw{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:0}15%{opacity:1}60%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(var(--s)) rotate(120deg);opacity:0}}
+.kfx.lbloom{width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(200,175,255,.6) 30%,rgba(190,160,255,0) 70%);animation:kbl 3s ease-out forwards}
+.kfx.lring{width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:2px solid rgba(205,185,255,.95);box-shadow:0 0 18px rgba(180,150,255,.85);animation:kring 2.6s cubic-bezier(.15,.7,.3,1) forwards}
+.kcap{position:absolute;left:0;right:0;top:64px;text-align:center;font-size:13.5px;font-weight:600;color:#9B4F6A;opacity:0;transform:translateY(-6px);transition:all .6s;z-index:6;pointer-events:none}
+.kcap.on{opacity:1;transform:none}
+.ov.kissr .wbg{background:radial-gradient(50% 36% at 55% 32%,rgba(255,200,210,.55),transparent 70%)}
+.ov.kissl .wbg{background:radial-gradient(50% 36% at 48% 45%,rgba(215,195,255,.55),transparent 70%)}
+.spinhint{position:absolute;left:0;right:0;top:60px;padding:0 58px;line-height:1.45;text-align:center;font-size:12.5px;font-weight:600;color:#8A6BC8;opacity:0;transition:opacity .8s;pointer-events:none;z-index:6}
+#ovK.tog .spinhint{opacity:.85}#ovK.tog.spinning .spinhint,#ovK:has(.kcap.on) .spinhint{opacity:0}
+.gtrail{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;pointer-events:none;z-index:7;background:radial-gradient(circle,#fff,rgba(255,214,140,.9) 40%,transparent 70%);animation:gtr .9s ease-out forwards}
+@keyframes gtr{to{transform:scale(.2);opacity:0}}
+.sring{position:absolute;left:50%;top:52%;width:300px;height:300px;margin:-150px 0 0 -150px;pointer-events:none;z-index:4;border-radius:50%;
+ background:conic-gradient(from 0deg,transparent 0 40%,rgba(255,220,150,.0) 45%,rgba(255,214,140,.9) 58%,#fff 60%,transparent 62% 100%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%,#000 68%,transparent 71%);mask:radial-gradient(circle,transparent 62%,#000 64%,#000 68%,transparent 71%);
+ filter:drop-shadow(0 0 8px rgba(255,200,120,.9));transform:rotateX(72deg);opacity:0;animation:sring 4.6s ease-in-out forwards}
+@keyframes sring{0%{opacity:0;transform:rotateX(72deg) rotate(0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:rotateX(72deg) rotate(1440deg)}}
+.ov.spinning .wbg{background:radial-gradient(60% 40% at 50% 50%,rgba(255,222,160,.6),rgba(255,200,150,.25) 50%,transparent 78%)}
+.sorb{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;pointer-events:none;z-index:4;background:radial-gradient(circle,#fff,rgba(255,212,140,1) 40%,transparent 72%);box-shadow:0 0 10px rgba(255,210,140,.9);animation:sorb var(--d) linear forwards}
+@keyframes sorb{0%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) scaleY(.4)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--a) + 900deg)) translateX(var(--r)) translateY(-60px)}}
+
+.kfx.hbloom{width:230px;height:210px;margin:-105px 0 0 -115px;animation:hbl 4s ease-out forwards}
+.kfx.hbloom::before,.kfx.hbeat::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.95),rgba(255,206,170,.75) 40%,rgba(255,180,170,.2) 70%,transparent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 5.3 3.3 1.7-2 3.1-3.3 5.3-3.3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 5.3 3.3 1.7-2 3.1-3.3 5.3-3.3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;filter:blur(6px)}
+@keyframes hbl{0%{opacity:0;transform:scale(.3)}25%{opacity:.5;transform:scale(1)}75%{opacity:.35;transform:scale(1.15)}100%{opacity:0;transform:scale(1.5)}}
+.kfx.hbeat{width:120px;height:110px;margin:-55px 0 0 -60px;animation:hbt 1.4s ease-out forwards}
+@keyframes hbt{0%{opacity:0;transform:scale(.6)}15%{opacity:.55;transform:scale(1.1)}30%{transform:scale(.95)}45%{transform:scale(1.15)}100%{opacity:0;transform:scale(2.2)}}
+.ov.fhon .wbg{background:radial-gradient(55% 40% at 50% 35%,rgba(255,214,190,.65),rgba(255,190,190,.25) 50%,transparent 78%)}
+.spinhint.hh{color:#C0607A}#ov.tog .spinhint.hh{opacity:.85}#ov:has(.kcap.on) .spinhint.hh,#ov.spinning .spinhint.hh{opacity:0}
+.ov.pop{animation:ovpop .8s cubic-bezier(.2,.8,.2,1)}@keyframes ovpop{0%{opacity:0;transform:scale(.92) translateY(30px)}100%{opacity:1;transform:none}}
+
+.kfx.mglow{width:260px;height:200px;margin:-100px 0 0 -130px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,200,.6),rgba(255,210,150,.3) 50%,transparent);animation:mgl 5s ease-in-out forwards}
+@keyframes mgl{0%{opacity:0;transform:scale(.6)}20%{opacity:1}50%{opacity:.7;transform:scale(1.08)}75%{opacity:1;transform:scale(.98)}100%{opacity:0;transform:scale(1.2)}}
+.kfx.mdust{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,214,150,.95) 45%,transparent 72%);animation:mds var(--d) ease-out forwards}
+@keyframes mds{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y))}}
+.ov.mson .wbg{background:radial-gradient(55% 40% at 55% 45%,rgba(255,226,180,.55),rgba(255,210,170,.2) 50%,transparent 78%)}
+
+.kfx.sqb{width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,220,160,.7) 30%,rgba(255,190,140,0) 70%);animation:sqb 1.6s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes sqb{0%{transform:scale(.3);opacity:0}25%{opacity:1;transform:scale(1)}100%{transform:scale(2);opacity:0}}
+.ov.sqon .wbg{background:radial-gradient(60% 42% at 50% 55%,rgba(255,220,170,.65),rgba(255,200,170,.25) 50%,transparent 78%)}
+
+.kfx.sqcore{width:300px;height:260px;margin:-130px 0 0 -150px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,235,.85),rgba(255,214,160,.55) 35%,rgba(255,180,150,.2) 65%,transparent);animation:sqc 5.4s ease-in-out forwards}
+@keyframes sqc{0%{opacity:0;transform:scale(.4)}22%{opacity:.9;transform:scale(1)}36%{opacity:.6;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}64%{opacity:.7;transform:scale(.95)}80%{opacity:.8;transform:scale(1.05)}100%{opacity:0;transform:scale(1.3)}}
+.kfx.sqrays{width:640px;height:640px;margin:-320px 0 0 -320px;background:repeating-conic-gradient(from 0deg,rgba(255,226,180,.35) 0deg 2deg,transparent 2deg 11deg);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent 48%);mask-image:radial-gradient(circle,#000 8%,transparent 48%);animation:sqr 5.4s ease-in-out forwards}
+@keyframes sqr{0%{opacity:0;transform:scale(.5) rotate(0)}30%{opacity:.8}75%{opacity:.6}100%{opacity:0;transform:scale(1.15) rotate(25deg)}}
+.kfx.sqwave{width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,transparent 45%,rgba(255,214,170,.45) 60%,transparent 72%);animation:sqw 3s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes sqw{0%{opacity:0;transform:scale(.4)}15%{opacity:1}100%{opacity:0;transform:scale(4.5)}}
+.kfx.ember{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,200,140,.95) 40%,rgba(255,160,130,0) 72%);box-shadow:0 0 8px rgba(255,190,130,.8);animation:emb var(--d) ease-out forwards}
+@keyframes emb{0%{opacity:0;transform:translate(0,0) scale(var(--s))}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(calc(var(--s)*.4))}}
+.ov.sqwarm::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse at 50% 55%,transparent 40%,rgba(255,196,150,.28) 100%);animation:sqv 5.4s ease-in-out forwards}
+@keyframes sqv{0%{opacity:0}25%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.ov.acting .spinhint{opacity:0!important;transition:opacity .25s}
+
+.kfx.ckglow{width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,245,.85),rgba(255,170,195,.5) 35%,transparent 70%);animation:ckg 4s ease-in-out forwards}
+@keyframes ckg{0%{opacity:0;transform:scale(.4)}25%{opacity:.85;transform:scale(1)}50%{opacity:.55;transform:scale(1.1)}75%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+.ov.ckon .wbg{background:radial-gradient(55% 40% at 48% 32%,rgba(255,200,215,.6),rgba(255,190,200,.2) 50%,transparent 78%)}
+
+/* ---- call modes ---- */
+#bar .seg{display:inline-flex;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.14);margin-right:6px}
+#bar .seg button{border-radius:0;border:0;margin:0}
+#bar .seg button.sel{background:#7B5BC4;color:#fff}
+.callui{position:absolute;inset:0;z-index:4;display:none;color:#fff;overflow:hidden}
+body.m-voice .callui,body.m-video .callui{display:block}
+.callui .cbg{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 30%,#4a3a86,#241a4a 60%,#140f2c)}
+.callui .csb{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 34px;font-weight:600;font-size:15px;z-index:3}
+.callui .cmid{position:absolute;left:0;right:0;top:170px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.callui .cav{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;font-size:46px;font-weight:700;background:linear-gradient(140deg,#B79CEB,#7B5BC4);position:relative;margin-bottom:14px}
+.callui .cav.s{background:linear-gradient(140deg,#FFC9A8,#F39A78)}
+.callui .cav i{position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(255,255,255,.35);animation:cring 2.4s ease-out infinite}
+.callui .cav i+i{animation-delay:1.2s}
+@keyframes cring{from{transform:scale(.92);opacity:.9}to{transform:scale(1.35);opacity:0}}
+.callui .cmid b{font-size:26px;font-weight:700}.callui .cmid small{opacity:.75;font-size:15px}
+.callui .vid{position:absolute;inset:0;display:none}
+body.m-video .callui .vid{display:block}body.m-video .callui .cmid{display:none}
+.callui .rem{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% 40%,rgba(255,255,255,.10),transparent 70%),linear-gradient(170deg,#3d3170,#1c1538);display:grid;place-items:center}
+.callui .rem .face{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:58px;font-weight:700;background:linear-gradient(140deg,#B79CEB,#7B5BC4);box-shadow:0 0 0 10px rgba(255,255,255,.06)}
+.callui .rem .face.s{background:linear-gradient(140deg,#FFC9A8,#F39A78)}
+.callui .rem .lbl{position:absolute;left:18px;bottom:130px;font-size:13px;opacity:.75}
+.callui .self{position:absolute;top:64px;right:16px;width:96px;height:136px;border-radius:18px;background:linear-gradient(160deg,#5a4a96,#2c2258);border:2px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:12px;opacity:.95}
+.callui .cbar{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:16px;z-index:3}
+.callui .cb{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);border:0;color:#fff;cursor:pointer}
+.callui .cb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.callui .cb.end{background:#E5484D}
+.callui .cb.hugc{background:linear-gradient(140deg,#FFB79A,#B79CEB);box-shadow:0 0 22px rgba(255,180,150,.55)}
+.callui .cb.hugc.cool{opacity:.45}
+.callui .chint{position:absolute;left:0;right:0;bottom:112px;text-align:center;font-size:12px;opacity:.7;z-index:3}
+.ov .callpill,.ov .vbub{display:none}
+body.m-voice .ov .callpill{display:flex}
+.ov .callpill{position:absolute;top:16px;left:50%;transform:translateX(-50%);align-items:center;gap:7px;padding:6px 12px;border-radius:16px;background:rgba(36,26,74,.78);color:#fff;font-size:12.5px;font-weight:600;z-index:3}
+.ov .callpill i{width:8px;height:8px;border-radius:50%;background:#46D39A;box-shadow:0 0 8px #46D39A}
+body.m-video .ov .vbub{display:flex}
+.ov .vbub{position:absolute;top:12px;left:50%;transform:translateX(-50%);gap:12px;z-index:3}
+.ov .vbub i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px;color:#fff;background:linear-gradient(140deg,#B79CEB,#7B5BC4);border:2px solid #fff;transition:box-shadow 1s ease}
+.ov .vbub i.s{background:linear-gradient(140deg,#FFC9A8,#F39A78)}
+.ov.hugon .vbub i{box-shadow:0 0 0 4px rgba(255,200,160,.55),0 0 26px 8px rgba(255,180,140,.6)}
+body.m-video .ov{padding-top:120px}
+body.m-voice .cap:not(.on),body.m-video .cap:not(.on){opacity:0;pointer-events:none}
+body.m-voice .cap,body.m-video .cap{top:96px}
+body.m-voice .callui .cmid{top:200px}
+
+/* ---- call design v2 ---- */
+body.m-voice .ov .vbub,body.m-video .ov .vbub,body.m-voice .ov .callpill{display:none!important}
+.ov .chd,.ov .cinf,.ov .ccb,.ov .cside,.ov .plbl,.ov .pexp,.ov .pip,.ov .phd{display:none}
+body.m-voice .ov,body.m-video .ov{background:radial-gradient(90% 55% at 50% 52%,#8c6cc9,#5d469c 55%,#3b2c70);color:#fff}
+body.m-voice .ov .wbg,body.m-video .ov .wbg{opacity:.35}
+body.m-voice .ov .ttl b,body.m-video .ov .ttl b{color:#fff}
+body.m-voice .ov .ttl small,body.m-video .ov .ttl small{color:rgba(255,255,255,.75)}
+body.m-voice .ov .spinhint,body.m-video .ov .spinhint{color:rgba(255,255,255,.85);top:300px}
+body.m-voice .ov .kbar,body.m-video .ov .kbar{display:none}
+body.m-voice .ov .minb,body.m-video.imm-on .ov .minb{top:56px;background:rgba(255,255,255,.14);border:0;color:#fff}
+body.m-voice .ov .minb svg,body.m-video .ov .minb svg{transform:rotate(90deg)}
+.ov .chd{position:absolute;top:58px;left:0;right:0;height:40px;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:19px;z-index:3;pointer-events:none}
+.ov .chd svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.ov .chd .dots3{position:absolute;right:20px;top:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:18px;letter-spacing:-1px}
+body.m-voice .ov .chd,body.m-video .phone.imm .ov .chd{display:flex}
+.ov .cinf{position:absolute;top:108px;left:0;right:0;flex-direction:column;align-items:center;gap:3px;z-index:3}
+body.m-voice .ov .cinf{display:flex}
+.ov .cinf .cav2{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;background:linear-gradient(140deg,#B79CEB,#7B5BC4);border:3px solid rgba(255,255,255,.85);position:relative;margin-bottom:6px}
+.ov .cinf .cav2.s{background:linear-gradient(140deg,#FFC9A8,#F39A78)}
+.ov .cinf .cav2 i{position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:50%;background:#46D39A;border:2px solid #fff}
+.ov .cinf b{font-size:21px}.ov .cinf small{font-size:13.5px;opacity:.85;display:flex;align-items:center;gap:5px}
+.ov .cinf small svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2}
+body.m-voice .ov{padding-top:236px}
+body.m-voice .ov .ttl{bottom:150px!important}
+body.m-voice .ov .acts{bottom:108px}
+.ov .ccb{position:absolute;left:0;right:0;bottom:30px;justify-content:center;align-items:center;gap:14px;z-index:7}
+body.m-voice .ov .ccb,body.m-video .phone.imm .ov .ccb{display:flex}
+.ov .ccb button{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);border:0;color:#fff;cursor:pointer}
+.ov .ccb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ov .ccb .hz{width:66px;height:66px;background:rgba(255,255,255,.22);box-shadow:0 0 0 3px rgba(225,200,255,.8),0 0 24px 6px rgba(205,170,255,.7)}
+.ov .ccb .hz svg{width:28px;height:28px;stroke:#f6e9ff;fill:rgba(220,190,255,.55)}
+.ov .ccb .ec{background:#E5484D}
+.ov .cside{position:absolute;right:16px;top:330px;flex-direction:column;gap:12px;z-index:7}
+body.m-voice .ov.hugon .cside,body.m-video .phone.imm .ov.hugon .cside{display:flex}
+.ov .cside button{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#ffd7e4;cursor:pointer}
+.ov .cside svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2}
+/* video: embrace panel */
+body.m-video .phone:not(.imm) .ov{inset:auto 10px 12px 10px;height:310px;border-radius:30px;padding-top:0;overflow:hidden;box-shadow:0 -6px 30px rgba(20,10,50,.45)}
+body.m-video .phone:not(.imm) .ov .stage{height:310px}
+body.m-video .phone:not(.imm) .ov .ttl{bottom:auto!important;top:14px}
+body.m-video .phone:not(.imm) .ov .ttl b{font-size:15px}
+body.m-video .phone:not(.imm) .ov .acts{bottom:52px}
+body.m-video .phone:not(.imm) .ov .minb{top:12px;left:12px;width:34px;height:34px;background:rgba(255,255,255,.16);border:0;color:#fff}
+body.m-video .phone:not(.imm) .ov .spinhint{display:none}
+body.m-video .phone:not(.imm) .ov .plbl{display:flex;position:absolute;left:18px;bottom:16px;align-items:center;gap:7px;font-weight:700;font-size:17px;z-index:5}
+.ov .plbl svg{width:20px;height:20px;fill:rgba(220,190,255,.8);stroke:#f3e6ff;stroke-width:2}
+body.m-video .ov .pexp{display:grid;position:absolute;right:14px;bottom:12px;width:40px;height:40px;border-radius:50%;place-items:center;background:rgba(255,255,255,.16);border:0;color:#fff;z-index:8;cursor:pointer}
+body.m-video .phone.imm .ov .pexp{bottom:auto;top:110px}
+.ov .pexp svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+body.m-video .phone:not(.imm) .ov.on~.callui .cbar,body.m-video .phone:has(.ov.on):not(.imm) .callui .cbar{bottom:338px}
+body.m-video .phone:has(.ov.on) .callui .chint{display:none}
+body.m-video .phone:has(.ov.on):not(.imm) .callui .rem .face{transform:translateY(-120px)}
+body.m-video .phone:has(.ov.on):not(.imm) .callui .rem .lbl{bottom:420px}
+
+body.m-voice .ov .stage video,body.m-video .ov .stage video{-webkit-mask-image:radial-gradient(ellipse 34% 46% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 34% 46% at 50% 50%,#000 55%,transparent 100%)}
+body.m-voice .ov .wtop,body.m-video .ov .wtop,body.m-voice .ov .edge,body.m-video .ov .edge{opacity:.35!important}
+body.m-voice .ov .rays,body.m-video .ov .rays{opacity:.4!important}
+/* immersive */
+body.m-video .phone.imm .ov{padding-top:200px}
+body.m-video .phone.imm .ov .ttl{bottom:150px!important}
+body.m-video .phone.imm .ov .acts{bottom:108px}
+.ov .phd{position:absolute;top:110px;left:0;right:0;flex-direction:column;align-items:center;z-index:3}
+body.m-video .phone.imm .ov .phd{display:flex}
+.ov .phd b{font-size:22px;display:flex;align-items:center;gap:7px}.ov .phd b svg{width:21px;height:21px;fill:rgba(220,190,255,.8);stroke:#f3e6ff;stroke-width:2}
+.ov .phd small{opacity:.8;font-size:13.5px}
+body.m-video .phone.imm .ov .pip{display:grid;position:absolute;right:16px;top:470px;width:86px;height:118px;border-radius:16px;place-items:center;font-size:30px;font-weight:700;background:linear-gradient(160deg,#5a4a96,#2c2258);border:2px solid rgba(255,255,255,.6);z-index:6}
+.ov .pip span{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:10px;font-weight:600;opacity:.8}
+
+/* ---- inside Silvo: one phone, the whole screen ---- */
+body.emb{background:transparent;overflow:hidden}
+body.emb #bar,body.emb .who{display:none!important}
+body.emb #wrap,body.emb #scaler{display:block!important;padding:0!important;transform:none!important;width:auto!important}
+body.emb .col{display:block}
+body.emb .phone{position:fixed!important;left:0;top:0;width:100vw!important;height:100vh!important;border-radius:0!important;box-shadow:none!important}
+body.emb .phone.away{left:-300vw!important;visibility:hidden}
+body.emb .phone .sbar,body.emb .phone .top,body.emb .phone .msgs,body.emb .phone .comp,body.emb .phone .cap,body.emb .phone .callui{visibility:hidden!important}
+body.emb .ov{padding-top:calc(env(safe-area-inset-top,0px) + 96px)}
+.shx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:#5B3FA6;font-size:22px;line-height:1;z-index:30;display:none}
+body.emb .ov.on .shx{display:block}
+</style>
+</head>
+<body>
+<div id="bar"><span class="seg"><button class="sel" data-m="chat">Chat</button><button data-m="voice">Voice call</button><button data-m="video">Video call</button></span><button class="p" id="go">Karzan sends a hug</button><button class="p" id="goS">Sara sends a hug</button><button id="rs">Reset</button><button class="snd" id="snd">Sound on</button></div>
+<div id="wrap"><div id="scaler">
+ <div class="col"><div class="who">Karzan's phone</div><div class="phone" id="pk"><div class="aura"></div><div class="motes"></div>
+  <div class="sbar"><span>9:41</span><span>●●●</span></div>
+  <div class="top"><div class="av s">S</div><div><b>Sara</b><small>Online</small></div></div>
+  <div class="msgs"><div class="bub">I miss you</div><div class="bub me">I miss you more</div></div>
+  <div class="callui"><div class="cbg"></div><div class="csb"><span>9:41</span><span>●●●</span></div><div class="cmid"><div class="cav s">S<i></i><i></i></div><b>Sara</b><small class="ctime">00:00</small></div><div class="vid"><div class="rem"><div class="face s">S</div><div class="lbl">Sara's camera</div></div><div class="self">You</div></div><div class="chint">Tap ♡ to send a Soul Hug</div><div class="cbar"><button class="cb" aria-label="Mute"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="cb cm" aria-label="Speaker"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button class="cb hugc" id="callHugK" aria-label="Soul Hug"><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></button><button class="cb end" aria-label="End call"><svg viewBox="0 0 24 24"><path d="M3 15c5-4 13-4 18 0l-2 3-4-1v-3c-2-.6-4-.6-6 0v3l-4 1z"/></svg></button></div></div><div class="cap" id="capK"><div class="thumb"><video id="vk" src="hug_wait.mp4" muted loop playsinline preload="auto"></video></div><div><b>Soul Hug</b><small id="capT">Waiting for Sara<span class="dots"><i></i><i></i><i></i></span></small></div></div>
+  <div class="ov" id="ovK"><button class="minb" id="minK" aria-label="Back to chat"><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><i class="glowup" id="guK"></i><div class="chd"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>Silvo<span class="dots3">⋮</span></div><div class="cinf"><div class="cav2 s">S<i></i></div><b>Sara</b><small><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>Voice Call · <span class="ptime">00:00</span></small></div><div class="phd"><b><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>Soul Hug</b><small>Together in every moment</small></div><div class="cside"><button class="ckiss" data-w="K" aria-label="Kiss"><svg viewBox="0 0 24 24"><path d="M3 12c2.2-3.2 4.6-4.6 6.4-4.6 1.1 0 2 .7 2.6 1.4.6-.7 1.5-1.4 2.6-1.4 1.8 0 4.2 1.4 6.4 4.6-2.4 3.4-5.4 5-9 5s-6.6-1.6-9-5z"/><path d="M3 12h18"/></svg></button></div><div class="pip">S<span>Sara</span></div><div class="plbl"><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>Soul Hug</div><button class="pexp" data-w="K" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="ccb"><button aria-label="Speaker"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button aria-label="Mute"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="hz" data-w="K" aria-label="Soul Hug"><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></button><button class="cv" aria-label="Video"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></button><button class="ec" aria-label="End call"><svg viewBox="0 0 24 24"><path d="M3 15c5-4 13-4 18 0l-2 3-4-1v-3c-2-.6-4-.6-6 0v3l-4 1z"/></svg></button></div><div class="callpill"><i></i>Sara · <span class="ptime">00:00</span></div><div class="vbub"><i class="s">S</i><i>K</i></div><i class="wbg"></i><i class="rays"></i><i class="edge"></i><div class="bok"></div><i class="beat"></i><div class="stage"><video id="kI" src="hug_intro.mp4" muted playsinline preload="auto"></video><video id="kSI" class="hide" src="sara_intro.mp4" muted playsinline preload="auto"></video><video id="ksw1" class="hide" src="sara_wait.mp4" muted playsinline preload="auto"></video><video id="ksw2" class="hide" src="sara_wait.mp4" muted playsinline preload="auto"></video><video id="kAR" class="hide" src="armsrun.mp4" muted playsinline preload="auto"></video><video id="kGT" class="hide" src="goto.mp4" muted playsinline preload="auto"></video><video id="kw1" class="hide" src="hug_wait.mp4" muted playsinline preload="auto"></video><video id="kw2" class="hide" src="hug_wait.mp4" muted playsinline preload="auto"></video><video id="kaV" class="hide" src="hug_accept.mp4" muted playsinline preload="auto"></video><video id="kt1" class="hide" src="hug_together.mp4" muted playsinline preload="auto"></video><video id="kt2" class="hide" src="hug_together.mp4" muted playsinline preload="auto"></video><video id="kj" class="hide" src="hug_joy.mp4" muted playsinline preload="auto"></video><video id="kj1" class="hide" src="hug_joy_together.mp4" muted playsinline preload="auto"></video><video id="kj2" class="hide" src="hug_joy_together.mp4" muted playsinline preload="auto"></video><video id="kKh" class="hide kz" src="kiss_head.mp4" muted playsinline preload="auto"></video><video id="kKs" class="hide kz" src="kiss_shoulder.mp4" muted playsinline preload="auto"></video><video id="kSp" class="hide kz" src="spin.mp4" muted playsinline preload="auto"></video><video id="kFh" class="hide kz" src="forehead.mp4" muted playsinline preload="auto"></video><video id="kMs" class="hide kz" src="massage.mp4" muted playsinline preload="auto"></video><video id="kSq" class="hide kz" src="squeeze.mp4" muted playsinline preload="auto"></video><video id="kCk" class="hide kz" src="cheek.mp4" muted playsinline preload="auto"></video></div><div class="spinhint">Circle ↻ spin · Slide ≋ comfort<br>Hold ● squeeze</div><div class="kcap" id="kcK"></div><div class="kbar"><button id="kissK"><svg viewBox="0 0 24 24"><path d="M3 12c2.2-3.2 4.6-4.6 6.4-4.6 1.1 0 2 .7 2.6 1.4.6-.7 1.5-1.4 2.6-1.4 1.8 0 4.2 1.4 6.4 4.6-2.4 3.4-5.4 5-9 5s-6.6-1.6-9-5z"/><path d="M3 12h18"/></svg>Kiss</button></div><i class="wtop"></i><div class="ttl" style="bottom:150px"><b id="ttlK">Your hug is on its way</b><small class="tsub">Waiting for Sara…</small></div><div class="acts" id="actsK"><button id="noK">Not now</button><button class="j" id="armsK">Open your arms</button><button class="p" id="gotoK">Go to her</button></div></div><div class="toast" id="tk"></div>
+  <div class="comp"><span class="in">Message…</span><button class="hug" id="hugBtn" aria-label="Soul Hug" title="Soul Hug"><svg class="ic" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></button><button aria-label="Send"><svg class="ic" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></div>
+ </div></div>
+ <div class="col"><div class="who">Sara's phone</div><div class="phone" id="ps"><div class="aura"></div><div class="motes"></div>
+  <div class="sbar"><span>9:41</span><span>●●●</span></div>
+  <div class="top"><div class="av">K</div><div><b>Karzan</b><small>Online</small></div></div>
+  <div class="msgs"><div class="bub me">I miss you</div><div class="bub">I miss you more</div></div>
+  <div class="comp"><span class="in">Message…</span><button class="hug" aria-label="Soul Hug"><svg class="ic" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></button><button aria-label="Send"><svg class="ic" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button></div>
+  <div class="callui"><div class="cbg"></div><div class="csb"><span>9:41</span><span>●●●</span></div><div class="cmid"><div class="cav ">K<i></i><i></i></div><b>Karzan</b><small class="ctime">00:00</small></div><div class="vid"><div class="rem"><div class="face ">K</div><div class="lbl">Karzan's camera</div></div><div class="self">You</div></div><div class="chint">Tap ♡ to send a Soul Hug</div><div class="cbar"><button class="cb" aria-label="Mute"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="cb cm" aria-label="Speaker"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button class="cb hugc" id="callHugS" aria-label="Soul Hug"><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></button><button class="cb end" aria-label="End call"><svg viewBox="0 0 24 24"><path d="M3 15c5-4 13-4 18 0l-2 3-4-1v-3c-2-.6-4-.6-6 0v3l-4 1z"/></svg></button></div></div><div class="cap s" id="capS"><div class="thumb"><video id="vs" src="hug_together.mp4" muted loop playsinline preload="auto"></video></div><div><b>Soul Hug</b><small id="capST">Together</small></div></div>
+  <div class="ov" id="ov"><button class="minb" id="minS" aria-label="Back to chat"><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><i class="glowup" id="guS"></i><div class="chd"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>Silvo<span class="dots3">⋮</span></div><div class="cinf"><div class="cav2 ">K<i></i></div><b>Karzan</b><small><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2"/></svg>Voice Call · <span class="ptime">00:00</span></small></div><div class="phd"><b><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>Soul Hug</b><small>Together in every moment</small></div><div class="cside"><button class="ckiss" data-w="S" aria-label="Kiss"><svg viewBox="0 0 24 24"><path d="M3 12c2.2-3.2 4.6-4.6 6.4-4.6 1.1 0 2 .7 2.6 1.4.6-.7 1.5-1.4 2.6-1.4 1.8 0 4.2 1.4 6.4 4.6-2.4 3.4-5.4 5-9 5s-6.6-1.6-9-5z"/><path d="M3 12h18"/></svg></button></div><div class="pip">K<span>Karzan</span></div><div class="plbl"><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>Soul Hug</div><button class="pexp" data-w="S" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button><div class="ccb"><button aria-label="Speaker"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button aria-label="Mute"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="hz" data-w="S" aria-label="Soul Hug"><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg></button><button class="cv" aria-label="Video"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></button><button class="ec" aria-label="End call"><svg viewBox="0 0 24 24"><path d="M3 15c5-4 13-4 18 0l-2 3-4-1v-3c-2-.6-4-.6-6 0v3l-4 1z"/></svg></button></div><div class="callpill"><i></i>Karzan · <span class="ptime">00:00</span></div><div class="vbub"><i>K</i><i class="s">S</i></div><i class="wbg"></i><i class="rays"></i><i class="edge"></i><div class="bok"></div><i class="beat"></i>
+   <div class="stage"><video id="vi" src="hug_intro.mp4" muted playsinline preload="auto"></video><video id="sSI" class="hide" src="sara_intro.mp4" muted playsinline preload="auto"></video><video id="ssw1" class="hide" src="sara_wait.mp4" muted playsinline preload="auto"></video><video id="ssw2" class="hide" src="sara_wait.mp4" muted playsinline preload="auto"></video><video id="sAR" class="hide" src="armsrun.mp4" muted playsinline preload="auto"></video><video id="sGT" class="hide" src="goto.mp4" muted playsinline preload="auto"></video><video id="vw" class="hide" src="hug_wait.mp4" muted playsinline preload="auto"></video><video id="vw2" class="hide" src="hug_wait.mp4" muted playsinline preload="auto"></video><video id="va" class="hide" src="hug_accept.mp4" muted playsinline preload="auto"></video><video id="vt1" class="hide" src="hug_together.mp4" muted playsinline preload="auto"></video><video id="vt2" class="hide" src="hug_together.mp4" muted playsinline preload="auto"></video><video id="vj" class="hide" src="hug_joy.mp4" muted playsinline preload="auto"></video><video id="vj1" class="hide" src="hug_joy_together.mp4" muted playsinline preload="auto"></video><video id="vj2" class="hide" src="hug_joy_together.mp4" muted playsinline preload="auto"></video><video id="sKh" class="hide kz" src="kiss_head.mp4" muted playsinline preload="auto"></video><video id="sKs" class="hide kz" src="kiss_shoulder.mp4" muted playsinline preload="auto"></video><video id="sSp" class="hide kz" src="spin.mp4" muted playsinline preload="auto"></video><video id="sFh" class="hide kz" src="forehead.mp4" muted playsinline preload="auto"></video><video id="sMs" class="hide kz" src="massage.mp4" muted playsinline preload="auto"></video><video id="sSq" class="hide kz" src="squeeze.mp4" muted playsinline preload="auto"></video><video id="sCk" class="hide kz" src="cheek.mp4" muted playsinline preload="auto"></video></div><div class="spinhint hh">Circle ↻ forehead · Slide ≋ touch his cheek<br>Hold ● squeeze</div><div class="kcap" id="kcS"></div><div class="kbar"><button id="kissS"><svg viewBox="0 0 24 24"><path d="M3 12c2.2-3.2 4.6-4.6 6.4-4.6 1.1 0 2 .7 2.6 1.4.6-.7 1.5-1.4 2.6-1.4 1.8 0 4.2 1.4 6.4 4.6-2.4 3.4-5.4 5-9 5s-6.6-1.6-9-5z"/><path d="M3 12h18"/></svg>Kiss</button></div>
+   <i class="wtop"></i><div class="ttl"><b id="ttlS">Karzan wants to hug you</b><small id="sub">Soul Hug</small></div>
+   <div class="acts" id="acts"><button id="no">Not now</button><button class="p" id="yes">Hug back</button><button class="j" id="joy">Joyful hug</button></div>
+   <div class="skipnote" id="sn"></div>
+  </div>
+  <div class="toast" id="ts"></div>
+ </div></div>
+</div></div>
+<p class="note">Sample of the first part of Soul Hug with your real videos: Karzan's invitation, his entrance and open arms, then the waiting loop until Sara answers. The next videos (Sara arriving and the embrace) come in the next stage.</p>
+<script>
+window.SHQ=new URLSearchParams(location.search);window.EMB=SHQ.get("embed")==="1";window.ME=SHQ.get("me")==="S"?"S":"K";
+if(EMB)document.documentElement.classList.add("embh");
+</script>
+<script>
+(()=>{let R=false;const relay=(a,v)=>{if(!EMB||R)return;try{parent.postMessage({shp:1,a,v},"*")}catch(e){}},tell=(a,v)=>{if(!EMB)return;try{parent.postMessage({shp:1,a,v},"*")}catch(e){}};
+const $=id=>document.getElementById(id);
+const vi=$("vi"),vw=$("vw"),vw2=$("vw2"),vk=$("vk");
+let busy=false;
+function toast(el,t){const e=$(el);e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+function reset(){busy=false;try{dir="K";sWaitS.stop();sWaitK.stop();["sSI","kSI","sAR","kAR","sGT","kGT"].forEach(i=>{$(i).pause();$(i).classList.add("hide");$(i)._done=1});$("actsK").classList.remove("on");$("ovK").classList.remove("ask")}catch(e){}try{acting(false)}catch(e){}popped.S=popped.K=false;try{kissing=false;["ov","ovK"].forEach(i=>$(i).classList.remove("spinning"));["ov","ovK"].forEach(i=>$(i).classList.remove("fhon"));["sKh","sKs","kKh","kKs","sSp","kSp","sFh","kFh","sMs","kMs","sSq","kSq","sCk","kCk"].forEach(i=>{$(i).pause();$(i).classList.add("hide");$(i).classList.remove("kx")});["kissS","kissK"].forEach(i=>$(i).disabled=false);kissCap("head",false)}catch(e){}["ov","ovK"].forEach(i=>$(i).classList.remove("joyglow"));try{joyS.stop();joyK.stop();["vj","kj"].forEach(i=>{$(i).pause();$(i).classList.add("hide")})}catch(e){}try{kWait.stop();$("kI").pause();$("kI").classList.add("hide");$("kaV").classList.add("hide");$("ttlK").textContent="Your hug is on its way";document.querySelector("#ovK .tsub").textContent="Waiting for Sara…"}catch(e){}hugging=false;ambient(false);warmth(false);hugGlow(false);["ov","ovK"].forEach(i=>$(i).classList.remove("tog","pulse-in"));$("capS").classList.remove("on");$("vs").pause();$("ttlS").textContent="Karzan wants to hug you";try{clearInterval(tick);togS.stop();togK.stop();$("va").pause();$("va").classList.add("hide");$("kaV").pause();$("ovK").classList.remove("on")}catch(e){}$("ov").classList.remove("on","ask");$("acts").classList.remove("on");$("capK").classList.remove("on");vi.pause();vw.pause();vw2.pause();vk.pause();vi.currentTime=0;vw.classList.add("hide");vw2.classList.add("hide");cur=vw;vi.classList.remove("hide");$("sub").textContent="Soul Hug";$("sn").textContent="";$("capT").innerHTML='Waiting for Sara<span class="dots"><i></i><i></i><i></i></span>'}
+function send(){if(busy)return;reset();busy=true;
+ // Karzan: he sees his own hug going out: entrance, open arms, then waiting (he can go back to the chat any time)
+ ac();const kI=$("kI");$("ovK").classList.add("on");kI.classList.remove("hide");kI.currentTime=0;kI.play().catch(()=>{});buzz([0,20]);chime([659,784,988],0.15,0.035);
+ const kend=()=>{if(!busy)return;if(kI.duration&&(kI.currentTime>kI.duration-0.08||kI.ended)){kWait.start();setTimeout(()=>{kI.classList.add("hide");kI.pause()},300);document.querySelector("#ovK .tsub").textContent="Waiting for Sara with open arms…"}else requestAnimationFrame(kend)};requestAnimationFrame(kend);
+ // Sara: the invitation opens softly, the entrance plays once, then the waiting loop (no jump: the loop starts from the intro's last frame)
+ ac();setTimeout(()=>{$("ov").classList.add("on");vi.currentTime=0;vi.play().catch(()=>{});buzz([0,30,120,40]);SFX.invite()},700);setTimeout(()=>SFX.open(),12500);
+ }
+const toWait=()=>{if(vw.classList.contains("hide")){vw.currentTime=0;vw.play().catch(()=>{});vw.classList.remove("hide");setTimeout(()=>{vi.classList.add("hide");vi.pause()},120);$("sub").textContent="Karzan is waiting with open arms";setTimeout(()=>{$("ov").classList.add("ask");$("acts").classList.add("on");SFX.ask();buzz([0,15,90,15])},400)}};
+vi.addEventListener("timeupdate",()=>{if(vi.duration&&vi.currentTime>vi.duration-0.25)toWait()});vi.addEventListener("ended",toWait);
+let cur=vw;const handover=()=>{const nx=cur===vw?vw2:vw;nx.currentTime=0;nx.play().catch(()=>{});nx.classList.remove("hide");const old=cur;cur=nx;setTimeout(()=>{old.classList.add("hide");old.pause()},300)};
+[vw,vw2].forEach(v=>v.addEventListener("ended",()=>{if(v===cur)handover()}));
+(function watch(){if(!cur.classList.contains("hide")&&!cur.paused&&cur.duration&&cur.currentTime>cur.duration-0.07)handover();requestAnimationFrame(watch)})();
+const TRK=[0.4347, 0.4398, 0.4439, 0.4513, 0.4586, 0.4628, 0.4666, 0.471, 0.4745, 0.4777, 0.482, 0.4868, 0.4898, 0.4913, 0.4926, 0.4933, 0.4932, 0.4926, 0.4913, 0.4895, 0.4878, 0.4869, 0.4881, 0.4907, 0.4931, 0.4942, 0.4936, 0.4912, 0.489, 0.4879, 0.4872, 0.487, 0.4874, 0.4875, 0.4878, 0.4884, 0.4887, 0.4884, 0.4884, 0.4861, 0.4825, 0.4765, 0.4689, 0.4621, 0.4569, 0.4532, 0.4558, 0.4646, 0.4734, 0.4812, 0.4868, 0.4868, 0.4839, 0.4818, 0.4828, 0.487, 0.4924, 0.4952, 0.4928, 0.4901, 0.4843, 0.4796, 0.4798, 0.4869, 0.4884, 0.4883, 0.4863, 0.4839, 0.4794, 0.4807, 0.485, 0.4907, 0.4939, 0.4955, 0.4958, 0.4963, 0.4967, 0.4969, 0.497, 0.4974, 0.4979, 0.4987, 0.4991, 0.4993, 0.499, 0.4987, 0.4988, 0.4989, 0.499],WAITX=0.499;
+function follow(){const st=document.querySelector(".stage"),W=st.offsetWidth*1.5;let f=0.5;
+ if(!vw.classList.contains("hide"))f=WAITX;else if(!vi.paused||vi.currentTime>0){const k=vi.currentTime/0.25,i=Math.min(TRK.length-2,Math.floor(k)),r=Math.min(1,k-i);f=TRK[i]+(TRK[i+1]-TRK[i])*r}
+ const dx=Math.round((0.5-f)*W*2)/2;vi.style.setProperty("--dx",dx+"px");vw.style.setProperty("--dx",(0.5-WAITX)*W+"px");vw2.style.setProperty("--dx",(0.5-WAITX)*W+"px");const va=$("va");let fa=WAITX;if(!va.classList.contains("hide")&&va.duration){const k=Math.min(1,va.currentTime/va.duration);fa=WAITX+(0.526-WAITX)*k*k*(3-2*k)}else fa=0.526;["va","vt1","vt2","kaV","kt1","kt2"].forEach(i=>$(i).style.setProperty("--dx",Math.round((0.5-(i==="va"||i==="kaV"?fa:0.526))*W*2)/2+"px"));{const vj=$("vj");let fj=0.511;if(!vj.classList.contains("hide")&&vj.duration){const k=Math.min(1,vj.currentTime/vj.duration);fj=WAITX+(0.511-WAITX)*k*k*(3-2*k)}["sKh","sKs","kKh","kKs","sSp","kSp","sFh","kFh","sMs","kMs","sSq","kSq","sCk","kCk"].forEach(i=>$(i).style.setProperty("--dx",Math.round((0.5-(hugKind==="joy"?0.511:0.526))*W*2)/2+"px"));["vj","kj","vj1","vj2","kj1","kj2"].forEach(i=>$(i).style.setProperty("--dx",Math.round((0.5-(i==="vj"||i==="kj"?fj:0.511))*W*2)/2+"px"))}
+ {const kI=$("kI");let g=0.5;if(kI.currentTime>0){const k=kI.currentTime/0.25,i=Math.min(TRK.length-2,Math.floor(k)),r=Math.min(1,k-i);g=TRK[i]+(TRK[i+1]-TRK[i])*r}kI.style.setProperty("--dx",Math.round((0.5-g)*W*2)/2+"px");["kw1","kw2"].forEach(i=>$(i).style.setProperty("--dx",(0.5-WAITX)*W+"px"))}requestAnimationFrame(follow)}
+requestAnimationFrame(follow);
+
+// ===== feeling: soft sound, gentle vibration, warmth over the chat =====
+let AC=null,soundOn=true,amb=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function out(){const c=ac();if(!c)return null;if(!c._m){const m=c.createGain();m.gain.value=0.9;const lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;m.connect(lp);lp.connect(c.destination);c._m=m}return c._m}
+function tone(f,t0,dur,vol,type,att){const c=ac();if(!c||!soundOn)return;const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.value=f;const t=c.currentTime+(t0||0);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(att||0.6));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(out());o.start(t);o.stop(t+dur+0.1);if(window.__collect)window.__collect.push(g);return g}
+function pad(ch,dur,vol,att){ch.forEach((f,i)=>{tone(f,i*0.06,dur,vol,"sine",att||1.2);tone(f*2.003,i*0.06+0.05,dur*0.8,vol*0.18,"triangle",att||1.2)})}
+function chime(ns,gap,vol){ns.forEach((f,i)=>tone(f,i*(gap||0.18),2.6,vol||0.05,"sine",0.01))}
+function heart(t0,vol){tone(62,t0,0.32,vol||0.22,"sine",0.02);tone(58,(t0||0)+0.28,0.36,(vol||0.22)*0.8,"sine",0.02)}
+const SFX={
+ invite(){chime([784,988,1175,1568],0.16,0.045);pad([392,494,587],4.5,0.035,1.5)},
+ open(){pad([440,554,659,831],5,0.04,1.8);chime([1319,1568],0.25,0.03)},
+ ask(){chime([1175,1397],0.2,0.03)},
+ step(){tone(220,0,0.4,0.05,"sine",0.01);tone(330,0.02,0.5,0.02,"sine",0.01)},
+ embrace(){pad([220,277,330,415,494],7,0.06,2.2);heart(0.9,0.24);heart(1.9,0.2);chime([880,1109,1319,1661],0.22,0.035)},
+ warm(){pad([196,247,294,370],6,0.045,2)},
+ no(){pad([392,466,587],2.5,0.025,0.6)},
+ joy(){chime([784,988,1175,1319,1568,1976],0.09,0.045);pad([262,330,392,494],6,0.05,1.2)}
+};
+let ambNodes=[];function hush(){const c=AC;if(!c)return;ambNodes.forEach(g=>{try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(g.gain.value,c.currentTime);g.gain.linearRampToValueAtTime(0.0001,c.currentTime+0.4)}catch(e){}});ambNodes=[]}
+function updAmb(){ambient(hugging&&($("ov").classList.contains("on")||$("ovK").classList.contains("on")))}
+function ambient(on){if(on&&amb)return;if(amb){clearInterval(amb);amb=null}if(!on){hush();return}const chords=[[220,277,330,415],[196,247,294,370],[247,311,370,466],[220,277,330,440]];let i=0;
+ const play=()=>{if(soundOn){window.__collect=ambNodes;pad(chords[i%4],7.5,0.022,3);if(i%2===1)heart(1.5,0.12);window.__collect=null}if(i%2===1)setTimeout(beatGlow,1500);i++};play();amb=setInterval(play,6000)}
+function buzz(p){if(EMB){tell("buzz",p);return}try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+// slowly rising lights across the chat
+function motes(on){document.querySelectorAll(".motes").forEach(m=>{m.innerHTML="";if(!on)return;for(let i=0;i<14;i++){const d=document.createElement("i");d.className="mote";d.style.left=(5+Math.random()*90)+"%";d.style.animationDuration=(9+Math.random()*8)+"s";d.style.animationDelay=(-Math.random()*12)+"s";const sz=5+Math.random()*9;d.style.width=d.style.height=sz+"px";d.style.setProperty("--sx",((Math.random()-.5)*80)+"px");m.appendChild(d)}})}
+function warmth(on){["pk","ps"].forEach(i=>$(i).classList.toggle("warm",on));motes(on)}
+
+function bokeh(ov,on){const b=ov.querySelector(".bok");b.innerHTML="";if(!on)return;for(let i=0;i<22;i++){const d=document.createElement("i");if(i%3===0)d.className="b";const sz=i%3===0?14+Math.random()*16:5+Math.random()*8;d.style.width=d.style.height=sz+"px";d.style.left=(8+Math.random()*84)+"%";d.style.animationDuration=(8+Math.random()*9)+"s";d.style.animationDelay=(-Math.random()*14)+"s";d.style.setProperty("--sx",((Math.random()-.5)*90)+"px");b.appendChild(d)}}
+function hugGlow(on){["ov","ovK"].forEach(i=>{const o=$(i);o.classList.toggle("hugon",on);bokeh(o,on);if(on)for(let k=0;k<3;k++)setTimeout(()=>{const r=document.createElement("i");r.className="ring";o.appendChild(r);setTimeout(()=>r.remove(),3300)},k*450)})}
+function beatGlow(){["ov","ovK"].forEach(i=>{const b=$(i).querySelector(".beat");b.classList.remove("on");void b.offsetWidth;b.classList.add("on")})}
+
+// ===== joyful embrace: golden burst, heartbeats, soulful sound =====
+function noiseSweep(t0,dur,vol){const c=ac();if(!c||!soundOn)return;const n=c.sampleRate*dur,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+ const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type="bandpass";f.Q.value=1.2;const g=c.createGain(),t=c.currentTime+t0;
+ f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(3800,t+dur*0.85);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*0.8);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(f);f.connect(g);g.connect(out());s.start(t);s.stop(t+dur)}
+function choir(freqs,t0,dur,vol){const c=ac();if(!c||!soundOn)return;const t=c.currentTime+t0;freqs.forEach((f,i)=>[-6,0,6].forEach(cents=>{const o=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+ o.type="sawtooth";o.frequency.value=f*Math.pow(2,cents/1200);lp.type="lowpass";lp.frequency.value=1400;lfo.frequency.value=5+Math.random();lg.gain.value=f*0.004;lfo.connect(lg);lg.connect(o.frequency);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+1.4);g.gain.setValueAtTime(vol,t+dur-2);g.gain.linearRampToValueAtTime(0.0001,t+dur);o.connect(lp);lp.connect(g);g.connect(out());o.start(t);lfo.start(t);o.stop(t+dur+.1);lfo.stop(t+dur+.1)}))}
+SFX.joyHug=function(){noiseSweep(0,1.1,0.06);                       // a rising breath of air into the embrace
+ pad([262,330,392,494,587],8,0.06,0.5);chime([1047,1319,1568,2093,2637],0.07,0.05);   // warm major chord + golden bells
+ [0.9,1.75,2.6].forEach(t=>heart(t,0.3));                            // three heartbeats
+ choir([523,659,784],1.2,7,0.012);                                    // soft "ahh" of the soul
+ setTimeout(()=>chime([1568,1976,2349],0.12,0.03),3200)};
+function joyBurst(){["ov","ovK"].forEach(id=>{const o=$(id);o.classList.add("joyglow");const add=(c,behind)=>{const e=document.createElement("i");e.className=c;const st=o.querySelector(".stage");o.insertBefore(e,behind?st:st.nextSibling);return e};
+ const fl=add("jflash",1),sun=add("jsun",1),he=add("jheart",1);setTimeout(()=>{fl.remove();sun.remove();he.remove()},5200);
+ for(let k=0;k<5;k++)setTimeout(()=>{const r=add("jring");setTimeout(()=>r.remove(),3000)},k*260);
+ for(let k=0;k<46;k++){const a=Math.random()*Math.PI*2,d=110+Math.random()*230,e=add("jsp");e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d*0.8+"px");e.style.setProperty("--d",(1.4+Math.random()*1.4)+"s");const z=4+Math.random()*9;e.style.width=e.style.height=z+"px";setTimeout(()=>e.remove(),3000)}
+ setTimeout(()=>{for(let k=0;k<30;k++){const e=add("jdust");e.style.left=(5+Math.random()*90)+"%";e.style.setProperty("--x",((Math.random()-.5)*60)+"px");e.style.setProperty("--d",(5+Math.random()*4)+"s");e.style.animationDelay=(Math.random()*2.5)+"s";setTimeout(()=>e.remove(),12000)}},600);
+ [900,1750,2600].forEach(t=>setTimeout(beatGlow,t))})}
+$("snd").onclick=()=>{soundOn=!soundOn;$("snd").classList.toggle("off",!soundOn);$("snd").textContent=soundOn?"Sound on":"Sound off";if(!soundOn)ambient(false);else updAmb()};
+// back to chat during the hug: the warmth stays, a small capsule keeps them together
+function toChat(who){const ov=who==="S"?$("ov"):$("ovK");ov.classList.remove("on");const cap=who==="S"?$("capS"):$("capK");cap.classList.add("on");const v=who==="S"?$("vs"):vk;const want=hugging?(hugKind==="joy"?"hug_joy_together.mp4":"hug_together.mp4"):(dir==="S"?"sara_wait.mp4":"hug_wait.mp4");if(!v.src.endsWith(want))v.src=want;v.play().catch(()=>{});if(!hugging&&dir==="K"&&who==="K")$("capT").innerHTML='Waiting for Sara<span class="dots"><i></i><i></i><i></i></span>';if(!hugging&&dir==="S"){if(who==="S")$("capST").innerHTML='Waiting for Karzan<span class="dots"><i></i><i></i><i></i></span>';else $("capT").textContent="Sara wants to hug you"}updAmb()}
+$("minS").onclick=()=>toChat("S");$("minK").onclick=()=>toChat("K");
+$("capS").onclick=()=>{$("capS").classList.remove("on");$("vs").pause();$("ov").classList.add("on");updAmb()};
+$("capK").onclick=()=>{if(!busy)return;$("capK").classList.remove("on");vk.pause();$("ovK").classList.add("on");updAmb()};
+// same rules as Hand in Hand: every "Not now" makes the next try wait longer (10 min, 30 min, 2 h, 1 day, 1 week)
+const HUGW=[10,30,120,1440,10080];let hugNo=0,hugCool=0;
+const waitTxt=m=>m>=1440?(m/1440|0)+(m>=2880?" days":" day"):m>=60?(m/60|0)+" h":Math.ceil(m)+" min";
+function paintCool(){const left=(hugCool-Date.now())/60000,on=left>0;$("go").disabled=on;$("go").textContent=on?(left>180?"Karzan can try again later":"Karzan can try again in "+waitTxt(left)):"Karzan sends a hug";$("go").classList.toggle("cool",on);$("hugBtn").classList.toggle("cool",on)}
+function trySend(){if(hugCool>Date.now()){const left=(hugCool-Date.now())/60000;toast("tk",left>180?"Try again later.":"Try again in "+waitTxt(left)+".");return}send()}
+setInterval(paintCool,20000);
+
+// ===== Sara sends the hug: her own entrance on both phones; Karzan answers =====
+let dir="K",sNo=0,sCool=0;const TRKG=[0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.384, 0.3955, 0.4085, 0.4235, 0.44, 0.453, 0.4605, 0.4675, 0.475, 0.4815, 0.485, 0.49, 0.4935, 0.497, 0.4965, 0.4985, 0.5005, 0.501, 0.503, 0.5055, 0.507, 0.508, 0.509, 0.5105, 0.512, 0.512, 0.5135, 0.514, 0.5135, 0.514, 0.514, 0.5135, 0.5145, 0.5145, 0.5145, 0.5145, 0.5155],TRKS=[0.9938, 0.982, 0.9688, 0.9477, 0.9195, 0.8922, 0.8641, 0.8422, 0.8219, 0.8016, 0.782, 0.7625, 0.7406, 0.7188, 0.7, 0.6828, 0.6687, 0.6602, 0.6547, 0.6461, 0.6375, 0.6312, 0.6258, 0.6227, 0.6203, 0.6188, 0.6188, 0.6188, 0.6188, 0.6188, 0.6195, 0.6195, 0.6203, 0.6203, 0.6211, 0.6211, 0.6211, 0.6219, 0.6219, 0.6219, 0.6219, 0.6219, 0.6219, 0.6211, 0.6211, 0.6203, 0.6195, 0.6195, 0.6188],SWX=0.62;
+const sWaitS=loop2($("ssw1"),$("ssw2")),sWaitK=loop2($("ksw1"),$("ksw2"));
+function paintCoolS(){const left=(sCool-Date.now())/60000,on=left>0;$("goS").disabled=on;$("goS").textContent=on?(left>180?"Sara can try again later":"Sara can try again in "+waitTxt(left)):"Sara sends a hug";$("goS").classList.toggle("cool",on)}
+setInterval(paintCoolS,20000);
+function followS(){const st=document.querySelector(".stage"),W=st.offsetWidth*1.5,cl=f=>Math.min(0.67,Math.max(0.33,f)),px=f=>Math.round((0.5-cl(f))*W*2)/2+"px";
+ ["sSI","kSI"].forEach(id=>{const v=$(id);let f=TRKS[0];if(v.currentTime>0){const k=v.currentTime/0.25,i=Math.min(TRKS.length-2,Math.floor(k)),r=Math.min(1,k-i);f=TRKS[i]+(TRKS[i+1]-TRKS[i])*r}v.style.setProperty("--dx",px(f))});
+ ["ssw1","ssw2","ksw1","ksw2"].forEach(id=>$(id).style.setProperty("--dx",px(SWX)));["sAR","kAR"].forEach(id=>$(id).style.setProperty("--dx",px(0.505)));["sGT","kGT"].forEach(id=>{const v=$(id),k=v.currentTime/0.25,i=Math.min(TRKG.length-2,Math.floor(k)),r=Math.min(1,k-i);v.style.setProperty("--dx",px(TRKG[i]+(TRKG[i+1]-TRKG[i])*r))});requestAnimationFrame(followS)}
+requestAnimationFrame(followS);
+function sendS(){if(busy)return;if(sCool>Date.now()){toast("ts","Try again in "+waitTxt((sCool-Date.now())/60000)+".");return}reset();busy=true;dir="S";ac();
+ // Sara: her own hug going out
+ vi.classList.add("hide");vi.pause();$("ov").classList.add("on");$("ttlS").textContent="Your hug is on its way";$("sub").textContent="Waiting for Karzan…";
+ const sI=$("sSI");sI.currentTime=0;sI.classList.remove("hide");sI.play().catch(()=>{});buzz([0,20]);chime([659,784,988],0.15,0.035);
+ const se=()=>{if(!busy||dir!=="S")return;if(sI.duration&&(sI.currentTime>sI.duration-0.08||sI.ended)){sWaitS.start();setTimeout(()=>{sI.classList.add("hide");sI.pause()},300);$("sub").textContent="Waiting for Karzan with open arms…"}else requestAnimationFrame(se)};requestAnimationFrame(se);
+ // Karzan: the invitation opens, Sara comes in, then he chooses
+ setTimeout(()=>{if(dir!=="S"||!busy)return;$("kI").classList.add("hide");$("ovK").classList.add("on");$("ttlK").textContent="Sara wants to hug you";document.querySelector("#ovK .tsub").textContent="Soul Hug";
+  const kS=$("kSI");kS.currentTime=0;kS.classList.remove("hide");kS.play().catch(()=>{});buzz([0,30,120,40]);SFX.invite();
+  const ke=()=>{if(!busy||dir!=="S")return;if(kS.duration&&(kS.currentTime>kS.duration-0.08||kS.ended)){sWaitK.start();setTimeout(()=>{kS.classList.add("hide");kS.pause()},300);document.querySelector("#ovK .tsub").textContent="Sara is waiting with open arms";setTimeout(()=>{$("ovK").classList.add("ask");$("actsK").classList.add("on");SFX.ask();buzz([0,15,90,15])},400)}else requestAnimationFrame(ke)};requestAnimationFrame(ke)},700);
+ setTimeout(()=>{if(dir==="S"&&busy)SFX.open()},8800)}
+$("goS").onclick=sendS;
+$("noK").onclick=()=>{relay("noK");SFX.no();buzz([0,15]);$("actsK").classList.remove("on");$("ovK").classList.remove("on","ask");setTimeout(()=>{sWaitK.stop()},900);toast("tk","Okay. Sara will see “not right now”");sNo++;sCool=Date.now()+HUGW[Math.min(sNo,HUGW.length)-1]*60000;
+ $("ttlS").textContent="Karzan can't right now";$("sub").textContent="Maybe later ♡";setTimeout(()=>{$("capS").classList.remove("on");$("ov").classList.remove("on");$("vs").pause();sWaitS.stop();busy=false;paintCoolS();const w=HUGW[Math.min(sNo,HUGW.length)-1];toast("ts","Maybe later 🤍 Try again in "+waitTxt(w))},2600)};
+$("armsK").onclick=()=>{relay("armsK");hugKind="joy";$("actsK").classList.remove("on");$("ovK").classList.remove("ask");SFX.open();buzz([0,20,80,20]);
+ $("capS").classList.remove("on");$("vs").pause();$("ov").classList.add("on");$("ttlS").textContent="Karzan opened his arms ♡";$("sub").textContent="Run to him…";
+ $("ttlK").textContent="Sara is coming to you";document.querySelector("#ovK .tsub").textContent="You opened your arms ♡";
+ // the camera turns from Sara (right) to Karzan (left): she slides out to the right, he comes in from the left, in the same space
+ const ars=[$("sAR"),$("kAR")],waits=["ssw1","ssw2","ksw1","ksw2"].map($);ars.forEach(v=>{v.currentTime=0;v.style.opacity="0";v.classList.remove("hide");v.play().catch(()=>{})});
+ const W=document.querySelector(".stage").offsetWidth*1.5,D=1900,t0=performance.now(),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+ (function pan(){const k=Math.min(1,(performance.now()-t0)/D),e=ease(k),op=Math.min(1,Math.max(0,(k-0.25)/0.5));
+  waits.forEach(v=>{v.style.setProperty("--pan",(e*0.75*W)+"px");v.style.opacity=String(1-op)});ars.forEach(v=>{v.style.setProperty("--pan",((e-1)*0.75*W)+"px");v.style.opacity=String(op)});
+  if(k<1)requestAnimationFrame(pan);else{ars.forEach(v=>{v.style.removeProperty("--pan");v.style.opacity=""});sWaitS.stop();sWaitK.stop();waits.forEach(v=>{v.style.removeProperty("--pan");v.style.opacity=""})}})();
+ setTimeout(()=>{$("sub").textContent="Running to Karzan…";document.querySelector("#ovK .tsub").textContent="Sara is running to you ♡";[400,750,1100,1450,1800].forEach(t=>setTimeout(()=>{SFX.step();buzz([10])},t))},3600);
+ setTimeout(()=>{SFX.joyHug();joyBurst();buzz([0,40,140,30,560,45,140,35,560,50,140,40]);["guS","guK"].forEach(i=>{$(i).classList.remove("on");void $(i).offsetWidth;$(i).classList.add("on")});warmth(true);hugGlow(true);setTimeout(beatGlow,900);["ov","ovK"].forEach(i=>$(i).classList.add("pulse-in"));$("ttlS").textContent="You and Karzan";$("ttlK").textContent="Sara is hugging you"},6080);
+ const v=ars[0],f=()=>{if(v._done)return;if(v.duration&&v.currentTime>v.duration-0.08||v.ended){v._done=1;joyS.start();joyK.start();setTimeout(()=>ars.forEach(x=>{x.classList.add("hide");x.pause()}),300);together()}else requestAnimationFrame(f)};v._done=0;requestAnimationFrame(f)};
+
+// Go to her: the camera turns to Karzan, he walks to Sara, and the embrace blooms in warm light
+$("gotoK").onclick=()=>{relay("gotoK");hugKind="gentle";$("actsK").classList.remove("on");$("ovK").classList.remove("ask");buzz([0,20]);
+ $("capS").classList.remove("on");$("vs").pause();$("ov").classList.add("on");$("ttlS").textContent="Karzan is coming to you ♡";$("sub").textContent="Wait for him…";
+ $("ttlK").textContent="Going to Sara";document.querySelector("#ovK .tsub").textContent="She is waiting with open arms ♡";
+ const gs=[$("sGT"),$("kGT")],waits=["ssw1","ssw2","ksw1","ksw2"].map($);gs.forEach(v=>{v.currentTime=0;v.style.opacity="0";v.classList.remove("hide");v.play().catch(()=>{})});
+ const W=document.querySelector(".stage").offsetWidth*1.5,D=1700,t0=performance.now(),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+ (function pan(){const k=Math.min(1,(performance.now()-t0)/D),e=ease(k),op=Math.min(1,Math.max(0,(k-0.25)/0.5));
+  waits.forEach(v=>{v.style.setProperty("--pan",(e*0.75*W)+"px");v.style.opacity=String(1-op)});gs.forEach(v=>{v.style.setProperty("--pan",((e-1)*0.75*W)+"px");v.style.opacity=String(op)});
+  if(k<1)requestAnimationFrame(pan);else{gs.forEach(v=>{v.style.removeProperty("--pan");v.style.opacity=""});sWaitS.stop();sWaitK.stop();waits.forEach(v=>{v.style.removeProperty("--pan");v.style.opacity=""})}})();
+ [700,1500,2300,3100,3900,4700,5500].forEach(t=>setTimeout(()=>{if(dir==="S"&&busy){SFX.step();buzz([10])}},t));
+ setTimeout(()=>{SFX.embrace();buzz([0,20,60,30,60,45,60,60,80,40]);["guS","guK"].forEach(i=>{$(i).classList.remove("on");void $(i).offsetWidth;$(i).classList.add("on")});warmth(true);hugGlow(true);setTimeout(beatGlow,900);["ov","ovK"].forEach(i=>$(i).classList.add("pulse-in"));$("ttlS").textContent="Karzan is hugging you";$("ttlK").textContent="You and Sara"},6600);
+ const v=gs[0],f=()=>{if(v._done)return;if(v.duration&&v.currentTime>v.duration-1.1||v.ended){v._done=1;const ts=["vt1","vt2","kt1","kt2"].map($);ts.forEach(x=>{x.style.transition="none";x.style.opacity="0"});togS.start();togK.start();["guS","guK"].forEach(i=>{$(i).classList.remove("on");void $(i).offsetWidth;$(i).classList.add("on")});requestAnimationFrame(()=>requestAnimationFrame(()=>ts.forEach(x=>{x.style.transition="opacity 1.1s ease";x.style.opacity="1"})));setTimeout(()=>{gs.forEach(x=>{x.classList.add("hide");x.pause()});ts.forEach(x=>{x.style.transition="";x.style.opacity=""})},1250);together()}else requestAnimationFrame(f)};v._done=0;requestAnimationFrame(f)};
+$("go").onclick=trySend;$("hugBtn").onclick=trySend;$("rs").onclick=()=>{hugNo=0;hugCool=0;sNo=0;sCool=0;paintCool();paintCoolS();reset()};
+$("no").onclick=()=>{relay("no");SFX.no();buzz([0,15]);$("acts").classList.remove("on");$("ov").classList.remove("on","ask");setTimeout(()=>{vi.pause();vw.pause();vw2.pause()},900);toast("ts","Okay. Karzan will see “not right now”");hugNo++;hugCool=Date.now()+HUGW[Math.min(hugNo,HUGW.length)-1]*60000;
+ $("capT").textContent="Sara can't right now";$("ttlK").textContent="Sara can't right now";document.querySelector("#ovK .tsub").textContent="Maybe later ♡";setTimeout(()=>{$("capK").classList.remove("on");$("ovK").classList.remove("on");vk.pause();kWait.stop();busy=false;paintCool();const w=HUGW[Math.min(hugNo,HUGW.length)-1];toast("tk","Maybe later 🤍 Try again in "+waitTxt(w))},2600)};
+// endless loop with two players (no browser loop hiccup)
+function loop2(x,y){let c=x;const go=()=>{const n=c===x?y:x;n.currentTime=0;n.play().catch(()=>{});n.classList.remove("hide");const o=c;c=n;setTimeout(()=>{o.classList.add("hide");o.pause()},300)};
+ (function w(){if(!x.isConnected)return;if(!c.classList.contains("hide")&&!c.paused&&c.duration&&c.currentTime>c.duration-0.07)go();requestAnimationFrame(w)})();
+ [x,y].forEach(v=>v.addEventListener("ended",()=>{if(v===c)go()}));return {start(){c=x;x.currentTime=0;x.play().catch(()=>{});x.classList.remove("hide")},stop(){[x,y].forEach(v=>{v.pause();v.classList.add("hide")})}}}
+const togS=loop2($("vt1"),$("vt2")),togK=loop2($("kt1"),$("kt2")),kWait=loop2($("kw1"),$("kw2")),joyS=loop2($("vj1"),$("vj2")),joyK=loop2($("kj1"),$("kj2"));let hugKind="gentle";
+let hugging=false,t0=0,tick=0;
+function together(){hugging=true;updAmb();["ov","ovK"].forEach(i=>$(i).classList.add("tog"));t0=Date.now();clearInterval(tick);tick=setInterval(()=>{const s=(Date.now()-t0)/1000|0,t=String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0");$("sub").textContent="Together ♡ "+t;document.querySelector("#ovK .tsub").textContent="Together ♡ "+t;$("capT").textContent="Together ♡ "+t;$("capST").textContent="Together ♡ "+t},1000)}
+function accept(joy){relay("acc",joy);hugKind=joy?"joy":"gentle";const va=$(joy?"vj":"va"),ka=$(joy?"kj":"kaV"),LS=joy?joyS:togS,LK=joy?joyK:togK;$("acts").classList.remove("on");$("ov").classList.remove("ask");$("sub").textContent="Hugging Karzan…";$("ttlS").textContent="You and Karzan";
+ buzz([0,12]);(joy?[400,750,1100,1450,1800]:[1000,1600,2200,2800,3400]).forEach((t,i)=>setTimeout(()=>{SFX.step();buzz([10])},t));if(joy){$("sub").textContent="Running to Karzan…"}
+ setTimeout(()=>{if(joy){SFX.joyHug();joyBurst();buzz([0,40,140,30,560,45,140,35,560,50,140,40])}else{SFX.embrace();buzz([0,20,60,30,60,45,60,60,80,40])}["guS","guK"].forEach(i=>{$(i).classList.remove("on");void $(i).offsetWidth;$(i).classList.add("on")});warmth(true);hugGlow(true);setTimeout(beatGlow,900);["ov","ovK"].forEach(i=>$(i).classList.add("pulse-in"))},joy?2500:4600);
+ // Sara: from the waiting loop straight into the embrace (soft cross-fade, no jump)
+ va.currentTime=0;va.play().catch(()=>{});va.classList.remove("hide");setTimeout(()=>{[vw,vw2].forEach(v=>{v.classList.add("hide");v.pause()})},300);
+ // Karzan: his capsule opens into the same embrace
+ $("capK").classList.remove("on");vk.pause();$("ovK").classList.add("on");$("ttlK").textContent="Sara is hugging you";document.querySelector("#ovK .tsub").textContent=joy?"Sara is running to you ♡":"Sara said yes ♡";
+ ka.currentTime=0;ka.play().catch(()=>{});ka.classList.remove("hide");setTimeout(()=>{kWait.stop();$("kI").pause();$("kI").classList.add("hide")},300);
+ const fin=(v,L)=>{const f=()=>{if(v._done)return;if(v.duration&&v.currentTime>v.duration-0.08||v.ended){v._done=1;L.start();setTimeout(()=>{v.classList.add("hide");v.pause()},300);if(v===va)together()}else requestAnimationFrame(f)};v._done=0;requestAnimationFrame(f)};
+ fin(va,LS);fin(ka,LK)}
+
+// ===== kisses: Karzan kisses Sara's forehead, Sara kisses Karzan's shoulder =====
+const KZ={gentle:{s:1.63,ox:"56.19%",oy:"3.59%"},joy:{s:1.614,ox:"51.34%",oy:"-2.19%"}};
+const KISS={head:{src:"Kh",fx:0.85,pt:[738,205],by:"K"},sh:{src:"Ks",fx:3.0,pt:[598,378],by:"S"},fh:{src:"Fh",fx:0.9,pt:[600,215],by:"S"},ms:{src:"Ms",fx:0.7,pt:[720,330],by:"K"},sq:{src:"Sq",fx:2.75,pt:[640,450],by:"*"},ck:{src:"Ck",fx:2.3,pt:[580,200],by:"S"}};
+let kindNow=null;
+let kissing=false;
+function visLoop(p){const ids=hugKind==="joy"?(p==="S"?["vj1","vj2"]:["kj1","kj2"]):(p==="S"?["vt1","vt2"]:["kt1","kt2"]);return ids.map($).find(v=>!v.classList.contains("hide"))||$(ids[0])}
+function setZ(v,z,anim){if(!anim)v.classList.remove("kx");else v.classList.add("kx");v.style.setProperty("--z",z)}
+function fxAt(p,vx,vy){const st=$(p==="S"?"ov":"ovK").querySelector(".stage"),W=st.clientWidth,H=st.clientHeight,ew=W*1.5,eh=ew*720/1280,dx=parseFloat(st.querySelector(".kz").style.getPropertyValue("--dx"))||0;return [W/2-ew/2+dx+vx/1280*ew,H/2-eh/2+vy/720*eh]}
+function kfx(p,cls,x,y,vars,life){const st=$(p==="S"?"ov":"ovK").querySelector(".stage"),e=document.createElement("i");e.className="kfx "+cls;e.style.left=x+"px";e.style.top=y+"px";for(const k in vars)e.style.setProperty(k,vars[k]);st.appendChild(e);setTimeout(()=>e.remove(),life||3500);return e}
+SFX.kissHead=function(){const c=ac();if(!c||!soundOn)return;
+ // a soft little "mwah": breathy pop with a falling pitch
+ noiseSweep(0,0.18,0.05);tone(880,0.02,0.22,0.05,"sine",0.005);tone(620,0.09,0.25,0.04,"sine",0.01);
+ // music-box sparkle + rosy warmth + one heartbeat
+ chime([1319,1568,1976,2637],0.11,0.045);pad([330,415,494,659],5,0.045,0.6);heart(0.7,0.24)};
+SFX.forehead=function(){const c=ac();if(!c||!soundOn)return;
+ // a deep, tender hush: low warm pad, a slow falling music box, and two hearts beating together
+ pad([196,247,294,392],7,0.06,1.4);tone(98,0,6,0.04,"sine",1.5);
+ chime([1568,1319,1175,988,784],0.32,0.04);
+ [0.5,1.4,2.3].forEach(t=>{heart(t,0.26);heart(t+0.12,0.14)});
+ setTimeout(()=>{noiseSweep(0,1.4,0.02);chime([2093,2637],0.25,0.03)},2600)};
+SFX.cheek=function(){const c=ac();if(!c||!soundOn)return;
+ // tender and shy: a soft high pad, a slow gentle harp-like run going up, a tiny heartbeat and a soft breath
+ pad([330,415,494,659],5.5,0.045,1.2);
+ [659,784,988,1175,1319,1568].forEach((f,i)=>tone(f,0.2+i*0.28,1.8,0.028,"sine",0.01));
+ heart(1.6,0.2);setTimeout(()=>{noiseSweep(0,1.6,0.015);chime([1976,2349],0.3,0.022)},2400)};
+SFX.squeeze=function(){const c=ac();if(!c||!soundOn)return;
+ // two big, warm "hmmph" squeezes: a deep soft thump with a rising warm swell, then a happy sparkle
+ // a slow, warm swell: deep soft breath in, a warm chord that blooms, soft voices, three slow heartbeats, then a long happy sigh
+ noiseSweep(0,1.6,0.025);tone(65,0,5.5,0.05,"sine",1.2);
+ pad([196,247,294,392],3,0.05,1.0);setTimeout(()=>pad([220,277,330,440,554],4,0.055,1.0),1200);
+ choir([392,494,587],0.3,5.2,0.009);
+ [0.25,1.45,2.65].forEach(t=>{heart(t,0.3);heart(t+0.14,0.16)});
+ setTimeout(()=>chime([1175,1397,1760],0.35,0.03),1500);setTimeout(()=>{noiseSweep(0,2.4,0.02);chime([1568,2093],0.3,0.025)},3600)};
+SFX.massage=function(){const c=ac();if(!c||!soundOn)return;
+ // calm and soothing: a soft low pad, slow gentle chimes, and a long warm exhale
+ pad([175,220,262,330],7,0.055,1.6);tone(87,0,6.5,0.035,"sine",2);
+ [0,1.6,3.2].forEach((t,i)=>setTimeout(()=>chime([[784,988],[659,880],[587,784]][i],0.4,0.03),t*1000));
+ setTimeout(()=>{noiseSweep(0,2.2,0.018)},3600)};
+// a soft "swish" for each stroke of the finger
+function swish(){const c=ac();if(!c||!soundOn)return;const n=c.sampleRate*0.35,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);
+ const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type="lowpass";f.frequency.value=900;g.gain.value=0.05;s.connect(f);f.connect(g);g.connect(out());s.start()}
+SFX.kissShoulder=function(){const c=ac();if(!c||!soundOn)return;
+ noiseSweep(0,0.16,0.045);tone(990,0.02,0.2,0.045,"sine",0.005);
+ [0,1,2,3,4,5,6].forEach(i=>tone([1568,1760,2093,2349,2637,3136,3520][i],0.15+i*0.06,1.6,0.03,"sine",0.005)); // twinkle run
+ pad([294,370,440,587],5.5,0.045,0.8);heart(0.8,0.22);setTimeout(()=>{noiseSweep(0,0.9,0.04);chime([1175,1480,1760,2349],0.09,0.05)},1000)};
+function kissFx(kind){const K=KISS[kind];
+ ["S","K"].forEach(p=>{const [x,y]=fxAt(p,K.pt[0],K.pt[1]);
+  if(kind==="ck"){kfx(p,"ckglow",x,y,{},4200);for(let k=0;k<12;k++)setTimeout(()=>kfx(p,"kh",x+(Math.random()-.5)*50,y,{"--x":((Math.random()-.5)*110)+"px","--s":(0.5+Math.random()*0.7).toFixed(2),"--r":((Math.random()-.5)*40)+"deg","--d":(2.4+Math.random()*1.4)+"s","--c":["#FFB3C6","#FFC9D6","#FF9DB5","#FFD6E0"][k%4]},4000),200+k*170)}
+  else if(kind==="sq"){const ov=$(p==="S"?"ov":"ovK");
+   kfx(p,"sqcore",x,y,{},5600);kfx(p,"sqrays",x,y,{},5600);setTimeout(()=>kfx(p,"hbloom",x,y-40,{},4200),1150);
+   [0,1200].forEach(t=>setTimeout(()=>{kfx(p,"sqwave",x,y,{},3200);setTimeout(()=>kfx(p,"sqwave",x,y,{},3200),450)},t+150));
+   for(let k=0;k<34;k++)setTimeout(()=>kfx(p,"ember",x+(Math.random()-.5)*230,y+(Math.random()-.3)*160,{"--x":((Math.random()-.5)*70)+"px","--y":(-90-Math.random()*130)+"px","--d":(3+Math.random()*2.5)+"s","--s":(0.6+Math.random()).toFixed(2)},6200),k*110);
+   ov.classList.add("sqwarm");setTimeout(()=>ov.classList.remove("sqwarm"),5600);[300,1500,2700].forEach(t=>setTimeout(beatGlow,t))}
+  else if(kind==="ms"){kfx(p,"mglow",x,y,{},5200);for(let k=0;k<18;k++)setTimeout(()=>kfx(p,"mdust",x+(Math.random()-.5)*140,y+(Math.random()-.5)*90,{"--x":((Math.random()-.5)*60)+"px","--y":(-40-Math.random()*70)+"px","--d":(2+Math.random()*1.5)+"s"},3800),k*200)}
+  else if(kind==="fh"){kfx(p,"hbloom",x,y,{},4200);[0,900].forEach(t=>setTimeout(()=>{kfx(p,"hbeat",x,y,{},1600)},t+300));
+   for(let k=0;k<14;k++)setTimeout(()=>kfx(p,"kh",x+(Math.random()-.5)*80,y+20,{"--x":((Math.random()-.5)*160)+"px","--s":(0.6+Math.random()*0.8).toFixed(2),"--r":((Math.random()-.5)*40)+"deg","--d":(2.6+Math.random()*1.6)+"s","--c":["#FFC4B0","#FFD9A8","#FFB0C0","#FFE6CC"][k%4]},4400),400+k*180)}
+  else if(kind==="head"){kfx(p,"bloom",x,y,{},2800);for(let r=0;r<2;r++)setTimeout(()=>kfx(p,"kring",x,y,{},2400),r*350);
+   for(let k=0;k<9;k++)setTimeout(()=>kfx(p,"kh",x+(Math.random()-.5)*30,y,{"--x":((Math.random()-.5)*120)+"px","--s":(0.8+Math.random()*0.9).toFixed(2),"--r":((Math.random()-.5)*50)+"deg","--d":(2+Math.random()*1.4)+"s","--c":["#FF9FB2","#FFB8A8","#FF8FA5","#FFD0C8"][k%4]},3600),120+k*140)}
+  else{kfx(p,"lbloom",x,y,{},3200);for(let r=0;r<3;r++)setTimeout(()=>kfx(p,"lring",x,y,{},2800),r*300);
+   for(let k=0;k<22;k++){const a=Math.random()*Math.PI*2,d=50+Math.random()*130;setTimeout(()=>kfx(p,"tw",x,y,{"--x":Math.cos(a)*d+"px","--y":Math.sin(a)*d*0.85+"px","--s":(0.5+Math.random()).toFixed(2),"--d":(1.6+Math.random()*1.4)+"s"},3400),k*45)}}
+  const ov=$(p==="S"?"ov":"ovK"),c=kind==="sh"?"kissl":"kissr";ov.classList.add(c);setTimeout(()=>ov.classList.remove(c),3200)});
+ if(kind==="ck"){SFX.cheek();buzz([0,30,200,30,200,30,500,60])}else if(kind==="sq"){SFX.squeeze();buzz([0,45,120,70,700,45,120,70,700,45,120,80])}else if(kind==="ms"){SFX.massage()}else if(kind==="fh"){SFX.forehead();buzz([0,40,140,30,700,45,140,35,700,50,140,40])}else if(kind==="head"){SFX.kissHead();buzz([0,25,90,45,300,30,90,25])}else{SFX.kissShoulder();buzz([0,20,50,20,50,20,240,60])}
+ setTimeout(beatGlow,700)}
+function kissCap(kind,on){if(kind==="ck"){$("kcS").textContent="You're touching Karzan's cheek ♡";$("kcK").textContent="Sara is touching your cheek ♡";["kcS","kcK"].forEach(i=>$(i).classList.toggle("on",on));return}if(kind==="sq"){const by=sqBy==="S";$("kcS").textContent=by?"You're squeezing Karzan tight ♡":"Karzan is squeezing you tight ♡";$("kcK").textContent=by?"Sara is squeezing you tight ♡":"You're squeezing Sara tight ♡";["kcS","kcK"].forEach(i=>$(i).classList.toggle("on",on));return}if(kind==="ms"){$("kcS").textContent="Karzan is comforting you ♡";$("kcK").textContent="You're comforting Sara ♡";["kcS","kcK"].forEach(i=>$(i).classList.toggle("on",on));return}const tS=kind==="head"?"Karzan kissed your forehead ♡":kind==="fh"?"Forehead to forehead ♡":"You kissed Karzan's shoulder ♡",tK=kind==="head"?"You kissed Sara's forehead ♡":kind==="fh"?"Sara is resting her forehead on yours ♡":"Sara kissed your shoulder ♡";
+ $("kcS").textContent=tS;$("kcK").textContent=tK;["kcS","kcK"].forEach(i=>$(i).classList.toggle("on",on))}
+
+// like Hand in Hand: if the other person is back in the chat when a moment is sent, it opens on their screen,
+// plays the moment, and then goes back to the chat by itself
+const popped={S:false,K:false};function acting(on){["ov","ovK"].forEach(i=>$(i).classList.toggle("acting",on))}
+function popIn(){if(!hugging)return;["S","K"].forEach(p=>{const ov=$(p==="S"?"ov":"ovK");if(ov.classList.contains("on"))return;popped[p]=true;
+ $(p==="S"?"capS":"capK").classList.remove("on");(p==="S"?$("vs"):vk).pause();ov.classList.add("on","pop");setTimeout(()=>ov.classList.remove("pop"),900)});updAmb()}
+function popOut(){["S","K"].forEach(p=>{if(!popped[p])return;popped[p]=false;setTimeout(()=>{if(hugging&&$(p==="S"?"ov":"ovK").classList.contains("on"))toChat(p)},1400)})}
+// Karzan's finger, shown as warm light on Sara's screen, with a soft touch she can feel
+let mtLast=0;function mirrorTouch(fx,fy,to){const pink=to==="K",st=$(to==="K"?"ovK":"ov").querySelector(".stage"),t=document.createElement("i");t.className="gtrail";t.style.width=t.style.height="22px";t.style.margin="-11px 0 0 -11px";t.style.background=pink?"radial-gradient(circle,#fff,rgba(255,160,190,.85) 40%,transparent 70%)":"radial-gradient(circle,#fff,rgba(255,206,140,.85) 40%,transparent 70%)";t.style.left=(fx*st.clientWidth)+"px";t.style.top=(fy*st.clientHeight)+"px";st.appendChild(t);setTimeout(()=>t.remove(),1100);
+ if(Date.now()-mtLast>140){mtLast=Date.now();buzz([12])}}
+let sqBy="K";
+function squash(kv){const t0=performance.now();const bump=(t,c,w)=>Math.exp(-((t-c)*(t-c))/(2*w*w));
+ const step=()=>{if(!kissing){kv.style.removeProperty("--sx");kv.style.removeProperty("--sy");return}
+  const t=kv.currentTime,k=bump(t,3.0,0.45)+0.9*bump(t,4.2,0.5);kv.style.setProperty("--sx",(1-0.026*k).toFixed(4));kv.style.setProperty("--sy",(1+0.012*k).toFixed(4));requestAnimationFrame(step)};requestAnimationFrame(step)}
+function kiss(kind){if(kissing||!hugging)return;relay("kiss",kind);kissing=true;kindNow=kind;popIn();acting(true);["kissS","kissK"].forEach(i=>$(i).disabled=true);const K=KISS[kind],Z=KZ[hugKind];
+ const pair=p=>(hugKind==="joy"?(p==="S"?["vj1","vj2"]:["kj1","kj2"]):(p==="S"?["vt1","vt2"]:["kt1","kt2"])).map($);
+ const sides=[["S",hugKind==="joy"?joyS:togS],["K",hugKind==="joy"?joyK:togK]].map(([p,L])=>{const lp=pair(p),kv=$((p==="S"?"s":"k")+K.src);if(kind==="fh")["ov","ovK"].forEach(i=>$(i).classList.add("fhon"));if(kind==="ms")["ov","ovK"].forEach(i=>$(i).classList.add("mson"));if(kind==="ck")["ov","ovK"].forEach(i=>$(i).classList.add("ckon"));if(kind==="sq"){["ov","ovK"].forEach(i=>$(i).classList.add("sqon"));squash(kv)}
+  [...lp,kv].forEach(v=>{v.style.setProperty("--ox",Z.ox);v.style.setProperty("--oy",Z.oy)});setZ(kv,1/Z.s,false);kv.classList.add("hide");kv.currentTime=0;return {p,L,lp,kv}});
+ sides.forEach(o=>o.kv.play().catch(()=>{}));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{sides.forEach(o=>{o.lp.forEach(v=>setZ(v,Z.s,true));setZ(o.kv,1,true);o.kv.classList.remove("hide")});
+  setTimeout(()=>sides.forEach(o=>{o.L.stop();o.lp.forEach(v=>setZ(v,1,false))}),1150)}));
+ buzz([0,10]);setTimeout(()=>{kissFx(kind);kissCap(kind,true)},K.fx*1000+80);
+ const back=()=>{const o=sides[0];if(!(o.kv.duration&&o.kv.currentTime>o.kv.duration-(kind==="sh"?0.75:kind==="fh"||kind==="ms"||kind==="sq"||kind==="ck"?1.0:0.7))&&!o.kv.ended){requestAnimationFrame(back);return}
+  sides.forEach(o=>{o.lp.forEach(v=>setZ(v,Z.s,false));o.L.start();o.kv.classList.add("kx")});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{sides.forEach(o=>{o.lp.forEach(v=>setZ(v,1,true));setZ(o.kv,1/Z.s,true);o.kv.classList.add("hide")});
+   setTimeout(()=>{sides.forEach(o=>{o.kv.pause();o.kv.classList.remove("kx");o.lp.forEach(v=>v.classList.remove("kx"))});kissCap(kind,false);["ov","ovK"].forEach(i=>$(i).classList.remove("fhon","mson","sqon","ckon"));kissing=false;kindNow=null;acting(false);popOut();["kissS","kissK"].forEach(i=>$(i).disabled=false)},1300)}))};
+ requestAnimationFrame(back)}
+
+// ===== lift & spin: Karzan draws a circle, lifts Sara and spins her around =====
+SFX.spin=function(){const c=ac();if(!c||!soundOn)return;const t=c.currentTime;
+ noiseSweep(0.1,1.2,0.05);                                            // the lift: a rising breath of air
+ // a golden whirl that circles from ear to ear
+ const notes=[1047,1175,1319,1568,1760,2093,2349,2637,2093,1760,1568,1319];
+ notes.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),p=c.createStereoPanner?c.createStereoPanner():null,tt=t+0.9+i*0.22;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(0.035,tt+0.01);g.gain.exponentialRampToValueAtTime(0.0001,tt+1.3);
+  if(p){p.pan.value=Math.sin(i*0.9);o.connect(g);g.connect(p);p.connect(out())}else{o.connect(g);g.connect(out())}o.start(tt);o.stop(tt+1.4)});
+ [0,1,2].forEach(k=>noiseSweep(1.0+k*1.1,1.0,0.025));                  // whooshes of each turn
+ pad([262,330,392,523,659],6.5,0.05,0.8);                              // happy warm chord
+ setTimeout(()=>{chime([1568,1976,2349,3136],0.08,0.05);heart(0.2,0.26);heart(1.0,0.22)},4700)}; // landing: bells + heartbeats
+function spinFx(){["ov","ovK"].forEach(id=>{const o=$(id),st=o.querySelector(".stage");o.classList.add("spinning");
+ const r=document.createElement("i");r.className="sring";st.appendChild(r);setTimeout(()=>r.remove(),4800);
+ for(let k=0;k<26;k++){const e=document.createElement("i");e.className="sorb";e.style.setProperty("--a",(k*360/26)+"deg");e.style.setProperty("--r",(70+Math.random()*80)+"px");e.style.setProperty("--d",(3.4+Math.random()*1.4)+"s");e.style.animationDelay=(0.6+Math.random()*0.8)+"s";st.appendChild(e);setTimeout(()=>e.remove(),6500)}
+ setTimeout(()=>o.classList.remove("spinning"),5600)});
+ [5000,5700].forEach(t=>setTimeout(beatGlow,t))}
+function spin(){if(kissing||!hugging)return;relay("spin");kissing=true;popIn();acting(true);["kissS","kissK"].forEach(i=>$(i).disabled=true);
+ const pair=p=>(hugKind==="joy"?(p==="S"?["vj1","vj2"]:["kj1","kj2"]):(p==="S"?["vt1","vt2"]:["kt1","kt2"])).map($);
+ const sides=[["S",hugKind==="joy"?joyS:togS],["K",hugKind==="joy"?joyK:togK]].map(([p,L])=>{const kv=$(p==="S"?"sSp":"kSp");kv.style.setProperty("--z",1);kv.currentTime=0;kv.classList.add("kx","hide");return {p,L,lp:pair(p),kv}});
+ sides.forEach(o=>o.kv.play().catch(()=>{}));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{sides.forEach(o=>o.kv.classList.remove("hide"));setTimeout(()=>sides.forEach(o=>o.L.stop()),850)}));
+ $("kcS").textContent="Karzan is spinning you ♡";$("kcK").textContent="You're spinning Sara ♡";["kcS","kcK"].forEach(i=>$(i).classList.add("on"));
+ SFX.spin();spinFx();buzz([0,15,90,20,80,25,70,30,60,35,50,40,40,45,400,80,140,60]);
+ const back=()=>{const o=sides[0];if(!(o.kv.duration&&o.kv.currentTime>o.kv.duration-0.9)&&!o.kv.ended){requestAnimationFrame(back);return}
+  sides.forEach(o=>{o.lp.forEach(v=>{v.style.setProperty("--z",1);v.classList.add("kx")});o.L.start();o.kv.classList.add("hide")});
+  setTimeout(()=>{sides.forEach(o=>{o.kv.pause();o.kv.classList.remove("kx");o.lp.forEach(v=>v.classList.remove("kx"))});["kcS","kcK"].forEach(i=>$(i).classList.remove("on"));kissing=false;acting(false);popOut();["kissS","kissK"].forEach(i=>$(i).disabled=false)},1000)};
+ requestAnimationFrame(back)}
+// the circle gesture on Karzan's screen
+(function(){const st=$("ovK").querySelector(".stage");let pts=null,ang=0,last=null,cx=0,cy=0;
+ st.style.touchAction="none";
+ let plen=0,lp=null,lastSw=0,strokeDir=0;
+ st.addEventListener("pointerdown",e=>{if(!hugging||(kissing&&kindNow!=="ms"))return;const r=st.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;pts=1;ang=0;plen=0;lp=[e.clientX,e.clientY];last=Math.atan2(e.clientY-cy,e.clientX-cx);st.setPointerCapture(e.pointerId)});
+ st.addEventListener("pointermove",e=>{if(!pts)return;const a=Math.atan2(e.clientY-cy,e.clientX-cx);let d=a-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d;last=a;
+  const r=st.getBoundingClientRect(),t=document.createElement("i");t.className="gtrail";t.style.left=(e.clientX-r.left)+"px";t.style.top=(e.clientY-r.top)+"px";st.appendChild(t);setTimeout(()=>t.remove(),900);
+  const dx=e.clientX-lp[0],dy=e.clientY-lp[1];plen+=Math.hypot(dx,dy);
+  const dir=Math.abs(dx)>Math.abs(dy)?Math.sign(dx)*2:Math.sign(dy);if(dir&&dir!==strokeDir){strokeDir=dir;if(Date.now()-lastSw>220){lastSw=Date.now();swish()}}lp=[e.clientX,e.clientY];
+  if(kindNow==="ms"){mirrorTouch((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,"S");return}
+  if(!kissing&&Math.abs(ang)>Math.PI*1.7&&Math.hypot(e.clientX-cx,e.clientY-cy)>30){pts=null;spin();return}
+  if(!kissing&&plen>260&&Math.abs(ang)<Math.PI*0.8){kiss("ms")}});
+ ["pointerup","pointercancel"].forEach(k=>st.addEventListener(k,()=>{pts=null}))})();
+
+// Sara's gestures: draw a circle = forehead to forehead; slide = touch his cheek (her finger shows on his screen)
+(function(){const st=$("ov").querySelector(".stage");let on=false,ang=0,last=0,cx=0,cy=0,plen=0,lp=null,lastSw=0,sd=0;st.style.touchAction="none";
+ st.addEventListener("pointerdown",e=>{if(!hugging||(kissing&&kindNow!=="ck"))return;const r=st.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;on=true;ang=0;plen=0;lp=[e.clientX,e.clientY];last=Math.atan2(e.clientY-cy,e.clientX-cx);st.setPointerCapture(e.pointerId)});
+ st.addEventListener("pointermove",e=>{if(!on)return;const r=st.getBoundingClientRect(),t=document.createElement("i");t.className="gtrail";t.style.background="radial-gradient(circle,#fff,rgba(255,170,190,.95) 40%,transparent 70%)";t.style.left=(e.clientX-r.left)+"px";t.style.top=(e.clientY-r.top)+"px";st.appendChild(t);setTimeout(()=>t.remove(),1100);
+  const dx=e.clientX-lp[0],dy=e.clientY-lp[1];plen+=Math.hypot(dx,dy);const dir=Math.abs(dx)>Math.abs(dy)?Math.sign(dx)*2:Math.sign(dy);if(dir&&dir!==sd){sd=dir;if(Date.now()-lastSw>220){lastSw=Date.now();swish()}}lp=[e.clientX,e.clientY];
+  if(kindNow==="ck"){mirrorTouch((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,"K");return}
+  const a=Math.atan2(e.clientY-cy,e.clientX-cx);let d=a-last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang+=d;last=a;
+  if(!kissing&&Math.abs(ang)>Math.PI*1.7&&Math.hypot(e.clientX-cx,e.clientY-cy)>30){on=false;kiss("fh");return}
+  if(!kissing&&plen>260&&Math.abs(ang)<Math.PI*0.8){kiss("ck")}});
+ ["pointerup","pointercancel"].forEach(k=>st.addEventListener(k,()=>{on=false}))})();
+// hold = squeeze (both people): keep the finger still on the screen for half a second
+[["ov","S"],["ovK","K"]].forEach(([id,p])=>{const st=$(id).querySelector(".stage");let T=null,x0=0,y0=0;
+ st.addEventListener("pointerdown",e=>{if(!hugging||kissing)return;x0=e.clientX;y0=e.clientY;clearTimeout(T);T=setTimeout(()=>{T=null;if(!kissing){sqBy=p;kiss("sq")}},550)});
+ st.addEventListener("pointermove",e=>{if(T&&Math.hypot(e.clientX-x0,e.clientY-y0)>14){clearTimeout(T);T=null}});
+ ["pointerup","pointercancel"].forEach(k=>st.addEventListener(k,()=>{clearTimeout(T);T=null}))});
+$("kissK").onclick=()=>kiss("head");$("kissS").onclick=()=>kiss("sh");
+$("yes").onclick=()=>accept(false);$("joy").onclick=()=>accept(true);
+function fit(){if(EMB)return;const two=innerWidth>=880;const w=two?880:430;const s=Math.min(1,(innerWidth-6)/w);const sc=$("scaler");sc.style.flexDirection=two?"row":"column";sc.style.transform=`scale(${s})`;sc.style.width=w+"px";
+ const h=two?960:1880;$("wrap").style.height=(h*s)+"px"}
+addEventListener("resize",fit);fit();
+
+(function(){let t0=Date.now(),mode="chat";const cam='<svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>',spk='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+function setMode(m){mode=m;["pk","ps"].forEach(i=>$(i).classList.remove("imm"));try{reset()}catch(e){}document.body.classList.remove("m-voice","m-video");if(m!=="chat")document.body.classList.add("m-"+m);t0=Date.now();
+ document.querySelectorAll("#bar .seg button").forEach(x=>x.classList.toggle("sel",x.dataset.m===m));
+ document.querySelectorAll(".callui .cm").forEach(x=>x.innerHTML=m==="video"?cam:spk);
+ const c=ac&&AC?AC:null;if(c&&c._m)c._m.gain.value=m==="chat"?0.9:0.42}
+document.querySelectorAll("#bar .seg button").forEach(x=>x.onclick=()=>setMode(x.dataset.m));
+$("callHugK").onclick=()=>{ac();if(AC&&AC._m)AC._m.gain.value=0.42;trySend()};
+$("callHugS").onclick=()=>{ac();if(AC&&AC._m)AC._m.gain.value=0.42;sendS()};
+
+document.querySelectorAll(".ov .ckiss").forEach(b=>b.onclick=()=>$(b.dataset.w==="K"?"kissK":"kissS").click());
+document.querySelectorAll(".ov .hz").forEach(b=>b.onclick=()=>toChat(b.dataset.w));
+document.querySelectorAll(".ov .pexp").forEach(b=>b.onclick=()=>{const ph=$(b.dataset.w==="K"?"pk":"ps");ph.classList.toggle("imm")});
+document.querySelectorAll(".ov .cv").forEach(b=>b.onclick=()=>{const keep=busy;document.body.classList.remove("m-voice");document.body.classList.add("m-video");mode="video";document.querySelectorAll("#bar .seg button").forEach(x=>x.classList.toggle("sel",x.dataset.m==="video"));document.querySelectorAll(".callui .cm").forEach(x=>x.innerHTML=cam)});
+document.querySelectorAll(".ov .ec").forEach(b=>b.onclick=()=>setMode("chat"));
+setInterval(()=>{const d=Math.floor((Date.now()-t0)/1000),t=String(Math.floor(d/60)).padStart(2,"0")+":"+String(d%60).padStart(2,"0");document.querySelectorAll(".ctime,.ptime").forEach(x=>x.textContent=t)},1000);
+})();
+
+
+if(EMB){
+ document.body.classList.add("emb");
+ const mine=ME==="S"?"ps":"pk",other=ME==="S"?"pk":"ps";$(other).classList.add("away");
+ const myOv=$(ME==="S"?"ov":"ovK");
+ const x=document.createElement("button");x.className="shx";x.type="button";x.setAttribute("aria-label","End");x.textContent="×";x.onclick=()=>tell("end");myOv.appendChild(x);
+ new MutationObserver(()=>tell("vis",myOv.classList.contains("on"))).observe(myOv,{attributes:true,attributeFilter:["class"]});
+ // their real first names in place of the demo names
+ const NK=(SHQ.get("nk")||"").slice(0,40),NS=(SHQ.get("ns")||"").slice(0,40);
+ const fix=n=>{if(n.nodeType===3){let t=n.nodeValue,u=t;if(NK)u=u.replace(/Karzan/g,NK);if(NS)u=u.replace(/Sara/g,NS);if(u!==t)n.nodeValue=u;return}n.childNodes&&n.childNodes.forEach(fix)};
+ if(NK||NS){fix(document.body);new MutationObserver(ms=>ms.forEach(m=>{if(m.type==="characterData")fix(m.target);else m.addedNodes.forEach(fix)})).observe(document.body,{subtree:true,childList:true,characterData:true})}
+ function resume(kind){reset();hugKind=kind==="joy"?"joy":"gentle";busy=true;const ov=$(ME==="S"?"ov":"ovK");ov.classList.add("on");
+  (hugKind==="joy"?[joyS,joyK]:[togS,togK]).forEach(L=>L.start());["ov","ovK"].forEach(i=>$(i).classList.add("pulse-in"));warmth(true);hugGlow(true);together()}
+ addEventListener("message",e=>{const m=e.data||{};if(!m.sh)return;R=true;try{ac()}catch(_){}
+  try{switch(m.a){
+   case "start":if(m.v==="S")sendS();else send();break;
+   case "acc":accept(!!m.v);break;
+   case "no":case "noK":case "armsK":case "gotoK":$(m.a).onclick();break;
+   case "kiss":kiss(m.v);break;
+   case "spin":spin();break;
+   case "resume":resume(m.v);break;
+   case "sound":soundOn=!!m.v;break;
+  }}catch(err){}R=false});
+ addEventListener("pointerdown",()=>{try{ac()}catch(_){}},{capture:true});
+ tell("ready");
+}
+})();
+</script>
+
+</body>
+</html>

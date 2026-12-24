@@ -2484,7 +2484,12 @@ html[dir=ltr] .pl-wm{text-align:left}
 .bd-cv img{display:none}
 .bd-cap video::-webkit-media-controls,.bd-mo video::-webkit-media-controls,.bd-cap video::-webkit-media-controls-start-playback-button,.bd-mo video::-webkit-media-controls-start-playback-button,.bd-cap video::-webkit-media-controls-overlay-play-button,.bd-mo video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0}.bd-lite .bd-cv video{display:none}.bd-lite .bd-cv img{display:block}
 .bd-light .bd-cv video,.bd-light .bd-cv img{mix-blend-mode:multiply}
-.bd-ci{position:absolute;left:82px;right:14px;top:8px;transition:opacity .35s;white-space:nowrap;overflow:hidden;text-align:start}
+.sh-wrap{position:fixed;inset:0;z-index:85;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s;background:#FAF8FF}
+.sh-wrap.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.sh-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+.sh-pill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);transform:translate(-50%,20px);z-index:60;display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:22px;border:0;background:linear-gradient(135deg,#B79CEB,#F4B98A);color:#fff;font-weight:600;font-size:13.5px;box-shadow:0 8px 24px rgba(150,116,212,.35);opacity:0;pointer-events:none;transition:all .4s}
+.sh-pill.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.sh-pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2} .bd-ci{position:absolute;left:82px;right:14px;top:8px;transition:opacity .35s;white-space:nowrap;overflow:hidden;text-align:start}
 .bd-ci b{display:block;font-weight:600;font-size:12.5px}
 .bd-st{display:block;font-size:11px;color:var(--cmu);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
 .bd-mt{position:absolute;right:12px;top:12px;font-size:11.5px;color:var(--cmu);font-variant-numeric:tabular-nums;transition:opacity .35s;opacity:0}
@@ -9350,7 +9355,7 @@ const Cloud = (() => {
         return () => { live = false; };
       },
       async bondGet(o) { try { const d = await C("pulse_bond").doc(this.bondId(o)).get(); return d.exists ? d.data() : null; } catch (e) { return null; } },
-      async bondInvite(o, prev) { const u = [uid(), o].sort(), d = { u, by: uid(), st: "inv", t: Date.now(), ex: "hand" };
+      async bondInvite(o, prev, ex) { const u = [uid(), o].sort(), d = { u, by: uid(), st: "inv", t: Date.now(), ex: ex === "hug" ? "hug" : "hand" };
         if (prev) { d.cool = prev.cool || {}; d.aw = {}; await C("pulse_bond").doc(u.join("_")).set(d, { merge: true }); } else await C("pulse_bond").doc(u.join("_")).set(d); },
       async bondSet(id, ch) { await C("pulse_bond").doc(id).update(ch); },
       async bdaGet() { const d = await C("pulse_bda").doc(uid()).get(); return d.exists ? d.data() : null; },
@@ -20162,7 +20167,7 @@ const PulseUI = (() => {
       const ok = await rvSendMsg(G, tx, file, kind, on => { gift.disabled = send.disabled = att.disabled = on; });
       if (ok) { ta.value = ""; file = null; kind = ""; pending = null; showPv(); upd(); try { chatDocNow = G ? await P().group(chatId) : await P().chatDoc(chatId); } catch (e) {} }
     });
-    bar.append(att, inp, gift, ...(G ? [] : [bdBtn()]), ta, send, vmb);
+    bar.append(att, inp, gift, ...(G ? [] : [bdBtn(), shBtn()]), ta, send, vmb);
     // voice message: hold the mic and talk; slide left to cancel, slide up to keep recording without holding; up to 2 minutes
     { let rec = null, strm = null, ch = [], t0 = 0, tm = 0, x0 = 0, y0 = 0, cancel = false, locked = false, an = null, ac = null, pk = [], pt = 0, held = false;
       const rb = mk("div", "pl-recbar"), dot = mk("i", "pl-recdot"), rt = mk("b", "", "0:00"), hint = mk("span", "pl-rech", "‹ Slide to cancel"), stopB = mk("button", "pl-btn", "Send"), canB = mk("button", "pl-ib", ""); stopB.type = canB.type = "button";
@@ -20408,6 +20413,7 @@ const PulseUI = (() => {
   function bdStop() { if (bdUn) { try { bdUn(); } catch (e) {} bdUn = null; } clearInterval(bdTickT); bdDocs = {}; bdLast = {}; if (bdCap) bdCap.classList.remove("on"); bdNotif(false); }
   // what changed in a pair: an invite, an answer, the start, a gentle moment, the end
   function bdOn(d, old) {
+    if (d.ex === "hug" || (old && old.ex === "hug" && d.st !== "inv")) return shOn(d, old);
     const me = meId(), o = bdOtherOf(d), now = Date.now(), ev = d.ev || null;
     if (!old) { if (ev) bdLast[d.id] = ev.at || 0; if (d.st === "inv" && d.by !== me && now - d.t < BD_INV) bdInvited(d, true); return; }
     if (d.st === "inv" && d.by !== me && (old.st !== "inv" || old.t !== d.t) && now - d.t < BD_INV) bdInvited(d, false);
@@ -20442,7 +20448,7 @@ const PulseUI = (() => {
   function bdPaint() {
     if (!meId()) return;
     const me = meId(), act = bdActive(), wait = bdMyWait(), c = bdCapEl(), now = Date.now();
-    const d = act || wait;
+    const d0 = act || wait, d = d0 && d0.ex === "hug" ? null : d0;
     document.documentElement.classList.toggle("bd-dark", bdDark()); c.classList.toggle("bd-light", !bdDark() && !bdInCall);
     c.classList.toggle("bd-call", !!bdInCall); c.classList.toggle("bd-vid", bdInCall === "video");
     if (!d) { if (c.dataset.st !== "ended") { c.classList.remove("on", "held"); c.querySelector("video").pause(); } }
@@ -20478,6 +20484,129 @@ const PulseUI = (() => {
     if (bdCap && bdCap.dataset.st === "returned" && !(a && bdRet[a.id] > now)) bdPaint();
     const hb = document.querySelector(".bd-hb"); if (hb && hb.classList.contains("cool")) bdComposer();
   }
+
+  // ---- Soul Hug: a hug between two people (a man and a woman, both 18 or older), full screen, from the soulhug/ page.
+  // Both phones play the same moment; the server carries only the steps: the invite, the answer, each gentle action, the end.
+  const SH_SRC = "soulhug/index.html";
+  let shWrap = null, shF = null, shId = "", shQ = [], shReady = false, shPillEl = null, shCloseT = null;
+  const shLast = {};
+  const shMe = () => { let g = ""; try { g = (JSON.parse(localStorage.getItem("nabistan-settings") || "{}") || {}).gender || ""; } catch (e) {} return g === "f" ? "S" : "K"; };
+  const shOth = () => shMe() === "K" ? "S" : "K";
+  function shBtn() {
+    const b = mk("button", "pl-ib sh-hb"); b.type = "button"; b.setAttribute("aria-label", "Soul Hug"); b.innerHTML = ic("bdheart");
+    b.addEventListener("click", () => shInvite(chatWith)); bdGate(b, chatWith); return b;
+  }
+  function shFrame(d) {
+    if (!shWrap) { shWrap = mk("div", "sh-wrap"); const f = document.createElement("iframe"); f.title = "Soul Hug"; f.setAttribute("allow", "autoplay"); shWrap.appendChild(f); document.body.appendChild(shWrap); shF = f; }
+    clearTimeout(shCloseT);
+    const o = bdOtherOf(d), meN = String(myName() || "").split(" ")[0], oN = bdNm(o), K = shMe() === "K";
+    shId = d.id; shReady = false; shQ = [];
+    shF.src = SH_SRC + "?embed=1&me=" + shMe() + "&nk=" + encodeURIComponent(K ? meN : oN) + "&ns=" + encodeURIComponent(K ? oN : meN);
+    shShow(true);
+  }
+  function shPost(a, v) { const m = { sh: 1, a, v }; if (!shF || !shReady) { shQ.push(m); return; } try { shF.contentWindow.postMessage(m, "*"); } catch (e) {} }
+  function shShow(on) { if (!shWrap) return; shWrap.classList.toggle("on", !!on); document.body.classList.toggle("sh-open", !!on); shPill(); }
+  function shSoft(tpl, o) { if (!tpl) return; const s2 = bdT(mk("div", "bd-soft"), tpl, o); document.body.appendChild(s2); setTimeout(() => s2.remove(), 5000); }
+  function shClose(tpl, o) {
+    shId = ""; if (shWrap) { shWrap.classList.remove("on"); document.body.classList.remove("sh-open"); clearTimeout(shCloseT); shCloseT = setTimeout(() => { if (!shId && shF) { shReady = false; shF.src = "about:blank"; } }, 700); }
+    shPill(); shSoft(tpl, o);
+  }
+  function shPill() {
+    const d = shId && bdDocs[shId], want = !!(d && (d.st === "on" || d.st === "inv") && !(shWrap && shWrap.classList.contains("on")));
+    if (!shPillEl) { shPillEl = mk("button", "sh-pill"); shPillEl.type = "button"; shPillEl.onclick = () => { hp("tick"); shBack(); }; document.body.appendChild(shPillEl); }
+    shPillEl.classList.toggle("on", want);
+    if (want) { shPillEl.innerHTML = ic("bdheart"); shPillEl.appendChild(bdT(mk("span"), d.st === "on" ? "Soul Hug · {o}" : "Soul Hug · waiting for {o}", bdOtherOf(d))); }
+  }
+  // bring the hug back to the screen; after a restart the page starts again where it was
+  function shBack() {
+    const d = shId && bdDocs[shId]; if (!d) return shPill();
+    if (shF && shF.src && !/about:blank$/.test(shF.src)) return shShow(true);
+    if (d.st === "on") { shFrame(d); const v = (d.ev || {}).v; shPost("resume", v === "joy" || v === "arms" ? "joy" : "gentle"); }
+    else shStart(d);
+  }
+  function shStart(d) { shFrame(d); shPost("start", d.by === meId() ? shMe() : shOth()); }
+  async function shInvite(o) {
+    if (!o) return; bdStart(); bdACinit();
+    const me = meId(), id = P().bondId(o), d = bdDocs[id], act = bdActive(), now = Date.now();
+    if (blocks.has(o)) return toast("Unblock them first.");
+    if (!(await bdEligible(o))) return toast("Soul Hug isn't available with " + bdNm(o) + ".");
+    const cur = shId && bdDocs[shId]; if (cur && (cur.st === "on" || cur.st === "inv")) return shBack();
+    if (act) return toast(act.ex === "hug" ? "You're in a Soul Hug. One moment at a time." : "You're holding hands with " + bdNm(bdOtherOf(act)) + ". One moment at a time.");
+    if (d && d.st === "inv" && d.by === o) { if (d.ex === "hug") { shId = d.id; return shStart(d); } return bdCards(); }
+    const w = bdMyWait(); if (w) return toast("Waiting for " + bdNm(bdOtherOf(w)) + "… One moment at a time.");
+    const cool = ((d && d.cool) || {})[me] || 0; if (cool > now) return toast(cool - now > 3 * 3600000 ? "Try again later." : "Try again in " + bdWaitTxt((cool - now) / 60000) + ".");
+    hp("soft");
+    try { await P().bondInvite(o, d || null, "hug"); } catch (e) { return toast("Soul Hug isn't available with " + bdNm(o) + " right now."); }
+    shStart({ id, u: [me, o].sort(), by: me, st: "inv", t: Date.now(), ex: "hug" });
+  }
+  function shBan(d) {
+    const old = document.querySelector(".bd-ban"); if (old) old.remove();
+    const o = bdOtherOf(d), b = mk("div", "bd-ban"), av = mk("span", "pl-av"); avatar(av, o, (people[o] || {}).name);
+    const t = mk("span"); t.append(own("b", "", bdNm(o)), document.createTextNode(" would like to hug you"));
+    const go2 = mk("button", "", "Open"); go2.type = "button"; go2.onclick = () => { b.remove(); openChat(o); shStart(d); };
+    b.append(av, t, go2); document.body.appendChild(b); setTimeout(() => { if (b.isConnected) b.remove(); }, BD_INV);
+  }
+  function shInvited(d) {
+    const o = bdOtherOf(d); if (bdSkip(o)) return; shId = d.id;
+    if (onBreak() || inQuiet()) { shPill(); return; }
+    bdBuzz([0, 25]); bdTone("soft");
+    if (view === "chat" && chatWith === o) shStart(d); else { shBan(d); shPill(); }
+  }
+  function shOn(d, old) {
+    const me = meId(), o = bdOtherOf(d), now = Date.now(), ev = d.ev || null;
+    if (!old) {
+      if (ev) { bdLast[d.id] = ev.at || 0; shLast[d.id] = ev.at || 0; }
+      if (d.st === "inv" && d.by !== me && now - d.t < BD_INV) return shInvited(d);
+      if (d.st === "on" || (d.st === "inv" && d.by === me && now - d.t < BD_INV)) { shId = d.id; shPill(); }
+      return;
+    }
+    if (d.st === "inv" && d.by !== me && (old.st !== "inv" || old.t !== d.t) && now - d.t < BD_INV) shInvited(d);
+    if (d.st === "on" && old.st === "inv") {
+      P().bactSet(d.id); bdBan(null);
+      if (ev && ev.by !== me && ev.k === "ac") { shLast[d.id] = ev.at || now; bdLast[d.id] = ev.at || now;
+        if (shId === d.id && shF && !/about:blank$/.test(shF.src)) shPost(ev.v === "arms" ? "armsK" : ev.v === "goto" ? "gotoK" : "acc", ev.v === "joy");
+        else { shFrame(d); shPost("resume", ev.v === "joy" || ev.v === "arms" ? "joy" : "gentle"); } }
+      shPill();
+    }
+    if (d.st === "no" && old.st === "inv" && d.by === me) { shPost(shOth() === "S" ? "no" : "noK"); setTimeout(() => { if (shId === d.id) shClose(); }, 5200); }
+    if (d.st === "exp" && old.st === "inv") { bdBan(null); if (shId === d.id) shClose(d.by === me ? "{o} didn't see it yet. Maybe later 🤍" : "", o); }
+    if (d.st === "end" && old.st === "on") { P().bactSet(null); bdNotif(false); if (shId === d.id) shClose("Soul Hug with {o} ended · " + bdFmt((d.end && d.end.d) || 0), o); }
+    if (d.st === "on" && ev && ev.by !== me && (ev.at || 0) > (shLast[d.id] || 0)) {
+      shLast[d.id] = ev.at; bdLast[d.id] = ev.at;
+      if (ev.k === "ki" || ev.k === "hs") { if (shId !== d.id || !shF || /about:blank$/.test(shF.src)) { shId = d.id; shPill(); }
+        else { shShow(true); shPost(ev.v === "spin" ? "spin" : "kiss", ev.v); } }
+    }
+  }
+  async function shEnd() {
+    const d = bdDocs[shId]; if (!d || d.st !== "on") return shClose(); const o = bdOtherOf(d), dur = Date.now() - (d.ts || Date.now());
+    try { await P().bondSet(d.id, { st: "end", end: { by: meId(), at: Date.now(), d: dur } }); } catch (e) { return fail(); }
+    try { await P().sendMsg(o, { text: "Soul Hug · " + bdFmt(dur), sys: true }); } catch (e) {}
+    shClose("Soul Hug with {o} ended · " + bdFmt(dur), o);
+  }
+  async function shFrom(m) {
+    if (m.a === "ready") { shReady = true; const q = shQ; shQ = []; try { shF.contentWindow.postMessage({ sh: 1, a: "sound", v: bdP().snd && !bdInCall }, "*"); } catch (e) {} q.forEach(x => { try { shF.contentWindow.postMessage(x, "*"); } catch (e) {} }); return; }
+    if (m.a === "buzz") return bdBuzz(m.v);
+    if (m.a === "vis") { if (!!m.v !== (shWrap && shWrap.classList.contains("on"))) shShow(!!m.v); return; }
+    const d = bdDocs[shId], me = meId(); if (!d) { if (m.a === "end") shClose(); return; }
+    if (m.a === "end") {
+      if (d.st === "inv" && d.by === me) { try { await P().bondSet(d.id, { st: "exp" }); } catch (e) {} return shClose(); }
+      if (d.st === "on") return shEnd(); return shClose();
+    }
+    if (m.a === "acc" || m.a === "armsK" || m.a === "gotoK") {
+      if (d.st !== "inv" || d.by === me) return; const now = Date.now(), v = m.a === "acc" ? (m.v ? "joy" : "gentle") : m.a === "armsK" ? "arms" : "goto";
+      try { await P().bondSet(d.id, { st: "on", ts: now, aw: {}, ev: { k: "ac", v, by: me, at: now } }); } catch (e) { fail(); } return;
+    }
+    if (m.a === "no" || m.a === "noK") {
+      if (d.st !== "inv" || d.by === me) return; const o = bdOtherOf(d);
+      try { const n = await P().bdrBump(o), w = BDW[Math.min(n, BDW.length) - 1]; await P().bondSet(d.id, { st: "no", cool: Object.assign({}, d.cool || {}, { [o]: Date.now() + w * 60000 }) }); } catch (e) { fail(); }
+      setTimeout(() => { if (shId === d.id) shClose("Okay. {o} will see “not right now”", o); }, 1400); return;
+    }
+    if (m.a === "kiss" || m.a === "spin") {
+      if (d.st !== "on") return; const v = m.a === "spin" ? "spin" : String(m.v || ""), k = ["head", "sh", "fh"].includes(v) ? "ki" : "hs";
+      try { await P().bondSet(d.id, { ev: { k, v, by: me, at: Date.now() } }); } catch (e) { if (k === "ki") toast(bdNm(bdOtherOf(d)) + " hasn't turned on kisses for you."); }
+    }
+  }
+  addEventListener("message", e => { if (!shF || e.source !== shF.contentWindow) return; const m = e.data || {}; if (!m.shp) return; shFrom(m); });
   // ---- the hand button by the message box, only in private chats
   const bdOkC = {};
   async function bdEligible(o) {
@@ -20502,6 +20631,7 @@ const PulseUI = (() => {
     const me = meId(), id = P().bondId(o), d = bdDocs[id], act = bdActive(), now = Date.now();
     if (blocks.has(o)) return toast("Unblock them first.");
     if (!(await bdEligible(o))) return toast("Hand in Hand isn't available with " + bdNm(o) + ".");
+    if (act && act.ex === "hug") return act.id === shId ? shShow(true) : toast("You're in a Soul Hug. One moment at a time.");
     if (act && bdOtherOf(act) === o) return bdSize("expanded");
     if (act) return toast("You're holding hands with " + bdNm(bdOtherOf(act)) + ". One moment at a time.");
     if (d && d.st === "inv" && d.by === me) return toast("Waiting for " + bdNm(o) + "…");
@@ -20534,7 +20664,7 @@ const PulseUI = (() => {
     const me = meId(), cur = document.querySelector(".bd-inv");
     if (view !== "chat" || !chatWith || isGrp(chatId)) { if (cur) cur.remove(); return; }
     const id = P().bondId(chatWith), d = bdDocs[id], now = Date.now();
-    const want = d && d.st === "inv" && now - d.t < BD_INV && !(d.by !== me && bdSkip(chatWith)) ? (d.by === me ? "k" : "s") : "";
+    const want = d && d.st === "inv" && d.ex !== "hug" && now - d.t < BD_INV && !(d.by !== me && bdSkip(chatWith)) ? (d.by === me ? "k" : "s") : "";
     if (!want) { if (cur && !cur.classList.contains("lower") && !cur.classList.contains("melt")) bdCardOff(true); return; }
     if (cur && cur.dataset.k === want + d.t) return; if (cur) cur.remove();
     const c = mk("div", "bd-inv ghost " + want); c.dataset.k = want + d.t; c.setAttribute("role", "dialog");
@@ -20669,7 +20799,7 @@ const PulseUI = (() => {
   async function bdEnd(auto) {
     const a = bdActive(); if (!a) return; const o = bdOtherOf(a), dur = Date.now() - (a.ts || Date.now());
     try { await P().bondSet(a.id, { st: "end", end: { by: meId(), at: Date.now(), d: dur } }); } catch (e) { if (!auto) fail(); return; }
-    try { await P().sendMsg(o, { text: "held hands · " + bdFmt(dur), sys: true }); } catch (e) {}
+    try { await P().sendMsg(o, { text: (a.ex === "hug" ? "Soul Hug · " : "held hands · ") + bdFmt(dur), sys: true }); } catch (e) {}
   }
   function bdEnded(d) {
     P().bactSet(null); bdNotif(false); const c = bdCapEl(), dur = (d.end && d.end.d) || 0;
@@ -20689,7 +20819,7 @@ const PulseUI = (() => {
     bdWarm.className = "bd-warmth" + (here || mode === true ? " held" : "");
   }
   // ---- outside the app: a quiet ongoing notification on Android with the live time (ends by itself after 12 hours)
-  function bdNotif(on) { try { if (!window.NabistanApp || !NabistanApp.bondOn) return; const a = bdActive(); if (on && a) NabistanApp.bondOn("Hand in Hand with " + bdNm(bdOtherOf(a)), String(a.ts || Date.now())); else NabistanApp.bondOff(); } catch (e) {} }
+  function bdNotif(on) { try { if (!window.NabistanApp || !NabistanApp.bondOn) return; const a = bdActive(); if (on && a) NabistanApp.bondOn((a.ex === "hug" ? "Soul Hug with " : "Hand in Hand with ") + bdNm(bdOtherOf(a)), String(a.ts || Date.now())); else NabistanApp.bondOff(); } catch (e) {} }
   function bdVis() { bdNotif(document.hidden && !!bdActive()); }
   // ---- calls: the capsule moves to a safe place, moments get small, and no effect sounds go into the call
   function bdWatchCall() {
@@ -20704,7 +20834,7 @@ const PulseUI = (() => {
   SV.bddown = '<path d="m6 9 6 6 6-6"/>';
   SV.bdheart = '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>';
   let bdCZ = null;
-  const bdCZon = () => { const a = bdActive(); return !!(bdCZ && a && a.st === "on" && bdOtherOf(a) === bdCZ.o); };
+  const bdCZon = () => { const a = bdActive(); return !!(bdCZ && a && a.st === "on" && a.ex !== "hug" && bdOtherOf(a) === bdCZ.o); };
   function bdHzSVG() {
     const W = 1600, H = 170, wp = (amp, ph, y0, lam) => { let d = ""; for (let x = 0; x <= W; x += 10) { const y = y0 + amp * Math.sin(x / lam * 2 * Math.PI + ph) + amp * .35 * Math.sin(x / lam * 4 * Math.PI + ph * 1.7); d += (x ? "L" : "M") + x + " " + y.toFixed(1); } return d; };
     const down = d => d + " L" + W + " " + H + " L0 " + H + "Z", t1 = wp(16, 1, 62, 800), r1 = wp(13, 0, 80, 400), r2 = wp(9, .8, 100, 400), f1 = wp(8, 2, 112, 800);
