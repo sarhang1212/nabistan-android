@@ -2474,7 +2474,7 @@ html[dir=ltr] .pl-wm{text-align:left}
 .bd-cap:focus-visible{box-shadow:0 0 0 2px #9674D4}
 .bd-cap[data-s=mini]{--w:118px;--h:40px;--r:20px;--vw:57px;--vh:32px}
 .bd-cap[data-s=compact]{--w:236px;--h:48px;--r:24px;--vw:71px;--vh:40px}
-.bd-cap[data-s=expanded]{--w:min(300px,92vw);--h:488px;--r:30px;--vw:calc(min(300px,92vw) - 16px);--vh:calc((min(300px,92vw) - 16px) * .5625);cursor:default;--cbg:color-mix(in srgb,var(--card,#fff) 94%,#B9A2F0 6%)}
+.bd-cap[data-s=expanded]{--w:min(300px,92vw);--h:474px;--r:30px;--vw:calc(min(300px,92vw) - 16px);--vh:calc((min(300px,92vw) - 16px) * .5625);cursor:default;--cbg:color-mix(in srgb,var(--card,#fff) 94%,#B9A2F0 6%)}
 .bd-cap.held{animation:bdBreath 5.5s ease-in-out infinite}
 @keyframes bdBreath{0%,100%{box-shadow:0 0 0 0 var(--cgl)}50%{box-shadow:0 0 22px 2px var(--cgl)}}
 .bd-cv{position:absolute;left:4px;top:4px;width:var(--vw);height:var(--vh);transition:all .62s cubic-bezier(.32,.72,0,1);
@@ -2505,13 +2505,23 @@ html[dir=ltr] .pl-wm{text-align:left}
 .bd-ln::after{content:"";position:absolute;left:50%;top:-3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--cdot);box-shadow:0 0 8px var(--cdot)}
 .bd-nm{text-align:center;font-size:15px;font-weight:600;margin-top:8px}
 .bd-inf{text-align:center;font-size:12px;color:var(--cmu);margin-top:2px;font-variant-numeric:tabular-nums}
-.bd-bt{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
-.bd-bt button{font:inherit;font-size:11.5px;padding:9px 4px 8px;border-radius:14px;border:0;background:var(--cbtn);color:var(--ctx);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.2}
-.bd-bt button svg{width:17px;height:17px;opacity:.85}
-.bd-bt button.bd-end{color:#C2486E}
-.bd-row{display:flex;gap:8px;margin-top:12px}
-.bd-row button{flex:1;font:inherit;font-size:13px;font-weight:600;padding:10px;border-radius:16px;border:0;cursor:pointer;color:#fff;background:linear-gradient(100deg,#B98AE0,#E7A08E)}
-.bd-row button.bd-warm{background:linear-gradient(100deg,#E9A46A,#E7859A)}
+.bd-bt{display:flex;justify-content:space-between;align-items:flex-start;gap:4px;margin-top:12px;padding:8px 6px 6px;border-radius:26px;background:color-mix(in srgb,#9674D4 9%,transparent)}
+.bd-bt button{flex:1;min-width:0;font:inherit;font-size:10.5px;font-weight:600;padding:0;border:0;background:none;color:#6A3FD0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.15}
+.bd-bt button svg{width:34px;height:30px;padding:6px 8px;box-sizing:border-box;border-radius:16px;background:var(--card,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,#9674D4 22%,transparent)}
+.bd-bt button.bd-end{color:#E0335A}.bd-bt button.bd-end svg{width:44px;color:#fff;background:linear-gradient(100deg,#FF5F7E,#E8335A);box-shadow:none}
+.bd-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.bd-row button,.bd-hugsw{position:relative;overflow:hidden;font:inherit;font-size:13.5px;font-weight:700;height:44px;padding:0 8px;border-radius:24px;border:1.5px solid rgba(255,255,255,.55);cursor:pointer;color:#fff;background:linear-gradient(100deg,#C86DF0,#8B5CF0);box-shadow:0 5px 12px rgba(139,92,240,.3)}
+.bd-row button::after{content:"";position:absolute;left:10%;right:10%;bottom:7px;height:10px;border-bottom:1.5px solid rgba(255,255,255,.5);border-radius:0 0 50% 50%;pointer-events:none}
+.bd-row button.off{opacity:.45}
+.bd-row button,.bd-hugsw,.bd-swq button{display:flex;align-items:center;justify-content:center;gap:7px}.bd-row button svg,.bd-hugsw svg,.bd-swq button svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
+.bd-hugsw{display:flex;width:100%;margin-top:12px;color:#6A3FD0;background:var(--card,#fff);border-color:color-mix(in srgb,#9674D4 35%,transparent);box-shadow:0 5px 12px rgba(106,63,208,.18)}
+.bd-hugsw.wait{opacity:.6;pointer-events:none}.bd-hugsw.off{opacity:.45}
+.bd-swq{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,130%);width:min(94vw,420px);box-sizing:border-box;z-index:2147481400;padding:18px 18px 14px;border-radius:26px;background:var(--card,#FBF8FF);color:var(--ink,#2B1F4D);box-shadow:0 18px 50px rgba(60,40,120,.3);transition:transform .45s cubic-bezier(.32,.72,0,1)}
+.bd-swq.on{transform:translate(-50%,0)}
+.bd-swq b{display:block;font-size:16.5px;margin-bottom:4px}.bd-swq p{margin:0 0 10px;font-size:13px;color:var(--muted,#7A6D99)}
+.bd-swq button{display:flex;width:100%;height:46px;margin-top:8px;border-radius:24px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;border:1.5px solid color-mix(in srgb,#9674D4 30%,transparent);background:var(--card,#fff);color:#6A3FD0}
+.bd-swq button.y{border:0;color:#fff;background:linear-gradient(100deg,#C86DF0,#8B5CF0)}
+.bd-swq small{display:block;text-align:center;margin-top:8px;font-size:11.5px;color:var(--muted,#7A6D99)}
 .bd-cap[data-st=waiting] .bd-cv video,.bd-cap[data-st=connecting] .bd-cv video{filter:saturate(.8)}
 .bd-cap[data-st=away] .bd-cv video{opacity:.45;filter:grayscale(.5)}
 .bd-cap[data-st=away],.bd-cap[data-st=reconnecting]{--cdot:#E6B566}
@@ -20417,7 +20427,7 @@ const PulseUI = (() => {
   SV.bdwave = '<path d="M3 12h2l2-5 3 10 3-12 3 9 2-2h3"/>';
   SV.bdpause = '<path d="M6 6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zm8 0a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/>';
   SV.bdplay = '<path d="M7 4v16l13-8z"/>';
-  SV.bdend = '<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0m7-2l4 4m0-4l-4 4"/>';
+  SV.bdend = '<path d="M17 22v-2M9 15l6-6M11 6l.463-.536a5 5 0 0 1 7.071 7.072L18 13M13 18l-.397.534a5.068 5.068 0 0 1-7.127 0a4.972 4.972 0 0 1 0-7.071L6 11M20 17h2M2 7h2M7 2v2"/>';
   const BDA = { all: "Everyone", fr: "Friends", only: "Only…", ex: "Everyone except…", none: "No one" };
   const BDK = { none: "No one", fr: "Friends", only: "Only…" };
   const BDW = [10, 30, 120, 1440, 10080];          // the wait after each "not now" grows: 10 min, 30 min, 2 hours, 1 day, 1 week
@@ -20448,8 +20458,8 @@ const PulseUI = (() => {
       else if (kind === "chime") { out.gain.value = 1; [[659.25, 0], [987.77, .18], [1318.5, .36]].forEach(([f, d]) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, now + d); g.gain.linearRampToValueAtTime(.09, now + d + .02); g.gain.exponentialRampToValueAtTime(.0001, now + d + 2.6); o.connect(g); g.connect(out); o.start(now + d); o.stop(now + d + 2.7); }); }
     } catch (e) {}
   }
-  async function bdALoad() { if (bdA) return bdA; try { bdA = Object.assign({ au: "fr", ls: [], ov: {}, ka: "none", kl: [], hu: "fr", hl: [] }, (await P().bdaGet()) || {}); } catch (e) { bdA = { au: "fr", ls: [], ov: {}, ka: "none", kl: [], hu: "fr", hl: [] }; } return bdA; }
-  async function bdASave() { await P().bdaSet({ au: bdA.au, ls: (bdA.ls || []).slice(0, 500), ov: bdA.ov || {}, ka: bdA.ka || "none", kl: (bdA.kl || []).slice(0, 200), hu: bdA.hu || "fr", hl: (bdA.hl || []).slice(0, 500) }); }
+  async function bdALoad() { if (bdA) return bdA; try { bdA = Object.assign({ au: "fr", ls: [], ov: {}, ka: "none", kl: [], hu: "fr", hl: [], pp: {} }, (await P().bdaGet()) || {}); } catch (e) { bdA = { au: "fr", ls: [], ov: {}, ka: "none", kl: [], hu: "fr", hl: [], pp: {} }; } return bdA; }
+  async function bdASave() { await P().bdaSet({ au: bdA.au, ls: (bdA.ls || []).slice(0, 500), ov: bdA.ov || {}, ka: bdA.ka || "none", kl: (bdA.kl || []).slice(0, 200), hu: bdA.hu || "fr", hl: (bdA.hl || []).slice(0, 500), pp: bdA.pp || {} }); }
   // ---- listening: every pair you are in
   function bdStart() {
     if (!meId()) return;
@@ -20477,7 +20487,7 @@ const PulseUI = (() => {
     if (d.st === "on" && old.st === "inv") { P().bactSet(d.id); bdBan(null); if (now - (d.ts || 0) < 40000) { const e2 = d.ev || {}; if (e2.k === "on") bdLast[d.id] = e2.at || now; const w = e2.k !== "on" ? 0 : e2.by === me ? Math.max(0, (e2.at || now) + ST_D - Date.now()) : stWait(e2, ST_D); setTimeout(() => bdApproach(d), w); } }
     if (d.st === "no" && old.st === "inv" && d.by === me) bdDeclined(d, false);
     if (d.st === "exp" && old.st === "inv") { const x = (d.end || {}).x; if (d.by === me) { if (x === "c") bdCardOff(true); else bdDeclined(d, true); } else { bdBan(null); bdCardOff(true); stBan(o, x === "c" ? "cancelled Hand in Hand" : "sent Hand in Hand · no answer"); } }
-    if (d.st === "end" && old.st === "on") { bdEnded(d); if ((d.end || {}).by && d.end.by !== me) stBan(o, "ended Hand in Hand · " + bdFmt(d.end.d || 0)); }
+    if (d.st === "end" && old.st === "on") { bdEnded(d); const q0 = document.querySelector(".bd-swq"); if (q0) q0.remove(); if ((d.end || {}).by && d.end.by !== me && d.end.x !== "s") stBan(o, "ended Hand in Hand · " + bdFmt(d.end.d || 0)); }
     if (d.st === "on" && ev && ev.by !== me && (ev.at || 0) > (bdLast[d.id] || 0)) { bdLast[d.id] = ev.at; bdEvent(d, ev); }
     if (d.st === "on") { const a0 = !!((old.aw || {})[o]), a1 = !!((d.aw || {})[o]); if (a0 && !a1) { bdRet[d.id] = now + 2200; bdBuzz([0, 30, 60, 30]); } }
   }
@@ -20486,13 +20496,15 @@ const PulseUI = (() => {
     if (bdCap) return bdCap;
     const c = mk("div", "bd-cap"); c.dataset.s = "compact"; c.dataset.st = "together"; c.tabIndex = 0; c.setAttribute("role", "button");
     c.innerHTML = '<div class="bd-cv"><video muted loop playsinline preload="none" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" disablepictureinpicture></video><img alt=""></div><div class="bd-ci"><b>Hand in Hand</b><span class="bd-st" aria-live="polite"></span></div><span class="bd-mt"></span><div class="bd-hint">Touch the hands, or move your finger to massage them</div>'
-      + '<div class="bd-cx"><div class="bd-pp"></div><div class="bd-nm">Hand in Hand</div><div class="bd-inf"></div><div class="bd-bt"></div><div class="bd-row"><button type="button" class="bd-kiss">♡ Kiss hand</button><button type="button" class="bd-warm">☀ Warm hands</button></div></div>';
+      + '<div class="bd-cx"><div class="bd-pp"></div><div class="bd-nm">Hand in Hand</div><div class="bd-inf"></div><div class="bd-row"><button type="button" class="bd-warm"></button><button type="button" class="bd-kiss"></button></div><button type="button" class="bd-hugsw"></button><div class="bd-bt"></div></div>';
     const bt = c.querySelector(".bd-bt"), B = (k, l, f, cls) => { const b = mk("button", cls || ""); b.type = "button"; b.innerHTML = ic(k); b.appendChild(mk("span", "", l)); b.onclick = e => { e.stopPropagation(); f(b); }; bt.appendChild(b); return b; };
-    B("bdspark", "Change experience", () => bdExpSheet());
-    B("bdmin", "Minimize", () => bdSize("mini"));
-    B("bdwave", "Haptic settings", () => bdHapSheet());
+    B("bdwave", "Haptics", () => bdHapSheet());
     c._pa = B("bdpause", "Pause", () => bdPause());
-    B("bdend", "End connection", () => bdEnd(), "bd-end");
+    B("bdspark", "Change", () => bdExpSheet());
+    B("bdmin", "Minimize", () => bdSize("mini"));
+    B("bdend", "End", () => bdEnd(), "bd-end");
+    c.querySelector(".bd-hugsw").onclick = e => { e.stopPropagation(); bdSwAsk(); };
+    c.querySelector(".bd-warm").innerHTML = ic("bdflame") + "<span>Warm hands</span>"; c.querySelector(".bd-kiss").innerHTML = ic("bdheart") + "<span>Kiss hand</span>";
     c.querySelector(".bd-kiss").onclick = e => { e.stopPropagation(); bdSend("ki"); };
     c.querySelector(".bd-warm").onclick = e => { e.stopPropagation(); bdSend("wa"); };
     c.addEventListener("click", e => { if (e.target.closest("button") || c._drag) return; if (c.dataset.s !== "expanded") bdSize("expanded"); });
@@ -20518,7 +20530,8 @@ const PulseUI = (() => {
       c.classList.add("on"); c.classList.toggle("held", !!act); bdVidSrc(v, bdDark() ? "hold_d" : "hold");
       const pp = c.querySelector(".bd-pp"); if (pp.dataset.o !== o) { pp.dataset.o = o; pp.textContent = ""; const a1 = mk("span", "pl-av"), a2 = mk("span", "pl-av"); avatar(a1, me, (people[me] || {}).name); avatar(a2, o, (people[o] || {}).name); const n1 = own("span", "", "You"), n2 = own("span", "", bdNm(o)); pp.append(a1, n1, mk("span", "bd-ln"), n2, a2); }
       c._pa.querySelector("span").textContent = act && (act.aw || {})[me] ? "Resume" : "Pause"; c._pa.querySelector("svg").outerHTML = ic(act && (act.aw || {})[me] ? "bdplay" : "bdpause");
-      c.querySelector(".bd-row").hidden = c.querySelector(".bd-bt").hidden = !act;
+      c.querySelector(".bd-row").hidden = c.querySelector(".bd-bt").hidden = c.querySelector(".bd-hugsw").hidden = !act;
+      const hs = c.querySelector(".bd-hugsw"), sw = act && bdSwP[act.id] && Date.now() - bdSwP[act.id] < BD_ASK + 4000; hs.classList.toggle("wait", !!sw); const ht = sw ? "Asking " + bdNm(o) + "…" : "Turn into a hug"; if (hs.dataset.t !== ht) { hs.dataset.t = ht; hs.innerHTML = ic("bond"); hs.appendChild(mk("span", "", ht)); }
     }
     bdTimes(); bdCards(); bdComposer(); bdWarmPaint();
     if (bdCZ) { bdCZPaint(); if (bdCZon()) c.querySelector("video").pause(); }
@@ -20625,7 +20638,9 @@ const PulseUI = (() => {
     b.append(av, t, go2); document.body.appendChild(b); setTimeout(() => { if (b.isConnected) b.remove(); }, BD_INV);
   }
   function shInvited(d) {
-    const o = bdOtherOf(d); if (bdSkip(o)) return; shId = d.id;
+    const o = bdOtherOf(d);
+    if (bdSwY[d.id] && Date.now() - bdSwY[d.id] < 30000) { delete bdSwY[d.id]; shId = d.id; shStart(d, stWait(d.ev, ST_S)); setTimeout(() => { if (shId === d.id) shFrom({ a: "acc", v: true }); }, stWait(d.ev, ST_S) + 2600); return; }
+    if (bdSkip(o)) return; shId = d.id;
     if (onBreak() || inQuiet()) { shPill(); return; }
     bdBuzz([0, 25]); bdTone("soft");
     if (view === "chat" && chatWith === o) shStart(d, stWait(d.ev, ST_S)); else { shBan(d); shPill(); }
@@ -20683,7 +20698,7 @@ const PulseUI = (() => {
     if (m.a === "kiss" || m.a === "spin") {
       if (d.st !== "on" || shBusy) return; shBusy = true; const t0 = Date.now(), v = m.a === "spin" ? "spin" : String(m.v || ""), k = ["head", "sh", "fh"].includes(v) ? "ki" : "hs";
       try { await P().bondSet(d.id, { ev: { k, v, by: me, at: t0, sv: P().svNow() } }); setTimeout(() => shPost(m.a, m.v), Math.max(0, t0 + ST_D - Date.now())); }
-      catch (e) { if (k === "ki") toast(bdNm(bdOtherOf(d)) + " hasn't turned on kisses for you."); }
+      catch (e) { toast(bdNm(bdOtherOf(d)) + (k === "ki" ? " hasn't turned on kisses for you." : " hasn't turned on spins for you.")); }
       setTimeout(() => shBusy = false, 1200);
     }
   }
@@ -20829,8 +20844,38 @@ const PulseUI = (() => {
     v.onended = () => { if (bdMoKind === "ap") { v.src = BD_BASE + (bdDark() ? "hold_d" : "hold") + ".mp4"; v.loop = true; v.play().catch(() => {}); } };
   }
   // a gentle moment from the other person, on your phone
+  // ---- hands into a hug: one asks, the other answers; on yes the asker ends the hands and invites to the hug, the answerer is let in at once
+  let bdSwP = {}, bdSwY = {}, bdSwT = null, bdSwOff = {};
+  async function bdSwAsk() {
+    const a = bdActive(); if (!a || a.ex === "hug") return; const o = bdOtherOf(a);
+    if (bdSwOff[o]) return toast(bdNm(o) + " hasn't turned on hugs from Hand in Hand for you.");
+    bdSwP[a.id] = Date.now(); bdPaint(); hp("soft");
+    try { await P().bondSet(a.id, { ev: { k: "sw", by: meId(), at: Date.now() } }); }
+    catch (e) { delete bdSwP[a.id]; bdSwOff[o] = 1; bdPaint(); return toast(bdNm(o) + " hasn't turned on hugs from Hand in Hand for you."); }
+    clearTimeout(bdSwT); bdSwT = setTimeout(() => { if (bdSwP[a.id]) { delete bdSwP[a.id]; bdPaint(); toast(bdNm(o) + " didn't answer · still holding hands"); } }, BD_ASK + 4000);
+  }
+  function bdSwQ(d) {
+    const o = bdOtherOf(d), old = document.querySelector(".bd-swq"); if (old) old.remove();
+    const q = mk("div", "bd-swq"); q.setAttribute("role", "dialog"); const t = mk("b"); bdT(t, "{o} wants a hug", o);
+    const y = mk("button", "y"), n = mk("button", "", "Keep holding hands"); y.type = n.type = "button"; y.innerHTML = ic("bdheart"); y.appendChild(mk("span", "", "Yes, hug"));
+    q.append(t, mk("p", "", "Your hands stay held until you answer. If you say yes, hands let go and the Soul Hug begins."), y, n, mk("small", "", "no answer in 20 s = hands stay held"));
+    const off = () => { q.classList.remove("on"); setTimeout(() => q.remove(), 500); };
+    y.onclick = async () => { off(); bdSwY[d.id] = Date.now(); try { await P().bondSet(d.id, { ev: { k: "swy", by: meId(), at: Date.now() } }); } catch (e) { delete bdSwY[d.id]; fail(); } };
+    n.onclick = async () => { off(); try { await P().bondSet(d.id, { ev: { k: "swn", by: meId(), at: Date.now() } }); } catch (e) {} };
+    document.body.appendChild(q); requestAnimationFrame(() => q.classList.add("on")); bdBuzz([0, 25]); bdTone("soft");
+    setTimeout(() => { if (q.isConnected) off(); }, BD_ASK);
+  }
+  async function bdSwGo(d) {
+    const o = bdOtherOf(d), me = meId(), dur = Date.now() - (d.ts || Date.now()); delete bdSwP[d.id]; clearTimeout(bdSwT);
+    try { await P().bondSet(d.id, { st: "end", end: { by: me, at: Date.now(), d: dur, x: "s" } }); } catch (e) { return fail(); }
+    try { await P().bondInvite(o, Object.assign({}, d, { st: "end" }), "hug"); } catch (e) { return toast("Soul Hug isn't available with " + bdNm(o) + " right now."); }
+    shStart({ id: d.id, u: [me, o].sort(), by: me, st: "inv", t: Date.now(), ex: "hug" }, ST_S);
+  }
   function bdEvent(d, ev) {
     const o = bdOtherOf(d), k = ev.k;
+    if (k === "sw") return bdSwQ(d);
+    if (k === "swy") { if (bdSwP[d.id]) bdSwGo(d); return; }
+    if (k === "swn") { if (bdSwP[d.id]) { delete bdSwP[d.id]; clearTimeout(bdSwT); bdPaint(); toast(bdNm(o) + " wants to keep holding hands 🤍"); } return; }
     if (bdCZon()) return bdCZEvent(d, ev);
     if (k === "sq") { bdFlash("squeeze", 2200); bdBuzz([0, 30]);
       if (bdCap && bdCap.dataset.s === "expanded" && (ev.p || []).length >= 2) { const cv = bdCap.querySelector(".bd-cv"), t = mk("i", "bd-tr bd-tap"); t.style.left = ((1 - (+ev.p[0] || .5)) * 100) + "%"; t.style.top = ((+ev.p[1] || .55) * 100) + "%"; cv.appendChild(t); setTimeout(() => t.remove(), 1300); }
@@ -20866,7 +20911,9 @@ const PulseUI = (() => {
     if (k === "ki" && !bdCZon()) toast("Kiss sent to " + bdNm(o));
     if (k === "wa" && !bdCZon()) toast("Warming " + bdNm(o) + "'s hands…");
     try { await P().bondSet(a.id, { ev }); }
-    catch (e) { if (k === "ki") { toast(bdNm(o) + " hasn't turned on kisses for you."); if (bdCZ && bdCZ.mo === "kiss") { bdCZ.mo = ""; bdCZ.el.dataset.mo = ""; bdCZSrc("hold", true); } } else if (k !== "ca" && k !== "sq") fail(); }
+    catch (e) { if (k === "ki") { toast(bdNm(o) + " hasn't turned on kisses for you."); if (bdCap) bdCap.querySelector(".bd-kiss").classList.add("off"); if (bdCZ && bdCZ.mo === "kiss") { bdCZ.mo = ""; bdCZ.el.dataset.mo = ""; bdCZSrc("hold", true); } }
+      else if (k === "wa") { toast(bdNm(o) + " hasn't turned on warm hands for you."); if (bdCap) bdCap.querySelector(".bd-warm").classList.add("off"); }
+      else if (k === "ca" || k === "sq") { if (!bdSwOff["t" + o]) { bdSwOff["t" + o] = 1; toast(bdNm(o) + " hasn't turned on touches for you."); } } else fail(); }
   }
   // caress: stroke the hands in the expanded capsule; the other phone shows the same path, with tiny soft taps
   function bdCaressWire(c) {
@@ -20898,7 +20945,7 @@ const PulseUI = (() => {
   function bdEnded(d) {
     P().bactSet(null); bdNotif(false); const c = bdCapEl(), dur = (d.end && d.end.d) || 0;
     c.dataset.s = c.dataset.s === "expanded" ? "compact" : c.dataset.s; c.dataset.st = "ended"; c.classList.remove("held");
-    c.querySelector(".bd-st").textContent = "Ended · " + bdFmt(dur); c.querySelector(".bd-mt").textContent = bdFmt(dur);
+    c.querySelector(".bd-st").textContent = (d.end || {}).x === "s" ? "Turning into a hug…" : "Ended · " + bdFmt(dur); c.querySelector(".bd-mt").textContent = bdFmt(dur);
     if (bdMoKind) bdMoHide(false); bdWarmPaint("after");
     setTimeout(() => { if (c.dataset.st === "ended") { c.dataset.st = "together"; bdPaint(); } }, 3200);
   }
@@ -21047,10 +21094,36 @@ const PulseUI = (() => {
       const hs = mk("button", "pl-btn o", "Haptics and sound"); hs.type = "button"; hs.onclick = () => bdHapSheet(); b.appendChild(hs);
     }, "Hand in Hand");
   }
+  // per person: a capital letter allows, a small one doesn't, none follows Privacy. g hug invite, k kiss hand, w warm hands, s squeeze and caress, f hug kisses, p spin, t hands into a hug
   async function bdChat() {
-    await bdALoad(); const cur = (bdA.ov || {})[chatWith] || "same";
-    pickSheet("Hand in Hand in this chat", "Only for " + bdNm(chatWith) + ". It wins over your Privacy choice.", [["same", "Same as Privacy (" + BDA[bdA.au] + ")"], ["show", "Allow"], ["hide", "Don't allow"]], cur, async k => {
-      const ov = Object.assign({}, bdA.ov || {}); if (k === "same") delete ov[chatWith]; else ov[chatWith] = k; bdA.ov = ov; await bdASave(); }, () => closeSheet());
+    await bdALoad(); const o = chatWith, inL = (k, id) => (bdA[k] || []).includes(id);
+    const aud = (a, l) => a === "all" || a === "fr" ? true : a === "only" ? inL(l, o) : a === "ex" ? !inL(l, o) : false;
+    const kissDef = bdA.ka === "fr" ? follows.has(o) : bdA.ka === "only" ? inL("kl", o) : false;
+    const pv = () => String((bdA.pp || {})[o] || "");
+    const get = L => { const p = pv(); if (p.includes(L.toUpperCase())) return true; if (p.includes(L)) return false;
+      return L === "g" ? aud(bdA.hu, "hl") : (L === "k" || L === "f") ? kissDef : L === "t" ? aud(bdA.hu, "hl") : true; };
+    const set = async (L, on) => { const p = pv().replace(L, "").replace(L.toUpperCase(), "") + (on ? L.toUpperCase() : L); const pp = Object.assign({}, bdA.pp || {}); pp[o] = p; bdA.pp = pp; await bdASave(); };
+    const hGet = () => { const v = (bdA.ov || {})[o]; return v === "show" ? true : v === "hide" ? false : aud(bdA.au, "ls"); };
+    const hSet = async on => { const ov = Object.assign({}, bdA.ov || {}); ov[o] = on ? "show" : "hide"; bdA.ov = ov; await bdASave(); };
+    openSheet(b => {
+      b.appendChild(mk("h3", "", "Soul Touch with " + bdNm(o)));
+      b.appendChild(mk("p", "pl-sub", "Only for this chat. Privacy in Settings stays your choice for everyone else."));
+      const grp = t => { b.appendChild(mk("p", "pl-sgh", t)); const g = mk("div", "pl-menu pl-sg"); b.appendChild(g); return g; };
+      const sw = (g, i, t, gt, st) => { const r = mk("button", "pl-tg"); r.type = "button"; r.setAttribute("role", "switch"); r.innerHTML = ic(i); r.appendChild(mk("span", "", t)); r.appendChild(mk("i", "pl-sw"));
+        const paint = () => r.setAttribute("aria-checked", String(!!gt())); paint();
+        r.addEventListener("click", async () => { r.disabled = true; try { await st(!gt()); paint(); hp("tick"); } catch (e) { fail(); } r.disabled = false; }); g.appendChild(r); };
+      const g1 = grp("HAND IN HAND");
+      sw(g1, "bdhand", "Can invite you", hGet, hSet);
+      sw(g1, "bdlips", "Kiss hand", () => get("k"), on => set("k", on));
+      sw(g1, "bdflame", "Warm hands", () => get("w"), on => set("w", on));
+      sw(g1, "bdsq", "Squeeze · Caress", () => get("s"), on => set("s", on));
+      const g2 = grp("SOUL HUG");
+      sw(g2, "bond", "Can invite you", () => get("g"), on => set("g", on));
+      sw(g2, "bdlips", "Kisses (forehead · cheek)", () => get("f"), on => set("f", on));
+      sw(g2, "bdspark", "Spin", () => get("p"), on => set("p", on));
+      sw(g2, "bdheart", "Hand → hug switch", () => get("t"), on => set("t", on));
+      b.appendChild(mk("p", "pl-note", "Soul Touch is only between a man and a woman, both 18 or older. Turning something off here takes effect right away."));
+    }, "Soul Touch");
   }
   function chatMenu() {
     if (isGrp(chatId)) return groupInfo();
@@ -21060,7 +21133,7 @@ const PulseUI = (() => {
       a("user", "View profile", () => { closeSheet(); openProfile(chatWith); });
       a("palette", "Chat theme", () => { closeSheet(); setTimeout(themeSheet, 260); });
       a("cloud", "Time and weather", () => twChat());
-      a("bond", "Hand in Hand", () => bdChat());
+      if (!isGrp(chatId)) a("bond", "Soul Touch", () => bdChat());
       a("hourglass", "Disappearing messages · " + DSL[(chatDocNow && chatDocNow.ds) || 0], () => { const cur = (chatDocNow && chatDocNow.ds) || 0;
         pickSheet("Disappearing messages", "New messages in this chat go away after this time, for both of you.", Object.entries(DSL), cur, async k => { k = +k; if (!chatDocNow) throw new Error("no chat");
           await P().setDs(chatId, k); chatDocNow.ds = k; await P().sendMsg(chatWith, { text: k ? "turned on disappearing messages · " + DSL[k] : "turned off disappearing messages", sys: true }); }, () => { closeSheet(); paintMsgs(); }); });
