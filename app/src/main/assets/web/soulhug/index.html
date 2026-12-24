@@ -448,9 +448,9 @@ function sendS(){if(busy)return;if(sCool>Date.now()){toast("ts","Try again in "+
   const ke=()=>{if(!busy||dir!=="S")return;if(kS.duration&&(kS.currentTime>kS.duration-0.08||kS.ended)){sWaitK.start();setTimeout(()=>{kS.classList.add("hide");kS.pause()},300);document.querySelector("#ovK .tsub").textContent="Sara is waiting with open arms";setTimeout(()=>{$("ovK").classList.add("ask");$("actsK").classList.add("on");SFX.ask();buzz([0,15,90,15])},400)}else requestAnimationFrame(ke)};requestAnimationFrame(ke)},700);
  setTimeout(()=>{if(dir==="S"&&busy)SFX.open()},8800)}
 $("goS").onclick=sendS;
-$("noK").onclick=()=>{relay("noK");SFX.no();buzz([0,15]);$("actsK").classList.remove("on");$("ovK").classList.remove("on","ask");setTimeout(()=>{sWaitK.stop()},900);toast("tk","Okay. Sara will see “not right now”");sNo++;sCool=Date.now()+HUGW[Math.min(sNo,HUGW.length)-1]*60000;
+$("noK").onclick=()=>{if(EMB&&!R){relay("noK");$("actsK").classList.remove("on");return}SFX.no();buzz([0,15]);$("actsK").classList.remove("on");$("ovK").classList.remove("on","ask");setTimeout(()=>{sWaitK.stop()},900);toast("tk","Okay. Sara will see “not right now”");sNo++;sCool=Date.now()+HUGW[Math.min(sNo,HUGW.length)-1]*60000;
  $("ttlS").textContent="Karzan can't right now";$("sub").textContent="Maybe later ♡";setTimeout(()=>{$("capS").classList.remove("on");$("ov").classList.remove("on");$("vs").pause();sWaitS.stop();busy=false;paintCoolS();const w=HUGW[Math.min(sNo,HUGW.length)-1];toast("ts","Maybe later 🤍 Try again in "+waitTxt(w))},2600)};
-$("armsK").onclick=()=>{relay("armsK");hugKind="joy";$("actsK").classList.remove("on");$("ovK").classList.remove("ask");SFX.open();buzz([0,20,80,20]);
+$("armsK").onclick=()=>{if(EMB&&!R){relay("armsK");$("actsK").classList.remove("on");return}hugKind="joy";$("actsK").classList.remove("on");$("ovK").classList.remove("ask");SFX.open();buzz([0,20,80,20]);
  $("capS").classList.remove("on");$("vs").pause();$("ov").classList.add("on");$("ttlS").textContent="Karzan opened his arms ♡";$("sub").textContent="Run to him…";
  $("ttlK").textContent="Sara is coming to you";document.querySelector("#ovK .tsub").textContent="You opened your arms ♡";
  // the camera turns from Sara (right) to Karzan (left): she slides out to the right, he comes in from the left, in the same space
@@ -464,7 +464,7 @@ $("armsK").onclick=()=>{relay("armsK");hugKind="joy";$("actsK").classList.remove
  const v=ars[0],f=()=>{if(v._done)return;if(v.duration&&v.currentTime>v.duration-0.08||v.ended){v._done=1;joyS.start();joyK.start();setTimeout(()=>ars.forEach(x=>{x.classList.add("hide");x.pause()}),300);together()}else requestAnimationFrame(f)};v._done=0;requestAnimationFrame(f)};
 
 // Go to her: the camera turns to Karzan, he walks to Sara, and the embrace blooms in warm light
-$("gotoK").onclick=()=>{relay("gotoK");hugKind="gentle";$("actsK").classList.remove("on");$("ovK").classList.remove("ask");buzz([0,20]);
+$("gotoK").onclick=()=>{if(EMB&&!R){relay("gotoK");$("actsK").classList.remove("on");return}hugKind="gentle";$("actsK").classList.remove("on");$("ovK").classList.remove("ask");buzz([0,20]);
  $("capS").classList.remove("on");$("vs").pause();$("ov").classList.add("on");$("ttlS").textContent="Karzan is coming to you ♡";$("sub").textContent="Wait for him…";
  $("ttlK").textContent="Going to Sara";document.querySelector("#ovK .tsub").textContent="She is waiting with open arms ♡";
  const gs=[$("sGT"),$("kGT")],waits=["ssw1","ssw2","ksw1","ksw2"].map($);gs.forEach(v=>{v.currentTime=0;v.style.opacity="0";v.classList.remove("hide");v.play().catch(()=>{})});
@@ -476,7 +476,7 @@ $("gotoK").onclick=()=>{relay("gotoK");hugKind="gentle";$("actsK").classList.rem
  setTimeout(()=>{SFX.embrace();buzz([0,20,60,30,60,45,60,60,80,40]);["guS","guK"].forEach(i=>{$(i).classList.remove("on");void $(i).offsetWidth;$(i).classList.add("on")});warmth(true);hugGlow(true);setTimeout(beatGlow,900);["ov","ovK"].forEach(i=>$(i).classList.add("pulse-in"));$("ttlS").textContent="Karzan is hugging you";$("ttlK").textContent="You and Sara"},6600);
  const v=gs[0],f=()=>{if(v._done)return;if(v.duration&&v.currentTime>v.duration-1.1||v.ended){v._done=1;const ts=["vt1","vt2","kt1","kt2"].map($);ts.forEach(x=>{x.style.transition="none";x.style.opacity="0"});togS.start();togK.start();["guS","guK"].forEach(i=>{$(i).classList.remove("on");void $(i).offsetWidth;$(i).classList.add("on")});requestAnimationFrame(()=>requestAnimationFrame(()=>ts.forEach(x=>{x.style.transition="opacity 1.1s ease";x.style.opacity="1"})));setTimeout(()=>{gs.forEach(x=>{x.classList.add("hide");x.pause()});ts.forEach(x=>{x.style.transition="";x.style.opacity=""})},1250);together()}else requestAnimationFrame(f)};v._done=0;requestAnimationFrame(f)};
 $("go").onclick=trySend;$("hugBtn").onclick=trySend;$("rs").onclick=()=>{hugNo=0;hugCool=0;sNo=0;sCool=0;paintCool();paintCoolS();reset()};
-$("no").onclick=()=>{relay("no");SFX.no();buzz([0,15]);$("acts").classList.remove("on");$("ov").classList.remove("on","ask");setTimeout(()=>{vi.pause();vw.pause();vw2.pause()},900);toast("ts","Okay. Karzan will see “not right now”");hugNo++;hugCool=Date.now()+HUGW[Math.min(hugNo,HUGW.length)-1]*60000;
+$("no").onclick=()=>{if(EMB&&!R){relay("no");$("acts").classList.remove("on");return}SFX.no();buzz([0,15]);$("acts").classList.remove("on");$("ov").classList.remove("on","ask");setTimeout(()=>{vi.pause();vw.pause();vw2.pause()},900);toast("ts","Okay. Karzan will see “not right now”");hugNo++;hugCool=Date.now()+HUGW[Math.min(hugNo,HUGW.length)-1]*60000;
  $("capT").textContent="Sara can't right now";$("ttlK").textContent="Sara can't right now";document.querySelector("#ovK .tsub").textContent="Maybe later ♡";setTimeout(()=>{$("capK").classList.remove("on");$("ovK").classList.remove("on");vk.pause();kWait.stop();busy=false;paintCool();const w=HUGW[Math.min(hugNo,HUGW.length)-1];toast("tk","Maybe later 🤍 Try again in "+waitTxt(w))},2600)};
 // endless loop with two players (no browser loop hiccup)
 function loop2(x,y){let c=x;const go=()=>{const n=c===x?y:x;n.currentTime=0;n.play().catch(()=>{});n.classList.remove("hide");const o=c;c=n;setTimeout(()=>{o.classList.add("hide");o.pause()},300)};
@@ -485,7 +485,7 @@ function loop2(x,y){let c=x;const go=()=>{const n=c===x?y:x;n.currentTime=0;n.pl
 const togS=loop2($("vt1"),$("vt2")),togK=loop2($("kt1"),$("kt2")),kWait=loop2($("kw1"),$("kw2")),joyS=loop2($("vj1"),$("vj2")),joyK=loop2($("kj1"),$("kj2"));let hugKind="gentle";
 let hugging=false,t0=0,tick=0;
 function together(){hugging=true;updAmb();["ov","ovK"].forEach(i=>$(i).classList.add("tog"));t0=Date.now();clearInterval(tick);tick=setInterval(()=>{const s=(Date.now()-t0)/1000|0,t=String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0");$("sub").textContent="Together ♡ "+t;document.querySelector("#ovK .tsub").textContent="Together ♡ "+t;$("capT").textContent="Together ♡ "+t;$("capST").textContent="Together ♡ "+t},1000)}
-function accept(joy){relay("acc",joy);hugKind=joy?"joy":"gentle";const va=$(joy?"vj":"va"),ka=$(joy?"kj":"kaV"),LS=joy?joyS:togS,LK=joy?joyK:togK;$("acts").classList.remove("on");$("ov").classList.remove("ask");$("sub").textContent="Hugging Karzan…";$("ttlS").textContent="You and Karzan";
+function accept(joy){if(EMB&&!R){relay("acc",joy);$("acts").classList.remove("on");return}hugKind=joy?"joy":"gentle";const va=$(joy?"vj":"va"),ka=$(joy?"kj":"kaV"),LS=joy?joyS:togS,LK=joy?joyK:togK;$("acts").classList.remove("on");$("ov").classList.remove("ask");$("sub").textContent="Hugging Karzan…";$("ttlS").textContent="You and Karzan";
  buzz([0,12]);(joy?[400,750,1100,1450,1800]:[1000,1600,2200,2800,3400]).forEach((t,i)=>setTimeout(()=>{SFX.step();buzz([10])},t));if(joy){$("sub").textContent="Running to Karzan…"}
  setTimeout(()=>{if(joy){SFX.joyHug();joyBurst();buzz([0,40,140,30,560,45,140,35,560,50,140,40])}else{SFX.embrace();buzz([0,20,60,30,60,45,60,60,80,40])}["guS","guK"].forEach(i=>{$(i).classList.remove("on");void $(i).offsetWidth;$(i).classList.add("on")});warmth(true);hugGlow(true);setTimeout(beatGlow,900);["ov","ovK"].forEach(i=>$(i).classList.add("pulse-in"))},joy?2500:4600);
  // Sara: from the waiting loop straight into the embrace (soft cross-fade, no jump)
@@ -575,7 +575,7 @@ let sqBy="K";
 function squash(kv){const t0=performance.now();const bump=(t,c,w)=>Math.exp(-((t-c)*(t-c))/(2*w*w));
  const step=()=>{if(!kissing){kv.style.removeProperty("--sx");kv.style.removeProperty("--sy");return}
   const t=kv.currentTime,k=bump(t,3.0,0.45)+0.9*bump(t,4.2,0.5);kv.style.setProperty("--sx",(1-0.026*k).toFixed(4));kv.style.setProperty("--sy",(1+0.012*k).toFixed(4));requestAnimationFrame(step)};requestAnimationFrame(step)}
-function kiss(kind){if(kissing||!hugging)return;relay("kiss",kind);kissing=true;kindNow=kind;popIn();acting(true);["kissS","kissK"].forEach(i=>$(i).disabled=true);const K=KISS[kind],Z=KZ[hugKind];
+function kiss(kind){if(kissing||!hugging)return;if(EMB&&!R){relay("kiss",kind);return}kissing=true;kindNow=kind;popIn();acting(true);["kissS","kissK"].forEach(i=>$(i).disabled=true);const K=KISS[kind],Z=KZ[hugKind];
  const pair=p=>(hugKind==="joy"?(p==="S"?["vj1","vj2"]:["kj1","kj2"]):(p==="S"?["vt1","vt2"]:["kt1","kt2"])).map($);
  const sides=[["S",hugKind==="joy"?joyS:togS],["K",hugKind==="joy"?joyK:togK]].map(([p,L])=>{const lp=pair(p),kv=$((p==="S"?"s":"k")+K.src);if(kind==="fh")["ov","ovK"].forEach(i=>$(i).classList.add("fhon"));if(kind==="ms")["ov","ovK"].forEach(i=>$(i).classList.add("mson"));if(kind==="ck")["ov","ovK"].forEach(i=>$(i).classList.add("ckon"));if(kind==="sq"){["ov","ovK"].forEach(i=>$(i).classList.add("sqon"));squash(kv)}
   [...lp,kv].forEach(v=>{v.style.setProperty("--ox",Z.ox);v.style.setProperty("--oy",Z.oy)});setZ(kv,1/Z.s,false);kv.classList.add("hide");kv.currentTime=0;return {p,L,lp,kv}});
@@ -604,7 +604,7 @@ function spinFx(){["ov","ovK"].forEach(id=>{const o=$(id),st=o.querySelector(".s
  for(let k=0;k<26;k++){const e=document.createElement("i");e.className="sorb";e.style.setProperty("--a",(k*360/26)+"deg");e.style.setProperty("--r",(70+Math.random()*80)+"px");e.style.setProperty("--d",(3.4+Math.random()*1.4)+"s");e.style.animationDelay=(0.6+Math.random()*0.8)+"s";st.appendChild(e);setTimeout(()=>e.remove(),6500)}
  setTimeout(()=>o.classList.remove("spinning"),5600)});
  [5000,5700].forEach(t=>setTimeout(beatGlow,t))}
-function spin(){if(kissing||!hugging)return;relay("spin");kissing=true;popIn();acting(true);["kissS","kissK"].forEach(i=>$(i).disabled=true);
+function spin(){if(kissing||!hugging)return;if(EMB&&!R){relay("spin");return}kissing=true;popIn();acting(true);["kissS","kissK"].forEach(i=>$(i).disabled=true);
  const pair=p=>(hugKind==="joy"?(p==="S"?["vj1","vj2"]:["kj1","kj2"]):(p==="S"?["vt1","vt2"]:["kt1","kt2"])).map($);
  const sides=[["S",hugKind==="joy"?joyS:togS],["K",hugKind==="joy"?joyK:togK]].map(([p,L])=>{const kv=$(p==="S"?"sSp":"kSp");kv.style.setProperty("--z",1);kv.currentTime=0;kv.classList.add("kx","hide");return {p,L,lp:pair(p),kv}});
  sides.forEach(o=>o.kv.play().catch(()=>{}));
@@ -672,6 +672,9 @@ if(EMB){
  document.body.classList.add("emb");
  const mine=ME==="S"?"ps":"pk",other=ME==="S"?"pk":"ps";$(other).classList.add("away");
  const myOv=$(ME==="S"?"ov":"ovK");
+ // the other phone is never shown: its videos play from tiny copies (same length and timing), so this phone decodes far less
+ const SD=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,"src"),lo=u=>String(u||"").replace(/(^|\/)([a-z_]+)\.mp4$/,"$1lo/$2.mp4");
+ $(other).querySelectorAll("video").forEach(v=>{const a=v.getAttribute("src");if(a)v.setAttribute("src",lo(a));Object.defineProperty(v,"src",{configurable:true,get(){return SD.get.call(v)},set(x){SD.set.call(v,lo(x))}})});
  const x=document.createElement("button");x.className="shx";x.type="button";x.setAttribute("aria-label","End");x.textContent="×";x.onclick=()=>tell("end");myOv.appendChild(x);
  new MutationObserver(()=>tell("vis",myOv.classList.contains("on"))).observe(myOv,{attributes:true,attributeFilter:["class"]});
  // their real first names in place of the demo names
