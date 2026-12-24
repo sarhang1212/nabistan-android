@@ -305,6 +305,11 @@ body.emb .phone{position:fixed!important;left:0;top:0;width:100vw!important;heig
 body.emb .phone.away{left:-300vw!important;visibility:hidden}
 body.emb .phone .sbar,body.emb .phone .top,body.emb .phone .msgs,body.emb .phone .comp,body.emb .phone .cap,body.emb .phone .callui{visibility:hidden!important}
 body.emb .ov{padding-top:calc(env(safe-area-inset-top,0px) + 96px)}
+/* phones that find it heavy: the same moment, fewer layers (no rays, sparkles, moving lights or blur) */
+html.lite .rays,html.lite .bok,html.lite .motes,html.lite .aura{display:none!important}
+html.lite .wtop,html.lite .edge,html.lite .wbg{animation:none!important}
+html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lite .stage video{-webkit-mask-image:radial-gradient(ellipse 48% 50% at 50% 50%,#000 70%,transparent 100%)!important;mask-image:radial-gradient(ellipse 48% 50% at 50% 50%,#000 70%,transparent 100%)!important}
 .shx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:#5B3FA6;font-size:22px;line-height:1;z-index:30;display:none}
 body.emb .ov.on .shx{display:block}
 </style>
@@ -339,6 +344,7 @@ body.emb .ov.on .shx{display:block}
 <script>
 window.SHQ=new URLSearchParams(location.search);window.EMB=SHQ.get("embed")==="1";window.ME=SHQ.get("me")==="S"?"S":"K";
 if(EMB)document.documentElement.classList.add("embh");
+if(EMB&&/Android/i.test(navigator.userAgent))document.documentElement.classList.add("lite");
 </script>
 <script>
 (()=>{let R=false;const relay=(a,v)=>{if(!EMB||R)return;try{parent.postMessage({shp:1,a,v},"*")}catch(e){}},tell=(a,v)=>{if(!EMB)return;try{parent.postMessage({shp:1,a,v},"*")}catch(e){}};
@@ -688,8 +694,7 @@ if(EMB){
    case "start":if(m.v==="S")sendS();else send();break;
    case "acc":accept(!!m.v);break;
    case "no":case "noK":case "armsK":case "gotoK":$(m.a).onclick();break;
-   case "kiss":kiss(m.v);break;
-   case "spin":spin();break;
+   case "kiss":case "spin":{const f=()=>{if(kissing||!hugging)return false;R=true;try{m.a==="spin"?spin():kiss(m.v)}finally{R=false}return true};let n=0;const t=()=>{if(!f()&&++n<16)setTimeout(t,250)};t();break}
    case "resume":resume(m.v);break;
    case "sound":soundOn=!!m.v;break;
   }}catch(err){}R=false});
