@@ -2650,6 +2650,36 @@ html[dir=ltr] .pl-wm{text-align:left}
 .bd-inv .bd-ans.later{visibility:hidden;opacity:0;transition:opacity .6s}.bd-inv .bd-ans.later.on{visibility:visible;opacity:1}
 /* the live touch in your own tab, and hearts and rings in the moments */
 .bd-row.one{grid-template-columns:1fr}
+/* 11.13 Soul Hug inside the app */
+.shn{touch-action:none;-webkit-user-select:none;user-select:none}
+.shn-hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 66px);padding:0 24px;text-align:center;font-size:12.5px;font-weight:600;color:#8A6BC8;line-height:1.45;z-index:2;pointer-events:none}
+.shn-tr{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;pointer-events:none;z-index:4;background:radial-gradient(circle,#fff,rgba(255,214,140,.9) 40%,transparent 70%);box-shadow:0 0 10px rgba(255,210,150,.8);animation:shnTr .9s ease-out forwards}
+@keyframes shnTr{to{transform:scale(.2);opacity:0}}
+.shn{background:radial-gradient(80% 55% at 50% 42%,#E4E1EC,#ECE8F4 55%,#F6F3FB);color:#1E1450;overflow:hidden}
+.shn-bg{position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 40%,rgba(255,226,198,.35),transparent 70%);pointer-events:none}
+.shn-st{position:absolute;left:0;right:0;top:9%;height:54%;overflow:hidden}
+.shn-st video{position:absolute;left:50%;top:50%;width:150%;transform:translate(-50%,-50%);opacity:0;transition:opacity .45s;-webkit-mask-image:radial-gradient(ellipse 40% 50% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 40% 50% at 50% 50%,#000 60%,transparent 100%)}
+.shn-st video.on{opacity:1}.shn-st video.zx{transition:opacity .45s,transform 1.1s cubic-bezier(.45,0,.25,1)}
+.shn-st video::-webkit-media-controls,.shn-st video::-webkit-media-controls-start-playback-button,.shn-st video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0}
+.shn-tt{position:absolute;left:0;right:0;top:65%;text-align:center;padding:0 20px}
+.shn-tt b{display:block;font-size:19px;font-weight:700}.shn-tt small{display:block;font-size:13px;color:#82758F;margin-top:4px;font-variant-numeric:tabular-nums}
+.shn-acts{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 50px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px;opacity:0;transform:translateY(12px);transition:opacity .6s,transform .6s;pointer-events:none}
+.shn-acts.on{opacity:1;transform:none;pointer-events:auto}
+.shn-acts button{position:relative;overflow:hidden;height:46px;padding:0 18px;border-radius:24px;font:inherit;font-weight:700;font-size:14px;color:#fff;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(100deg,#C86DF0,#8B5CF0);box-shadow:0 5px 12px rgba(139,92,240,.3);cursor:pointer}
+.shn-acts button::after{content:"";position:absolute;left:10%;right:10%;bottom:7px;height:10px;border-bottom:1.5px solid rgba(255,255,255,.5);border-radius:0 0 50% 50%;pointer-events:none}
+.shn-acts button.o{background:#fff;color:#6A3FD0;border-color:rgba(150,116,212,.35);box-shadow:0 5px 12px rgba(106,63,208,.15)}.shn-acts button.o::after{display:none}
+.shn-min,.shn-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);width:42px;height:42px;border-radius:50%;border:1px solid rgba(150,116,212,.2);background:rgba(255,255,255,.8);color:#5B3FA6;display:grid;place-items:center;z-index:3;cursor:pointer;padding:0}
+.shn-min{left:16px}.shn-x{right:16px}.shn-min svg,.shn-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.shn-am{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);text-align:center;font-size:11.5px;color:#9E95B8;font-variant-numeric:tabular-nums}
+.shn-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.shn-fx i{position:absolute;bottom:38%;opacity:0;animation:shnUp 3.6s ease-out forwards}
+.shn-fx i.h{width:18px;height:18px}.shn-fx i.h svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 0 5px rgba(255,180,190,.8))}
+.shn-fx i.s{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,214,150,.95) 45%,transparent 72%)}
+@keyframes shnUp{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-260px) scale(1.1)}}
+.shn-fx i.r{left:50%!important;top:36%;bottom:auto;width:80px;height:80px;margin:-40px;border-radius:50%;border:2px solid rgba(255,206,160,.85);box-shadow:0 0 18px rgba(255,190,140,.6);animation:shnRg 2.8s ease-out forwards}
+@keyframes shnRg{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(4)}}
+@media (prefers-reduced-motion:reduce){.shn-fx{display:none}}
+
 .bd-glc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;z-index:2}
 .bd-cv .bd-vm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;pointer-events:none}.bd-cv .bd-vm.on{opacity:1}
 .bd-mo .bd-fx i.ht{width:16px;height:16px;background:none;border-radius:0}.bd-mo .bd-fx i.ht svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 0 4px rgba(255,190,200,.7))}
@@ -20611,7 +20641,7 @@ const PulseUI = (() => {
     el.addEventListener("click", e => { if (el._drag) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
   function stTabOpts(b) {
     const sec = (title, opts, cur, set) => { b.appendChild(mk("p", "pl-sgh", title)); const g = mk("div", "st-seg"); opts.forEach(([k, l]) => { const x = mk("button", String(k) === String(cur()) ? "on" : "", l); x.type = "button"; x.onclick = () => { set(k); g.querySelectorAll("button").forEach(y => y.classList.toggle("on", y === x)); hp("tick"); }; g.appendChild(x); }); b.appendChild(g); };
-    sec("TAB STYLE", [["s", "Time below"], ["r", "Side by side"], ["h", "Hands only"]], stTs, k => { try { localStorage.setItem("st_ts", k); } catch (e) {} if (bdCap) bdCap.dataset.ts = k; if (shPillEl) shPillEl.dataset.ts = k; });
+    sec("TAB STYLE", [["s", "Time below"], ["r", "Side by side"], ["h", "Hands only"]], stTs, k => { try { localStorage.setItem("st_ts", k); } catch (e) {} if (bdCap) bdCap.dataset.ts = k; if (shCap) shCap.dataset.ts = k; });
     sec("CLOSES BY ITSELF", [[0, "Off"], [10, "10 s"], [30, "30 s"], [60, "1 min"]], stAm, k => { try { localStorage.setItem("st_am", String(k)); } catch (e) {} });
     b.appendChild(mk("p", "pl-note", "Hold the small tab firmly to move it anywhere. Bring it back to its place and its edges glow purple."));
   }
@@ -20710,6 +20740,12 @@ const PulseUI = (() => {
   function bdEvery() {
     if (!meId() || !bdUn) return; const now = Date.now(), me = meId();
     bdTimes(); if (bdCZ) bdCZPaint(); shPillTime();
+    if (shN && shN.el.classList.contains("on") && shN.state === "on") { const d9 = bdDocs[shId];
+      if (d9 && d9.st === "on" && !shN.busy) { const sm = shN.el.querySelector(".shn-tt small"), t9 = "Together ♡ " + bdFmt(now - (d9.ts || now)); if (sm.textContent !== t9) sm.textContent = t9; }
+      const am = shN.el.querySelector(".shn-am"), s9 = stAm(); if (!s9 || shN.busy) { am.textContent = ""; shN.last = now; }
+      else { const left = Math.ceil(s9 - (now - shN.last) / 1000); if (left <= 0) { am.textContent = ""; shShow(false); } else am.textContent = "Back to chat in " + left + " s"; } }
+    if (shCap && shCap.dataset.s === "expanded" && shCap.classList.contains("on")) { const am = shCap.querySelector(".bd-am"), s9 = stAm();
+      if (!s9) am.textContent = ""; else { if (document.querySelector("#plSheet:not([hidden])")) shCap._lastT = now; const left = Math.ceil(s9 - (now - (shCap._lastT || now)) / 1000); if (left <= 0) shSize("compact"); else am.textContent = "Minimizes in " + left + " s"; } }
     if (bdCap && bdCap.dataset.s === "expanded") { const am = bdCap.querySelector(".bd-am"), s9 = stAm();
       if (!s9 || bdInCall || !bdActive()) { if (am) am.textContent = ""; }
       else { if (document.querySelector("#plSheet:not([hidden]),.bd-swq") || bdMoKind) bdCap._lastT = now; const left = Math.ceil(s9 - (now - (bdCap._lastT || now)) / 1000); if (left <= 0) bdSize("compact"); else if (am) am.textContent = "Minimizes in " + left + " s"; } }
@@ -20752,31 +20788,163 @@ const PulseUI = (() => {
     const b = mk("button", "pl-ib sh-hb"); b.type = "button"; b.setAttribute("aria-label", "Soul Hug"); b.innerHTML = ic("bdheart");
     b.addEventListener("click", () => shInvite(chatWith)); bdGate(b, chatWith); return b;
   }
-  function shFrame(d) {
-    if (!shWrap) { shWrap = mk("div", "sh-wrap"); const f = document.createElement("iframe"); f.title = "Soul Hug"; f.setAttribute("allow", "autoplay"); shWrap.appendChild(f); document.body.appendChild(shWrap); shF = f; }
-    clearTimeout(shCloseT);
-    const o = bdOtherOf(d), meN = String(myName() || "").split(" ")[0], oN = bdNm(o), K = shMe() === "K";
-    shId = d.id; shReady = false; shQ = [];
-    shF.src = SH_SRC + "?embed=1&me=" + shMe() + "&nk=" + encodeURIComponent(K ? meN : oN) + "&ns=" + encodeURIComponent(K ? oN : meN);
-    shShow(true);
+  // ---- 11.13: Soul Hug lives right inside the app, like Hand in Hand: one screen and two players that fade into each other.
+  // The story, the steps sent between the two phones, and the privacy rules are the same as before; only the drawing changed.
+  const SHV = "soulhug/", SH_TRK = [0.4347, 0.4398, 0.4439, 0.4513, 0.4586, 0.4628, 0.4666, 0.471, 0.4745, 0.4777, 0.482, 0.4868, 0.4898, 0.4913, 0.4926, 0.4933, 0.4932, 0.4926, 0.4913, 0.4895, 0.4878, 0.4869, 0.4881, 0.4907, 0.4931, 0.4942, 0.4936, 0.4912, 0.489, 0.4879, 0.4872, 0.487, 0.4874, 0.4875, 0.4878, 0.4884, 0.4887, 0.4884, 0.4884, 0.4861, 0.4825, 0.4765, 0.4689, 0.4621, 0.4569, 0.4532, 0.4558, 0.4646, 0.4734, 0.4812, 0.4868, 0.4868, 0.4839, 0.4818, 0.4828, 0.487, 0.4924, 0.4952, 0.4928, 0.4901, 0.4843, 0.4796, 0.4798, 0.4869, 0.4884, 0.4883, 0.4863, 0.4839, 0.4794, 0.4807, 0.485, 0.4907, 0.4939, 0.4955, 0.4958, 0.4963, 0.4967, 0.4969, 0.497, 0.4974, 0.4979, 0.4987, 0.4991, 0.4993, 0.499, 0.4987, 0.4988, 0.4989, 0.499], SH_TRKS = [0.9938, 0.982, 0.9688, 0.9477, 0.9195, 0.8922, 0.8641, 0.8422, 0.8219, 0.8016, 0.782, 0.7625, 0.7406, 0.7188, 0.7, 0.6828, 0.6687, 0.6602, 0.6547, 0.6461, 0.6375, 0.6312, 0.6258, 0.6227, 0.6203, 0.6188, 0.6188, 0.6188, 0.6188, 0.6188, 0.6195, 0.6195, 0.6203, 0.6203, 0.6211, 0.6211, 0.6211, 0.6219, 0.6219, 0.6219, 0.6219, 0.6219, 0.6219, 0.6211, 0.6211, 0.6203, 0.6195, 0.6195, 0.6188], SH_TRKG = [0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.384, 0.3955, 0.4085, 0.4235, 0.44, 0.453, 0.4605, 0.4675, 0.475, 0.4815, 0.485, 0.49, 0.4935, 0.497, 0.4965, 0.4985, 0.5005, 0.501, 0.503, 0.5055, 0.507, 0.508, 0.509, 0.5105, 0.512, 0.512, 0.5135, 0.514, 0.5135, 0.514, 0.514, 0.5135, 0.5145, 0.5145, 0.5145, 0.5145, 0.5155];
+  const SH_HT = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 5 7 5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>';
+  let shN = null;
+  function shNel() {
+    if (shN) return shN;
+    const w = mk("div", "sh-wrap shn"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Soul Hug");
+    w.innerHTML = '<div class="shn-bg"></div><div class="shn-st"><video muted playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="></video><video muted playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="></video></div><div class="shn-fx"></div>'
+      + '<button type="button" class="shn-min" aria-label="Back to chat">' + ic("bddown") + '</button><button type="button" class="shn-x" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+      + '<div class="shn-hint"></div><div class="shn-tt"><b></b><small></small></div><div class="shn-acts"></div><div class="shn-am"></div>';
+    document.body.appendChild(w); const vs = w.querySelectorAll(".shn-st video");
+    shN = { el: w, A: vs[0], B: vs[1], cur: vs[0], kind: "gentle", state: "", by: "K", busy: false, last: Date.now() };
+    shWrap = w; shF = { src: "about:blank", contentWindow: { postMessage() {} } }; shReady = true;
+    w.querySelector(".shn-min").onclick = () => { hp("tick"); shShow(false); };
+    w.querySelector(".shn-x").onclick = () => { hp("tick"); shFrom({ a: "end" }); };
+    w.addEventListener("pointerdown", () => { shN.last = Date.now(); }, true);
+    // the hug answers your finger, as in the sample: draw a circle, stroke it, or hold it
+    let G = null; const gEnd = () => { if (G) { clearTimeout(G.t); G = null; } };
+    w.addEventListener("pointerdown", e => { if (shN.state !== "on" || shN.busy || (e.target.closest && e.target.closest("button"))) return; G = { pts: [[e.clientX, e.clientY]], len: 0, t: setTimeout(() => { if (G && G.len < 14) { gEnd(); shGest("sq"); } }, 650) }; shTr(e.clientX, e.clientY); });
+    w.addEventListener("pointermove", e => { if (!G) return; const l = G.pts[G.pts.length - 1], dd = Math.hypot(e.clientX - l[0], e.clientY - l[1]); if (dd < 4) return; G.len += dd; G.pts.push([e.clientX, e.clientY]); shTr(e.clientX, e.clientY); shN.last = Date.now();
+      if (G.pts.length > 12) { let cx = 0, cy = 0; G.pts.forEach(q => { cx += q[0]; cy += q[1]; }); cx /= G.pts.length; cy /= G.pts.length; let a = 0;
+        for (let i = 1; i < G.pts.length; i++) { let d1 = Math.atan2(G.pts[i][1] - cy, G.pts[i][0] - cx) - Math.atan2(G.pts[i - 1][1] - cy, G.pts[i - 1][0] - cx); if (d1 > Math.PI) d1 -= 2 * Math.PI; if (d1 < -Math.PI) d1 += 2 * Math.PI; a += d1; }
+        G.a = a; if (Math.abs(a) > 5.2) { gEnd(); return shGest("circle"); } }
+      if ((G.len > 300 && Math.abs(G.a || 0) < 2.5) || G.len > 900) { gEnd(); shGest("slide"); } });
+    w.addEventListener("pointerup", gEnd); w.addEventListener("pointercancel", gEnd);
+    requestAnimationFrame(shFollow); return shN;
   }
-  function shPost(a, v) { const m = { sh: 1, a, v }; if (!shF || !shReady) { shQ.push(m); return; } try { shF.contentWindow.postMessage(m, "*"); } catch (e) {} }
-  function shShow(on) { if (!shWrap) return; shWrap.classList.toggle("on", !!on); document.body.classList.toggle("sh-open", !!on); shPill(); }
+  // the next clip starts on the hidden player and fades in over the one playing, so there is never a blank frame
+  function shPlayV(name, loop, onEnd) {
+    const n = shNel(), nx = n.cur === n.A ? n.B : n.A, old = n.cur, want = SHV + name + ".mp4";
+    nx._nm = name; nx._fired = false; nx.loop = !!loop; n.cur = nx;
+    const done = () => { if (nx._fired || n.cur !== nx) return; nx._fired = true; if (onEnd) onEnd(); };
+    nx.onended = done; nx.ontimeupdate = () => { if (!nx.loop && nx.duration && nx.currentTime > nx.duration - .12) done(); };
+    if (!nx.src.endsWith(want)) nx.src = want; try { nx.currentTime = 0; } catch (e) {}
+    const show = () => { if (n.cur !== nx) return; nx.classList.add("on"); old.classList.remove("on"); setTimeout(() => { if (n.cur !== old) { old.pause(); old._z = 1; old.classList.remove("zx"); } }, 500); };
+    const p = nx.play(); if (p && p.then) p.then(show, show); else show();
+    if (!loop) setTimeout(() => { if (nx.duration) return; done(); }, 16000);
+  }
+  const shTi = (T, t) => { const k = t / .25, i = Math.min(T.length - 2, Math.floor(k)), r = Math.min(1, k - i); return T[i] + (T[i + 1] - T[i]) * r; };
+  const shSm = (a, b, v) => { const k = Math.min(1, (v.currentTime || 0) / (v.duration || 1)); return a + (b - a) * k * k * (3 - 2 * k); };
+  function shX(v) { const nm = v._nm || "", t = v.currentTime || 0, J = shN.kind === "joy";
+    const f = nm === "hug_intro" ? shTi(SH_TRK, t) : nm === "sara_intro" ? shTi(SH_TRKS, t) : nm === "goto" ? shTi(SH_TRKG, t) : nm === "hug_wait" ? .499 : nm === "sara_wait" ? .62
+      : nm === "hug_accept" ? shSm(.499, .526, v) : nm === "hug_joy" ? shSm(.499, .511, v) : nm === "armsrun" ? .505 : nm === "hug_joy_together" ? .511 : nm === "hug_together" ? .526 : (J ? .511 : .526);
+    return Math.min(.67, Math.max(.33, f)); }
+  // the walking figure stays in the middle of the screen, as in the sample
+  function shFollow() { if (shN && shN.el.classList.contains("on")) [shN.A, shN.B].forEach(v => { if (!v._nm) return; v.style.transform = "translate(calc(-50% + " + Math.round((.5 - shX(v)) * v.offsetWidth) + "px),-50%) scale(" + (v._z || 1) + ")"; }); requestAnimationFrame(shFollow); }
+  function shTxt(b, sm) { const n = shNel(), d = bdDocs[shId], o = d ? bdOtherOf(d) : ""; bdT(n.el.querySelector(".shn-tt b"), b || "", o); bdT(n.el.querySelector(".shn-tt small"), sm || "", o); }
+  function shActs(list) { const a = shNel().el.querySelector(".shn-acts"); a.textContent = ""; list.forEach(([l, cls, f]) => { const b = mk("button", cls || "", l); b.type = "button"; b.onclick = e => { e.stopPropagation(); hp("tick"); f(); }; a.appendChild(b); }); a.classList.toggle("on", list.length > 0); }
+  function shBurst(k) { const fx = shNel().el.querySelector(".shn-fx"), H = ["head", "sh", "fh", "ck"].includes(k), cnt = H ? 14 : k === "hug" ? 18 : 10;
+    for (let i = 0; i < cnt; i++) { const e = mk("i", H ? "h" : "s"); if (H) e.innerHTML = SH_HT; e.style.left = (18 + Math.random() * 64) + "%"; e.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); e.style.animationDelay = (Math.random() * 1.8).toFixed(2) + "s"; e.style.color = ["#F4A7B9", "#E98AA6", "#C9B6F2", "#FFC6A8"][i % 4]; fx.appendChild(e); setTimeout(() => e.remove(), 6000); }
+    if (k === "sq" || k === "hug" || k === "spin") for (let i = 0; i < 3; i++) { const r = mk("i", "r"); r.style.animationDelay = (i * .4) + "s"; fx.appendChild(r); setTimeout(() => r.remove(), 4200); } }
+  function shTr(x, y) { const t = mk("i", "shn-tr"); t.style.left = x + "px"; t.style.top = y + "px"; shN.el.appendChild(t); setTimeout(() => t.remove(), 900); }
+  function shGest(g) { const d = bdDocs[shId], o = d ? bdOtherOf(d) : "", K = shMe() === "K", v = g === "sq" ? "sq" : g === "circle" ? (K ? "spin" : "fh") : (K ? "ms" : "ck");
+    if (bdOffK(o, "h" + v)) return toast(bdNm(o) + " hasn't turned this on for you."); bdBuzz([12]); shFrom({ a: v === "spin" ? "spin" : "kiss", v }); }
+  function shTogether() {
+    const n = shNel(), d = bdDocs[shId], o = d ? bdOtherOf(d) : ""; n.state = "on"; n.busy = false; n.last = Date.now(); shTxt("You and {o}", "Together ♡");
+    const K = (l, v) => bdOffK(o, "h" + v) ? null : [l, "", () => shFrom({ a: v === "spin" ? "spin" : "kiss", v })];
+    shN.el.querySelector(".shn-hint").textContent = shMe() === "K" ? "Circle ↻ spin · Slide ≋ comfort · Hold ● squeeze" : "Circle ↻ forehead · Slide ≋ cheek · Hold ● squeeze";
+    shActs((shMe() === "K" ? [K("Kiss", "head"), K("Spin", "spin"), K("Comfort", "ms"), K("Squeeze", "sq")] : [K("Kiss", "sh"), K("Forehead", "fh"), K("Cheek", "ck"), K("Squeeze", "sq")]).filter(Boolean));
+  }
+  const shLoopN = () => shN.kind === "joy" ? "hug_joy_together" : "hug_together";
+  // what used to be sent into the page in a page now happens here
+  function shPost(a, v, inc) { try { shDo(a, v, inc); } catch (e) {} }
+  function shDo(a, v, inc) {
+    const n = shNel(), me = shMe();
+    if (a === "start") { n.by = v === "S" ? "S" : "K"; n.state = "inv"; n.kind = "gentle"; n.busy = false; const mine = n.by === me, gS = n.by === "S";
+      shTxt(mine ? "Your hug is on its way" : "{o} wants to hug you", mine ? "Waiting for {o}…" : "Soul Hug"); shActs([]); bdSnd("acc"); bdBuzz(mine ? [0, 20] : [0, 30, 120, 40]);
+      if (mine) setTimeout(() => { if (n.state === "inv") shActs([["Cancel", "o", () => shFrom({ a: "end" })]]); }, 6000);
+      shPlayV(gS ? "sara_intro" : "hug_intro", false, () => { if (n.state !== "inv") return; shPlayV(gS ? "sara_wait" : "hug_wait", true);
+        if (mine) shTxt("Your hug is on its way", "Waiting for {o} with open arms…");
+        else { shTxt("{o} wants to hug you", "{o} is waiting with open arms"); bdBuzz([0, 15, 90, 15]);
+          shActs(me === "S" ? [["Not now", "o", () => shFrom({ a: "no" })], ["Hug back", "", () => shFrom({ a: "acc", v: false })], ["Joyful hug", "", () => shFrom({ a: "acc", v: true })]]
+            : [["Not now", "o", () => shFrom({ a: "noK" })], ["Open your arms", "", () => shFrom({ a: "armsK" })], ["Go to her", "", () => shFrom({ a: "gotoK" })]]); } });
+      return; }
+    if (a === "acc" || a === "armsK" || a === "gotoK") { if (n.state === "on" || n.state === "joining") return; n.state = "joining"; shActs([]);
+      const joy = a === "armsK" || (a === "acc" && !!v); n.kind = joy ? "joy" : "gentle";
+      const clip = a === "armsK" ? "armsrun" : a === "gotoK" ? "goto" : joy ? "hug_joy" : "hug_accept";
+      shTxt(a === "armsK" ? (me === "K" ? "{o} is running to you" : "Run to him…") : a === "gotoK" ? (me === "K" ? "Going to {o}" : "{o} is coming to you ♡") : "You and {o}", joy ? "♡" : "");
+      shPlayV(clip, false, () => { shPlayV(shLoopN(), true); shTogether(); });
+      setTimeout(() => { if (n.state !== "joining" && n.state !== "on") return; bdSnd("acc"); bdBuzz([0, 20, 60, 30, 60, 45, 60, 60]); shBurst("hug"); }, a === "acc" ? (joy ? 2500 : 4600) : 6000);
+      return; }
+    if (a === "resume") { n.kind = v === "joy" ? "joy" : "gentle"; shPlayV(shLoopN(), true); shTogether(); return; }
+    if (a === "no" || a === "noK") { n.state = "no"; shActs([]); const mine = n.by === me; shTxt(mine ? "{o} can't right now" : "Not right now", mine ? "Maybe later ♡" : "{o} will see “not right now”"); bdBuzz([0, 15]); return; }
+    if (a === "kiss" || a === "spin") { if (n.state !== "on" || n.busy) return; const k = a === "spin" ? "spin" : String(v || "");
+      n.el.querySelector(".shn-hint").textContent = "";
+      const clip = { head: "kiss_head", sh: "kiss_shoulder", fh: "forehead", ms: "massage", sq: "squeeze", ck: "cheek", spin: "spin" }[k]; if (!clip) return; n.busy = true; shActs([]);
+      shTxt({ head: inc ? "{o} kissed your head" : "You kissed {o}'s head", sh: inc ? "{o} kissed your shoulder" : "You kissed {o}'s shoulder", fh: inc ? "{o} kissed your forehead" : "You kissed {o}'s forehead",
+        ms: inc ? "{o} is comforting you" : "You are comforting {o}", sq: inc ? "{o} is holding you tight" : "You are holding {o} tight", ck: inc ? "{o} touched your cheek" : "You touched {o}'s cheek", spin: inc ? "{o} is spinning you around" : "You are spinning {o} around" }[k], "");
+      bdSnd(k === "ms" ? "warm" : k === "sq" ? "sq" : k === "ck" ? "ck" : k === "spin" ? "acc" : "kiss"); bdBuzz(k === "sq" ? [0, 40, 140, 30, 560, 45] : [0, 30, 90, 30]); shBurst(k);
+      // as in the sample: the embrace slowly comes closer, the close moment plays, then it slowly steps back
+      const Z = n.kind === "joy" ? { s: 1.614, ox: "51.34%", oy: "-2.19%" } : { s: 1.63, ox: "56.19%", oy: "3.59%" }, lp = n.cur;
+      lp.style.transformOrigin = Z.ox + " " + Z.oy; lp.classList.add("zx"); lp._z = Z.s;
+      const back = () => { if (!n.busy) return; n.busy = false; shPlayV(shLoopN(), true); const v2 = n.cur; v2.style.transformOrigin = Z.ox + " " + Z.oy; v2.classList.remove("zx"); v2._z = Z.s;
+        requestAnimationFrame(() => requestAnimationFrame(() => { v2.classList.add("zx"); v2._z = 1; setTimeout(() => v2.classList.remove("zx"), 1200); })); shTogether(); };
+      setTimeout(() => { if (n.busy) shPlayV(clip, false, back); }, 1100); setTimeout(back, 16000); return; }
+  }
+  function shFrame(d) { shNel(); clearTimeout(shCloseT); shId = d.id; shReady = true; shQ = []; shF.src = "native"; shShow(true); }
+  function shShow(on) { const n = shNel(); n.el.classList.toggle("on", !!on); document.body.classList.toggle("sh-open", !!on);
+    if (on) { n.last = Date.now(); if (n.cur._nm) { const p = n.cur.play(); if (p && p.catch) p.catch(() => {}); } } else { n.A.pause(); n.B.pause(); } shPill(); }
   function shSoft(tpl, o) { if (!tpl) return; const s2 = bdT(mk("div", "bd-soft"), tpl, o); document.body.appendChild(s2); setTimeout(() => s2.remove(), 5000); }
   function shClose(tpl, o) {
-    shId = ""; if (shWrap) { shWrap.classList.remove("on"); document.body.classList.remove("sh-open"); clearTimeout(shCloseT); shCloseT = setTimeout(() => { if (!shId && shF) { shReady = false; shF.src = "about:blank"; } }, 700); }
+    shId = ""; if (shN) { shN.el.classList.remove("on"); document.body.classList.remove("sh-open"); shN.state = ""; shN.busy = false; clearTimeout(shCloseT);
+      shCloseT = setTimeout(() => { if (!shId && shN) { shF.src = "about:blank"; shN.A.pause(); shN.B.pause(); shActs([]); } }, 700); }
     shPill(); shSoft(tpl, o);
   }
+  // ---- the hug's tab: the same as Hand in Hand's (small, or open with the hug, the time and the buttons), movable, closing by itself
+  let shCap = null;
+  function shCapEl() {
+    if (shCap) return shCap;
+    const K = shMe() === "K", c = mk("div", "bd-cap sh-cap"); c.dataset.s = "compact"; c.dataset.st = "together"; c.tabIndex = 0; c.setAttribute("role", "button");
+    c.innerHTML = '<div class="bd-cv"><video muted loop playsinline preload="none" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" disablepictureinpicture></video></div><div class="bd-ci"><b>Soul Hug</b><span class="bd-st"></span></div><span class="bd-mt"></span><div class="bd-hint">Tap to hold tight, or move your finger to ' + (K ? "comfort her" : "touch his cheek") + '</div>'
+      + '<div class="bd-cx"><div class="bd-pp"></div><div class="bd-nm">Soul Hug</div><div class="bd-inf"></div><div class="bd-am"></div><div class="bd-row"><button type="button" class="sh-a1"></button><button type="button" class="sh-a2"></button></div><button type="button" class="bd-hugsw sh-full"></button><div class="bd-bt"></div></div>';
+    const bt = c.querySelector(".bd-bt"), B = (k, l, f, cls) => { const b = mk("button", cls || ""); b.type = "button"; b.innerHTML = ic(k); b.appendChild(mk("span", "", l)); b.onclick = e => { e.stopPropagation(); f(b); }; bt.appendChild(b); return b; };
+    B("bdwave", "Haptics", () => bdHapSheet()); c._pa = B("bdpause", "Pause", () => bdPause()); B("bdspark", "Change", () => shExpSheet()); B("bdmin", "Minimize", () => shSize("compact")); B("bdend", "End", () => shFrom({ a: "end" }), "bd-end");
+    [[".sh-a1", K ? ["head", "Kiss", "bdlips"] : ["sh", "Kiss", "bdlips"]], [".sh-a2", K ? ["spin", "Spin", "bdspark"] : ["fh", "Forehead", "bdheart"]]].forEach(([sel, [v, l, k]]) => { const b = c.querySelector(sel); b.dataset.v = v; b.innerHTML = ic(k) + "<span>" + l + "</span>"; b.onclick = e => { e.stopPropagation(); shAct(v); }; });
+    const fb = c.querySelector(".sh-full"); fb.innerHTML = ic("bdheart"); fb.appendChild(mk("span", "", "Open the hug")); fb.onclick = e => { e.stopPropagation(); hp("tick"); shSize("compact"); shBack(); };
+    c.addEventListener("click", e => { if (e.target.closest("button") || c._drag || c.dataset.s === "expanded") return; const d = shId && bdDocs[shId]; if (d && d.st === "inv") { hp("tick"); return shBack(); } shSize("expanded"); });
+    c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && c.dataset.s !== "expanded") { e.preventDefault(); shSize("expanded"); } if (e.key === "Escape") shSize("compact"); });
+    c.addEventListener("pointerdown", () => { c._lastT = Date.now(); }, true);
+    // the hug itself is the surface: a tap holds tight, a moving finger comforts (his) or touches the cheek (hers)
+    const cv = c.querySelector(".bd-cv"); let d0 = null, mv = false, fired = false;
+    cv.addEventListener("pointerdown", e => { if (c.dataset.s !== "expanded") return; d0 = { x: e.clientX, y: e.clientY }; mv = false; fired = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    cv.addEventListener("pointermove", e => { if (!d0 || fired) return; const dd = Math.hypot(e.clientX - d0.x, e.clientY - d0.y); if (dd > 10) mv = true; if (dd > 60) { fired = true; shAct(K ? "ms" : "ck"); } });
+    cv.addEventListener("pointerup", () => { if (d0 && !mv && !fired) shAct("sq"); d0 = null; }); cv.addEventListener("pointercancel", () => { d0 = null; });
+    stMoveWire(c, "hug", () => c.dataset.s !== "expanded");
+    document.addEventListener("pointerdown", e => { if (!shCap || shCap.dataset.s !== "expanded" || shCap.contains(e.target)) return; if (e.target.closest && e.target.closest(".pl-sheet,.sh-wrap,.bd-swq,.in-ban,.bd-ban")) return; shSize("compact"); }, true);
+    c.dataset.ts = stTs(); document.body.appendChild(c); shCap = c; return c;
+  }
+  function shSize(s) { const c = shCapEl(); c.dataset.s = s; c._lastT = Date.now(); stPosApply(c, "hug", s !== "expanded"); shCapV(shId && bdDocs[shId]); if (s === "expanded") c.focus({ preventScroll: true }); hp("tick"); }
+  function shCapV(d) { const c = shCap; if (!c) return; const v = c.querySelector("video"); if (!d || !c.classList.contains("on")) { v.pause(); return; }
+    const nm = d.st === "on" ? (shN && shN.kind === "joy" ? "hug_joy_together" : "hug_together") : (bdG(d.by) === "S" ? "sara_wait" : "hug_wait"), want = SHV + (c.dataset.s === "expanded" ? "" : "lo/") + nm + ".mp4";
+    if (!v.src.endsWith(want)) v.src = want; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+  // an action from the tab opens the hug so you see it, then the hug goes back to the tab by itself
+  function shAct(v) { const d = shId && bdDocs[shId]; if (!d || d.st !== "on") return; const o = bdOtherOf(d); if (bdOffK(o, "h" + v)) return toast(bdNm(o) + " hasn't turned this on for you.");
+    hp("tick"); if (shCap) shCap.dataset.s = "compact"; shBack(); setTimeout(() => shFrom({ a: v === "spin" ? "spin" : "kiss", v }), 350); }
+  function shExpSheet() { const d = shId && bdDocs[shId]; if (!d) return; const o = bdOtherOf(d);
+    openSheet(b => { b.appendChild(bdT(mk("h3"), "With {o}", o)); b.appendChild(mk("p", "pl-sub", "One moment at a time, while you hug."));
+      const m = mk("div", "pl-menu"), r = (k, l, v) => { if (bdOffK(o, "h" + v)) return; const x = mk("button"); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", l)); x.onclick = () => { closeSheet(); shAct(v); }; m.appendChild(x); };
+      if (shMe() === "K") { r("bdlips", "Kiss her head", "head"); r("bdspark", "Spin her around", "spin"); r("bdhand", "Comfort her", "ms"); r("bdheart", "Hold her tight", "sq"); }
+      else { r("bdlips", "Kiss his shoulder", "sh"); r("bdheart", "Kiss his forehead", "fh"); r("bdhand", "Touch his cheek", "ck"); r("bdheart", "Hold him tight", "sq"); }
+      b.appendChild(m); stTabOpts(b); }, "Change experience"); }
   function shPill() {
     const d = shId && bdDocs[shId], want = !!(d && (d.st === "on" || d.st === "inv") && !(shWrap && shWrap.classList.contains("on")));
-    if (!shPillEl) { shPillEl = mk("button", "sh-pill"); shPillEl.type = "button"; shPillEl.innerHTML = '<span class="sh-pv"><video muted loop playsinline preload="none" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="></video></span><span class="sh-pt"></span>';
-      shPillEl.onclick = () => { if (shPillEl._drag) return; hp("tick"); shBack(); }; stMoveWire(shPillEl, "hug", () => true); document.body.appendChild(shPillEl); }
-    shPillEl.dataset.ts = stTs(); shPillEl.classList.toggle("on", want); stPosApply(shPillEl, "hug", true);
-    const v = shPillEl.querySelector("video");
-    if (want) { const w2 = "soulhug/lo/" + (d.st === "on" ? "hug_together" : "hug_wait") + ".mp4"; if (!v.src.endsWith(w2)) v.src = w2; const p = v.play(); if (p && p.catch) p.catch(() => {});
-      shPillEl.setAttribute("aria-label", (d.st === "on" ? "Soul Hug with " : "Soul Hug · waiting for ") + bdNm(bdOtherOf(d))); shPillTime(); } else v.pause();
+    const c = shCapEl(), was = c.classList.contains("on"); c.dataset.ts = stTs(); c.classList.toggle("bd-light", !bdDark()); c.classList.toggle("on", want); c.classList.toggle("held", !!(want && d.st === "on"));
+    if (!want) { if (c.dataset.s === "expanded") c.dataset.s = "compact"; c.querySelector("video").pause(); return; }
+    if (!was) { c.dataset.s = "compact"; stPosApply(c, "hug", true); }
+    const o = bdOtherOf(d), me = meId(), pp = c.querySelector(".bd-pp");
+    if (pp.dataset.o !== o) { pp.dataset.o = o; pp.textContent = ""; const a1 = mk("span", "pl-av"), a2 = mk("span", "pl-av"); avatar(a1, me, (people[me] || {}).name); avatar(a2, o, (people[o] || {}).name); pp.append(a1, own("span", "", "You"), mk("span", "bd-ln"), own("span", "", bdNm(o)), a2); }
+    c.querySelector(".bd-row").hidden = c.querySelector(".sh-full").hidden = d.st !== "on";
+    c.querySelectorAll(".bd-row button").forEach(b => { b.hidden = bdOffK(o, "h" + b.dataset.v); }); c.querySelector(".bd-row").classList.toggle("one", [...c.querySelectorAll(".bd-row button")].filter(b => !b.hidden).length === 1);
+    c._pa.querySelector("span").textContent = (d.aw || {})[me] ? "Resume" : "Pause";
+    c.setAttribute("aria-label", "Soul Hug with " + bdNm(o)); shCapV(d); shPillTime();
   }
-  function shPillTime() { if (!shPillEl || !shPillEl.classList.contains("on")) return; const d = shId && bdDocs[shId]; const t = d && d.st === "on" ? bdFmt(Date.now() - (d.ts || Date.now())) : "…", e = shPillEl.querySelector(".sh-pt"); if (e.textContent !== t) e.textContent = t; }
+  function shPillTime() { if (!shCap || !shCap.classList.contains("on")) return; const d = shId && bdDocs[shId]; if (!d) return; const t = d.st === "on" ? bdFmt(Date.now() - (d.ts || Date.now())) : "";
+    const mt = shCap.querySelector(".bd-mt"); if (mt.textContent !== (t || "…")) mt.textContent = t || "…";
+    const inf = shCap.querySelector(".bd-inf"), x = d.st === "on" ? "Together · " + t : "Waiting for " + bdNm(bdOtherOf(d)) + "…"; if (inf.textContent !== x) inf.textContent = x; }
   // bring the hug back to the screen; after a restart the page starts again where it was
   function shBack() {
     const d = shId && bdDocs[shId]; if (!d) return shPill();
@@ -20827,7 +20995,7 @@ const PulseUI = (() => {
     if (d.st === "on" && old.st === "inv") {
       P().bactSet(d.id); bdBan(null);
       if (ev && ev.by !== me && ev.k === "ac") { shLast[d.id] = ev.at || now; bdLast[d.id] = ev.at || now;
-        if (shId === d.id && shF && !/about:blank$/.test(shF.src)) { const a2 = ev.v === "arms" ? "armsK" : ev.v === "goto" ? "gotoK" : "acc", v2 = ev.v === "joy"; setTimeout(() => shPost(a2, v2), stWait(ev, ST_D)); }
+        if (shId === d.id && shF && !/about:blank$/.test(shF.src)) { const a2 = ev.v === "arms" ? "armsK" : ev.v === "goto" ? "gotoK" : "acc", v2 = ev.v === "joy"; setTimeout(() => shPost(a2, v2, true), stWait(ev, ST_D)); }
         else { shFrame(d); shPost("resume", ev.v === "joy" || ev.v === "arms" ? "joy" : "gentle"); } }
       shPill();
     }
@@ -20837,7 +21005,7 @@ const PulseUI = (() => {
     if (d.st === "on" && ev && ev.by !== me && (ev.at || 0) > (shLast[d.id] || 0)) {
       shLast[d.id] = ev.at; bdLast[d.id] = ev.at;
       if (ev.k === "ki" || ev.k === "hs") { if (shId !== d.id || !shF || /about:blank$/.test(shF.src)) { shId = d.id; shPill(); }
-        else { shShow(true); const a2 = ev.v === "spin" ? "spin" : "kiss", v2 = ev.v; setTimeout(() => shPost(a2, v2), stWait(ev, ST_D)); } }
+        else { shShow(true); const a2 = ev.v === "spin" ? "spin" : "kiss", v2 = ev.v; setTimeout(() => shPost(a2, v2, true), stWait(ev, ST_D)); } }
     }
   }
   async function shEnd() {
@@ -20868,7 +21036,7 @@ const PulseUI = (() => {
     if (m.a === "kiss" || m.a === "spin") {
       if (d.st !== "on" || shBusy) return; shBusy = true; const t0 = Date.now(), v = m.a === "spin" ? "spin" : String(m.v || ""), k = ["head", "sh", "fh"].includes(v) ? "ki" : "hs";
       try { await P().bondSet(d.id, { ev: { k, v, by: me, at: t0, sv: P().svNow() } }); setTimeout(() => shPost(m.a, m.v), Math.max(0, t0 + ST_D - Date.now())); }
-      catch (e) { toast(bdNm(bdOtherOf(d)) + (k === "ki" ? " hasn't turned on kisses for you." : " hasn't turned on spins for you.")); }
+      catch (e) { bdOffSet(bdOtherOf(d), "h" + v); toast(bdNm(bdOtherOf(d)) + " hasn't turned this on for you."); if (shN && shN.state === "on") shTogether(); }
       setTimeout(() => shBusy = false, 1200);
     }
   }
