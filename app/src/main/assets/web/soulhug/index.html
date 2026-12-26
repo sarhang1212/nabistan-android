@@ -314,6 +314,13 @@ html.lite .stage video{-webkit-mask-image:radial-gradient(ellipse 48% 50% at 50%
 body.emb .ov.on .shx{display:block}
 .ov .amc{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;color:#9E95B8;z-index:7;pointer-events:none}body.m-voice .ov .amc,body.m-video .ov .amc{color:rgba(255,255,255,.7);bottom:6px}
 </style>
+<script>
+/* inside the app, only this phone's side loads its videos ahead; the other side loads a video only when it plays. No video shows a play icon. */
+(function(){var G="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==",q=new URLSearchParams(location.search),emb=q.get("embed")==="1",me=q.get("me")==="S"?"S":"K";
+ function fix(v){if(v.__fx)return;v.__fx=1;v.setAttribute("poster",G);if(!emb)return;var mine=me==="S"?"#ov,#capS":"#ovK,#capK";if(!(v.closest&&v.closest(mine)))v.preload="none";else if(v.classList.contains("kz"))v.preload="metadata"}
+ try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==="VIDEO")fix(n);else if(n.querySelectorAll)n.querySelectorAll("video").forEach(fix)})})}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
+ document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("video").forEach(fix)})})();
+</script>
 </head>
 <body>
 <div id="bar"><span class="seg"><button class="sel" data-m="chat">Chat</button><button data-m="voice">Voice call</button><button data-m="video">Video call</button></span><button class="p" id="go">Karzan sends a hug</button><button class="p" id="goS">Sara sends a hug</button><button id="rs">Reset</button><button class="snd" id="snd">Sound on</button></div>
