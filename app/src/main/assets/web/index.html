@@ -2649,6 +2649,7 @@ html[dir=ltr] .pl-wm{text-align:left}
 @keyframes bdWbS{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:100% 0;mask-position:100% 0}}
 .bd-inv .bd-ans.later{visibility:hidden;opacity:0;transition:opacity .6s}.bd-inv .bd-ans.later.on{visibility:visible;opacity:1}
 /* the live touch in your own tab, and hearts and rings in the moments */
+.bd-row.one{grid-template-columns:1fr}
 .bd-glc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;z-index:2}
 .bd-cv .bd-vm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;pointer-events:none}.bd-cv .bd-vm.on{opacity:1}
 .bd-mo .bd-fx i.ht{width:16px;height:16px;background:none;border-radius:0}.bd-mo .bd-fx i.ht svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 0 4px rgba(255,190,200,.7))}
@@ -20518,6 +20519,8 @@ const PulseUI = (() => {
 
   // ---- 11.09: who does it (a man's or a woman's hands), calm sounds, live touch, the tab
   const bdG = id => id === meId() ? shMe() : shOth();
+  const bdOffK = (o, k) => { try { return Date.now() - (+localStorage.getItem("bd_off_" + o + "_" + k) || 0) < 864e5; } catch (e) { return false; } };
+  const bdOffSet = (o, k) => { try { localStorage.setItem("bd_off_" + o + "_" + k, String(Date.now())); } catch (e) {} };
   const bdHoldN = d => "hold_" + (bdG(d.by) === "S" ? "s" : "k");
   let bdMG = null, bdRV = null, bdNB = null, bdLT = null;
   function bdAu() { if (!bdP().snd) return null; bdACinit(); const A = bdAC; if (!A) return null;
@@ -20551,7 +20554,7 @@ const PulseUI = (() => {
   function bdPace(v, sp) { if (!v) return; const want = Math.min(2.5, Math.max(.6, (sp || .35) / .35)); v._r = (v._r || 1) * .5 + want * .5; const r = Math.round(v._r * 10) / 10, now = Date.now(); if (Math.abs(r - (v._pr || 1)) >= .1 && now - (v._pt || 0) > 350) { v._pr = r; v._pt = now; try { v.playbackRate = r; } catch (e) {} } }
   // you see your own touch too: his thumb massaging, or her fingertip caressing, fades into your tab while your finger moves
   function bdSelfM(c, sp) { const cv = c.querySelector(".bd-cv"); let m = cv.querySelector(".bd-vm");
-    if (!m) { m = document.createElement("video"); m.className = "bd-vm"; m.muted = true; m.loop = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.setAttribute("disablepictureinpicture", ""); m.src = BD_BASE + (shMe() === "K" ? "massage_k" : "caress_s") + ".mp4"; cv.appendChild(m); }
+    if (!m) { m = document.createElement("video"); m.className = "bd-vm"; m.poster = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="; m.muted = true; m.loop = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.setAttribute("disablepictureinpicture", ""); m.src = BD_BASE + (shMe() === "K" ? "massage_k" : "caress_s") + ".mp4"; cv.appendChild(m); }
     if (!m.classList.contains("on")) { m.classList.add("on"); const p = m.play(); if (p && p.catch) p.catch(() => {}); c._m0 = Date.now(); } bdPace(m, sp);
     clearTimeout(c._mt); const off = () => { const left = 6000 - (Date.now() - c._m0); if (left > 0) { c._mt = setTimeout(off, left); return; } m.classList.remove("on"); setTimeout(() => { if (!m.classList.contains("on")) m.pause(); }, 400); }; c._mt = setTimeout(off, 2600); }
 
@@ -20690,6 +20693,7 @@ const PulseUI = (() => {
       c._pa.querySelector("span").textContent = act && (act.aw || {})[me] ? "Resume" : "Pause"; c._pa.querySelector("svg").outerHTML = ic(act && (act.aw || {})[me] ? "bdplay" : "bdpause");
       c.querySelector(".bd-row").hidden = c.querySelector(".bd-bt").hidden = c.querySelector(".bd-hugsw").hidden = !act;
       const hs = c.querySelector(".bd-hugsw"), sw = act && bdSwP[act.id] && Date.now() - bdSwP[act.id] < BD_ASK + 4000; hs.classList.toggle("wait", !!sw); const ht = sw ? "Asking " + bdNm(o) + "…" : "Turn into a hug"; if (hs.dataset.t !== ht) { hs.dataset.t = ht; hs.innerHTML = ic("bond"); hs.appendChild(mk("span", "", ht)); }
+      if (act) { const kb = c.querySelector(".bd-kiss"), wb = c.querySelector(".bd-warm"), rw = c.querySelector(".bd-row"); kb.hidden = bdOffK(o, shMe() === "S" ? "ck" : "ki"); wb.hidden = bdOffK(o, "wa"); rw.classList.toggle("one", kb.hidden !== wb.hidden); if (kb.hidden && wb.hidden) rw.hidden = true; if (bdOffK(o, "sw")) hs.hidden = true; }
     }
     bdTimes(); bdCards(); bdComposer(); bdWarmPaint();
     if (bdCZ) { bdCZPaint(); if (bdCZon()) c.querySelector("video").pause(); }
@@ -20740,7 +20744,7 @@ const PulseUI = (() => {
       const mm = mk("div", "pl-menu");
       const row = (k, l, sub, f) => { const x = mk("button"); x.type = "button"; x.innerHTML = ic(k); const t = mk("span", "st-rt"); t.append(mk("b", "", l), mk("small", "", sub)); x.appendChild(t); x.onclick = () => { closeSheet(); f(); }; mm.appendChild(x); };
       row("bond", "Hand in Hand", a && a.ex !== "hug" ? "You are holding hands" : "Hold hands", () => bdInvite(o, btn));
-      row("bdheart", "Soul Hug", a && a.ex === "hug" ? "You are in a hug" : "Hold each other", () => shInvite(o));
+      if (!bdOffK(o, "hug") || (a && a.ex === "hug")) row("bdheart", "Soul Hug", a && a.ex === "hug" ? "You are in a hug" : "Hold each other", () => shInvite(o));
       bb.appendChild(mm); bb.appendChild(mk("p", "pl-note", "One moment at a time. Only you two see it, and nothing is recorded."));
     }, "Soul Touch");
   }
@@ -20765,7 +20769,7 @@ const PulseUI = (() => {
   }
   function shPill() {
     const d = shId && bdDocs[shId], want = !!(d && (d.st === "on" || d.st === "inv") && !(shWrap && shWrap.classList.contains("on")));
-    if (!shPillEl) { shPillEl = mk("button", "sh-pill"); shPillEl.type = "button"; shPillEl.innerHTML = '<span class="sh-pv"><video muted loop playsinline preload="none" disablepictureinpicture></video></span><span class="sh-pt"></span>';
+    if (!shPillEl) { shPillEl = mk("button", "sh-pill"); shPillEl.type = "button"; shPillEl.innerHTML = '<span class="sh-pv"><video muted loop playsinline preload="none" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="></video></span><span class="sh-pt"></span>';
       shPillEl.onclick = () => { if (shPillEl._drag) return; hp("tick"); shBack(); }; stMoveWire(shPillEl, "hug", () => true); document.body.appendChild(shPillEl); }
     shPillEl.dataset.ts = stTs(); shPillEl.classList.toggle("on", want); stPosApply(shPillEl, "hug", true);
     const v = shPillEl.querySelector("video");
@@ -20792,7 +20796,8 @@ const PulseUI = (() => {
     const w = bdMyWait(); if (w) return toast("Waiting for " + bdNm(bdOtherOf(w)) + "… One moment at a time.");
     const cool = ((d && d.cool) || {})[me] || 0; if (cool > now) return toast(cool - now > 3 * 3600000 ? "Try again later." : "Try again in " + bdWaitTxt((cool - now) / 60000) + ".");
     hp("soft");
-    try { await P().bondInvite(o, d || null, "hug"); } catch (e) { return toast("Soul Hug isn't available with " + bdNm(o) + " right now."); }
+    if (bdOffK(o, "hug")) return toast("Soul Hug isn't available with " + bdNm(o) + ".");
+    try { await P().bondInvite(o, d || null, "hug"); } catch (e) { bdOffSet(o, "hug"); return toast("Soul Hug isn't available with " + bdNm(o) + " right now."); }
     shStart({ id, u: [me, o].sort(), by: me, st: "inv", t: Date.now(), ex: "hug" }, ST_S);
   }
   function shBan(d) {
@@ -20942,7 +20947,7 @@ const PulseUI = (() => {
     const c = mk("div", "bd-inv ghost " + want); c.dataset.k = want + d.t; c.setAttribute("role", "dialog");
     if (want === "s") { const f = mk("div", "bd-from"), av = mk("span", "pl-av"); avatar(av, chatWith, (people[chatWith] || {}).name); f.append(av, bdT(mk("span"), "{o} is reaching for your hand", chatWith)); c.appendChild(f); }
     const gk = bdG(d.by) === "S" ? "s" : "k", vw = mk("div", "bd-vw bd-wb " + gk);
-    vw.innerHTML = '<video class="wm" muted loop autoplay playsinline disablepictureinpicture src="' + BD_BASE + 'wait_' + gk + '_loop.mp4"></video><video class="wo" muted playsinline preload="auto" disablepictureinpicture src="' + BD_BASE + 'wait_' + gk + '_out.mp4"></video>';
+    vw.innerHTML = '<video class="wm" muted loop autoplay playsinline disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" src="' + BD_BASE + 'wait_' + gk + '_loop.mp4"></video><video class="wo" muted playsinline preload="auto" disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" src="' + BD_BASE + 'wait_' + gk + '_out.mp4"></video>';
     c.appendChild(vw); setTimeout(() => { const v0 = vw.querySelector(".wm"), p0 = v0.play(); if (p0 && p0.catch) p0.catch(() => {}); }, 0);
     if (want === "k") { c.append(mk("b", "", "Hand in Hand"), bdT(mk("small"), "Waiting for {o}…", chatWith));
       const cdn = mk("span", "bd-cd"); c.appendChild(cdn);
@@ -21029,7 +21034,7 @@ const PulseUI = (() => {
     if (bdSwOff[o]) return toast(bdNm(o) + " hasn't turned on hugs from Hand in Hand for you.");
     bdSwP[a.id] = Date.now(); bdPaint(); hp("soft");
     try { await P().bondSet(a.id, { ev: { k: "sw", by: meId(), at: Date.now() } }); }
-    catch (e) { delete bdSwP[a.id]; bdSwOff[o] = 1; bdPaint(); return toast(bdNm(o) + " hasn't turned on hugs from Hand in Hand for you."); }
+    catch (e) { delete bdSwP[a.id]; bdSwOff[o] = 1; bdOffSet(o, "sw"); bdPaint(); return toast(bdNm(o) + " hasn't turned on hugs from Hand in Hand for you."); }
     clearTimeout(bdSwT); bdSwT = setTimeout(() => { if (bdSwP[a.id]) { delete bdSwP[a.id]; bdPaint(); toast(bdNm(o) + " didn't answer · still holding hands"); } }, BD_ASK + 4000);
   }
   function bdSwQ(d) {
@@ -21075,9 +21080,10 @@ const PulseUI = (() => {
     const a = bdActive(); if (!a) return; bdACinit(); const o = bdOtherOf(a);
     const ev = Object.assign({ k, by: meId(), at: Date.now() }, extra || {});
     if (k === "sq") { bdFlash("squeeze", 1400); hp("confirm"); }
-    if ((k === "ki" || k === "wa") && !bdCZon()) bdMoment(k, o, true, (extra || {}).v);
-    try { await P().bondSet(a.id, { ev }); }
-    catch (e) { if (k === "ki") { toast(bdNm(o) + " hasn't turned on kisses for you."); if (bdCap) bdCap.querySelector(".bd-kiss").classList.add("off"); if (bdCZ && bdCZ.mo === "kiss") { bdCZ.mo = ""; bdCZ.el.dataset.mo = ""; bdCZHold(); } }
+    if ((k === "ca" || k === "sq") && bdOffK(o, "t")) return;
+    try { await P().bondSet(a.id, { ev }); if ((k === "ki" || k === "wa") && !bdCZon()) bdMoment(k, o, true, (extra || {}).v); }
+    catch (e) { if (k === "ki") bdOffSet(o, (extra || {}).v === "ck" ? "ck" : "ki"); else if (k === "wa") bdOffSet(o, "wa"); else if (k === "ca" || k === "sq") bdOffSet(o, "t"); bdPaint();
+      if (k === "ki") { toast(bdNm(o) + " hasn't turned on " + ((extra || {}).v === "ck" ? "this" : "kisses") + " for you."); if (bdCap) bdCap.querySelector(".bd-kiss").classList.add("off"); if (bdCZ && bdCZ.mo === "kiss") { bdCZ.mo = ""; bdCZ.el.dataset.mo = ""; bdCZHold(); } }
       else if (k === "wa") { toast(bdNm(o) + " hasn't turned on warm hands for you."); if (bdCap) bdCap.querySelector(".bd-warm").classList.add("off"); }
       else if (k === "ca" || k === "sq") { if (!bdSwOff["t" + o]) { bdSwOff["t" + o] = 1; toast(bdNm(o) + " hasn't turned on touches for you."); } } else fail(); }
   }
