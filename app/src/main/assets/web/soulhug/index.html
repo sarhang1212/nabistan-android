@@ -319,7 +319,12 @@ body.emb .ov.on .shx{display:block}
 (function(){var G="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==",q=new URLSearchParams(location.search),emb=q.get("embed")==="1",me=q.get("me")==="S"?"S":"K";
  function fix(v){if(v.__fx)return;v.__fx=1;v.setAttribute("poster",G);if(!emb)return;var mine=me==="S"?"#ov,#capS":"#ovK,#capK";if(!(v.closest&&v.closest(mine)))v.preload="none";else if(v.classList.contains("kz"))v.preload="metadata"}
  try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==="VIDEO")fix(n);else if(n.querySelectorAll)n.querySelectorAll("video").forEach(fix)})})}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
- document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("video").forEach(fix)})})();
+ document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("video").forEach(fix)});
+ /* only a few videos may be open at once on a phone: a hidden, stopped video lets go of its decoder, and takes it back by itself when it plays again */
+ if(emb){var P=HTMLMediaElement.prototype,op=P.play;
+  P.play=function(){try{if(this.dataset&&this.dataset.src&&!this.getAttribute("src")){this.setAttribute("src",this.dataset.src);delete this.dataset.src}}catch(e){}return op.apply(this,arguments)};
+  setInterval(function(){document.querySelectorAll("video.hide").forEach(function(v){if(!v.paused||!v.getAttribute("src")){v._hz=0;return}v._hz=(v._hz||0)+1;if(v._hz>=3){v.dataset.src=v.getAttribute("src");v.removeAttribute("src");try{v.load()}catch(e){}v._hz=0}})},1000)}
+})();
 </script>
 </head>
 <body>
