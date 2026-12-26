@@ -312,6 +312,7 @@ html.lite *{-webkit-backdrop-filter:none!important;backdrop-filter:none!importan
 html.lite .stage video{-webkit-mask-image:radial-gradient(ellipse 48% 50% at 50% 50%,#000 70%,transparent 100%)!important;mask-image:radial-gradient(ellipse 48% 50% at 50% 50%,#000 70%,transparent 100%)!important}
 .shx{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.7);color:#5B3FA6;font-size:22px;line-height:1;z-index:30;display:none}
 body.emb .ov.on .shx{display:block}
+.ov .amc{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;color:#9E95B8;z-index:7;pointer-events:none}body.m-voice .ov .amc,body.m-video .ov .amc{color:rgba(255,255,255,.7);bottom:6px}
 </style>
 </head>
 <body>
@@ -425,6 +426,11 @@ $("snd").onclick=()=>{soundOn=!soundOn;$("snd").classList.toggle("off",!soundOn)
 // back to chat during the hug: the warmth stays, a small capsule keeps them together
 function toChat(who){const ov=who==="S"?$("ov"):$("ovK");ov.classList.remove("on");const cap=who==="S"?$("capS"):$("capK");cap.classList.add("on");const v=who==="S"?$("vs"):vk;const want=hugging?(hugKind==="joy"?"hug_joy_together.mp4":"hug_together.mp4"):(dir==="S"?"sara_wait.mp4":"hug_wait.mp4");if(!v.src.endsWith(want))v.src=want;v.play().catch(()=>{});if(!hugging&&dir==="K"&&who==="K")$("capT").innerHTML='Waiting for Sara<span class="dots"><i></i><i></i><i></i></span>';if(!hugging&&dir==="S"){if(who==="S")$("capST").innerHTML='Waiting for Karzan<span class="dots"><i></i><i></i><i></i></span>';else $("capT").textContent="Sara wants to hug you"}updAmb()}
 $("minS").onclick=()=>toChat("S");$("minK").onclick=()=>toChat("K");
+// while hugging, the big hug screen goes back to the chat by itself after a while with no touch, and says how many seconds are left (Off, 10 s, 30 s, 1 min in Soul Touch settings)
+(function(){const am=()=>{try{const v=localStorage.getItem("st_am");return v===null?10:+v}catch(e){return 10}};
+ [["S","ov"],["K","ovK"]].forEach(([w,id])=>{if(EMB&&w!==ME)return;const ov=$(id),el=document.createElement("div");el.className="amc";ov.appendChild(el);let left=am();
+  const rs=()=>{left=am()};ov.addEventListener("pointerdown",rs);ov.addEventListener("pointermove",rs);
+  setInterval(()=>{const A=am(),live=ov.classList.contains("on")&&ov.classList.contains("tog")&&A>0&&!ov.classList.contains("acting")&&!ov.classList.contains("spinning");if(!live){left=A;el.textContent="";return}left--;if(left<=0){left=A;el.textContent="";toChat(w);return}el.textContent="Back to chat in "+left+" s"},1000)})})();
 $("capS").onclick=()=>{$("capS").classList.remove("on");$("vs").pause();$("ov").classList.add("on");updAmb()};
 $("capK").onclick=()=>{if(!busy)return;$("capK").classList.remove("on");vk.pause();$("ovK").classList.add("on");updAmb()};
 // same rules as Hand in Hand: every "Not now" makes the next try wait longer (10 min, 30 min, 2 h, 1 day, 1 week)

@@ -2611,6 +2611,61 @@ html[dir=ltr] .pl-wm{text-align:left}
 .bd-warmth.hot .h{animation-duration:2.4s}
 @keyframes bdHearth{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.08);filter:blur(7px) brightness(1.12)}}
 .bd-warmth.bd-vidc{display:none}
+/* 11.09 Soul Touch: the small tab in three looks, movable, back to its place with a purple glow */
+.bd-cap .bd-ci b{display:none}
+.bd-cap[data-ts]:not([data-s=expanded]) .bd-ci{opacity:0;pointer-events:none}
+.bd-cap[data-ts=r]:not([data-s=expanded]){--w:134px;--h:48px;--r:24px;--vw:71px;--vh:40px}
+.bd-cap[data-ts=r]:not([data-s=expanded]) .bd-mt{opacity:1;top:50%;transform:translateY(-50%);right:14px;font-weight:600;color:var(--ctx)}
+.bd-cap[data-ts=s]:not([data-s=expanded]){--w:88px;--h:66px;--r:22px;--vw:80px;--vh:42px}
+.bd-cap[data-ts=s]:not([data-s=expanded]) .bd-mt{opacity:1;left:0;right:0;top:auto;bottom:5px;text-align:center;font-weight:600;color:var(--ctx)}
+.bd-cap[data-ts=h]:not([data-s=expanded]){--w:80px;--h:48px;--r:24px;--vw:72px;--vh:40px}
+.bd-cap[data-ts=h]:not([data-s=expanded]) .bd-mt{opacity:0}
+[dir=rtl] .bd-cap[data-ts=r]:not([data-s=expanded]) .bd-mt{right:auto;left:14px}
+.bd-cap[data-s=expanded]{--h:490px}
+.bd-am{text-align:center;font-size:11px;color:var(--cmu);min-height:14px;margin-top:2px;font-variant-numeric:tabular-nums}
+.bd-cap.moved:not([data-s=expanded]){transform:none}
+.st-drag{transition:none!important;scale:1.06;box-shadow:0 18px 44px rgba(110,80,200,.42)!important}
+.st-snap{animation:stSnp .45s ease-in-out infinite alternate!important}
+@keyframes stSnp{from{box-shadow:0 0 0 3px #8B5CF0,0 0 20px 5px rgba(139,92,240,.65)}to{box-shadow:0 0 0 1.5px rgba(139,92,240,.45),0 0 6px rgba(139,92,240,.3)}}
+.st-ok{animation:stOk 1s ease!important}@keyframes stOk{0%,55%{box-shadow:0 0 0 3px #8B5CF0,0 0 22px 6px rgba(139,92,240,.7)}}
+.st-seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin:6px 0 4px}
+.st-seg button{font:inherit;font-size:12.5px;font-weight:600;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line,#E3DAF5);background:var(--card,#fff);color:var(--ink);cursor:pointer}
+.st-seg button.on{border-color:#8B5CF0;box-shadow:0 0 0 2px rgba(139,92,240,.25);color:#6A3FD0}
+/* the hug's tab: the hug and its time, no words */
+.sh-pill{padding:4px 12px 4px 4px;gap:8px;touch-action:none;-webkit-user-select:none;user-select:none}
+.sh-pill .sh-pv{display:block;width:66px;height:38px;border-radius:15px;overflow:hidden;background:rgba(255,255,255,.35);flex:none}
+.sh-pill .sh-pv video{width:100%;height:100%;object-fit:cover;transform:scale(1.5)}
+.sh-pill .sh-pt{font-variant-numeric:tabular-nums}
+.sh-pill[data-ts=s]{flex-direction:column;gap:2px;padding:5px 6px 4px;border-radius:20px}.sh-pill[data-ts=s] .sh-pt{font-size:11.5px}
+.sh-pill[data-ts=h]{padding:4px}.sh-pill[data-ts=h] .sh-pt{display:none}
+.sh-pill.moved{transform:none!important}.sh-pill.moved:not(.on){opacity:0}
+/* the waiting hand in the invite card: a soft endless move, revealed from its side, and it pulls back when it ends */
+.bd-inv .bd-vw.bd-wb{height:150px;background:#EEF0F6}
+.bd-vw.bd-wb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.bd-vw.bd-wb .wo{opacity:0;transition:opacity .25s}.bd-vw.bd-wb .wo.on{opacity:1}
+.bd-vw.bd-wb.k{-webkit-mask-image:linear-gradient(to right,#000 45%,transparent 55%);mask-image:linear-gradient(to right,#000 45%,transparent 55%);-webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:bdWbK 1.6s ease-out both}
+.bd-vw.bd-wb.s{-webkit-mask-image:linear-gradient(to left,#000 45%,transparent 55%);mask-image:linear-gradient(to left,#000 45%,transparent 55%);-webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:bdWbS 1.6s ease-out both}
+@keyframes bdWbK{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes bdWbS{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:100% 0;mask-position:100% 0}}
+.bd-inv .bd-ans.later{visibility:hidden;opacity:0;transition:opacity .6s}.bd-inv .bd-ans.later.on{visibility:visible;opacity:1}
+/* the live touch in your own tab, and hearts and rings in the moments */
+.bd-glc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;z-index:2}
+.bd-cv .bd-vm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s;pointer-events:none}.bd-cv .bd-vm.on{opacity:1}
+.bd-mo .bd-fx i.ht{width:16px;height:16px;background:none;border-radius:0}.bd-mo .bd-fx i.ht svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 0 4px rgba(255,190,200,.7))}
+.bd-mo .bd-fx i.rg{left:50%!important;top:38%;bottom:auto;width:60px;height:60px;margin:-30px;border-radius:50%;background:none;border:2px solid rgba(255,175,190,.75);animation:bdRg 2.6s ease-out forwards}
+@keyframes bdRg{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(5)}}
+.bd-mo.ck .bd-veil{background:radial-gradient(circle at 50% 42%,rgba(255,206,214,.5),rgba(216,170,200,.28) 40%,transparent 75%)}
+.bd-mo.on .bd-vid video{animation:bdMoB 4.2s ease-in-out infinite}@keyframes bdMoB{50%{transform:scale(1.025)}}
+/* holding hands in your chat: a soft lavender-to-peach glow with slow rising lights, no orange */
+.bd-warmth .t{mix-blend-mode:normal;background:linear-gradient(180deg,rgba(214,196,250,.32),rgba(247,238,251,.1) 55%,rgba(255,214,196,.32))}
+.bd-dark .bd-warmth .t{mix-blend-mode:screen;background:linear-gradient(180deg,rgba(120,90,200,.16),transparent 55%,rgba(200,120,100,.14))}
+.bd-warmth .h{display:none}
+.bd-warmth.held{opacity:.85}.bd-warmth.hot{opacity:1}.bd-warmth.after{opacity:.85}
+.bd-warmth .bk{position:absolute;inset:0;overflow:hidden}
+.bd-warmth .bk i{position:absolute;bottom:-40px;border-radius:50%;filter:blur(2px);opacity:0;animation:bdBk linear infinite}
+@keyframes bdBk{0%{transform:translate(0,0) scale(.8);opacity:0}15%{opacity:var(--o)}85%{opacity:var(--o)}100%{transform:translate(var(--dx),-105vh) scale(1.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bd-warmth .bk,.bd-vw.bd-wb{animation:none!important}.bd-warmth .bk i{display:none}}
+
 .bd-ripple{position:fixed;left:50%;top:calc(var(--top,0px) + 86px);width:30px;height:30px;margin-left:-15px;border-radius:50%;border:1.5px solid rgba(255,206,170,.55);z-index:56;pointer-events:none;animation:bdRip 3.4s ease-out forwards}
 @keyframes bdRip{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(16)}}
 @media (prefers-reduced-motion:reduce){.bd-cap.held,.bd-inv.ghost,.bd-inv.ghost::before,.bd-inv .bd-vw img,.bd-mo .bd-burst.bdgo,.bd-mo .bd-ring.bdgo,.bd-mo .bd-fx i,.bd-warmth .h,.bd-mo.warm .bd-veil,.bd-mo.warm .bd-edge,.bd-ripple{animation:none}.bd-cap,.bd-cv{transition-duration:.15s}}
@@ -20431,6 +20486,7 @@ const PulseUI = (() => {
   const BDA = { all: "Everyone", fr: "Friends", only: "Only…", ex: "Everyone except…", none: "No one" };
   const BDK = { none: "No one", fr: "Friends", only: "Only…" };
   const BDW = [10, 30, 120, 1440, 10080];          // the wait after each "not now" grows: 10 min, 30 min, 2 hours, 1 day, 1 week
+  const BD_INVW = 30000, BD_NEW = new Set(["acc_k", "hold_k", "acc_s", "hold_s", "wait_k_loop", "wait_s_loop", "wait_k_out", "wait_s_out", "massage_k", "caress_s", "warm_k", "warm_s", "kiss_k", "cheek_s2"]);
   const BD_BASE = "bonds/", BD_INV = 120000, BD_MAX = 12 * 3600000, BD_ASK = 20000, SH_ASK = 45000;
   let bdA = null, bdDocs = {}, bdUn = null, bdMe = "", bdCap = null, bdWarm = null, bdMo = null, bdLast = {}, bdTickT = null, bdRipT = 0, bdInCall = "", bdAgT = null, bdAC = null, bdBusy = false, bdCaT = null, bdMoKind = "", bdRet = {};
   const bdOtherOf = d => d.u[0] === meId() ? d.u[1] : d.u[0];
@@ -20438,7 +20494,8 @@ const PulseUI = (() => {
   // a line with their name in it: the name is never translated, the words around it are
   const bdT = (el, tpl, id) => { el.textContent = ""; const i = tpl.indexOf("{o}"); if (i < 0) { el.textContent = tpl; return el; } el.append(tpl.slice(0, i), own("span", "", bdNm(id)), tpl.slice(i + 3)); return el; };
   const bdDark = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches); };
-  const bdFmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + ":" + String(m).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0") : m + ":" + String(s % 60).padStart(2, "0"); };
+  // under an hour 12:34, then hours and minutes, then days and hours
+  const bdFmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); if (s < 3600) return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); if (s < 86400) return h + " hr" + (m ? " " + m + " min" : ""); const d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600); return d + (d > 1 ? " days" : " day") + (hh ? " " + hh + " hr" : ""); };
   const bdWaitTxt = m => m < 60 ? Math.max(1, Math.round(m)) + " min" : m < 1440 ? (Math.round(m / 60) === 1 ? "1 hour" : Math.round(m / 60) + " hours") : m < 10080 ? "1 day" : "1 week";
   const bdP = () => Object.assign({ hap: true, snd: true }, (prefs && prefs.bd) || {});
   const bdActive = () => Object.values(bdDocs).find(d => d.st === "on") || null;
@@ -20457,6 +20514,103 @@ const PulseUI = (() => {
       else if (kind === "warm") { env(2.5, .08, 12); [130.81, 196, 261.63, 329.63].forEach((f, i) => osc(f, i ? .35 : .5, 12, i ? "sine" : "triangle")); }
       else if (kind === "chime") { out.gain.value = 1; [[659.25, 0], [987.77, .18], [1318.5, .36]].forEach(([f, d]) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, now + d); g.gain.linearRampToValueAtTime(.09, now + d + .02); g.gain.exponentialRampToValueAtTime(.0001, now + d + 2.6); o.connect(g); g.connect(out); o.start(now + d); o.stop(now + d + 2.7); }); }
     } catch (e) {}
+  }
+
+  // ---- 11.09: who does it (a man's or a woman's hands), calm sounds, live touch, the tab
+  const bdG = id => id === meId() ? shMe() : shOth();
+  const bdHoldN = d => "hold_" + (bdG(d.by) === "S" ? "s" : "k");
+  let bdMG = null, bdRV = null, bdNB = null, bdLT = null;
+  function bdAu() { if (!bdP().snd) return null; bdACinit(); const A = bdAC; if (!A) return null;
+    if (!bdMG) { try { bdMG = A.createGain(); const cp = A.createDynamicsCompressor(); bdMG.connect(cp); cp.connect(A.destination); bdRV = A.createConvolver(); const L = Math.floor(A.sampleRate * 2.6), b = A.createBuffer(2, L, A.sampleRate); for (let c = 0; c < 2; c++) { const x = b.getChannelData(c); for (let i = 0; i < L; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3); } bdRV.buffer = b; const rg = A.createGain(); rg.gain.value = .5; bdRV.connect(rg); rg.connect(bdMG); } catch (e) { bdMG = null; return null; } }
+    bdMG.gain.value = bdInCall ? .16 : .6; return A; }
+  const bdO2 = (n, wet) => { n.connect(bdMG); if (wet) { const g = bdAC.createGain(); g.gain.value = wet; n.connect(g); g.connect(bdRV); } };
+  function bdTn(f, t, dur, vol, type, wet) { const A = bdAC, o = A.createOscillator(), g = A.createGain(), T = A.currentTime + t; o.type = type || "sine"; o.frequency.value = f; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + .02); g.gain.exponentialRampToValueAtTime(.0001, T + dur); o.connect(g); bdO2(g, wet == null ? .8 : wet); o.start(T); o.stop(T + dur + .05); }
+  function bdPd(fs, t, dur, vol, att) { const A = bdAC, T = A.currentTime + t, g = A.createGain(), lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1400; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + att); g.gain.setValueAtTime(vol, T + dur - 2); g.gain.linearRampToValueAtTime(0, T + dur); lp.connect(g); bdO2(g, .6); fs.forEach(f => [-5, 5].forEach(dt => { const o = A.createOscillator(); o.frequency.value = f; o.detune.value = dt; o.connect(lp); o.start(T); o.stop(T + dur + .1); })); }
+  function bdNz(t, dur, vol, f, q, att, wet) { const A = bdAC; if (!bdNB) { bdNB = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); const x = bdNB.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; } const s2 = A.createBufferSource(); s2.buffer = bdNB; s2.loop = true; const bp = A.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q; const g = A.createGain(), T = A.currentTime + t; g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(vol, T + att); g.gain.exponentialRampToValueAtTime(.0001, T + dur); s2.connect(bp); bp.connect(g); bdO2(g, wet); s2.start(T); s2.stop(T + dur + .05); }
+  const bdBt = (t, v) => { bdTn(62, t, .35, v, "sine", .2); bdTn(55, t + .28, .4, v * .7, "sine", .2); };
+  const BD_PENT = [523.25, 587.33, 659.25, 783.99, 880, 1046.5], BD_SOFT = [261.63, 329.63, 392, 523.25];
+  const BD_SND = {
+    acc() { [392, 493.88, 587.33, 783.99].forEach((f, i) => bdTn(f, i * .18, 2.4, .11)); bdPd([196, 293.66], 0, 6, .05, 2); },
+    end() { [587.33, 493.88, 392].forEach((f, i) => bdTn(f, i * .22, 2.2, .09)); },
+    sq() { bdTn(90, 0, .25, .35, "sine", .1); bdTn(659.25, .05, 1.6, .08); bdTn(987.77, .12, 1.8, .05); },
+    warm() { bdPd([110, 164.81, 220, 277.18], 0, 10, .07, 2.5); bdNz(0, 4, .05, 480, .5, 1.8, .6); for (let i = 0; i < 7; i++) bdTn(BD_PENT[(i * 2) % 6], 1.2 + i * 1.2, 2.6, .04); },
+    kiss() { bdNz(.05, .22, .16, 1500, 1.2, .03, .3); bdNz(.13, .12, .07, 2400, 2, .02, .3); [1318.5, 1046.5, 880, 783.99].forEach((f, i) => bdTn(f, .45 + i * .16, 2.4, .055)); bdBt(1.5, .3); bdBt(2.4, .22); bdPd([261.63, 392], .3, 5, .04, 1.5); },
+    ck() { bdNz(0, 2.6, .06, 700, .4, 1.2, .7); bdPd([174.61, 261.63, 329.63], 0, 9, .06, 2.5); [0, 1, 2].forEach(i => bdBt(1.6 + i * 1.05, .26)); bdTn(783.99, 4.6, 3, .04); bdTn(1046.5, 5.2, 3, .03); }
+  };
+  function bdSnd(k) { try { if (bdAu() && BD_SND[k]) BD_SND[k](); } catch (e) {} }
+  // the live touch: no hiss, a warm soft hum that swells while the finger moves, with a rare quiet bell
+  function bdTouchSnd(sp) { try { const A = bdAu(); if (!A) return;
+    if (!bdLT) { const g = A.createGain(); g.gain.value = 0; const lp = A.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700; lp.Q.value = .3; lp.connect(g); bdO2(g, .9);
+      const lfo = A.createOscillator(), lg = A.createGain(); lfo.frequency.value = .25; lg.gain.value = 6; lfo.connect(lg); const os = [];
+      [[130.81, 0], [196, -6], [261.63, 5], [329.63, -4]].forEach(([f, dt], i) => { const o = A.createOscillator(); o.type = i ? "sine" : "triangle"; o.frequency.value = f; o.detune.value = dt; lg.connect(o.detune); const og = A.createGain(); og.gain.value = [.5, .35, .3, .15][i]; o.connect(og); og.connect(lp); o.start(); os.push(o); }); lfo.start(); os.push(lfo); bdLT = { g, lp, os, lt: Date.now(), stop: 0 }; }
+    const T = A.currentTime, s2 = Math.min(1.5, sp || .3); bdLT.g.gain.cancelScheduledValues(T); bdLT.g.gain.setTargetAtTime(.035 + s2 * .02, T, .6); bdLT.lp.frequency.setTargetAtTime(550 + s2 * 350, T, .8);
+    if (Date.now() - bdLT.lt > 1400) { bdLT.lt = Date.now(); bdTn(BD_SOFT[Math.floor(Math.random() * 4)], 0, 3.2, .018, "sine", 1); }
+    clearTimeout(bdLT.stop); bdLT.stop = setTimeout(() => { const L = bdLT; if (!L) return; bdLT = null; L.g.gain.setTargetAtTime(0, A.currentTime, .7); setTimeout(() => L.os.forEach(o => { try { o.stop(); } catch (_) {} }), 4000); }, 700);
+  } catch (e) {} }
+  // the touch video follows the finger's pace: slow is slow, quick is quick, changed only by a real step so it never stutters
+  function bdPace(v, sp) { if (!v) return; const want = Math.min(2.5, Math.max(.6, (sp || .35) / .35)); v._r = (v._r || 1) * .5 + want * .5; const r = Math.round(v._r * 10) / 10, now = Date.now(); if (Math.abs(r - (v._pr || 1)) >= .1 && now - (v._pt || 0) > 350) { v._pr = r; v._pt = now; try { v.playbackRate = r; } catch (e) {} } }
+  // you see your own touch too: his thumb massaging, or her fingertip caressing, fades into your tab while your finger moves
+  function bdSelfM(c, sp) { const cv = c.querySelector(".bd-cv"); let m = cv.querySelector(".bd-vm");
+    if (!m) { m = document.createElement("video"); m.className = "bd-vm"; m.muted = true; m.loop = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.setAttribute("disablepictureinpicture", ""); m.src = BD_BASE + (shMe() === "K" ? "massage_k" : "caress_s") + ".mp4"; cv.appendChild(m); }
+    if (!m.classList.contains("on")) { m.classList.add("on"); const p = m.play(); if (p && p.catch) p.catch(() => {}); c._m0 = Date.now(); } bdPace(m, sp);
+    clearTimeout(c._mt); const off = () => { const left = 6000 - (Date.now() - c._m0); if (left > 0) { c._mt = setTimeout(off, left); return; } m.classList.remove("on"); setTimeout(() => { if (!m.classList.contains("on")) m.pause(); }, 400); }; c._mt = setTimeout(off, 2600); }
+
+  const bdGL = new WeakMap();
+  function bdGlow(el, who) { let g = bdGL.get(el); if (g) return g; const tipM = who !== "S", cv = document.createElement("canvas"); cv.className = "bd-glc"; el.appendChild(cv); const cx = cv.getContext("2d"); let pts = [], run = false;
+    const fit = () => { const r = el.getBoundingClientRect(); cv.width = Math.max(1, Math.round(r.width)); cv.height = Math.max(1, Math.round(r.height)); };
+    const loop = () => { const W = cv.width, H = cv.height, now = performance.now(); cx.clearRect(0, 0, W, H); pts = pts.filter(p => now - p.t < 1500); cx.globalCompositeOperation = "lighter"; cx.lineCap = "round";
+      for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; if (b.t - a.t > 220) continue; const k = 1 - (now - b.t) / 1500; cx.beginPath(); cx.moveTo(a.x * W, a.y * H); cx.lineTo(b.x * W, b.y * H); cx.strokeStyle = "rgba(255,170,110," + (.18 * k) + ")"; cx.lineWidth = 11 * k + 3; cx.stroke(); cx.strokeStyle = "rgba(255,215,175," + (.5 * k) + ")"; cx.lineWidth = 4 * k + 1; cx.stroke(); }
+      const l = pts[pts.length - 1]; if (l) { const k = 1 - (now - l.t) / 1500, X = l.x * W, Y = l.y * H, gr = cx.createRadialGradient(X, Y, 0, X, Y, 12); gr.addColorStop(0, "rgba(255,242,220," + (.8 * k) + ")"); gr.addColorStop(1, "rgba(255,180,120,0)"); cx.fillStyle = gr; cx.beginPath(); cx.arc(X, Y, 12, 0, 7); cx.fill();
+        const q = pts[Math.max(0, pts.length - 4)], an = Math.atan2(Y - q.y * H, X - q.x * W); cx.globalCompositeOperation = "source-over"; cx.save(); cx.translate(X, Y); cx.rotate(an); cx.globalAlpha = Math.min(1, k * 1.4);
+        const tg = cx.createRadialGradient(-2, -2, 1, 0, 0, 8); tg.addColorStop(0, "rgba(255,255,255,.85)"); tg.addColorStop(.35, tipM ? "rgba(214,198,255,.75)" : "rgba(255,205,185,.8)"); tg.addColorStop(1, tipM ? "rgba(150,120,230,.35)" : "rgba(240,150,120,.35)"); cx.fillStyle = tg; cx.beginPath(); cx.ellipse(0, 0, 8.5, 5.5, 0, 0, 7); cx.fill(); cx.strokeStyle = "rgba(255,255,255,.6)"; cx.lineWidth = 1; cx.stroke(); cx.restore(); cx.globalAlpha = 1; }
+      if (pts.length) requestAnimationFrame(loop); else run = false; };
+    g = { add(x, y) { fit(); pts.push({ x, y, t: performance.now() }); if (!run) { run = true; requestAnimationFrame(loop); } } }; bdGL.set(el, g); return g; }
+  function bdFxH(m, n, rings) { const fx = m.querySelector(".bd-fx"); fx.textContent = "";
+    for (let i = 0; i < n; i++) { const e = mk("i", "ht"); e.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 5 7 5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>'; e.style.left = (18 + Math.random() * 64) + "%"; e.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); e.style.setProperty("--r", "0deg"); e.style.color = ["#F4A7B9", "#E98AA6", "#C9B6F2", "#FFC6A8"][i % 4]; e.style.animationDelay = (.3 + Math.random() * 3.5) + "s"; fx.appendChild(e); }
+    if (rings) for (let i = 0; i < 3; i++) { const r = mk("i", "rg"); r.style.animationDelay = (1.6 + i * 1.05) + "s"; fx.appendChild(r); } }
+  // a kiss, warm hands or a cheek: both phones see it, each in their own words; the video shows the hands of the one who does it
+  function bdMoment(k, o, mine, v) {
+    if (bdMoKind) return; const actor = mine ? meId() : o, g = bdG(actor), ck = k === "ki" && v === "ck";
+    const src = ck ? "cheek_s2" : k === "ki" ? (g === "K" ? "kiss_k" : "kiss") : (g === "K" ? "warm_k" : "warm_s"), kind = ck ? "ck" : k === "ki" ? "kiss" : "warm";
+    const T = { kiss: mine ? ["You kissed {o}'s hand", "{o} feels it now"] : ["{o} kissed your hand", "a quiet, warm moment just for you"],
+      warm: mine ? ["You are warming {o}'s hands", "{o} feels your warmth now"] : ["{o} is warming your hands", "hold still and feel the warmth"],
+      ck: mine ? ["You rested your cheek on {o}'s hand", "{o} feels it now"] : ["{o} rested her cheek on your hand", "she feels safe with you"] }[kind];
+    bdMoEl()._o = o; const m = bdMoShow(kind, src, false, kind === "kiss" ? "" : T[0], ""), vid = m.querySelector("video"), cp = m.querySelector(".bd-cap2");
+    if (kind !== "kiss") bdT(cp.querySelector("small"), T[1], o);
+    bdSnd(kind); bdBuzz(kind === "kiss" ? [0, 20, 60, 40] : kind === "ck" ? [0, 60, 120, 60] : [0, 30, 80, 30, 80, 30]);
+    if (kind === "warm") { bdFx(22, true); bdWarmPaint("hot"); }
+    if (kind === "ck") bdFxH(m, 8, true);
+    if (kind === "kiss") { let fired = false; const peak = () => { if (fired || bdMoKind !== "kiss") return; fired = true; ["bd-burst", "bd-ring"].forEach(cl => m.querySelectorAll("." + cl).forEach(x => { x.classList.remove("bdgo"); void x.offsetWidth; x.classList.add("bdgo"); })); bdFxH(m, 14, false);
+        bdT(cp.querySelector("b"), T[0], o); bdT(cp.querySelector("small"), T[1], o); setTimeout(() => cp.classList.add("on"), 300); };
+      const tu = () => { if (vid.duration && vid.currentTime >= Math.min(4.15, vid.duration * .45)) { vid.removeEventListener("timeupdate", tu); peak(); } }; vid.addEventListener("timeupdate", tu); setTimeout(peak, 4700); }
+    if (!mine) bdFlash(kind === "kiss" ? "kissed" : kind === "ck" ? "cheek" : "warmth", 9000);
+    const fin = () => { if (bdMoKind === kind) { bdMoHide(true); if (kind === "warm") bdWarmPaint("after"); } };
+    vid.onended = () => setTimeout(fin, 900); setTimeout(fin, 15000);
+  }
+  // the tab: its look, its own spot (hold it firmly to move it), and closing by itself
+  const stTs = () => { try { return localStorage.getItem("st_ts") || "r"; } catch (e) { return "r"; } };
+  const stAm = () => { try { const v = localStorage.getItem("st_am"); return v === null ? 10 : +v; } catch (e) { return 10; } };
+  const stPos = (k, v) => { try { if (v) localStorage.setItem("st_pos_" + k, JSON.stringify(v)); else localStorage.removeItem("st_pos_" + k); } catch (e) {} };
+  function stPosApply(el, k, on) { if (!el || el.classList.contains("st-drag")) return; let p = null; try { p = JSON.parse(localStorage.getItem("st_pos_" + k) || "null"); } catch (e) {}
+    if (on && p) { el.classList.add("moved"); el.style.left = Math.max(6, Math.min(p.x, innerWidth - 70)) + "px"; el.style.top = Math.max(6, Math.min(p.y, innerHeight - 70)) + "px"; el.style.bottom = "auto"; }
+    else if (el.classList.contains("moved")) { el.classList.remove("moved"); el.style.left = el.style.top = el.style.bottom = ""; } }
+  function stMoveWire(el, key, ok) { let lp = null, dr = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    el.addEventListener("pointerdown", e => { if (!ok()) return; sx = e.clientX; sy = e.clientY; dr = false; clearTimeout(lp);
+      lp = setTimeout(() => { dr = true; el._drag = true; const r = el.getBoundingClientRect(); if (!el.classList.contains("moved")) el._def = { x: r.left, y: r.top }; ox = sx - r.left; oy = sy - r.top; try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        el.classList.add("moved", "st-drag"); el.style.left = r.left + "px"; el.style.top = r.top + "px"; el.style.bottom = "auto"; bdBuzz([15]); }, 450); });
+    el.addEventListener("pointermove", e => { if (!dr) { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) clearTimeout(lp); return; } e.preventDefault();
+      const x = Math.max(6, Math.min(innerWidth - el.offsetWidth - 6, e.clientX - ox)), y = Math.max(6, Math.min(innerHeight - el.offsetHeight - 6, e.clientY - oy)); el.style.left = x + "px"; el.style.top = y + "px";
+      const d = el._def, sn = !!(d && Math.hypot(x - d.x, y - d.y) < 30); el.classList.toggle("st-snap", sn); if (sn && !el._sn) bdBuzz([10]); el._sn = sn; });
+    const end = () => { clearTimeout(lp); if (!dr) return; dr = false; el.classList.remove("st-drag");
+      if (el.classList.contains("st-snap")) { el.classList.remove("st-snap", "moved"); el._sn = false; el.style.left = el.style.top = el.style.bottom = ""; stPos(key, null); bdBuzz([20]); el.classList.remove("st-ok"); void el.offsetWidth; el.classList.add("st-ok"); setTimeout(() => el.classList.remove("st-ok"), 1000); }
+      else stPos(key, { x: parseFloat(el.style.left), y: parseFloat(el.style.top) }); setTimeout(() => { el._drag = false; }, 80); };
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    el.addEventListener("click", e => { if (el._drag) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); }
+  function stTabOpts(b) {
+    const sec = (title, opts, cur, set) => { b.appendChild(mk("p", "pl-sgh", title)); const g = mk("div", "st-seg"); opts.forEach(([k, l]) => { const x = mk("button", String(k) === String(cur()) ? "on" : "", l); x.type = "button"; x.onclick = () => { set(k); g.querySelectorAll("button").forEach(y => y.classList.toggle("on", y === x)); hp("tick"); }; g.appendChild(x); }); b.appendChild(g); };
+    sec("TAB STYLE", [["s", "Time below"], ["r", "Side by side"], ["h", "Hands only"]], stTs, k => { try { localStorage.setItem("st_ts", k); } catch (e) {} if (bdCap) bdCap.dataset.ts = k; if (shPillEl) shPillEl.dataset.ts = k; });
+    sec("CLOSES BY ITSELF", [[0, "Off"], [10, "10 s"], [30, "30 s"], [60, "1 min"]], stAm, k => { try { localStorage.setItem("st_am", String(k)); } catch (e) {} });
+    b.appendChild(mk("p", "pl-note", "Hold the small tab firmly to move it anywhere. Bring it back to its place and its edges glow purple."));
   }
   async function bdALoad() { if (bdA) return bdA; try { bdA = Object.assign({ au: "fr", ls: [], ov: {}, ka: "none", kl: [], hu: "fr", hl: [], pp: {} }, (await P().bdaGet()) || {}); } catch (e) { bdA = { au: "fr", ls: [], ov: {}, ka: "none", kl: [], hu: "fr", hl: [], pp: {} }; } return bdA; }
   async function bdASave() { await P().bdaSet({ au: bdA.au, ls: (bdA.ls || []).slice(0, 500), ov: bdA.ov || {}, ka: bdA.ka || "none", kl: (bdA.kl || []).slice(0, 200), hu: bdA.hu || "fr", hl: (bdA.hl || []).slice(0, 500), pp: bdA.pp || {} }); }
@@ -20486,7 +20640,7 @@ const PulseUI = (() => {
     if (d.st === "inv" && d.by !== me && (old.st !== "inv" || old.t !== d.t) && now - d.t < BD_INV) bdInvited(d, false);
     if (d.st === "on" && old.st === "inv") { P().bactSet(d.id); bdBan(null); if (now - (d.ts || 0) < 40000) { const e2 = d.ev || {}; if (e2.k === "on") bdLast[d.id] = e2.at || now; const w = e2.k !== "on" ? 0 : e2.by === me ? Math.max(0, (e2.at || now) + ST_D - Date.now()) : stWait(e2, ST_D); setTimeout(() => bdApproach(d), w); } }
     if (d.st === "no" && old.st === "inv" && d.by === me) bdDeclined(d, false);
-    if (d.st === "exp" && old.st === "inv") { const x = (d.end || {}).x; if (d.by === me) { if (x === "c") bdCardOff(true); else bdDeclined(d, true); } else { bdBan(null); bdCardOff(true); stBan(o, x === "c" ? "cancelled Hand in Hand" : "sent Hand in Hand · no answer"); } }
+    if (d.st === "exp" && old.st === "inv") { const x = (d.end || {}).x; if (d.by === me) { if (x === "c") bdCardOut("Cancelled"); else bdDeclined(d, true); } else { bdBan(null); bdCardOut(x === "c" ? "Cancelled" : "No answer"); stBan(o, x === "c" ? "cancelled Hand in Hand" : "sent Hand in Hand · no answer"); } }
     if (d.st === "end" && old.st === "on") { bdEnded(d); const q0 = document.querySelector(".bd-swq"); if (q0) q0.remove(); if ((d.end || {}).by && d.end.by !== me && d.end.x !== "s") stBan(o, "ended Hand in Hand · " + bdFmt(d.end.d || 0)); }
     if (d.st === "on" && ev && ev.by !== me && (ev.at || 0) > (bdLast[d.id] || 0)) { bdLast[d.id] = ev.at; bdEvent(d, ev); }
     if (d.st === "on") { const a0 = !!((old.aw || {})[o]), a1 = !!((d.aw || {})[o]); if (a0 && !a1) { bdRet[d.id] = now + 2200; bdBuzz([0, 30, 60, 30]); } }
@@ -20496,7 +20650,7 @@ const PulseUI = (() => {
     if (bdCap) return bdCap;
     const c = mk("div", "bd-cap"); c.dataset.s = "compact"; c.dataset.st = "together"; c.tabIndex = 0; c.setAttribute("role", "button");
     c.innerHTML = '<div class="bd-cv"><video muted loop playsinline preload="none" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" disablepictureinpicture></video><img alt=""></div><div class="bd-ci"><b>Hand in Hand</b><span class="bd-st" aria-live="polite"></span></div><span class="bd-mt"></span><div class="bd-hint">Touch the hands, or move your finger to massage them</div>'
-      + '<div class="bd-cx"><div class="bd-pp"></div><div class="bd-nm">Hand in Hand</div><div class="bd-inf"></div><div class="bd-row"><button type="button" class="bd-warm"></button><button type="button" class="bd-kiss"></button></div><button type="button" class="bd-hugsw"></button><div class="bd-bt"></div></div>';
+      + '<div class="bd-cx"><div class="bd-pp"></div><div class="bd-nm">Hand in Hand</div><div class="bd-inf"></div><div class="bd-am"></div><div class="bd-row"><button type="button" class="bd-warm"></button><button type="button" class="bd-kiss"></button></div><button type="button" class="bd-hugsw"></button><div class="bd-bt"></div></div>';
     const bt = c.querySelector(".bd-bt"), B = (k, l, f, cls) => { const b = mk("button", cls || ""); b.type = "button"; b.innerHTML = ic(k); b.appendChild(mk("span", "", l)); b.onclick = e => { e.stopPropagation(); f(b); }; bt.appendChild(b); return b; };
     B("bdwave", "Haptics", () => bdHapSheet());
     c._pa = B("bdpause", "Pause", () => bdPause());
@@ -20504,15 +20658,19 @@ const PulseUI = (() => {
     B("bdmin", "Minimize", () => bdSize("mini"));
     B("bdend", "End", () => bdEnd(), "bd-end");
     c.querySelector(".bd-hugsw").onclick = e => { e.stopPropagation(); bdSwAsk(); };
-    c.querySelector(".bd-warm").innerHTML = ic("bdflame") + "<span>Warm hands</span>"; c.querySelector(".bd-kiss").innerHTML = ic("bdheart") + "<span>Kiss hand</span>";
-    c.querySelector(".bd-kiss").onclick = e => { e.stopPropagation(); bdSend("ki"); };
+    c.querySelector(".bd-warm").innerHTML = ic("bdflame") + "<span>Warm hands</span>"; c.querySelector(".bd-kiss").innerHTML = ic("bdheart") + "<span>" + (shMe() === "S" ? "Rest cheek" : "Kiss hand") + "</span>";
+    c.querySelector(".bd-kiss").onclick = e => { e.stopPropagation(); bdSend("ki", shMe() === "S" ? { v: "ck" } : null); };
+    c.dataset.ts = stTs(); c.addEventListener("pointerdown", () => { c._lastT = Date.now(); }, true);
+    stMoveWire(c, "hand", () => c.dataset.s !== "expanded" && bdInCall !== "video");
+    // a touch anywhere outside the open tab folds it back
+    document.addEventListener("pointerdown", e => { if (!bdCap || bdCap.dataset.s !== "expanded" || bdCap.contains(e.target)) return; if (e.target.closest && e.target.closest(".pl-sheet,.bd-swq,.bd-mo,.bd-inv,.in-ban,.bd-ban")) return; bdSize("compact"); }, true);
     c.querySelector(".bd-warm").onclick = e => { e.stopPropagation(); bdSend("wa"); };
     c.addEventListener("click", e => { if (e.target.closest("button") || c._drag) return; if (c.dataset.s !== "expanded") bdSize("expanded"); });
     c.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && c.dataset.s !== "expanded") { e.preventDefault(); bdSize("expanded"); } if (e.key === "Escape") bdSize("compact"); });
     bdCaressWire(c); bdDragWire(c);
-    document.body.appendChild(c); bdCap = c; return c;
+    document.body.appendChild(c); bdCap = c; stPosApply(c, "hand", !bdInCall); return c;
   }
-  function bdSize(s) { const c = bdCapEl(); c.dataset.s = s; if (s === "expanded") c.focus({ preventScroll: true }); hp("tick"); }
+  function bdSize(s) { const c = bdCapEl(); c.dataset.s = s; c._lastT = Date.now(); stPosApply(c, "hand", s !== "expanded" && !bdInCall); if (s === "expanded") c.focus({ preventScroll: true }); hp("tick"); }
   function bdVidSrc(v, name) { const want = BD_BASE + name + ".mp4"; if (!v.src.endsWith(want)) { v.style.opacity = "0"; v.onplaying = () => { v.style.opacity = ""; }; v.src = want; v.preload = "auto"; } const p = v.play(); if (p && p.catch) p.catch(() => {}); }
   function bdPaint() {
     if (!meId()) return;
@@ -20526,8 +20684,8 @@ const PulseUI = (() => {
       img.src = BD_BASE + "poster.jpg"; c.setAttribute("aria-label", "Hand in Hand with " + bdNm(o));
       let st = act ? "together" : "waiting";
       if (act) { if ((act.aw || {})[o] || (act.aw || {})[me]) st = "away"; if (!navigator.onLine) st = "reconnecting"; if (bdRet[act.id] > now) st = "returned"; }
-      if (c.dataset.st !== "squeeze" && c.dataset.st !== "caress" && c.dataset.st !== "kissed" && c.dataset.st !== "warmth") c.dataset.st = st;
-      c.classList.add("on"); c.classList.toggle("held", !!act); bdVidSrc(v, bdDark() ? "hold_d" : "hold");
+      if (c.dataset.st !== "squeeze" && c.dataset.st !== "caress" && c.dataset.st !== "kissed" && c.dataset.st !== "warmth" && c.dataset.st !== "cheek") c.dataset.st = st;
+      c.classList.add("on"); c.classList.toggle("held", !!act); bdVidSrc(v, act ? bdHoldN(act) : "wait_" + (shMe() === "S" ? "s" : "k") + "_loop");
       const pp = c.querySelector(".bd-pp"); if (pp.dataset.o !== o) { pp.dataset.o = o; pp.textContent = ""; const a1 = mk("span", "pl-av"), a2 = mk("span", "pl-av"); avatar(a1, me, (people[me] || {}).name); avatar(a2, o, (people[o] || {}).name); const n1 = own("span", "", "You"), n2 = own("span", "", bdNm(o)); pp.append(a1, n1, mk("span", "bd-ln"), n2, a2); }
       c._pa.querySelector("span").textContent = act && (act.aw || {})[me] ? "Resume" : "Pause"; c._pa.querySelector("svg").outerHTML = ic(act && (act.aw || {})[me] ? "bdplay" : "bdpause");
       c.querySelector(".bd-row").hidden = c.querySelector(".bd-bt").hidden = c.querySelector(".bd-hugsw").hidden = !act;
@@ -20536,7 +20694,7 @@ const PulseUI = (() => {
     bdTimes(); bdCards(); bdComposer(); bdWarmPaint();
     if (bdCZ) { bdCZPaint(); if (bdCZon()) c.querySelector("video").pause(); }
   }
-  const BDS = { together: "Together · ", waiting: "Waiting for {o}…", away: "{o} is away · still holding", reconnecting: "Reconnecting…", returned: "{o} is back", squeeze: "{o} squeezed your hand", caress: "{o} · gentle caress", kissed: "{o} kissed your hand", warmth: "{o} is warming your hands", ended: "Ended · " };
+  const BDS = { together: "Together · ", waiting: "Waiting for {o}…", away: "{o} is away · still holding", reconnecting: "Reconnecting…", returned: "{o} is back", squeeze: "{o} squeezed your hand", caress: "{o} · gentle caress", kissed: "{o} kissed your hand", warmth: "{o} is warming your hands", cheek: "{o} rested her cheek on your hand", ended: "Ended · " };
   function bdTimes() {
     if (!bdCap) return; const c = bdCap, d = bdActive() || bdMyWait(); if (!d) return;
     const o = bdOtherOf(d), st = c.dataset.st, t = d.st === "on" ? bdFmt(Date.now() - (d.ts || Date.now())) : "";
@@ -20547,8 +20705,11 @@ const PulseUI = (() => {
   // every second: the time, a reply that never came, the 12 hours, the wait that ends
   function bdEvery() {
     if (!meId() || !bdUn) return; const now = Date.now(), me = meId();
-    bdTimes(); if (bdCZ) bdCZPaint();
-    const w = bdMyWait(); if (w && now - w.t > (w.ex === "hug" ? SH_ASK : BD_ASK) && !bdBusy) { bdBusy = true; const wo = bdOtherOf(w), hug = w.ex === "hug";
+    bdTimes(); if (bdCZ) bdCZPaint(); shPillTime();
+    if (bdCap && bdCap.dataset.s === "expanded") { const am = bdCap.querySelector(".bd-am"), s9 = stAm();
+      if (!s9 || bdInCall || !bdActive()) { if (am) am.textContent = ""; }
+      else { if (document.querySelector("#plSheet:not([hidden]),.bd-swq") || bdMoKind) bdCap._lastT = now; const left = Math.ceil(s9 - (now - (bdCap._lastT || now)) / 1000); if (left <= 0) bdSize("compact"); else if (am) am.textContent = "Minimizes in " + left + " s"; } }
+    const w = bdMyWait(); if (w && now - w.t > (w.ex === "hug" ? SH_ASK : BD_INVW) && !bdBusy) { bdBusy = true; const wo = bdOtherOf(w), hug = w.ex === "hug";
       P().bondSet(w.id, { st: "exp", end: { by: me, at: now, x: "t" } }).then(() => stNote(wo, hug ? "sent a Soul Hug · no answer" : "sent Hand in Hand · no answer")).catch(() => {}).finally(() => bdBusy = false); }
     // the waiting card belongs to its chat only; elsewhere the capsule stays small
     { const inC = view === "chat" && !!chatEl && chatEl.offsetParent !== null; const cd = document.querySelector(".bd-inv"); if (cd && !inC) cd.remove(); else if (!cd && inC) bdCards();
@@ -20604,10 +20765,14 @@ const PulseUI = (() => {
   }
   function shPill() {
     const d = shId && bdDocs[shId], want = !!(d && (d.st === "on" || d.st === "inv") && !(shWrap && shWrap.classList.contains("on")));
-    if (!shPillEl) { shPillEl = mk("button", "sh-pill"); shPillEl.type = "button"; shPillEl.onclick = () => { hp("tick"); shBack(); }; document.body.appendChild(shPillEl); }
-    shPillEl.classList.toggle("on", want);
-    if (want) { shPillEl.innerHTML = ic("bdheart"); shPillEl.appendChild(bdT(mk("span"), d.st === "on" ? "Soul Hug · {o}" : "Soul Hug · waiting for {o}", bdOtherOf(d))); }
+    if (!shPillEl) { shPillEl = mk("button", "sh-pill"); shPillEl.type = "button"; shPillEl.innerHTML = '<span class="sh-pv"><video muted loop playsinline preload="none" disablepictureinpicture></video></span><span class="sh-pt"></span>';
+      shPillEl.onclick = () => { if (shPillEl._drag) return; hp("tick"); shBack(); }; stMoveWire(shPillEl, "hug", () => true); document.body.appendChild(shPillEl); }
+    shPillEl.dataset.ts = stTs(); shPillEl.classList.toggle("on", want); stPosApply(shPillEl, "hug", true);
+    const v = shPillEl.querySelector("video");
+    if (want) { const w2 = "soulhug/lo/" + (d.st === "on" ? "hug_together" : "hug_wait") + ".mp4"; if (!v.src.endsWith(w2)) v.src = w2; const p = v.play(); if (p && p.catch) p.catch(() => {});
+      shPillEl.setAttribute("aria-label", (d.st === "on" ? "Soul Hug with " : "Soul Hug · waiting for ") + bdNm(bdOtherOf(d))); shPillTime(); } else v.pause();
   }
+  function shPillTime() { if (!shPillEl || !shPillEl.classList.contains("on")) return; const d = shId && bdDocs[shId]; const t = d && d.st === "on" ? bdFmt(Date.now() - (d.ts || Date.now())) : "…", e = shPillEl.querySelector(".sh-pt"); if (e.textContent !== t) e.textContent = t; }
   // bring the hug back to the screen; after a restart the page starts again where it was
   function shBack() {
     const d = shId && bdDocs[shId]; if (!d) return shPill();
@@ -20755,24 +20920,37 @@ const PulseUI = (() => {
     const go2 = mk("button", "", "Open"); go2.type = "button"; go2.onclick = () => { b.remove(); openChat(o); };
     b.append(av, t, go2); document.body.appendChild(b); setTimeout(() => { if (b.isConnected) b.remove(); }, BD_INV);
   }
+  // the waiting hand pulls back: it starts from the same pose as the loop's middle, so nothing jumps
+  function bdCardOut(label, after) {
+    const c = document.querySelector(".bd-inv"); if (!c) { if (after) after(); return; } if (c.classList.contains("out")) return;
+    c.classList.add("out"); c.classList.remove("ghost"); const an = c.querySelector(".bd-ans"); if (an) an.style.visibility = "hidden";
+    const sm = c.querySelector("small"); if (sm && label) sm.textContent = label; const cd = c.querySelector(".bd-cd"); if (cd) cd.textContent = "";
+    const a = c.querySelector(".wm"), b = c.querySelector(".wo"); let gone = false;
+    const go = () => { if (gone) return; gone = true; if (b) { try { b.currentTime = 0; } catch (e) {} const p = b.play(); if (p && p.catch) p.catch(() => {}); b.classList.add("on"); } setTimeout(() => { if (a) a.pause(); }, 300);
+      setTimeout(() => { bdCardOff(true); if (after) setTimeout(after, 900); }, b ? 4300 : 600); };
+    if (!a || !b || a.paused || !a.duration) return go(); let prev = a.currentTime; const t0 = Date.now();
+    const watch = () => { if (!c.isConnected) return; const t = a.currentTime; if ((prev < 4 && t >= 3.96 && t < 4.6) || Date.now() - t0 > 8500) return go(); prev = t; requestAnimationFrame(watch); }; watch();
+  }
   function bdCardOff(melt) { const c = document.querySelector(".bd-inv"); if (!c) return; if (melt) { c.classList.remove("ghost"); c.classList.add("melt"); setTimeout(() => c.remove(), 1100); } else c.remove(); }
   function bdCards() {
     const me = meId(), cur = document.querySelector(".bd-inv");
     if (view !== "chat" || !chatWith || isGrp(chatId)) { if (cur) cur.remove(); return; }
     const id = P().bondId(chatWith), d = bdDocs[id], now = Date.now();
     const want = d && d.st === "inv" && d.ex !== "hug" && now - d.t < BD_INV && !(d.by !== me && bdSkip(chatWith)) ? (d.by === me ? "k" : "s") : "";
-    if (!want) { if (cur && !cur.classList.contains("lower") && !cur.classList.contains("melt")) bdCardOff(true); return; }
-    if (cur && cur.dataset.k === want + d.t) return; if (cur) cur.remove();
+    if (!want) { if (cur && !cur.classList.contains("lower") && !cur.classList.contains("melt") && !cur.classList.contains("out")) bdCardOff(true); return; }
+    if (cur && cur.dataset.k === want + d.t) return; if (cur && cur.classList.contains("out")) return; if (cur) cur.remove();
     const c = mk("div", "bd-inv ghost " + want); c.dataset.k = want + d.t; c.setAttribute("role", "dialog");
     if (want === "s") { const f = mk("div", "bd-from"), av = mk("span", "pl-av"); avatar(av, chatWith, (people[chatWith] || {}).name); f.append(av, bdT(mk("span"), "{o} is reaching for your hand", chatWith)); c.appendChild(f); }
-    const vw = mk("div", "bd-vw"), im = mk("img"); im.alt = ""; im.src = BD_BASE + (want === "k" ? "wait_k.jpg" : "wait_s.jpg"); vw.appendChild(im); c.appendChild(vw);
+    const gk = bdG(d.by) === "S" ? "s" : "k", vw = mk("div", "bd-vw bd-wb " + gk);
+    vw.innerHTML = '<video class="wm" muted loop autoplay playsinline disablepictureinpicture src="' + BD_BASE + 'wait_' + gk + '_loop.mp4"></video><video class="wo" muted playsinline preload="auto" disablepictureinpicture src="' + BD_BASE + 'wait_' + gk + '_out.mp4"></video>';
+    c.appendChild(vw); setTimeout(() => { const v0 = vw.querySelector(".wm"), p0 = v0.play(); if (p0 && p0.catch) p0.catch(() => {}); }, 0);
     if (want === "k") { c.append(mk("b", "", "Hand in Hand"), bdT(mk("small"), "Waiting for {o}…", chatWith));
       const cdn = mk("span", "bd-cd"); c.appendChild(cdn);
-      const tk = () => { if (!c.isConnected) return; const left = Math.max(0, Math.ceil((d.t + BD_ASK - Date.now()) / 1000)); cdn.textContent = "Ends by itself in 0:" + String(left).padStart(2, "0"); if (left > 0) setTimeout(tk, 500); }; tk();
-      const an = mk("div", "bd-ans"), cx = mk("button", "", "Cancel"); cx.type = "button"; cx.onclick = () => bdCancel(d); an.append(cx); c.appendChild(an); }
+      const tk = () => { if (!c.isConnected) return; const left = Math.max(0, Math.ceil((d.t + BD_INVW - Date.now()) / 1000)); cdn.textContent = "Ends by itself in 0:" + String(left).padStart(2, "0"); if (left > 0) setTimeout(tk, 500); }; tk();
+      const an = mk("div", "bd-ans later"), cx = mk("button", "", "Cancel"); cx.type = "button"; cx.onclick = () => bdCancel(d); an.append(cx); c.appendChild(an); setTimeout(() => an.classList.add("on"), Math.max(0, d.t + 6000 - Date.now())); }
     else {
       c.append(bdT(mk("b"), "{o} would like to hold your hand", chatWith), mk("small", "", "Only you can see this"));
-      const an = mk("div", "bd-ans"), no = mk("button", "", "Not now"), yes = mk("button", "p", "Yes"); no.type = yes.type = "button";
+      const an = mk("div", "bd-ans later"), no = mk("button", "", "Not now"), yes = mk("button", "p", "Yes"); no.type = yes.type = "button"; setTimeout(() => an.classList.add("on"), Math.max(0, d.t + 6000 - Date.now()));
       yes.onclick = () => bdAnswer(d, true); no.onclick = () => bdAnswer(d, false); an.append(no, yes); c.appendChild(an);
       setTimeout(() => { try { yes.focus({ preventScroll: true }); } catch (e) {} }, 400);
     }
@@ -20780,7 +20958,7 @@ const PulseUI = (() => {
   }
   // take an invite back: the other person is told
   async function bdCancel(d) {
-    const o = bdOtherOf(d); hp("tick"); bdCardOff(true);
+    const o = bdOtherOf(d); hp("tick"); bdCardOut("Cancelled");
     try { await P().bondSet(d.id, { st: "exp", end: { by: meId(), at: Date.now(), x: "c" } }); } catch (e) { return fail(); }
     stNote(o, d.ex === "hug" ? "cancelled a Soul Hug" : "cancelled Hand in Hand");
   }
@@ -20805,7 +20983,7 @@ const PulseUI = (() => {
   function bdDeclined(d, noAnswer) {
     const o = bdOtherOf(d), c = document.querySelector(".bd-inv.k");
     const line = () => { const s = bdT(mk("div", "bd-soft"), noAnswer ? "{o} didn't see it yet. Maybe later 🤍" : "{o} can't right now. Maybe later 🤍", o); document.body.appendChild(s); setTimeout(() => s.remove(), 6000); bdComposer(); };
-    if (c) { c.classList.remove("ghost"); c.classList.add("lower"); const sm = c.querySelector("small"); if (sm) bdT(sm, noAnswer ? "{o} hasn't seen it yet…" : "Not right now…", o); setTimeout(() => { bdCardOff(true); setTimeout(line, 900); }, 2900); }
+    if (c) bdCardOut(noAnswer ? "No answer" : "Not right now…", line);
     else if (view === "chat" && chatWith === o) line();
   }
   // ---- the big moments: full screen and soft, then gone by themselves into the capsule
@@ -20818,7 +20996,7 @@ const PulseUI = (() => {
   function bdMoShow(kind, src, loop, title, sub) {
     const m = bdMoEl(), v = m.querySelector("video"), cp = m.querySelector(".bd-cap2");
     bdMoKind = kind; m.className = "bd-mo " + kind; m.classList.remove("bd-call", "bd-vidc"); m.classList.toggle("bd-light", !bdDark());
-    m.querySelector(".bd-vid").style.cssText = ""; v.style.opacity = "0"; v.onplaying = () => { v.style.transition = "opacity .6s"; v.style.opacity = "1"; }; v.loop = !!loop; v.src = BD_BASE + src + (bdDark() ? "_d" : "") + ".mp4"; v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(() => {});
+    m.querySelector(".bd-vid").style.cssText = ""; v.style.opacity = "0"; v.onplaying = () => { v.style.transition = "opacity .6s"; v.style.opacity = "1"; }; v.loop = !!loop; v.src = BD_BASE + src + (bdDark() && !BD_NEW.has(src) ? "_d" : "") + ".mp4"; v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(() => {});
     bdT(cp.querySelector("b"), title || "", m._o || ""); cp.querySelector("small").textContent = sub || ""; cp.classList.toggle("on", !!title);
     m.querySelector(".bd-fx").textContent = "";
     if (bdCap) bdCap.style.opacity = bdInCall === "video" ? "0" : "0"; requestAnimationFrame(() => m.classList.add("on"));
@@ -20834,14 +21012,14 @@ const PulseUI = (() => {
   // both phones, when the answer is yes: the other hand glides in and takes yours, then 8 calm seconds
   function bdApproach(d) {
     if (bdMoKind) return; const me = meId(), o = bdOtherOf(d), mine = d.by === me;
-    const m = bdMoShow("ap", mine ? "approach" : "approach_s", false, "", "");
+    const gS = bdG(d.by) === "S", m = bdMoShow("ap", gS ? "acc_s" : "acc_k", false, "", ""), holdN = bdHoldN(d);
     const v = m.querySelector("video"); let done = false;
-    const touch = () => { if (done) return; done = true; bdBuzz([0, 60, 90, 40]); bdTone("pad");
+    const touch = () => { if (done) return; done = true; bdBuzz([0, 60, 90, 40]); bdSnd("acc");
       const cp = m.querySelector(".bd-cap2"); bdT(cp.querySelector("b"), "You and {o} · hand in hand", o); cp.querySelector("small").textContent = ""; cp.classList.add("on");
       setTimeout(() => { if (bdMoKind === "ap") cp.querySelector("small").textContent = "breathe in…"; }, 2000); setTimeout(() => { if (bdMoKind === "ap") cp.querySelector("small").textContent = "…and out"; }, 5000);
-      bdWarmPaint(true); setTimeout(() => { if (bdMoKind === "ap") { bdMoHide(true); bdWarmPaint(); } }, 8200); };
-    const tu = () => { if (v.currentTime >= 5.1) { v.removeEventListener("timeupdate", tu); touch(); } }; v.addEventListener("timeupdate", tu); setTimeout(touch, 6500);
-    v.onended = () => { if (bdMoKind === "ap") { v.src = BD_BASE + (bdDark() ? "hold_d" : "hold") + ".mp4"; v.loop = true; v.play().catch(() => {}); } };
+      bdWarmPaint(true); setTimeout(() => { if (bdMoKind === "ap") { bdMoHide(true); bdWarmPaint(); } }, 7200); };
+    setTimeout(touch, 10000);
+    v.onended = () => { if (bdMoKind === "ap") { v.src = BD_BASE + holdN + ".mp4"; v.loop = true; v.play().catch(() => {}); touch(); } };
   }
   // a gentle moment from the other person, on your phone
   // ---- hands into a hug: one asks, the other answers; on yes the asker ends the hands and invites to the hug, the answerer is let in at once
@@ -20877,29 +21055,18 @@ const PulseUI = (() => {
     if (k === "swy") { if (bdSwP[d.id]) bdSwGo(d); return; }
     if (k === "swn") { if (bdSwP[d.id]) { delete bdSwP[d.id]; clearTimeout(bdSwT); bdPaint(); toast(bdNm(o) + " wants to keep holding hands 🤍"); } return; }
     if (bdCZon()) return bdCZEvent(d, ev);
-    if (k === "sq") { bdFlash("squeeze", 2200); bdBuzz([0, 30]);
+    if (k === "sq") { bdFlash("squeeze", 2200); bdBuzz([0, 30]); bdSnd("sq");
       if (bdCap && bdCap.dataset.s === "expanded" && (ev.p || []).length >= 2) { const cv = bdCap.querySelector(".bd-cv"), t = mk("i", "bd-tr bd-tap"); t.style.left = ((1 - (+ev.p[0] || .5)) * 100) + "%"; t.style.top = ((+ev.p[1] || .55) * 100) + "%"; cv.appendChild(t); setTimeout(() => t.remove(), 1300); }
       return; }
     if (k === "ca") {
       if (bdMoKind && bdMoKind !== "ca") return;
-      if (bdMoKind !== "ca") { bdMoEl()._o = o; bdMoShow("ca", "caress", true, "{o} is caressing your hand", ""); bdTone("soft"); bdFlash("caress", 1e9); }
-      const vd = bdMo.querySelector(".bd-vid"), fl = ev.p || [], pts = []; for (let j = 0; j + 1 < fl.length; j += 2) pts.push([+fl[j] || 0, +fl[j + 1] || 0]); pts.forEach((pt, i) => setTimeout(() => { const t = mk("i", "bd-tr"); const r = vd.getBoundingClientRect(); t.style.left = (r.left + (1 - pt[0]) * r.width) + "px"; t.style.top = (r.top + pt[1] * r.height) + "px"; bdMo.appendChild(t); setTimeout(() => t.remove(), 1500); if (i % 2 === 0) bdBuzz([12]); }, i * 60));
-      clearTimeout(bdCaT); bdCaT = setTimeout(() => { if (bdMoKind === "ca") { bdMoHide(true); bdFlash(null); } }, 1800); return;
+      if (bdMoKind !== "ca") { bdMoEl()._o = o; const gK = shOth() === "K"; bdMoShow("ca", gK ? "massage_k" : "caress_s", true, gK ? "{o} is massaging your hand" : "{o} is caressing your hand", "feel it…"); bdFlash("caress", 1e9); bdMo._c0 = Date.now(); }
+      const vd = bdMo.querySelector(".bd-vid"), fl = ev.p || [], pts = []; for (let j = 0; j + 1 < fl.length; j += 2) pts.push([+fl[j] || 0, +fl[j + 1] || 0]);
+      { let L = 0; for (let j = 1; j < pts.length; j++) L += Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]); const sp = pts.length > 1 ? L / ((pts.length - 1) * .05) : .3; bdPace(bdMo.querySelector("video"), sp); bdTouchSnd(sp); } const gW = shOth(); pts.forEach((pt, i) => setTimeout(() => { if (bdMoKind === "ca") bdGlow(vd, gW).add(1 - pt[0], pt[1]); if (i % 2 === 0) bdBuzz([12]); }, i * 55));
+      clearTimeout(bdCaT); bdCaT = setTimeout(() => { if (bdMoKind === "ca") { bdMoHide(true); bdFlash(null); } }, Math.max(2600, 6000 - (Date.now() - (bdMo._c0 || 0)))); return;
     }
     if (bdMoKind) return;
-    if (k === "ki") {
-      const m = bdMoShow("kiss", "kiss", false, "", ""), v = m.querySelector("video"); bdTone("soft"); let fired = false;
-      const peak = () => { if (fired) return; fired = true; ["bd-burst", "bd-ring"].forEach(cl => m.querySelectorAll("." + cl).forEach(x => { x.classList.remove("bdgo"); void x.offsetWidth; x.classList.add("bdgo"); })); bdFx(16, false); bdBuzz([0, 30, 90, 30]); bdTone("chime");
-        const cp = m.querySelector(".bd-cap2"); bdT(cp.querySelector("b"), "{o} kissed your hand", o); cp.querySelector("small").textContent = "a quiet, warm moment just for you"; setTimeout(() => cp.classList.add("on"), 500); };
-      const tu = () => { if (v.currentTime >= 4.15) { v.removeEventListener("timeupdate", tu); peak(); } }; v.addEventListener("timeupdate", tu); setTimeout(peak, 4700);
-      v.onended = () => setTimeout(() => { if (bdMoKind === "kiss") bdMoHide(true); }, 1400); setTimeout(() => { if (bdMoKind === "kiss") bdMoHide(true); }, 11000);
-      bdFlash("kissed", 9000); return;
-    }
-    if (k === "wa") {
-      bdMoEl()._o = o; bdMoShow("warm", "warm", true, "{o} is warming your hands", "hold still and feel the warmth"); bdFx(22, true); bdTone("warm"); bdFlash("warmth", 12500);
-      [1500, 4300, 7100].forEach(t => setTimeout(() => { if (bdMoKind === "warm") bdBuzz([0, 70, 140, 50]); }, t));
-      bdWarmPaint("hot"); setTimeout(() => { if (bdMoKind === "warm") bdMoHide(true); bdWarmPaint("after"); }, 12500);
-    }
+    if (k === "ki" || k === "wa") return bdMoment(k, o, false, ev.v);
   }
   function bdFlash(st, ms) { if (!bdCap) return; clearTimeout(bdCap._ft); if (!st) { bdCap.dataset.st = "together"; bdPaint(); return; } bdCap.dataset.st = st; bdTimes(); bdCap._ft = setTimeout(() => { bdCap.dataset.st = "together"; bdPaint(); }, ms); }
   // ---- what you send while holding hands
@@ -20908,10 +21075,9 @@ const PulseUI = (() => {
     const a = bdActive(); if (!a) return; bdACinit(); const o = bdOtherOf(a);
     const ev = Object.assign({ k, by: meId(), at: Date.now() }, extra || {});
     if (k === "sq") { bdFlash("squeeze", 1400); hp("confirm"); }
-    if (k === "ki" && !bdCZon()) toast("Kiss sent to " + bdNm(o));
-    if (k === "wa" && !bdCZon()) toast("Warming " + bdNm(o) + "'s hands…");
+    if ((k === "ki" || k === "wa") && !bdCZon()) bdMoment(k, o, true, (extra || {}).v);
     try { await P().bondSet(a.id, { ev }); }
-    catch (e) { if (k === "ki") { toast(bdNm(o) + " hasn't turned on kisses for you."); if (bdCap) bdCap.querySelector(".bd-kiss").classList.add("off"); if (bdCZ && bdCZ.mo === "kiss") { bdCZ.mo = ""; bdCZ.el.dataset.mo = ""; bdCZSrc("hold", true); } }
+    catch (e) { if (k === "ki") { toast(bdNm(o) + " hasn't turned on kisses for you."); if (bdCap) bdCap.querySelector(".bd-kiss").classList.add("off"); if (bdCZ && bdCZ.mo === "kiss") { bdCZ.mo = ""; bdCZ.el.dataset.mo = ""; bdCZHold(); } }
       else if (k === "wa") { toast(bdNm(o) + " hasn't turned on warm hands for you."); if (bdCap) bdCap.querySelector(".bd-warm").classList.add("off"); }
       else if (k === "ca" || k === "sq") { if (!bdSwOff["t" + o]) { bdSwOff["t" + o] = 1; toast(bdNm(o) + " hasn't turned on touches for you."); } } else fail(); }
   }
@@ -20919,9 +21085,11 @@ const PulseUI = (() => {
   function bdCaressWire(c) {
     const cv = c.querySelector(".bd-cv"); let down = false, last = 0, d0 = null, mv = false;
     cv.addEventListener("pointerdown", e => { if (c.dataset.s !== "expanded" || !bdActive()) return; down = true; mv = false; d0 = { x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    let lx = 0, ly = 0, lt0 = 0, spd = .3;
     cv.addEventListener("pointermove", e => { if (!down) return; if (!mv && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 9) return; mv = true; const now = Date.now(); if (now - last < 50) return; last = now; const r = cv.getBoundingClientRect();
       const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-      const t = mk("i", "bd-tr"); t.style.left = (x * 100) + "%"; t.style.top = (y * 100) + "%"; cv.appendChild(t); setTimeout(() => t.remove(), 1150);
+      if (lt0) spd = spd * .7 + .3 * (Math.hypot(x - lx, y - ly) / Math.max(.016, (now - lt0) / 1000)); lx = x; ly = y; lt0 = now; c._lastT = now; bdSelfM(c, spd); bdTouchSnd(spd);
+      bdGlow(cv, shMe()).add(x, y);
       bdCaPts.push([Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
       if (now - bdCaW > 320) { bdCaW = now; const p = [].concat(...bdCaPts.slice(-6)); bdCaPts = []; bdSend("ca", { p }); } });
     const up = e => { if (down && !mv && e && e.type === "pointerup") { const r = cv.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
@@ -20946,12 +21114,13 @@ const PulseUI = (() => {
     P().bactSet(null); bdNotif(false); const c = bdCapEl(), dur = (d.end && d.end.d) || 0;
     c.dataset.s = c.dataset.s === "expanded" ? "compact" : c.dataset.s; c.dataset.st = "ended"; c.classList.remove("held");
     c.querySelector(".bd-st").textContent = (d.end || {}).x === "s" ? "Turning into a hug…" : "Ended · " + bdFmt(dur); c.querySelector(".bd-mt").textContent = bdFmt(dur);
-    if (bdMoKind) bdMoHide(false); bdWarmPaint("after");
+    if (bdMoKind) bdMoHide(false); bdWarmPaint("after"); bdSnd("end");
     setTimeout(() => { if (c.dataset.st === "ended") { c.dataset.st = "together"; bdPaint(); } }, 3200);
   }
   // ---- the warmth of the screen in your chat with them: soft while holding hands, strong while warming, cooling down slowly
   function bdWarmPaint(mode) {
-    if (!bdWarm) { bdWarm = mk("div", "bd-warmth"); bdWarm.innerHTML = '<div class="t"></div><div class="h"></div>'; document.body.appendChild(bdWarm); }
+    if (!bdWarm) { bdWarm = mk("div", "bd-warmth"); const C9 = ["rgba(190,160,255,.55)", "rgba(255,190,160,.55)", "rgba(255,215,150,.5)", "rgba(230,190,255,.5)"];
+      bdWarm.innerHTML = '<div class="t"></div><div class="h"></div><div class="bk">' + Array.from({ length: 16 }, (_, i) => { const z = 6 + Math.random() * 30; return '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + z.toFixed(0) + 'px;height:' + z.toFixed(0) + 'px;background:radial-gradient(circle,' + C9[i % 4] + ',transparent 70%);--o:' + (.35 + Math.random() * .5).toFixed(2) + ';--dx:' + Math.round(Math.random() * 80 - 40) + 'px;animation-duration:' + (9 + Math.random() * 10).toFixed(1) + 's;animation-delay:-' + (Math.random() * 14).toFixed(1) + 's"></i>'; }).join("") + '</div>'; document.body.appendChild(bdWarm); }
     const a = bdActive(), here = a && view === "chat" && chatWith === bdOtherOf(a);
     bdWarm.classList.remove("bd-vidc");
     if (mode === "hot") { bdWarm.className = "bd-warmth hot"; return; }
@@ -20964,7 +21133,7 @@ const PulseUI = (() => {
   function bdVis() { bdNotif(document.hidden && !!bdActive()); }
   // ---- calls: the capsule moves to a safe place, moments get small, and no effect sounds go into the call
   function bdWatchCall() {
-    const chk = () => { const el = document.querySelector(".pl-call"); const m = el ? (el.classList.contains("vid") ? "video" : "voice") : ""; if (m !== bdInCall) { bdInCall = m; if (bdCap) { bdCap.style.left = ""; bdCap.style.bottom = ""; if (m && bdCap.dataset.s === "expanded") bdCap.dataset.s = m === "video" ? "mini" : "compact";  } bdPaint(); } };
+    const chk = () => { const el = document.querySelector(".pl-call"); const m = el ? (el.classList.contains("vid") ? "video" : "voice") : ""; if (m !== bdInCall) { bdInCall = m; if (bdCap) { bdCap.style.left = ""; bdCap.style.bottom = ""; bdCap.style.top = ""; bdCap.classList.remove("moved"); if (!m) stPosApply(bdCap, "hand", bdCap.dataset.s !== "expanded"); if (m && bdCap.dataset.s === "expanded") bdCap.dataset.s = m === "video" ? "mini" : "compact";  } bdPaint(); } };
     try { new MutationObserver(chk).observe(document.body, { childList: true, subtree: false, attributes: false }); } catch (e) {}
     setInterval(chk, 1500);
   }
@@ -20991,7 +21160,8 @@ const PulseUI = (() => {
       + '<div class="bd-czl"><span class="l">' + ic("bdhand") + '<span><b>Soul Touch</b><small>Hand in Hand</small></span></span><span class="kw"><button type="button" class="k" aria-label="Kiss">' + ic("bdlips") + '</button><button type="button" class="w" aria-label="Warm">' + ic("bdflame") + '</button></span><span class="r">Together ' + ic("bdheart") + ' <span class="bd-czt"></span>' + (video ? '<button type="button" class="mn" aria-label="Make it smaller">' + ic("bddown") + '</button>' : "") + '</span></div>'
       + '<button type="button" class="bd-czmini" aria-label="Show Soul Touch">' + ic("bond") + '<span>Together</span>' + ic("bdheart") + '<span class="bd-czt"></span></button><div class="bd-czmsg" aria-live="polite"></div>';
     const s = z.querySelector(".bd-czs"), v = s.querySelector("video"), lt = s.querySelector(".bd-czlt");
-    z.querySelector(".kw .k").onclick = e => { e.stopPropagation(); if (!bdCZon()) return; bdCZMoment("kiss", false); bdSend("ki"); };
+    if (shMe() === "S") { const kb = z.querySelector(".kw .k"); kb.innerHTML = ic("bdheart"); kb.setAttribute("aria-label", "Rest cheek"); }
+    z.querySelector(".kw .k").onclick = e => { e.stopPropagation(); if (!bdCZon()) return; const ck = shMe() === "S"; bdCZMoment("kiss", false, ck ? "ck" : ""); bdSend("ki", ck ? { v: "ck" } : null); };
     z.querySelector(".kw .w").onclick = e => { e.stopPropagation(); if (!bdCZon()) return; bdCZMoment("warm", false); bdSend("wa"); };
     const mn = z.querySelector(".mn"); if (mn) mn.onclick = e => { e.stopPropagation(); z.classList.add("mini"); hp("tick"); bdCZPaint(); };
     z.querySelector(".bd-czmini").onclick = () => { z.classList.remove("mini"); hp("tick"); bdCZPaint(); };
@@ -21005,7 +21175,7 @@ const PulseUI = (() => {
       T.len += d; T.p = p; if (T.len > 10) T.moved = true; bdCZLight(p, true);
       if (!lastR || Math.hypot((p.x - lastR.x) * w, (p.y - lastR.y) * h) > 26) { bdCZRip(p); lastR = p; }
       pts.push([Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100]); const now = Date.now();
-      if (now - lastS > 320 && pts.length) { lastS = now; const fl = [].concat(...pts.slice(-6)); pts = []; bdSend("ca", { p: fl }); } });
+      bdTouchSnd(.4); if (now - lastS > 320 && pts.length) { lastS = now; const fl = [].concat(...pts.slice(-6)); pts = []; bdSend("ca", { p: fl }); } });
     const up = () => { if (!T) return; const t = T; T = null; lastR = null; bdCZLight(t.p, false);
       if (!t.moved) bdSend("sq", { p: [Math.round(t.p.x * 100) / 100, Math.round(t.p.y * 100) / 100] });
       else if (pts.length) { bdSend("ca", { p: [].concat(...pts.slice(-6)) }); pts = []; } };
@@ -21017,24 +21187,28 @@ const PulseUI = (() => {
   function bdCZLight(p, on) { if (!bdCZ) return; const l = bdCZ.el.querySelector(".bd-czlt"); l.style.left = p.x * 100 + "%"; l.style.top = p.y * 100 + "%"; l.classList.toggle("on", on); }
   function bdCZMsg(tpl, o) { if (!bdCZ) return; const m = bdCZ.el.querySelector(".bd-czmsg"); bdT(m, tpl, o || bdCZ.o); m.classList.remove("on"); void m.offsetWidth; m.classList.add("on"); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove("on"), 3200); }
   function bdCZSrc(name, loop) { if (!bdCZ) return; const z = bdCZ.el, v = z.querySelector(".bd-czs video"), dk = bdDark(); z.classList.toggle("dk", dk);
-    const want = BD_BASE + name + (dk ? "_g" : "") + ".mp4"; if (!v.src.endsWith(want)) { v.style.opacity = "0"; v.onplaying = () => { v.style.opacity = ""; }; v.src = want; }
+    const want = BD_BASE + name + (dk && !BD_NEW.has(name) ? "_g" : "") + ".mp4"; if (!v.src.endsWith(want)) { v.style.opacity = "0"; v.onplaying = () => { v.style.opacity = ""; }; v.src = want; }
     v.loop = !!loop; if (!loop) { try { v.currentTime = 0; } catch (e) {} } const p = v.play(); if (p && p.catch) p.catch(() => {}); }
   // kiss and warm on the hands themselves: the moment plays in the hands, a soft light, then back to holding
-  function bdCZMoment(kind, inc) {
-    if (!bdCZ) return; const z = bdCZ.el, v = z.querySelector(".bd-czs video"); bdCZ.mo = kind; z.dataset.mo = kind + (inc ? "" : " soft");
-    if (!z.classList.contains("mini")) bdCZSrc(kind, false);
-    if (inc) { bdCZMsg(kind === "kiss" ? "{o} kissed your hand" : "{o} is warming your hands"); bdBuzz(kind === "kiss" ? [0, 30, 90, 30] : [0, 20, 80, 30, 80, 40, 80, 30, 80, 20]); }
-    else bdCZMsg(kind === "kiss" ? "Kiss sent to {o}" : "Warming {o}'s hands…");
-    const done = () => { if (!bdCZ || bdCZ.mo !== kind) return; bdCZ.mo = ""; z.dataset.mo = ""; if (bdCZon() && !z.classList.contains("mini")) bdCZSrc("hold", true); };
-    v.onended = () => setTimeout(done, 300); clearTimeout(z._mt); z._mt = setTimeout(done, kind === "kiss" ? 9500 : 8000);
+  const bdCZHold = () => { const a = bdActive(); bdCZSrc(a ? bdHoldN(a) : "hold", true); };
+  function bdCZMoment(kind, inc, v) {
+    if (!bdCZ) return; const z = bdCZ.el, vd = z.querySelector(".bd-czs video"), g = inc ? shOth() : shMe(), ck = kind === "kiss" && v === "ck";
+    const src = ck ? "cheek_s2" : kind === "kiss" ? (g === "K" ? "kiss_k" : "kiss") : (g === "K" ? "warm_k" : "warm_s");
+    bdCZ.mo = kind; z.dataset.mo = kind + (inc ? "" : " soft");
+    if (!z.classList.contains("mini")) bdCZSrc(src, false);
+    bdSnd(ck ? "ck" : kind === "kiss" ? "kiss" : "warm");
+    if (inc) { bdCZMsg(ck ? "{o} rested her cheek on your hand" : kind === "kiss" ? "{o} kissed your hand" : "{o} is warming your hands"); bdBuzz(ck ? [0, 60, 120, 60] : kind === "kiss" ? [0, 30, 90, 30] : [0, 20, 80, 30, 80, 40, 80, 30, 80, 20]); }
+    else bdCZMsg(ck ? "You rested your cheek on {o}'s hand" : kind === "kiss" ? "You kissed {o}'s hand" : "You are warming {o}'s hands");
+    const done = () => { if (!bdCZ || bdCZ.mo !== kind) return; bdCZ.mo = ""; z.dataset.mo = ""; if (bdCZon() && !z.classList.contains("mini")) bdCZHold(); };
+    vd.onended = () => setTimeout(done, 300); clearTimeout(z._mt); z._mt = setTimeout(done, ck ? 11500 : kind === "kiss" ? 9500 : 13000);
   }
   function bdCZEvent(d, ev) {
     const o = bdOtherOf(d), k = ev.k, fl = ev.p || [];
     if (k === "sq") { const p = fl.length >= 2 ? { x: 1 - (+fl[0] || .5), y: +fl[1] || .55 } : { x: .5, y: .55 }; bdCZRip(p, true); bdCZLight(p, true); setTimeout(() => bdCZLight(p, false), 500); bdBuzz([0, 30]); bdCZMsg("{o} touched your hand", o); return; }
     if (k === "ca") { const pts = []; for (let j = 0; j + 1 < fl.length; j += 2) pts.push({ x: 1 - (+fl[j] || 0), y: +fl[j + 1] || 0 });
       if (!bdCZ.ca) bdCZMsg("{o} is massaging your hand", o); clearTimeout(bdCZ.caT); bdCZ.ca = 1; bdCZ.caT = setTimeout(() => { if (bdCZ) bdCZ.ca = 0; }, 1500);
-      pts.forEach((p, i) => setTimeout(() => { bdCZRip(p); bdCZLight(p, true); if (i % 3 === 0) bdBuzz([10]); }, i * 55)); setTimeout(() => { if (pts.length) bdCZLight(pts[pts.length - 1], false); }, pts.length * 55 + 300); return; }
-    if (k === "ki") return bdCZMoment("kiss", true);
+      bdTouchSnd(.4); pts.forEach((p, i) => setTimeout(() => { bdCZRip(p); bdCZLight(p, true); if (i % 3 === 0) bdBuzz([10]); }, i * 55)); setTimeout(() => { if (pts.length) bdCZLight(pts[pts.length - 1], false); }, pts.length * 55 + 300); return; }
+    if (k === "ki") return bdCZMoment("kiss", true, ev.v);
     if (k === "wa") return bdCZMoment("warm", true);
   }
   function bdCZPaint() {
@@ -21042,7 +21216,7 @@ const PulseUI = (() => {
     if (!ov.isConnected) { bdCZ = null; document.body.classList.remove("bd-czon"); return; }
     z.hidden = !on; ov.classList.toggle("hz", on && !mini); ov.classList.toggle("hzm", on && mini); document.body.classList.toggle("bd-czon", on);
     const v = z.querySelector(".bd-czs video");
-    if (on && !mini) { if (!bdCZ.mo && (v.paused || !/\/hold(_g)?\.mp4$/.test(v.src) || z.classList.contains("dk") !== bdDark())) bdCZSrc("hold", true); } else v.pause();
+    if (on && !mini) { if (!bdCZ.mo && (v.paused || !/\/hold(_[gks])?\.mp4$/.test(v.src) || z.classList.contains("dk") !== bdDark())) bdCZHold(); } else v.pause();
     const a = bdActive(), t = on ? bdFmt(Date.now() - (a.ts || Date.now())) : ""; z.querySelectorAll(".bd-czt").forEach(e => { if (e.textContent !== t) e.textContent = t; });
     const sb = ov.querySelector(".pl-cbtn.soul"); if (sb) { sb.classList.toggle("on", on); sb.setAttribute("aria-label", on ? "Soul Touch" : "Hand in Hand"); }
   }
@@ -21053,16 +21227,16 @@ const PulseUI = (() => {
     openSheet(b => { b.appendChild(bdT(mk("h3"), "With {o}", o));
       b.appendChild(mk("p", "pl-sub", "One moment at a time, while you hold hands."));
       const m = mk("div", "pl-menu"); const r = (k, l, f) => { const x = mk("button"); x.type = "button"; x.innerHTML = ic(k); x.appendChild(mk("span", "", l)); x.onclick = () => { closeSheet(); f(); }; m.appendChild(x); };
-      r("bdlips", "Kiss", () => bdSend("ki")); r("bdflame", "Warm", () => bdSend("wa"));
-      b.appendChild(m); b.appendChild(mk("p", "pl-note", "To touch or massage, use your finger right on the hands.")); }, "Change experience");
+      if (shMe() === "S") r("bdheart", "Rest cheek", () => bdSend("ki", { v: "ck" })); else r("bdlips", "Kiss", () => bdSend("ki")); r("bdflame", "Warm", () => bdSend("wa"));
+      b.appendChild(m); b.appendChild(mk("p", "pl-note", "To touch or massage, use your finger right on the hands.")); stTabOpts(b); }, "Change experience");
   }
   function bdHapSheet() {
     openSheet(b => { b.appendChild(mk("h3", "", "Haptics and sound"));
-      b.appendChild(mk("p", "pl-sub", "Only at meaningful moments, never a long vibration. Effect sounds never play inside a call."));
+      b.appendChild(mk("p", "pl-sub", "Only at meaningful moments, never a long vibration. Inside a call, effect sounds play very softly."));
       const g = mk("div", "pl-menu pl-sg"); b.appendChild(g);
       const sw = (k, l, key) => { const r = mk("button", "pl-tg"); r.type = "button"; r.setAttribute("role", "switch"); r.innerHTML = ic(k); r.appendChild(mk("span", "", l)); r.appendChild(mk("i", "pl-sw"));
         const p0 = () => r.setAttribute("aria-checked", String(!!bdP()[key])); p0(); r.onclick = async () => { prefs.bd = Object.assign({}, bdP(), { [key]: !bdP()[key] }); p0(); try { await savePrefs(); if (key === "hap" && prefs.bd.hap) bdBuzz([0, 40, 60, 40]); if (key === "snd" && prefs.bd.snd) { bdACinit(); bdTone("soft"); } } catch (e) { fail(); } }; g.appendChild(r); };
-      sw("bdwave", "Haptics", "hap"); sw("bond", "Sounds", "snd"); }, "Haptics and sound");
+      sw("bdwave", "Haptics", "hap"); sw("bond", "Sounds", "snd"); stTabOpts(b); }, "Haptics and sound");
   }
   async function bdSheet() {
     await loadPrefs(); await bdALoad();
