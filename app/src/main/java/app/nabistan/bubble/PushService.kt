@@ -20,6 +20,10 @@ class PushService : FirebaseMessagingService() {
     override fun onMessageReceived(m: RemoteMessage) {
         val d = m.data
         val title = d["title"] ?: m.notification?.title ?: return
+        // 11.20: while the app is open on screen, a message needs no phone alert: the app itself shows a soft banner
+        // for other chats, and nothing at all for the chat that is open
+        val ch = d["ch"] ?: ""; val k = d["k"] ?: ""
+        if ((ch == "msg" || k == "msg" || k == "grp") && MainActivity.live?.isVisibleNow() == true) return
         Push.show(this, title, d["body"] ?: m.notification?.body ?: "", d["ch"] ?: "silvo", d["pv"] ?: "", d["pa"] ?: "", d["snd"] ?: "", d["k"] ?: "", d["av"] ?: "")
     }
 }
