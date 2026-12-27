@@ -2529,6 +2529,11 @@ html[dir=ltr] .pl-wm{text-align:left}
 .bd-cap[data-s=mini] .bd-x{display:none!important}
 .bd-swq.bd-xq button.y{background:linear-gradient(100deg,#F0607A,#D2414B)}
 .pl-menu button.st-wait{opacity:.55}.pl-menu button.st-wait small,.pl-menu button.st-tries small{color:#8A6BD8;font-weight:600}
+[dir=rtl] .bd-cap,[dir=rtl] .bd-inv,[dir=rtl] .bd-swq,[dir=rtl] .bd-soft,[dir=rtl] .sh-wrap,[dir=rtl] .bd-mo,[dir=rtl] .bd-ban{direction:ltr}
+[dir=rtl] .bd-cap .bd-cv{left:4px;right:auto}[dir=rtl] .bd-cap[data-s=expanded] .bd-cv{left:8px;right:auto}
+[dir=rtl] .bd-cap .bd-ci{left:82px;right:14px}[dir=rtl] .bd-cap .bd-mt{left:auto;right:12px}
+[dir=rtl] .bd-cap[data-ts=r]:not([data-s=expanded]) .bd-mt{left:auto;right:14px}[dir=rtl] .bd-cap.held[data-ts=r]:not([data-s=expanded]) .bd-mt{right:42px}
+[dir=rtl] .bd-cap[data-ts=s]:not([data-s=expanded]) .bd-mt{left:0;right:0}
 .bd-swq{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,130%);width:min(94vw,420px);box-sizing:border-box;z-index:2147481400;padding:18px 18px 14px;border-radius:26px;background:var(--card,#FBF8FF);color:var(--ink,#2B1F4D);box-shadow:0 18px 50px rgba(60,40,120,.3);transition:transform .45s cubic-bezier(.32,.72,0,1)}
 .bd-swq.on{transform:translate(-50%,0)}
 .bd-swq b{display:block;font-size:16.5px;margin-bottom:4px}.bd-swq p{margin:0 0 10px;font-size:13px;color:var(--muted,#7A6D99)}
@@ -20584,6 +20589,7 @@ const PulseUI = (() => {
   const stLk = (o, ex) => "silvo-stl:" + meId() + ":" + o + ":" + ex;
   function stL(o, ex) { let L = {}; try { L = JSON.parse(localStorage.getItem(stLk(o, ex)) || "{}") || {}; } catch (e) {} if (Date.now() - (L.t || 0) > 30 * 864e5) L = {}; return L; }
   function stLed(d, old) {
+    if (old && old.st === "inv" && (d.st === "no" || d.st === "exp")) stEnd[bdOtherOf(d)] = Date.now();
     if (!old || old.st !== "inv" || old.by !== meId() || d.st === "inv") return;
     const o = bdOtherOf(d), ex = old.ex === "hug" ? "hug" : "hand", L = stL(o, ex), now = Date.now();
     if (d.st === "no") { L.no = (L.no || 0) + 1; L.na = 0; L.u = now + ST_NO[Math.min(L.no, ST_NO.length) - 1] * 60000; }
@@ -20592,10 +20598,12 @@ const PulseUI = (() => {
     else return;
     L.t = now; try { localStorage.setItem(stLk(o, ex), JSON.stringify(L)); } catch (e) {}
   }
-  const stCool = (o, ex) => Math.max(0, (stL(o, ex).u || 0) - Date.now());
+  const stEnd = {};    // when the last invite with each person ended (seen on this phone)
+  const stCool = (o, ex) => Math.max(0, (stL(o, ex).u || 0) - Date.now(), (stEnd[o] || 0) + 20000 - Date.now());
+  const stWt = ms => ms < 60000 ? Math.max(1, Math.ceil(ms / 1000)) + " s" : bdWaitTxt(ms / 60000);
   function stInfo(o, ex) {   // the line under each action in Soul Touch
     const L = stL(o, ex), left = stCool(o, ex);
-    if (left > 0) return { wait: true, t: "You can ask again in " + bdWaitTxt(left / 60000) };
+    if (left > 0) return { wait: true, t: "You can ask again in " + stWt(left) };
     if (L.no === 1 && !L.na) return { t: bdNm(o) + " said not now · 1 more try, then a wait" };
     if (L.na && L.na < 2) return { t: "No answer · " + (2 - L.na) + " more " + (2 - L.na === 1 ? "try" : "tries") + ", then a wait" };
     return null;
@@ -20971,15 +20979,24 @@ const PulseUI = (() => {
   // the phone itself: turning it (a steady turn one way) spins; lifting it up (a firm move up) makes them rise up together
   const SM = { last: 0, pk: [], g: null, ra: [0, 0, 0] };
   function shMotion(e) {
-    const n = shN; if (!n || n.state !== "on" || n.busy || !(n.el.classList.contains("on") || (shCap && shCap.dataset.s === "expanded"))) return;
-    const now = Date.now(); if (now - SM.last < 4000) return; const iv = !e.interval ? .016 : e.interval > 1 ? e.interval / 1000 : e.interval;
-    const r = e.rotationRate; if (r && r.alpha != null) { SM.ra = [r.alpha, r.beta, r.gamma].map((x, i) => SM.ra[i] * .985 + (x || 0) * iv); if (Math.max(...SM.ra.map(Math.abs)) > 260) { SM.last = now; SM.ra = [0, 0, 0]; SM.pk = []; return shGest("turn"); } }
-    let v3; const A = e.acceleration; if (A && A.x != null) v3 = [A.x, A.y, A.z]; else { const G = e.accelerationIncludingGravity; if (!G || G.x == null) return; const g3 = [G.x, G.y, G.z]; SM.g = SM.g ? SM.g.map((x, i) => x * .9 + g3[i] * .1) : g3; v3 = g3.map((x, i) => x - SM.g[i]); }
-    // up = the direction against gravity; a firm, steady move up for a moment (not a shake back and forth) is a lift
-    const G2 = e.accelerationIncludingGravity; let gv = null; if (G2 && G2.x != null) { const g3 = [G2.x - v3[0], G2.y - v3[1], G2.z - v3[2]], gl = Math.hypot(...g3); if (gl > 5) gv = g3.map(x => x / gl); }
+    // 11.21: listens whenever the two of you are hugging and the app is on screen (open hug, open tab or small tab);
+    // a moment already playing makes the next one wait (shGest), so nothing is lost
+    const n = shN, d = shId && bdDocs[shId]; if (!n || !d || d.st !== "on" || (n.state !== "on" && n.state !== "joining") || document.visibilityState !== "visible") { SM.w = []; return; }
+    const now = Date.now(), iv = !e.interval ? .016 : e.interval > 1 ? e.interval / 1000 : e.interval; if (now - SM.last < 2500) return;
+    SM.w = (SM.w || []).filter(q => now - q.t < 1200);
+    // turn: the phone turned about 150 degrees one way within a second (around any axis), or its tilt swung over 75 degrees
+    const r = e.rotationRate; let rot = [0, 0, 0]; if (r && r.alpha != null) { rot = [r.alpha || 0, r.beta || 0, r.gamma || 0].map(x => x * iv); }
+    const G2 = e.accelerationIncludingGravity; let gl = 0, gn = null; if (G2 && G2.x != null) { gl = Math.hypot(G2.x, G2.y, G2.z); if (gl > 6 && gl < 14) gn = [G2.x / gl, G2.y / gl, G2.z / gl]; }
+    SM.w.push({ t: now, r: rot, g: gn });
+    const sum = [0, 1, 2].map(a => SM.w.reduce((m, q) => m + q.r[a], 0)), g0 = (SM.w.find(q => q.g) || {}).g;
+    const tilt = g0 && gn ? Math.acos(Math.max(-1, Math.min(1, g0[0] * gn[0] + g0[1] * gn[1] + g0[2] * gn[2]))) * 57.3 : 0;
+    if (Math.max(...sum.map(Math.abs)) > 150 || tilt > 75) { SM.last = now; SM.w = []; SM.pk = []; SM.up = 0; return shGest("turn"); }
+    // lift: a firm, steady move up for a moment (not a shake back and forth)
+    let v3; const A = e.acceleration; if (A && A.x != null) v3 = [A.x, A.y, A.z]; else { if (!G2 || G2.x == null) return; const g3 = [G2.x, G2.y, G2.z]; SM.g = SM.g ? SM.g.map((x, i) => x * .9 + g3[i] * .1) : g3; v3 = g3.map((x, i) => x - SM.g[i]); }
+    let gv = null; if (G2 && G2.x != null) { const g3 = [G2.x - v3[0], G2.y - v3[1], G2.z - v3[2]], l3 = Math.hypot(...g3); if (l3 > 5) gv = g3.map(x => x / l3); }
     if (Math.hypot(...v3) > 13) { const dom = v3.reduce((m, x) => Math.abs(x) > Math.abs(m) ? x : m, 0), sg = dom > 0 ? 1 : -1, l = SM.pk[SM.pk.length - 1]; if (!l || (l.s !== sg && now - l.t > 70)) SM.pk.push({ s: sg, t: now }); }
     SM.pk = SM.pk.filter(q => now - q.t < 1200);
-    if (gv) { const up = v3[0] * gv[0] + v3[1] * gv[1] + v3[2] * gv[2]; SM.up = up > 5 ? (SM.up || 0) + iv : 0; if (SM.up > .1 && SM.pk.length < 3) { SM.last = now; SM.up = 0; SM.pk = []; SM.ra = [0, 0, 0]; shGest("lift"); } } }
+    if (gv) { const up = v3[0] * gv[0] + v3[1] * gv[1] + v3[2] * gv[2]; SM.up = up > 3.2 ? (SM.up || 0) + iv : Math.max(0, (SM.up || 0) - iv / 2); if (SM.up > .12 && SM.pk.length < 3) { SM.last = now; SM.up = 0; SM.pk = []; SM.w = []; shGest("lift"); } } }
   try { addEventListener("devicemotion", shMotion); } catch (e) {}
   // iPhone asks once before the app may feel the phone move
   function shMotionAsk() { try { if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function" && !shMotionAsk.done) { shMotionAsk.done = 1; DeviceMotionEvent.requestPermission().catch(() => {}); } } catch (e) {} }
@@ -21131,7 +21148,7 @@ const PulseUI = (() => {
     if (act) return toast(act.ex === "hug" ? "You're in a Soul Hug. One moment at a time." : "You're holding hands with " + bdNm(bdOtherOf(act)) + ". One moment at a time.");
     if (d && d.st === "inv" && d.by === o) { if (d.ex === "hug") { shId = d.id; return shStart(d); } return bdCards(); }
     const w = bdMyWait(); if (w) return toast("Waiting for " + bdNm(bdOtherOf(w)) + "… One moment at a time.");
-    const cool = stCool(o, "hug"); if (cool > 0) return toast("You can ask " + bdNm(o) + " again in " + bdWaitTxt(cool / 60000) + ".");
+    const cool = stCool(o, "hug"); if (cool > 0) return toast("You can ask " + bdNm(o) + " again in " + stWt(cool) + ".");
     hp("soft");
     if (bdOffK(o, "hug")) return toast("Soul Hug isn't available with " + bdNm(o) + ".");
     try { await P().bondInvite(o, d || null, "hug"); } catch (e) { bdOffSet(o, "hug"); return toast("Soul Hug isn't available with " + bdNm(o) + " right now."); }
@@ -21241,7 +21258,7 @@ const PulseUI = (() => {
     if (d && d.st === "inv" && d.by === me) return toast("Waiting for " + bdNm(o) + "…");
     if (d && d.st === "inv" && d.by === o) return bdCards();
     const w = bdMyWait(); if (w) return toast("Waiting for " + bdNm(bdOtherOf(w)) + "… One moment at a time.");
-    const cool = stCool(o, "hand"); if (cool > 0) return toast("You can ask " + bdNm(o) + " again in " + bdWaitTxt(cool / 60000) + ".");
+    const cool = stCool(o, "hand"); if (cool > 0) return toast("You can ask " + bdNm(o) + " again in " + stWt(cool) + ".");
     if (btn) { const r = btn.getBoundingClientRect(), wi = mk("div", "bd-wisp"); wi.style.cssText = "position:fixed;left:" + (r.left + r.width / 2 - 20) + "px;top:" + (r.top - 6) + "px;width:40px;height:40px;border-radius:50%;z-index:70;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(214,196,250,.6) 50%,transparent 72%);filter:blur(6px);transition:transform 1.3s ease-out,opacity 1.3s ease-out"; document.body.appendChild(wi); requestAnimationFrame(() => { wi.style.transform = "translate(-60px,-150px) scale(4)"; wi.style.opacity = "0"; }); setTimeout(() => wi.remove(), 1400); }
     hp("soft");
     try { await P().bondInvite(o, d || null); }
