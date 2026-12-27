@@ -20929,14 +20929,19 @@ const PulseUI = (() => {
       e.textContent = left + " s"; const r = left <= 3; if (r && !e.classList.contains("red")) bdBuzz([0, 12]); e.classList.toggle("red", r); };
     tick(); n.cdT = setInterval(tick, 250);
   }
-  function shPlayV(name, loop, onEnd) {
+  function shPlayV(name, loop, onEnd, rate) {
     const n = shNel(), nx = n.cur === n.A ? n.B : n.A, old = n.cur, want = SHV + name + ".mp4";
     nx._nm = name; nx._fired = false; nx.loop = !!loop; n.cur = nx;
     const done = () => { if (nx._fired || n.cur !== nx) return; nx._fired = true; if (onEnd) onEnd(); };
-    nx.onended = done; nx.ontimeupdate = () => { if (!nx.loop && nx.duration && nx.currentTime > nx.duration - .12) done(); };
-    if (!nx.src.endsWith(want)) nx.src = want; try { nx.currentTime = 0; } catch (e) {}
-    const show = () => { if (n.cur !== nx) return; nx.classList.add("on"); old.classList.remove("on"); setTimeout(() => { if (n.cur !== old) { old.pause(); old._z = 1; old.classList.remove("zx"); } }, 500); };
-    const p = nx.play(); if (p && p.then) p.then(show, show); else show();
+    // 11.20: a player may still hold the end of the last clip (the other one's moment, or the same clip just played):
+    // nothing counts and nothing shows until the new clip is really back at its start
+    let armed = false, shown = false;
+    const show = () => { if (shown || n.cur !== nx) return; shown = true; nx.classList.add("on"); old.classList.remove("on"); setTimeout(() => { if (n.cur !== old) { old.pause(); old._z = 1; old.classList.remove("zx"); } }, 500); };
+    nx.onended = () => { if (armed) done(); };
+    nx.ontimeupdate = () => { if (!armed) { if (nx.currentTime < .6 && !nx.seeking) { armed = true; show(); } return; } if (!nx.loop && nx.duration && nx.currentTime > nx.duration - .12) done(); };
+    nx.pause(); if (!nx.src.endsWith(want)) nx.src = want; try { nx.currentTime = 0; } catch (e) {} nx.playbackRate = rate || 1;
+    const p = nx.play(); if (p && p.catch) p.catch(() => {});
+    setTimeout(() => { if (!armed && n.cur === nx) { armed = true; show(); } }, 1500);
     if (!loop) setTimeout(() => { if (nx.duration) return; done(); }, 16000);
   }
   const shTi = (T, t) => { const k = t / .25, i = Math.min(T.length - 2, Math.floor(k)), r = Math.min(1, k - i); return T[i] + (T[i + 1] - T[i]) * r; };
@@ -20956,7 +20961,11 @@ const PulseUI = (() => {
     for (let i = 0; i < cnt; i++) { const e = mk("i", H ? "h" : "s"); if (H) e.innerHTML = SH_HT; e.style.left = (18 + Math.random() * 64) + "%"; e.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); e.style.animationDelay = (Math.random() * 1.8).toFixed(2) + "s"; e.style.color = ["#F4A7B9", "#E98AA6", "#C9B6F2", "#FFC6A8"][i % 4]; fx.appendChild(e); setTimeout(() => e.remove(), 6000); }
     if (k === "sq" || k === "hug" || k === "spin") for (let i = 0; i < 3; i++) { const r = mk("i", "r"); r.style.animationDelay = (i * .4) + "s"; fx.appendChild(r); setTimeout(() => r.remove(), 4200); } }
   function shTr(x, y) { const t = mk("i", "shn-tr"); t.style.left = x + "px"; t.style.top = y + "px"; shN.el.appendChild(t); setTimeout(() => t.remove(), 900); }
-  function shGest(g) { const d = bdDocs[shId], o = d ? bdOtherOf(d) : "", K = shMe() === "K", v = g === "sq" ? (K ? "sq" : "fh") : g === "turn" || g === "circle" ? "spin" : g === "lift" ? "jp" : (K ? "ms" : "ck");
+  function shGest(g) { const d = bdDocs[shId], n0 = shN;
+    // 11.20: a turn or a lift before the hug has begun says so; during a moment it waits and plays right after it
+    if (!n0 || !d || d.st !== "on" || (n0.state !== "on" && n0.state !== "joining")) return toast("Turn or lift the phone once you are hugging.");
+    if (n0.busy || n0.state === "joining") { n0.q = g; return toast("Next, right after this moment ♡"); }
+    const o = d ? bdOtherOf(d) : "", K = shMe() === "K", v = g === "sq" ? (K ? "sq" : "fh") : g === "turn" || g === "circle" ? "spin" : g === "lift" ? "jp" : (K ? "ms" : "ck");
     if (bdOffK(o, "h" + v)) return toast(bdNm(o) + " hasn't turned this on for you."); bdBuzz([12]);
     if (!shN.el.classList.contains("on")) return shAct(v); shFrom({ a: v === "spin" ? "spin" : "kiss", v }); }
   // the phone itself: turning it (a steady turn one way) spins; lifting it up (a firm move up) makes them rise up together
@@ -20992,7 +21001,8 @@ const PulseUI = (() => {
     shPlayV(n.by === "S" ? "sara_leave" : "hug_leave", false, fin); setTimeout(() => { const v = n.cur; if (!v.duration || v.readyState < 2) fin(); }, 2500); setTimeout(fin, 12500); }
   SV.bdrise = '<path d="M12 20V7M6 12l6-6 6 6M5 21h14"/>';
   function shTogether() {
-    const n = shNel(), d = bdDocs[shId], o = d ? bdOtherOf(d) : ""; n.state = "on"; n.busy = false; n.last = Date.now(); shTxt("You and {o}", "Together ♡");
+    const n = shNel(), d = bdDocs[shId], o = d ? bdOtherOf(d) : ""; n.state = "on"; n.busy = false; n.last = Date.now();
+    if (n.q) { const g = n.q; n.q = null; setTimeout(() => { if (n.state === "on" && !n.busy) shGest(g); }, 700); } shTxt("You and {o}", "Together ♡");
     const IC = { head: "bdlips", sh: "bdlips", sq: "bdheart", fh: "bdheart", ms: "bdhand", ck: "bdhand", spin: "bdspark", jp: "bdrise" };
     const K = (l, v) => bdOffK(o, "h" + v) ? null : [l, "", () => shFrom({ a: v === "spin" ? "spin" : "kiss", v }), IC[v]];
     shN.el.querySelector(".shn-hint").textContent = shMe() === "K" ? "Slide ≋ caress her back · Hold ● hold her tight\nTurn the phone to spin · Lift it up to rise together" : "Slide ≋ caress his cheek · Hold ● calm him\nTurn the phone to spin · Lift it up to rise together";
@@ -21039,7 +21049,9 @@ const PulseUI = (() => {
       lp.style.transformOrigin = Z.ox + " " + Z.oy; lp.classList.add("zx"); lp._z = Z.s;
       const back = () => { if (!n.busy) return; n.busy = false; shPlayV(shLoopN(), true); const v2 = n.cur; v2.style.transformOrigin = Z.ox + " " + Z.oy; v2.classList.remove("zx"); v2._z = Z.s;
         requestAnimationFrame(() => requestAnimationFrame(() => { v2.classList.add("zx"); v2._z = 1; setTimeout(() => v2.classList.remove("zx"), 1200); })); shTogether(); };
-      setTimeout(() => { if (n.busy) shPlayV(clip, false, back); }, k === "jp" ? 0 : 1100); setTimeout(back, 16000); return; }
+      // the warm and caring ones play slower, softly
+      const soft = ["sq", "ms", "ck", "fh"].includes(k);
+      setTimeout(() => { if (n.busy) shPlayV(clip, false, back, soft ? .78 : 1); }, k === "jp" ? 0 : 1100); setTimeout(back, soft ? 20000 : 16000); return; }
   }
   function shFrame(d) { shNel(); clearTimeout(shCloseT); shId = d.id; shReady = true; shQ = []; shF.src = "native"; shShow(true); }
   function shShow(on) { const n = shNel(); n.el.classList.toggle("on", !!on); document.body.classList.toggle("sh-open", !!on);
