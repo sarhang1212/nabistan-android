@@ -2050,6 +2050,7 @@ html.plfull:has(#pulse.plreelsv:not([hidden])),html.plfull:has(#pulse.plreelsv:n
 .pl-call.v2.vid .pl-callhead{top:calc(12px + var(--top,0px));left:12px;padding:5px 14px 5px 5px;border-radius:24px;background:var(--cg);border:1px solid var(--cb);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .pl-call.v2.vid .pl-cgrid{position:absolute;inset:0 0 calc(104px + var(--bot,0px)) 0;margin:0;max-width:none;width:auto;transition:bottom .35s cubic-bezier(.2,.8,.2,1)}
 .pl-call.v2.vid.hz .pl-cgrid{bottom:calc(214px + var(--bot,0px))}
+.pl-call.v2.vid .pl-cgrid[data-n="1"]{display:block}.pl-call.v2.vid .pl-cgrid[data-n="1"] .pl-ctile{position:absolute;inset:0}
 .pl-call.v2.vid .pl-cgrid[data-n="1"] .pl-ctile,.pl-call.v2.vid .pl-cgrid[data-n="2"] .pl-ctile:not(.me){height:100%;max-height:none;border-radius:0 0 26px 26px;box-shadow:none;background:#E9E2F2}
 .pl-call.v2.vid.dk .pl-cgrid .pl-ctile:not(.me){background:#241B3E}
 .pl-call.v2.vid .pl-cgrid[data-n="2"] .pl-ctile.me{top:calc(64px + var(--top,0px));right:10px;width:28%;max-width:150px;border-radius:18px;border:2px solid #fff;box-shadow:0 8px 24px rgba(60,40,100,.25);touch-action:none;transition:left .3s cubic-bezier(.2,.8,.2,1),top .3s cubic-bezier(.2,.8,.2,1)}
@@ -2534,6 +2535,10 @@ html[dir=ltr] .pl-wm{text-align:left}
 [dir=rtl] .bd-cap .bd-ci{left:82px;right:14px}[dir=rtl] .bd-cap .bd-mt{left:auto;right:12px}
 [dir=rtl] .bd-cap[data-ts=r]:not([data-s=expanded]) .bd-mt{left:auto;right:14px}[dir=rtl] .bd-cap.held[data-ts=r]:not([data-s=expanded]) .bd-mt{right:42px}
 [dir=rtl] .bd-cap[data-ts=s]:not([data-s=expanded]) .bd-mt{left:0;right:0}
+.pl-mv{gap:4px}.pl-mvr{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 10px 0 14px;border-radius:16px;background:color-mix(in srgb,#9674D4 8%,transparent)}
+.pl-mvr svg{width:20px;height:20px;color:#7B4FE0;flex:none}.pl-mvr label{flex:1;font-size:14.5px;font-weight:600}
+.pl-mvs{appearance:none;-webkit-appearance:none;min-width:118px;height:36px;padding:0 30px 0 12px;border:0;border-radius:12px;font:inherit;font-size:13.5px;font-weight:600;color:#6A3FD0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237B4FE0' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 9px center/14px;box-shadow:0 1px 4px rgba(60,40,120,.14)}
+[dir=rtl] .pl-mv,[dir=rtl] .pl-mvn{direction:ltr}
 .bd-swq{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,130%);width:min(94vw,420px);box-sizing:border-box;z-index:2147481400;padding:18px 18px 14px;border-radius:26px;background:var(--card,#FBF8FF);color:var(--ink,#2B1F4D);box-shadow:0 18px 50px rgba(60,40,120,.3);transition:transform .45s cubic-bezier(.32,.72,0,1)}
 .bd-swq.on{transform:translate(-50%,0)}
 .bd-swq b{display:block;font-size:16.5px;margin-bottom:4px}.bd-swq p{margin:0 0 10px;font-size:13px;color:var(--muted,#7A6D99)}
@@ -16575,6 +16580,8 @@ const PulseUI = (() => {
     if (v === "explore") setTimeout(() => $p("plQ").focus(), 60);
   }
   document.querySelectorAll("#plNav button").forEach(b => b.addEventListener("click", () => { if (!Cloud.user && b.dataset.v !== "home") return open(); go(b.dataset.v); }));
+  // 11.22: leaving this part of the app closes the open chat, so coming back shows the chat list
+  addEventListener("hashchange", () => { try { const h = location.hash.slice(1); if (view === "chat" && h !== "pulse" && !h.startsWith("set")) { go("inbox"); chatWith = ""; chatId = ""; } } catch (e) {} });
   // the bar works like the app's own bar: a soft pill slides to the tab; drag along the bar and only the bar moves; the page changes when you let go
   const navEl = $p("plNav"), pillEl = document.createElement("i"); pillEl.className = "pl-navpill"; pillEl.setAttribute("aria-hidden", "true"); navEl.prepend(pillEl);
   const navIts = () => [...navEl.querySelectorAll("button")].filter(b => b.dataset.v !== "new");
@@ -18566,17 +18573,22 @@ const PulseUI = (() => {
         const snd = S.pub && S.pub.getSenders().find(x => x.track && x.track.kind === "video"); if (snd) await snd.replaceTrack(nt);
         if (ot) { S.stream.removeTrack(ot); ot.stop(); } S.stream.addTrack(nt); nt.enabled = S.cam; tile(meId(), S.stream, true); } catch (e) { toast("Couldn't switch the camera"); } };
     // 1) my camera / microphone
-    try { S.stream = await getMedia(kind, S.face); } catch (e) { toast(mediaErr(e)); return finish("Call ended", false); }
+    // 11.22: the other phone starts ringing at once, while this camera and microphone wake up
+    const ringP = !c ? P().startCall(start.to, kind, start.g).then(d => d, () => null) : null;
+    const unring = () => { if (ringP) ringP.then(d => { if (d) P().callSet(d.id, { st: "end" }).catch(() => {}); }); };
+    try { S.stream = await getMedia(kind, S.face); } catch (e) { toast(mediaErr(e)); unring(); return finish("Call ended", false); }
+    if (S.ended) { unring(); if (S.stream) S.stream.getTracks().forEach(x => x.stop()); return; }
     S.hasA = S.stream.getAudioTracks().length > 0;
     tile(meId(), S.stream, true);
     // 2) ring them (as the caller)
     if (!c) {
-      try { const d = await P().startCall(start.to, kind, start.g); S.id = d.id; c = d; } catch (e) { toast("Couldn't start the call. Try again."); return finish("Call ended", false); }
+      const d = await ringP; if (!d) { toast("Couldn't start the call. Try again."); return finish("Call ended", false); }
+      if (S.ended) { P().callSet(d.id, { st: "end" }).catch(() => {}); return; } S.id = d.id; c = d;
       S.ringback = Snd.play("ring3", { loop: true, vol: .35 });
       S.noAns = setTimeout(() => { if (!S.joinedAny) finish("No answer", true); }, CALL_RING_MS);
     }
-    // 3) send
-    try {
+    // 3) send (and, at the same time, 4) receive: an answered call connects sooner)
+    const pubP = (async () => { try {
       const pc = S.pub = new RTCPeerConnection({ iceServers: ICE, bundlePolicy: "max-bundle" });
       const tracks = [];
       for (const t of S.stream.getTracks()) { const tr = pc.addTransceiver(t, { direction: "sendonly" }); tracks.push({ tr, name: t.kind }); }
@@ -18588,7 +18600,7 @@ const PulseUI = (() => {
       await P().callMe(S.id, { sid: r.sid, a: S.hasA, v: video, m: false, hb: Date.now() });
       if (c && !S.caller && c.st === "ring" && !c.g) P().callSet(S.id, { st: "on" }).catch(() => {});
       if (c && !S.caller && c.g && c.st === "ring") P().callSet(S.id, { st: "on" }).catch(() => {});
-    } catch (e) { toast(e && e.message === "nolive" ? "Calls aren't set up yet." : "Couldn't connect the call. Try again."); return finish("Call ended", S.caller); }
+    } catch (e) { toast(e && e.message === "nolive" ? "Calls aren't set up yet." : "Couldn't connect the call. Try again."); finish("Call ended", S.caller); return false; } return true; })();
     status(S.caller ? "Ringing…" : "Connecting…");
     S.hb = setInterval(() => { if (S.sid) P().callMe(S.id, { sid: S.sid, a: S.hasA, v: S.cam, m: S.mute, hb: Date.now() }).catch(() => {}); }, 10000);
     // 4) receive everyone else, and follow the call
@@ -19962,7 +19974,7 @@ const PulseUI = (() => {
   function newSound(list, before, k) {
     const old = new Map(before.map(c => [c.id, (c.last || {}).t || 0]));
     const freshL = list.filter(c => c.last && c.last.by !== meId() && c.last.k !== "sys" && c.last.k !== "del" && (c.last.t || 0) > (old.get(c.id) || 0) && Date.now() - c.last.t < 60000
-      && !(view === "chat" && chatId === c.id && document.visibilityState === "visible") && !(k === "grp" && ((prefs && prefs.mg) || {})[c.id]));
+      && !(view === "chat" && chatId === c.id && document.visibilityState === "visible" && !$p("pulse").hidden) && !(k === "grp" && ((prefs && prefs.mg) || {})[c.id]));
     const fresh = freshL.length > 0;
     if (fresh && !(prefs && prefs.pause) && !callCur) Snd.kind(k);
     if (fresh && document.visibilityState === "visible") {
@@ -20969,11 +20981,24 @@ const PulseUI = (() => {
     for (let i = 0; i < cnt; i++) { const e = mk("i", H ? "h" : "s"); if (H) e.innerHTML = SH_HT; e.style.left = (18 + Math.random() * 64) + "%"; e.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); e.style.animationDelay = (Math.random() * 1.8).toFixed(2) + "s"; e.style.color = ["#F4A7B9", "#E98AA6", "#C9B6F2", "#FFC6A8"][i % 4]; fx.appendChild(e); setTimeout(() => e.remove(), 6000); }
     if (k === "sq" || k === "hug" || k === "spin") for (let i = 0; i < 3; i++) { const r = mk("i", "r"); r.style.animationDelay = (i * .4) + "s"; fx.appendChild(r); setTimeout(() => r.remove(), 4200); } }
   function shTr(x, y) { const t = mk("i", "shn-tr"); t.style.left = x + "px"; t.style.top = y + "px"; shN.el.appendChild(t); setTimeout(() => t.remove(), 900); }
+  // 11.23: your moves: what turning, lifting, shaking the phone and holding or sliding your finger do, chosen on your phone
+  const SHMV_D = { K: { turn: "spin", lift: "jp", shake: "off", hold: "sq", slide: "ms" }, S: { turn: "spin", lift: "jp", shake: "off", hold: "fh", slide: "ck" } };
+  const SHMV_A = { K: [["head", "Kiss"], ["sq", "Hold tight"], ["ms", "Caress"], ["spin", "Spin"], ["jp", "Rise"], ["off", "Nothing"]], S: [["sh", "Kiss"], ["fh", "Calm him"], ["ck", "Caress"], ["spin", "Spin"], ["jp", "Rise"], ["off", "Nothing"]] };
+  const SHMV_L = [["turn", "Turn the phone", "bdspark"], ["lift", "Lift the phone", "bdrise"], ["shake", "Shake it gently", "bdwave"], ["hold", "Hold your finger", "bdheart"], ["slide", "Slide your finger", "bdhand"]];
+  const shMw = () => shMe() === "S" ? "S" : "K";
+  function shMvs(w) { w = w || shMw(); let m = {}; try { m = JSON.parse(localStorage.getItem("silvo-moves-" + w) || "{}") || {}; } catch (e) {} const r = Object.assign({}, SHMV_D[w], m); Object.keys(r).forEach(k => { if (!SHMV_A[w].some(x => x[0] === r[k])) r[k] = SHMV_D[w][k]; }); return r; }
+  function shMvSet(w, m) { try { localStorage.setItem("silvo-moves-" + w, JSON.stringify(m)); } catch (e) {} try { shHint(); } catch (e) {} }
+  function shHint() { const n = shN; if (!n) return; const h = n.el.querySelector(".shn-hint"); if (!h) return; const w = shMw(), m = shMvs(w), K = w === "K";
+    const say = { head: "kiss her", sq: "hold her tight", ms: "caress her back", sh: "kiss him", fh: "calm him", ck: "caress his cheek", spin: "spin", jp: "rise together" };
+    const a = [], b = []; if (m.slide !== "off") a.push("Slide ≋ " + say[m.slide]); if (m.hold !== "off") a.push("Hold ● " + say[m.hold]);
+    if (m.turn !== "off") b.push("Turn the phone to " + say[m.turn]); if (m.lift !== "off") b.push("Lift it to " + say[m.lift]); if (m.shake !== "off") b.push("Shake it to " + say[m.shake]);
+    h.textContent = a.join(" · ") + (a.length && b.length ? "\n" : "") + b.join(" · "); }
   function shGest(g) { const d = bdDocs[shId], n0 = shN;
+    const mv = g === "sq" ? "hold" : g === "turn" || g === "circle" ? "turn" : g === "lift" ? "lift" : g === "shake" ? "shake" : "slide", v = shMvs()[mv]; if (!v || v === "off") return;
     // 11.20: a turn or a lift before the hug has begun says so; during a moment it waits and plays right after it
     if (!n0 || !d || d.st !== "on" || (n0.state !== "on" && n0.state !== "joining")) return toast("Turn or lift the phone once you are hugging.");
     if (n0.busy || n0.state === "joining") { n0.q = g; return toast("Next, right after this moment ♡"); }
-    const o = d ? bdOtherOf(d) : "", K = shMe() === "K", v = g === "sq" ? (K ? "sq" : "fh") : g === "turn" || g === "circle" ? "spin" : g === "lift" ? "jp" : (K ? "ms" : "ck");
+    const o = d ? bdOtherOf(d) : "";
     if (bdOffK(o, "h" + v)) return toast(bdNm(o) + " hasn't turned this on for you."); bdBuzz([12]);
     if (!shN.el.classList.contains("on")) return shAct(v); shFrom({ a: v === "spin" ? "spin" : "kiss", v }); }
   // the phone itself: turning it (a steady turn one way) spins; lifting it up (a firm move up) makes them rise up together
@@ -20996,6 +21021,9 @@ const PulseUI = (() => {
     let gv = null; if (G2 && G2.x != null) { const g3 = [G2.x - v3[0], G2.y - v3[1], G2.z - v3[2]], l3 = Math.hypot(...g3); if (l3 > 5) gv = g3.map(x => x / l3); }
     if (Math.hypot(...v3) > 13) { const dom = v3.reduce((m, x) => Math.abs(x) > Math.abs(m) ? x : m, 0), sg = dom > 0 ? 1 : -1, l = SM.pk[SM.pk.length - 1]; if (!l || (l.s !== sg && now - l.t > 70)) SM.pk.push({ s: sg, t: now }); }
     SM.pk = SM.pk.filter(q => now - q.t < 1200);
+    if (Math.hypot(...v3) > 7.5) { const dom = v3.reduce((m, x) => Math.abs(x) > Math.abs(m) ? x : m, 0), sg = dom > 0 ? 1 : -1, l = (SM.sk = SM.sk || [])[SM.sk.length - 1]; if (!l || (l.s !== sg && now - l.t > 60)) SM.sk.push({ s: sg, t: now }); }
+    SM.sk = (SM.sk || []).filter(q => now - q.t < 1300);
+    if (SM.sk.length >= 4 && shMvs().shake !== "off") { SM.last = now; SM.sk = []; SM.pk = []; SM.up = 0; SM.w = []; return shGest("shake"); }
     if (gv) { const up = v3[0] * gv[0] + v3[1] * gv[1] + v3[2] * gv[2]; SM.up = up > 3.2 ? (SM.up || 0) + iv : Math.max(0, (SM.up || 0) - iv / 2); if (SM.up > .12 && SM.pk.length < 3) { SM.last = now; SM.up = 0; SM.pk = []; SM.w = []; shGest("lift"); } } }
   try { addEventListener("devicemotion", shMotion); } catch (e) {}
   // iPhone asks once before the app may feel the phone move
@@ -21022,7 +21050,7 @@ const PulseUI = (() => {
     if (n.q) { const g = n.q; n.q = null; setTimeout(() => { if (n.state === "on" && !n.busy) shGest(g); }, 700); } shTxt("You and {o}", "Together ♡");
     const IC = { head: "bdlips", sh: "bdlips", sq: "bdheart", fh: "bdheart", ms: "bdhand", ck: "bdhand", spin: "bdspark", jp: "bdrise" };
     const K = (l, v) => bdOffK(o, "h" + v) ? null : [l, "", () => shFrom({ a: v === "spin" ? "spin" : "kiss", v }), IC[v]];
-    shN.el.querySelector(".shn-hint").textContent = shMe() === "K" ? "Slide ≋ caress her back · Hold ● hold her tight\nTurn the phone to spin · Lift it up to rise together" : "Slide ≋ caress his cheek · Hold ● calm him\nTurn the phone to spin · Lift it up to rise together";
+    shHint();
     shActs((shMe() === "K" ? [K("Kiss", "head"), K("Hold tight", "sq"), K("Caress", "ms"), K("Spin", "spin"), K("Rise", "jp")] : [K("Kiss", "sh"), K("Calm him", "fh"), K("Caress", "ck"), K("Spin", "spin"), K("Rise", "jp")]).filter(Boolean));
   }
   const shLoopN = () => shN.kind === "joy" ? "hug_joy_together" : "hug_together";
@@ -21087,7 +21115,7 @@ const PulseUI = (() => {
     c.innerHTML = '<div class="bd-cv"><video muted loop playsinline preload="none" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" disablepictureinpicture></video></div><div class="bd-ci"><b>Soul Hug</b><span class="bd-st"></span></div><span class="bd-mt"></span><div class="bd-hint">' + (K ? "Tap to hold her tight, or move your finger to caress her back" : "Tap to calm him, or move your finger to caress his cheek") + '</div>'
       + '<div class="bd-cx"><div class="bd-pp"></div><div class="bd-nm">Soul Hug</div><div class="bd-inf"></div><div class="bd-am"></div><div class="bd-row"><button type="button" class="sh-a1"></button><button type="button" class="sh-a2"></button></div><button type="button" class="bd-hugsw sh-full"></button><div class="bd-bt"></div></div>';
     const bt = c.querySelector(".bd-bt"), B = (k, l, f, cls) => { const b = mk("button", cls || ""); b.type = "button"; b.innerHTML = ic(k); b.appendChild(mk("span", "", l)); b.onclick = e => { e.stopPropagation(); f(b); }; bt.appendChild(b); return b; };
-    B("bdwave", "Haptics", () => bdHapSheet()); c._pa = B("bdpause", "Pause", () => bdPause()); B("bdspark", "Change", () => shExpSheet()); B("bdmin", "Minimize", () => shSize("compact")); B("bdend", "End", () => shFrom({ a: "end" }), "bd-end");
+    B("bdwave", "Haptics", () => bdHapSheet(true)); c._pa = B("bdpause", "Pause", () => bdPause()); B("bdspark", "Change", () => shExpSheet()); B("bdmin", "Minimize", () => shSize("compact")); B("bdend", "End", () => shFrom({ a: "end" }), "bd-end");
     [[".sh-a1", K ? ["head", "Kiss", "bdlips"] : ["sh", "Kiss", "bdlips"]], [".sh-a2", K ? ["sq", "Hold tight", "bdheart"] : ["fh", "Calm him", "bdheart"]]].forEach(([sel, [v, l, k]]) => { const b = c.querySelector(sel); b.dataset.v = v; b.innerHTML = ic(k) + "<span>" + l + "</span>"; b.onclick = e => { e.stopPropagation(); shAct(v); }; });
     stXWire(c, () => shFrom({ a: "end" }), "Soul Hug");
     const fb = c.querySelector(".sh-full"); fb.innerHTML = ic("bdheart"); fb.appendChild(mk("span", "", "Open the hug")); fb.onclick = e => { e.stopPropagation(); hp("tick"); shSize("compact"); shBack(); };
@@ -21589,13 +21617,20 @@ const PulseUI = (() => {
       if (shMe() === "S") r("bdheart", "Rest cheek", () => bdSend("ki", { v: "ck" })); else r("bdlips", "Kiss", () => bdSend("ki")); r("bdflame", "Warm", () => bdSend("wa"));
       b.appendChild(m); b.appendChild(mk("p", "pl-note", "To touch or massage, use your finger right on the hands.")); stTabOpts(b); }, "Change experience");
   }
-  function bdHapSheet() {
+  function bdHapSheet(hug) {
     openSheet(b => { b.appendChild(mk("h3", "", "Haptics and sound"));
       b.appendChild(mk("p", "pl-sub", "Only at meaningful moments, never a long vibration. Inside a call, effect sounds play very softly."));
       const g = mk("div", "pl-menu pl-sg"); b.appendChild(g);
       const sw = (k, l, key) => { const r = mk("button", "pl-tg"); r.type = "button"; r.setAttribute("role", "switch"); r.innerHTML = ic(k); r.appendChild(mk("span", "", l)); r.appendChild(mk("i", "pl-sw"));
         const p0 = () => r.setAttribute("aria-checked", String(!!bdP()[key])); p0(); r.onclick = async () => { prefs.bd = Object.assign({}, bdP(), { [key]: !bdP()[key] }); p0(); try { await savePrefs(); if (key === "hap" && prefs.bd.hap) bdBuzz([0, 40, 60, 40]); if (key === "snd" && prefs.bd.snd) { bdACinit(); bdTone("soft"); } } catch (e) { fail(); } }; g.appendChild(r); };
-      sw("bdwave", "Haptics", "hap"); sw("bond", "Sounds", "snd"); stTabOpts(b); }, "Haptics and sound");
+      sw("bdwave", "Haptics", "hap"); sw("bond", "Sounds", "snd"); stTabOpts(b);
+      if (hug) { const w = shMw(); b.appendChild(mk("p", "pl-sgh", "YOUR MOVES")); b.appendChild(mk("p", "pl-note pl-mvn", "Choose what each move does in a hug. Only on your phone."));
+        const g2 = mk("div", "pl-menu pl-sg pl-mv"); b.appendChild(g2); const say = mk("p", "pl-note"); say.setAttribute("aria-live", "polite");
+        const paint = () => { g2.textContent = ""; const m = shMvs(w);
+          SHMV_L.forEach(([k, l, i]) => { const r = mk("div", "pl-mvr"); r.innerHTML = ic(i); const lb = mk("label", "", l); lb.htmlFor = "mv_" + k; const sel = mk("select", "pl-mvs"); sel.id = "mv_" + k;
+            SHMV_A[w].forEach(([v, t]) => { const op = mk("option", "", t); op.value = v; sel.appendChild(op); }); sel.value = m[k];
+            sel.onchange = () => { const nm = Object.assign(shMvs(w), { [k]: sel.value }); shMvSet(w, nm); hp("tick"); say.textContent = l + ": " + sel.options[sel.selectedIndex].text; }; r.append(lb, sel); g2.appendChild(r); }); };
+        paint(); const rs = mk("button", "pl-btn o pl-wide", "Back to the usual"); rs.type = "button"; rs.onclick = () => { shMvSet(w, Object.assign({}, SHMV_D[w])); paint(); hp("tick"); say.textContent = "Back to the usual moves"; }; b.append(rs, say); } }, "Haptics and sound");
   }
   async function bdSheet() {
     await loadPrefs(); await bdALoad();
