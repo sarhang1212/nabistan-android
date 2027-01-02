@@ -4149,6 +4149,20 @@ html.talkfs #talk .composer.instage{bottom:calc(10px + var(--tabh,0px))}
 #pulse.plchatv .pl-msgs{position:relative;z-index:1}
 html.wxquiet .pl-wxpg,html.wxoff .pl-wxpg{opacity:0!important}
 #pulse .pl-wxl{font-weight:600;opacity:.85;margin-top:8px}
+
+/* ===== 11.32 ===== */
+/* the chat bar: full width, square, up to the top of the screen (the phone's bar takes its colour) */
+#pulse.plchatv .pl-top,#pulse.plchatv[data-cth] .pl-top,#pulse.plchatv[data-cth=wx] .pl-top{position:sticky!important;top:0!important;margin:0 -14px 6px!important;border:0!important;border-radius:0!important;overflow:hidden!important;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 10px!important;box-shadow:0 10px 22px -16px rgba(8,4,24,.7)!important}
+/* the weather glass: inside the chat's edges */
+#pulse .pl-tw .pl-twinfo.sg{width:calc(100% - 52px)!important;max-width:460px!important;margin:6px auto 0!important}
+/* Weather in chats: plain rows of choices */
+.wxs-row{margin:2px 4px 12px}
+.wxs-l{margin:0 2px 2px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.wxs-n{margin:4px 2px 0;font-size:12px;color:var(--muted)}
+.wxs-seg{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))!important;margin:6px 0 0!important}
+.wxs-seg button{padding:9px 4px!important;white-space:nowrap}
+/* on a wide screen, outside the chat stays the app's own background */
+@media (min-width:700px){html.cthwx,html.cthwx body{background:var(--bg,#f6f5fc)!important}}
 </style>
 </head>
 <body>
@@ -16762,7 +16776,7 @@ const PulseUI = (() => {
     $p("plTabs").hidden = view !== "home"; $p("plSearch").hidden = view !== "explore"; $p("plStories").hidden = view !== "home" || !Cloud.user;
     $p("pulse").classList.toggle("plreelsv", view === "reels");
     prof.hidden = !isProf; feedEl.hidden = isProf || isMsg; chatEl.hidden = !isMsg;
-    $p("pulse").classList.toggle("plchatv", view === "chat");
+    $p("pulse").classList.toggle("plchatv", view === "chat"); chatBar(view === "chat" && !$p("pulse").hidden);
     $p("plChatMore").hidden = view !== "chat";
     $p("plCallA").hidden = $p("plCallV").hidden = view !== "chat";
     $p("pulse").classList.toggle("plhome", view === "home");
@@ -19727,7 +19741,7 @@ function step(now){fit();const dt=Math.min(.05,(now-last)/1000);last=now;const x
         const stage = k === "rain" || k === "snow" || k === "fog" || k === "storm" ? k : night ? "night" : h < 8 ? "dawn" : h >= 17 ? "dusk" : "day";
         twLast = { stage, k, wind: wx ? wx.wind : 0 }; if (WXS) { wxFx(""); wxPage(""); wxThemeSync(); }
         else { const gk = wxGlassKind(stage, k, wx); wxPage(gk === "fog" || gk === "dust" || gk === "cloud" || gk === "night" || gk === "clear" ? gk : ""); }
-        if (WXS) {} else wxFx(stage === "rain" || stage === "snow" || stage === "storm" ? stage : wx && wx.wind >= 30 ? "wind" : "", ".pl-twinfo, .pl-bub", () => { const r = chatEl.getBoundingClientRect(), h = document.querySelector("#pulse .pl-top"), m = document.querySelector(".pl-mbar"); return { l: r.left, r: r.right, t: h ? h.getBoundingClientRect().bottom : 0, b: m ? m.getBoundingClientRect().bottom : innerHeight }; }, wx ? wx.wind : 0, ".pl-mbar, .bd-cap");
+        setTimeout(fitWide, 60); if (WXS) {} else wxFx(stage === "rain" || stage === "snow" || stage === "storm" ? stage : wx && wx.wind >= 30 ? "wind" : "", ".pl-twinfo, .pl-bub", () => { const r = chatEl.getBoundingClientRect(), h = document.querySelector("#pulse .pl-top"), m = document.querySelector(".pl-mbar"); return { l: r.left, r: r.right, t: h ? h.getBoundingClientRect().bottom : 0, b: m ? m.getBoundingClientRect().bottom : innerHeight }; }, wx ? wx.wind : 0, ".pl-mbar, .bd-cap");
         const cs = SKY[stage]; sky.style.background = "linear-gradient(180deg," + cs.map((c, i) => c + " " + Math.round(i / cs.length * 70) + "%").join(",") + ",transparent 100%)";
         if (lay.dataset.s !== stage) { lay.dataset.s = stage; lay.textContent = ""; const g = mk("i", "pl-twglow"); g.style.background = stage === "night" ? "#AFA9EC" : stage === "dawn" || stage === "dusk" ? "#FFB38A" : "#FFF3B0"; lay.appendChild(g);
           if (!reduce) { const n = stage === "night" ? 34 : stage === "rain" || stage === "storm" ? 36 : stage === "snow" ? 22 : stage === "day" || stage === "dawn" || stage === "dusk" ? 3 : 0;
@@ -19760,7 +19774,7 @@ function step(now){fit();const dt=Math.min(.05,(now-last)/1000);last=now;const x
         }
         info.innerHTML = '<i class="sg-glow"></i><div class="sg-r1"><span class="sg-ic">' + wxIcon(kk, 30) + '</span><div class="sg-tm">' + (tm ? "<b>" + tm + "</b><span>" + (d.tz ? partOf(h) : "") + "</span>" : "<b>" + escH(place || "Their sky") + "</b>") + "</div>" +
           (wx ? '<div class="sg-tp"><b>' + wx.tp + "\u00b0</b><span>" + (WXG[kk] || WXL[k] || "") + "</span></div>" : "") + "</div>" +
-          ((place && tm) || line2 ? '<div class="sg-r2">' + (place && tm ? '<span class="sg-pin">' + ic("pin2") + "<span>" + esc(place) + "</span></span>" : "") + line2 + "</div>" : "") + bar;
+          ((place && tm) || line2 ? '<div class="sg-r2">' + (place && tm ? '<span class="sg-pin">' + ic("pin2") + "<span>" + escH(place) + "</span></span>" : "") + line2 + "</div>" : "") + bar;
         el.querySelectorAll(".pl-twdet").forEach(x => x.remove());
         if (open && wx) { const dt = mk("div", "pl-twdet"), row = (i, t) => { const s = mk("span"); s.innerHTML = ic(i); s.appendChild(mk("span", "", t)); dt.appendChild(s); };
           if (d.tz) row("clock", diffTxt(d.tz).replace(/^./, c => c.toUpperCase())); row("sun", "Feels like " + wx.fl + "°");
@@ -20814,20 +20828,28 @@ function step(now){fit();const dt=Math.min(.05,(now-last)/1000);last=now;const x
     openSheet(b => {
       b.appendChild(mk("h3", "", "Weather in chats"));
       b.appendChild(mk("p", "pl-sub", "How her time and weather look in your chats. Only on this phone."));
-      const sec = (h, note) => { b.appendChild(mk("p", "pl-sgh", h)); const g = mk("div", "pl-menu pl-sg"); b.appendChild(g); if (note) g.appendChild(mk("p", "pl-note", note)); return g; };
-      const chips = (g, lbl, opts, key, after) => { g.appendChild(mk("p", "pl-note pl-wxl", lbl)); const w = mk("div", "pl-chips pl-twchips"); g.appendChild(w);
-        const paint = () => { w.textContent = ""; for (const [k, l] of opts) { const c = mk("button", "pl-chip" + (TWI[key] === k ? " on" : ""), l); c.type = "button"; c.setAttribute("aria-pressed", String(TWI[key] === k)); c.onclick = () => { TWI[key] = k; twiSave(); paint(); hp("tick"); }; w.appendChild(c); } }; paint(); if (after) g.appendChild(mk("p", "pl-note", after)); };
-      const g1 = sec("WEATHER GLASS");
-      chips(g1, "Show the glass", [["always", "Always"], ["stop", "After I stop"]], "s");
-      chips(g1, "Show it after", [[2, "2 s"], [3, "3 s"], [5, "5 s"], [10, "10 s"]], "n", "While you scroll or type it steps aside, so it never covers your messages.");
-      const g2 = sec("WEATHER ON THE CHAT PAGE");
-      chips(g2, "Show the weather (rain, snow, sun, fog\u2026)", [["on", "On"], ["off", "Off"]], "pg");
-      chips(g2, "While I scroll", [["move", "Keep moving"], ["still", "Still"], ["hide", "Hide"]], "sc", "Still: the weather pauses and stays as a soft background until you stop.");
-      chips(g2, "Moving again after", [[0, "At once"], [2, "2 s"], [3, "3 s"], [5, "5 s"], [10, "10 s"]], "dl");
-      chips(g2, "When I'm typing", [["move", "Keep moving"], ["still", "Still"], ["hide", "Hide"]], "ty");
-      chips(g2, "Strength", [["soft", "Soft"], ["med", "Medium"], ["strong", "Strong"]], "st");
-      chips(g2, "Save battery", [[true, "On"], [false, "Off"]], "bat", "On low battery the weather stays still, like a picture.");
-      b.appendChild(mk("p", "pl-note pl-pad", "Who sees your own time, weather and place is in Settings \u203a Privacy \u203a Time and weather."));
+      const box = mk("div", "wxs"); b.appendChild(box);
+      const paint = () => {
+        box.textContent = "";
+        const head = t => box.appendChild(mk("p", "pl-sgh", t));
+        const seg = (lbl, opts, key, note) => { const r = mk("div", "wxs-row"); r.appendChild(mk("p", "wxs-l", lbl)); const g = mk("div", "st-seg wxs-seg");
+          for (const [k, l] of opts) { const x = mk("button", TWI[key] === k ? "on" : "", l); x.type = "button"; x.setAttribute("aria-pressed", String(TWI[key] === k)); x.onclick = () => { TWI[key] = k; twiSave(); hp("tick"); paint(); }; g.appendChild(x); }
+          r.appendChild(g); if (note) r.appendChild(mk("p", "wxs-n", note)); box.appendChild(r); };
+        head("WEATHER GLASS");
+        seg("Show it", [["always", "Always"], ["stop", "When I stop"]], "s", TWI.s === "stop" ? "It steps aside while you scroll or type." : "");
+        if (TWI.s === "stop") seg("Comes back after", [[2, "2 s"], [3, "3 s"], [5, "5 s"], [10, "10 s"]], "n");
+        head("WEATHER ON THE CHAT PAGE");
+        seg("Rain, snow, sun, fog", [["on", "On"], ["off", "Off"]], "pg");
+        if (TWI.pg === "on") {
+          seg("While I scroll", [["move", "Moving"], ["still", "Still"], ["hide", "Hidden"]], "sc");
+          seg("While I type", [["move", "Moving"], ["still", "Still"], ["hide", "Hidden"]], "ty");
+          if (TWI.sc !== "move" || TWI.ty !== "move") seg("Moves again after", [[0, "At once"], [2, "2 s"], [3, "3 s"], [5, "5 s"], [10, "10 s"]], "dl");
+          seg("Strength", [["soft", "Soft"], ["med", "Medium"], ["strong", "Strong"]], "st");
+          seg("Low battery", [[true, "Keep still"], [false, "Keep moving"]], "bat");
+        }
+        box.appendChild(mk("p", "pl-note pl-pad", "Who sees your own time, weather and place: Settings \u203a Privacy \u203a Time and weather."));
+      };
+      paint();
     }, "Weather in chats");
   }
 
@@ -20837,12 +20859,25 @@ function step(now){fit();const dt=Math.min(.05,(now-last)/1000);last=now;const x
     if (th) { const hx = String(th.me || "").match(/#[0-9a-f]{6}/gi) || []; c = hx.slice(0, 2); if (/^#[0-9a-f]{6}$/i.test(th.acc || "") && !c.includes(th.acc)) c.push(th.acc); }
     if (c.length < 3) c = ["#7B4FE0", "#B469E8", "#E879A8"].map((d, i) => c[i] || d);
     root.style.setProperty("--au1", c[0]); root.style.setProperty("--au2", c[1]); root.style.setProperty("--au3", c[2]);
+    if (cbOn) chatBar(true);
   }
-  function wxBar(on) { try { const A = window.NabistanApp || {}; if (!A.setAccent) A.setAccent = () => {};
-    if (on) { const d = document.querySelector(".pl-wxsc>div"), m = d && /#[0-9a-f]{6}/i.exec(d.getAttribute("style") || ""); if (m) { document.documentElement.style.setProperty("--wxsky", m[0]); A.setAccent(m[0]); wxBarOn = true; } }
-    else if (wxBarOn) { wxBarOn = false; const mt = document.querySelector('meta[name="theme-color"]'); if (mt && mt.content && window.NabistanApp && NabistanApp.setAccent) NabistanApp.setAccent(mt.content); } } catch (e) {} }
+  function wxBar(on) { try {
+    if (on) { const d = document.querySelector(".pl-wxsc>div"), m = d && /#[0-9a-f]{6}/i.exec(d.getAttribute("style") || ""); if (m) { document.documentElement.style.setProperty("--wxsky", m[0]); wxBarOn = true; } fitWide(); }
+    else wxBarOn = false; } catch (e) {} }
+  // 11.32: in a chat the phone's own top bar is the chat bar's colour, so the bar reaches the top of the screen
+  let cbOn = false, cbPrev = "";
+  function barSet(hex) { try { const A = window.NabistanApp; if (!A || !hex) return; if (A.setBar) A.setBar(hex); else if (A.setAccent) A.setAccent(hex); } catch (e) {} }
+  function auInk() { const c = (getComputedStyle($p("pulse")).getPropertyValue("--au1") || "#7B4FE0").trim(), m = /^#([0-9a-f]{6})$/i.exec(c), n = m ? parseInt(m[1], 16) : 0x7B4FE0;
+    const mix = (a, b) => Math.round(a * .84 + b * .16), r = mix(0x17, n >> 16 & 255), g = mix(0x11, n >> 8 & 255), bl = mix(0x2f, n & 255);
+    return "#" + [r, g, bl].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  function chatBar(on) { try { const mt = document.querySelector('meta[name="theme-color"]');
+    if (on) { if (!cbOn) { cbOn = true; cbPrev = mt ? mt.content : ""; } const hex = auInk(); if (mt) mt.content = hex; barSet(hex); }
+    else if (cbOn) { cbOn = false; if (mt && cbPrev) mt.content = cbPrev; barSet(cbPrev); } } catch (e) {} }
+  // on a wide screen the chat's sky stays inside the chat, not across the whole window
+  function fitWide() { try { const r = chatEl.getBoundingClientRect(); if (!r.width) return; const L = Math.max(0, Math.round(r.left)), R = Math.max(0, Math.round(innerWidth - r.right)), cp = L || R ? "inset(0 " + R + "px 0 " + L + "px)" : "";
+    document.querySelectorAll(".pl-wxsc,.pl-wxcv,.pl-wxfx").forEach(e => { e.style.clipPath = cp; }); } catch (e) {} }
   // the chat's look stays inside the chat (on a wide screen, not across the whole window)
-  function fitThbg() { const bg = chatEl.querySelector(".pl-thbg"); if (!bg) return; const r = chatEl.getBoundingClientRect(); if (!r.width) return; bg.style.left = Math.round(r.left) + "px"; bg.style.width = Math.round(r.width) + "px"; bg.style.right = "auto"; }
+  function fitThbg() { fitWide(); const bg = chatEl.querySelector(".pl-thbg"); if (!bg) return; const r = chatEl.getBoundingClientRect(); if (!r.width) return; bg.style.left = Math.round(r.left) + "px"; bg.style.width = Math.round(r.width) + "px"; bg.style.right = "auto"; }
   addEventListener("resize", () => { try { fitThbg(); } catch (e) {} });
   // the picker: a small preview of every look
   function themeSheet() {
