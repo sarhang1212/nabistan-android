@@ -382,6 +382,17 @@ class MainActivity : Activity() {
                 runOnUiThread { try { @Suppress("DEPRECATION") run { window.statusBarColor = c } } catch (_: Exception) {} } } catch (_: Exception) {}
         }
 
+        /** 11.32: the phone's top bar takes a screen's own colour for a while (a chat's bar), with light or dark icons to match. Nothing is saved. */
+        @JavascriptInterface
+        fun setBar(hex: String) {
+            try { val c = android.graphics.Color.parseColor(hex)
+                val light = (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) > 170
+                runOnUiThread { try {
+                    @Suppress("DEPRECATION") run { window.statusBarColor = c }
+                    androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = light
+                } catch (_: Exception) {} } } catch (_: Exception) {}
+        }
+
         // Hand in Hand: the ongoing notification while Silvo is in the background, and soft haptics
         @JavascriptInterface fun bondOn(title: String, start: String) { runOnUiThread { Bond.on(this@MainActivity, title, start.toLongOrNull() ?: System.currentTimeMillis()) } }
         @JavascriptInterface fun bondOff() { runOnUiThread { Bond.off(this@MainActivity) } }
